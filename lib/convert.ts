@@ -28,19 +28,21 @@ const open = (blob: Blob) => new Input({ source: new BlobSource(blob), formats: 
 /**
  * A MediaRecorder file has no duration and no index, so it cannot be scrubbed.
  * This copies picture and sound into one new file that has both. Nothing is re-encoded.
+ * `end` is when the user stopped. The files run on a little longer.
  */
 export async function makeSeekable(
   picture: Blob,
   sound: Blob | null,
+  end: number,
 ): Promise<{ blob: Blob; duration: number }> {
   using input = open(picture);
   using soundInput = sound && open(sound);
   const video = await input.getPrimaryVideoTrack();
   if (!video) throw new Error("This recording has no picture.");
   const audio = await soundInput?.getPrimaryAudioTrack();
-  const duration = Math.max(
-    await input.computeDuration(),
-    (await soundInput?.computeDuration()) ?? 0,
+  const duration = Math.min(
+    end,
+    Math.max(await input.computeDuration(), (await soundInput?.computeDuration()) ?? 0),
   );
 
   const format = picture.type.includes("mp4") ? new Mp4OutputFormat() : new WebMOutputFormat();
@@ -63,13 +65,14 @@ export async function makeSeekable(
   const copyVideo = async () => {
     let held: EncodedPacket | null = null;
     for await (const packet of new EncodedPacketSink(video).packets()) {
+      if (packet.timestamp >= duration) break;
       if (held) await videoOut.add(held, { decoderConfig: videoConfig });
       // The first picture also covers the moment before it arrived.
       held = held ? packet : packet.clone({ timestamp: 0 });
     }
-    // A still screen sends no new frames, so hold the last one until the sound ends.
+    // A still screen sends no new frames, so hold the last one until the end.
     if (held) {
-      const last = held.clone({ duration: Math.max(held.duration, duration - held.timestamp) });
+      const last = held.clone({ duration: Math.max(0, duration - held.timestamp) });
       await videoOut.add(last, { decoderConfig: videoConfig });
     }
     videoOut.close();
@@ -77,6 +80,7 @@ export async function makeSeekable(
   const copyAudio = async () => {
     if (!audio || !audioOut || !audioConfig) return;
     for await (const packet of new EncodedPacketSink(audio).packets()) {
+      if (packet.timestamp + packet.duration > duration) break;
       await audioOut.add(packet, { decoderConfig: audioConfig });
     }
     audioOut.close();

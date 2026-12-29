@@ -31,7 +31,7 @@ function pickScreen(): Promise<MediaStream> {
       : undefined;
   controller?.setFocusBehavior("no-focus-change");
   return navigator.mediaDevices.getDisplayMedia({
-    video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { max: 30 } },
+    video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { max: 24 } },
     audio: true,
     ...{ controller, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include" },
   });

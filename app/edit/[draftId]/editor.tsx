@@ -29,13 +29,13 @@ async function loadClip(draft: Draft): Promise<Clip> {
   const { makeSeekable } = await import("@/lib/convert");
   const raw = await getTrack(draft.id, "screen");
   if (!raw) throw new Error("Nothing was recorded.");
-  const { blob: screen, duration } = await makeSeekable(raw, await getTrack(draft.id, "sound"));
+  const { blob: screen, duration } = await makeSeekable(raw, await getTrack(draft.id, "sound"), draft.duration);
 
   // A webcam that failed should not cost anyone their screen recording.
   const rawCam = await getTrack(draft.id, "cam");
   const cam =
     rawCam &&
-    (await makeSeekable(rawCam, null).catch((error) => {
+    (await makeSeekable(rawCam, null, draft.duration).catch((error) => {
       console.error(error);
       return null;
     }));
@@ -131,11 +131,14 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  /** The step whose name field takes the cursor when it appears. */
+  const [naming, setNaming] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [ratio, setRatio] = useState(16 / 9);
   const video = useRef<HTMLVideoElement>(null);
   const camVideo = useRef<HTMLVideoElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLInputElement>(null);
   const saving = useRef<AbortController>(null);
 
@@ -176,7 +179,6 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
     if (!video.current) return;
     video.current.currentTime = t;
     setTime(t);
-    syncCam();
   }
 
   function togglePlay() {
@@ -194,7 +196,10 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
     const next = markStep(draft.kind, steps, video.current?.currentTime ?? time);
     if (next === steps) return setNotice("There is already a step at this moment.");
     setSteps(next);
-    setSelected(next.find((s) => !steps.includes(s))?.id ?? null);
+    const added = next.find((s) => !steps.includes(s))?.id ?? null;
+    setSelected(added);
+    // While it plays, leave the focus alone so several steps can be marked in a row.
+    setNaming(video.current?.paused ? added : null);
   }
 
   function move(id: string) {
@@ -290,8 +295,16 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
               onLoadedMetadata={(e) =>
                 setRatio(e.currentTarget.videoWidth / e.currentTarget.videoHeight || 16 / 9)
               }
+              // Also covers media keys and other controls that are not ours.
+              onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+              onSeeking={(e) => {
+                setTime(e.currentTarget.currentTime);
+                setNotice(null);
+                syncCam();
+              }}
               onPlay={() => {
                 setPlaying(true);
+                setNotice(null);
                 syncCam();
                 void camVideo.current?.play();
               }}
@@ -322,7 +335,13 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         </div>
 
         <div className="mt-4 flex items-end gap-4">
-          <button type="button" className="btn btn-secondary w-22" onClick={togglePlay} disabled={busy}>
+          <button
+            ref={playButton}
+            type="button"
+            className="btn btn-secondary w-22"
+            onClick={togglePlay}
+            disabled={busy}
+          >
             {playing ? "Pause" : "Play"}
           </button>
           <div className="relative min-w-0 flex-1 pt-7">
@@ -408,6 +427,11 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                       value={step.label}
                       disabled={busy}
                       maxLength={120}
+                      autoFocus={step.id === naming}
+                      onKeyDown={(e) => {
+                        // Named. The next thing to do is play on.
+                        if (e.key === "Enter" && !e.nativeEvent.isComposing) playButton.current?.focus();
+                      }}
                       onFocus={() => setSelected(step.id)}
                       onChange={(e) =>
                         setSteps(steps.map((s) => (s === step ? { ...s, label: e.target.value } : s)))

@@ -15,6 +15,8 @@ export type Session = {
 const VIDEO_TYPES = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
 const SOUND_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 
+const DRAIN_MS = 1000;
+
 type Options = {
   draft: Draft;
   /** Stopped when the recording ends. The mic and webcam stay with the caller. */
@@ -98,6 +100,10 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
     banked = elapsed();
     runningSince = null;
     current = { ...current, duration: banked };
+
+    // On a busy computer frames queue up in the encoder, and stop() throws them away.
+    // Let them through first. makeSeekable() cuts off what is recorded meanwhile.
+    if (!paused) await new Promise((resolve) => setTimeout(resolve, DRAIN_MS));
 
     await Promise.all(
       recorders.map(
