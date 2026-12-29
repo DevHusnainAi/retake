@@ -2,10 +2,10 @@ import type { Draft } from "./types";
 
 // Recordings that are not saved yet, in this browser's IndexedDB.
 //
-// To add a store: raise VERSION and add an `if (oldVersion < 4)` block below.
+// To add a store: raise VERSION and add an `if (oldVersion < 3)` block below.
 // Never change a block that shipped.
 const NAME = "retake";
-const VERSION = 3;
+const VERSION = 2;
 
 let opening: Promise<IDBDatabase> | undefined;
 
@@ -15,6 +15,7 @@ export function openDb(): Promise<IDBDatabase> {
     req.onupgradeneeded = ({ oldVersion }) => {
       const db = req.result;
       if (oldVersion < 1) {
+        // Not used any more: saved reports are on the server. Old ones are left alone.
         db.createObjectStore("reports", { keyPath: "id" }).createIndex("createdAt", "createdAt");
         db.createObjectStore("recordings", { keyPath: "id" }).createIndex("byReport", [
           "reportId",
@@ -25,11 +26,6 @@ export function openDb(): Promise<IDBDatabase> {
         db.createObjectStore("drafts", { keyPath: "id" });
         // Keys are [draftId, track, number], so they sort in recording order.
         db.createObjectStore("chunks");
-      }
-      if (oldVersion < 3) {
-        // Saved reports live on the server now.
-        db.deleteObjectStore("reports");
-        db.deleteObjectStore("recordings");
       }
     };
     req.onsuccess = () => {

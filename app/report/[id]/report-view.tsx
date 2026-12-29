@@ -45,7 +45,7 @@ export function ReportView({ report, bug, retakes }: FullReport) {
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight break-words sm:text-3xl">
           {report.title}
         </h1>
-        <CopyLink report={report} primary={status === "open"} />
+        <CopyLink report={report} primary={status === "open" && !newest} />
       </div>
       <div className="mb-6">
         <StatusLine status={status}>

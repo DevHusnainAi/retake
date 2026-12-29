@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { chromium } from "playwright-core";
 
 // Node has no IndexedDB, so this runs lib/local.ts in the installed Chrome.
-test("a draft from before reports moved to the server survives, and the old reports go", async () => {
+test("drafts work next to old local reports, which are left alone", async () => {
   const source = await readFile(new URL("./local.ts", import.meta.url), "utf8");
   const browser = await chromium.launch({ channel: "chrome" });
   try {
@@ -34,6 +34,7 @@ test("a draft from before reports moved to the server survives, and the old repo
             req.result.createObjectStore(name, { keyPath: "id" });
           }
           req.result.createObjectStore("chunks");
+          req.transaction!.objectStore("reports").put({ id: "saved before", title: "Old" });
           req.transaction!.objectStore("drafts").put(draft("old", 1));
           req.transaction!.objectStore("chunks").put(new Blob(["one"]), ["old", "screen", 0]);
         };
@@ -47,12 +48,17 @@ test("a draft from before reports moved to the server survives, and the old repo
       const db: typeof import("./local") = await import(url);
       await db.saveChunk(draft("old", 1), "screen", 1, new Blob([" two"]));
       await db.saveChunk(draft("new", 2), "screen", 0, new Blob(["other"]));
-      const stores = [...(await db.openDb()).objectStoreNames];
+      const oldReports = await new Promise((done) => {
+        void db.openDb().then((open) => {
+          const req = open.transaction("reports").objectStore("reports").getAllKeys();
+          req.onsuccess = () => done(req.result);
+        });
+      });
       const drafts = (await db.listDrafts()).map((d) => d.id);
       const video = await (await db.getTrack("old", "screen"))?.text();
       await db.deleteDraft("old");
       return {
-        stores,
+        oldReports,
         drafts,
         video,
         gone: [await db.getDraft("old"), await db.getTrack("old", "screen")],
@@ -61,7 +67,7 @@ test("a draft from before reports moved to the server survives, and the old repo
     });
 
     assert.deepEqual(result, {
-      stores: ["chunks", "drafts"],
+      oldReports: ["saved before"],
       drafts: ["new", "old"],
       video: "one two",
       gone: [undefined, null],
