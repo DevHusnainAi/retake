@@ -27,16 +27,23 @@ const open = (blob: Blob) => new Input({ source: new BlobSource(blob), formats: 
 
 /**
  * A MediaRecorder file has no duration and no index, so it cannot be scrubbed.
- * This copies the packets into a new file that has both. Nothing is re-encoded.
+ * This copies picture and sound into one new file that has both. Nothing is re-encoded.
  */
-export async function makeSeekable(raw: Blob): Promise<{ blob: Blob; duration: number }> {
-  using input = open(raw);
+export async function makeSeekable(
+  picture: Blob,
+  sound: Blob | null,
+): Promise<{ blob: Blob; duration: number }> {
+  using input = open(picture);
+  using soundInput = sound && open(sound);
   const video = await input.getPrimaryVideoTrack();
   if (!video) throw new Error("This recording has no picture.");
-  const audio = await input.getPrimaryAudioTrack();
-  const duration = await input.computeDuration();
+  const audio = await soundInput?.getPrimaryAudioTrack();
+  const duration = Math.max(
+    await input.computeDuration(),
+    (await soundInput?.computeDuration()) ?? 0,
+  );
 
-  const format = raw.type.includes("mp4") ? new Mp4OutputFormat() : new WebMOutputFormat();
+  const format = picture.type.includes("mp4") ? new Mp4OutputFormat() : new WebMOutputFormat();
   const target = new BufferTarget();
   const output = new Output({ format, target });
 

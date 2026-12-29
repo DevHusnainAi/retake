@@ -12,6 +12,9 @@ export type Session = {
   stop(): void;
 };
 
+const VIDEO_TYPES = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
+const SOUND_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+
 type Options = {
   draft: Draft;
   /** Stopped when the recording ends. The mic and webcam stay with the caller. */
@@ -27,8 +30,10 @@ type Options = {
 export const draftLock = (id: string) => `draft-${id}`;
 
 /**
- * Records the screen (with all sound) and the webcam as two files. They are
- * merged later, because drawing them together now would slow down in a hidden tab.
+ * Records the screen, the sound and the webcam as three files, merged later.
+ * - Drawing the webcam onto the screen now would slow down in a hidden tab.
+ * - Chrome writes nothing while the screen stands still, and it would hold the
+ *   sound back too. On its own the sound gives us a chunk every second.
  */
 export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Options): Session {
   let current = draft;
@@ -43,8 +48,8 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
     Math.min(LIMIT, banked + (runningSince === null ? 0 : (performance.now() - runningSince) / 1000));
   const changed = () => onChange({ draft: current, elapsed: elapsed(), paused });
 
-  // Always record the mixed track, even when it is silent. It runs from start to
-  // end, while a still screen sends no frames, so it gives the file its true length.
+  // Always record the mix, even when it is silent: it never stops, so it gives the
+  // recording its true length and checks the time limit.
   const audio = new AudioContext();
   void audio.resume();
   const mix = audio.createMediaStreamDestination();
@@ -52,12 +57,10 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
     if (stream?.getAudioTracks().length) audio.createMediaStreamSource(stream).connect(mix);
   }
 
-  function recorder(track: Track, stream: MediaStream, videoBitsPerSecond: number) {
-    const mimeType = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find((type) =>
-      MediaRecorder.isTypeSupported(type),
-    );
+  function recorder(track: Track, stream: MediaStream, videoBitsPerSecond?: number) {
+    const types = track === "sound" ? SOUND_TYPES : VIDEO_TYPES;
     const rec = new MediaRecorder(stream, {
-      mimeType,
+      mimeType: types.find((type) => MediaRecorder.isTypeSupported(type)),
       videoBitsPerSecond,
       // Chrome only: often enough that scrubbing on the edit page feels instant.
       ...{ videoKeyFrameIntervalDuration: 2000 },
@@ -67,6 +70,8 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
       // Checked here because timers are slowed down in hidden tabs and this is not.
       if (elapsed() >= LIMIT) void end("limit");
       current = { ...current, duration: elapsed() };
+      // A still screen keeps its last frame to itself until it is asked for.
+      if (track === "sound" && recorders[0].state === "recording") recorders[0].requestData();
       if (data.size === 0) return;
       const write = saveChunk(current, track, n++, data).catch((error) => {
         console.error(error);
@@ -78,13 +83,11 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
     return rec;
   }
 
-  const main = recorder(
-    "screen",
-    new MediaStream([...screen.getVideoTracks(), ...mix.stream.getAudioTracks()]),
-    4_000_000,
-  );
-  const camera = cam && recorder("cam", new MediaStream(cam.getVideoTracks()), 1_000_000);
-  const recorders = camera ? [main, camera] : [main];
+  const recorders = [
+    recorder("screen", new MediaStream(screen.getVideoTracks()), 4_000_000),
+    recorder("sound", mix.stream),
+  ];
+  if (cam) recorders.push(recorder("cam", new MediaStream(cam.getVideoTracks()), 1_000_000));
 
   const timer = setInterval(changed, 200);
 
@@ -124,12 +127,12 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
 
   // Time zero is this call. The "start" event can come half a second later on a
   // busy page, and every step would then point half a second too early.
-  const [mainStart, camStart] = recorders.map((rec) => {
+  const [screenStart, , camStart] = recorders.map((rec) => {
     rec.start(1000);
     return performance.now();
   });
-  runningSince = mainStart;
-  if (camera) current = { ...current, camOffset: (camStart - mainStart) / 1000 };
+  runningSince = screenStart;
+  if (cam) current = { ...current, camOffset: (camStart - screenStart) / 1000 };
 
   return {
     mark() {

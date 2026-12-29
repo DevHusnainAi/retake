@@ -29,13 +29,13 @@ async function loadClip(draft: Draft): Promise<Clip> {
   const { makeSeekable } = await import("@/lib/convert");
   const raw = await getTrack(draft.id, "screen");
   if (!raw) throw new Error("Nothing was recorded.");
-  const { blob: screen, duration } = await makeSeekable(raw);
+  const { blob: screen, duration } = await makeSeekable(raw, await getTrack(draft.id, "sound"));
 
   // A webcam that failed should not cost anyone their screen recording.
   const rawCam = await getTrack(draft.id, "cam");
   const cam =
     rawCam &&
-    (await makeSeekable(rawCam).catch((error) => {
+    (await makeSeekable(rawCam, null).catch((error) => {
       console.error(error);
       return null;
     }));
@@ -474,7 +474,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
               <span>Making your video</span>
               <span className="tabular-nums">{Math.floor(progress * 100)}%</span>
             </p>
-            <progress className="block h-2 w-full accent-ink" value={progress} max={1} />
+            <progress className="progress block h-2 w-full" value={progress} max={1} />
             <p className="mt-2 text-sm text-muted">Keep this tab open.</p>
           </div>
         ) : (

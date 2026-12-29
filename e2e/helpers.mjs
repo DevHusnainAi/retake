@@ -37,9 +37,9 @@ export const clockScreen = (context, width = 1280, height = 720) =>
           ctx.fillText((performance.now() / 1000).toFixed(2), w / 3, h * 0.75);
         };
         draw();
-        const timer = setInterval(draw, 1000 / 30);
+        let timer = window.__still ? 0 : setInterval(draw, 1000 / 30);
         const stream = canvas.captureStream(30);
-        window.__screen = { stream, freeze: () => clearInterval(timer) };
+        window.__screen = { stream, freeze: () => clearInterval(timer), run: () => (timer = setInterval(draw, 1000 / 30)) };
         return stream;
       };
       window.__marks = [];

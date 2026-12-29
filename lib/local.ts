@@ -23,7 +23,7 @@ export function openDb(): Promise<IDBDatabase> {
       }
       if (oldVersion < 2) {
         db.createObjectStore("drafts", { keyPath: "id" });
-        // Keys are [draftId, "screen" or "cam", number], so they sort in recording order.
+        // Keys are [draftId, track, number], so they sort in recording order.
         db.createObjectStore("chunks");
       }
     };
@@ -108,7 +108,7 @@ export async function setVerdict(
   if (!found) throw new Error(`No recording with id ${recordingId}`);
 }
 
-export type Track = "screen" | "cam";
+export type Track = "screen" | "sound" | "cam";
 
 // An array sorts after every string and number, so these cover all keys that start the same way.
 const chunkRange = (...start: string[]) => IDBKeyRange.bound(start, [...start, []]);
