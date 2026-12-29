@@ -1,20 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Recording } from "@/lib/types";
+import { retryVideo, showVideo } from "@/lib/show-video";
+import type { Playable } from "@/lib/types";
 
 /** The bug on its own, before there is a retake to compare it with. */
-export function BugVideo({ recording, action }: { recording: Recording; action: React.ReactNode }) {
-  const { blob, steps } = recording;
+export function BugVideo({ recording, action }: { recording: Playable; action: React.ReactNode }) {
+  const { steps } = recording;
+  // Kept, so a page refresh that brings a new address does not restart the video.
+  const [video] = useState(recording.video);
   const ref = useRef<HTMLVideoElement>(null);
   const [time, setTime] = useState(0);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    const url = URL.createObjectURL(blob);
-    ref.current!.src = url;
-    return () => URL.revokeObjectURL(url);
-  }, [blob]);
+  useEffect(() => showVideo(ref.current!, video), [video]);
 
   const current = steps.findLastIndex((step) => step.t <= time);
 
@@ -37,7 +36,7 @@ export function BugVideo({ recording, action }: { recording: Recording; action: 
             className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-xl bg-panel p-4 text-center"
           >
             <p className="font-medium">This video did not load</p>
-            <button type="button" className="btn btn-secondary" onClick={() => ref.current?.load()}>
+            <button type="button" className="btn btn-secondary" onClick={() => retryVideo(ref.current!, video)}>
               Try again
             </button>
           </div>

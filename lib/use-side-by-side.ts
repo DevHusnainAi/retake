@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { retryVideo, showVideo } from "./show-video";
 import { pairSteps, SIDES, toShared, toVideo, type Segment, type Side } from "./sync";
-import type { Recording } from "./types";
+import type { Playable } from "./types";
 
 // Plays two videos in step. All of the player's behaviour is here; the look is
 // in whichever component uses the hook.
@@ -174,10 +175,11 @@ function createEngine(video: Pair<HTMLVideoElement>, segments: Segment[], emit: 
   };
 }
 
-/** Remount (with a key) to play another pair: the recordings are read once. */
-export function useSideBySide(recordings: Pair<Recording>) {
-  const [{ blobs, segments }] = useState(() => ({
-    blobs: { before: recordings.before.blob, after: recordings.after.blob },
+/** Remount (with a key) to play another pair: the recordings are read once, so a page
+ * refresh that brings new addresses for the same videos does not restart them. */
+export function useSideBySide(recordings: Pair<Playable>) {
+  const [{ sources, segments }] = useState(() => ({
+    sources: { before: recordings.before.video, after: recordings.after.video },
     segments: pairSteps(recordings.before, recordings.after),
   }));
   const beforeRef = useRef<HTMLVideoElement>(null);
@@ -196,13 +198,13 @@ export function useSideBySide(recordings: Pair<Recording>) {
   useEffect(() => {
     const video = { before: beforeRef.current!, after: afterRef.current! };
     const created = createEngine(video, segments, setState);
-    const urls = SIDES.map((side) => (video[side].src = URL.createObjectURL(blobs[side])));
+    const free = SIDES.map((side) => showVideo(video[side], sources[side]));
     engine.current = created;
     return () => {
       created.destroy();
-      urls.forEach((url) => URL.revokeObjectURL(url));
+      free.forEach((done) => done());
     };
-  }, [blobs, segments]);
+  }, [sources, segments]);
 
   const toggle = () => engine.current?.toggle();
   /** Jumps both sides to a segment, or to a shared time inside it. */
@@ -239,7 +241,8 @@ export function useSideBySide(recordings: Pair<Recording>) {
     toggle,
     seek,
     /** Loads a failed video again. */
-    retry: (side: Side) => (side === "before" ? beforeRef : afterRef).current?.load(),
+    retry: (side: Side) =>
+      retryVideo((side === "before" ? beforeRef : afterRef).current!, sources[side]),
     videoProps: {
       before: { ref: beforeRef, muted: sound !== "before", playsInline: true, preload: "auto" },
       after: { ref: afterRef, muted: sound !== "after", playsInline: true, preload: "auto" },
