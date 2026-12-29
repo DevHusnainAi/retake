@@ -80,4 +80,25 @@
   .btn-secondary:hover:not(:disabled) {
     border-color: var(--color-muted);
   }
+
+  /* The browser's own track is a mid grey that looks full at 0%. */
+  .progress {
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-line);
+  }
+
+  .progress::-webkit-progress-bar {
+    background: var(--color-line);
+  }
+
+  .progress::-webkit-progress-value {
+    background: var(--color-ink);
+  }
+
+  .progress::-moz-progress-bar {
+    background: var(--color-ink);
+  }
 }
