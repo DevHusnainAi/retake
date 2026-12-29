@@ -430,7 +430,9 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                       autoFocus={step.id === naming}
                       onKeyDown={(e) => {
                         // Named. The next thing to do is play on.
-                        if (e.key === "Enter" && !e.nativeEvent.isComposing) playButton.current?.focus();
+                        if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                        e.preventDefault(); // or this same key press also starts the video
+                        playButton.current?.focus();
                       }}
                       onFocus={() => setSelected(step.id)}
                       onChange={(e) =>

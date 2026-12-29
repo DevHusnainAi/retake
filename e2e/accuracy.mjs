@@ -39,6 +39,7 @@ try {
   await sleep(300);
   await page.screenshot({ path: `${SHOTS}/saving.png` });
   await page.waitForURL("**/report/**", { timeout: 90000 });
+  await page.getByText("Clock test").first().waitFor();
   const [rec] = await dbAll(page, "recordings");
   console.log("save took", (Date.now() - t0) / 1000, "s for", rec.duration.toFixed(2), "s of video");
   const url = await recordingUrl(page, rec.id);

@@ -21,6 +21,7 @@ export async function launch({ args = [], permissions = ["microphone", "camera"]
 export const clockScreen = (context, width = 1280, height = 720) =>
   context.addInitScript(
     ([w, h]) => {
+      if (!navigator.mediaDevices) return; // about:blank
       navigator.mediaDevices.getDisplayMedia = async () => {
         const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
         const ctx = canvas.getContext("2d");

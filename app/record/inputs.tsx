@@ -93,7 +93,7 @@ export function Toggle({
         </span>
         {label} {input.on ? "on" : "off"}
       </button>
-      <div className="text-sm text-muted">
+      <div className="max-w-56 text-sm text-muted">
         {input.problem ? (
           <p role="alert">{input.problem}</p>
         ) : input.on && !input.stream ? (

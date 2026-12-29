@@ -195,7 +195,7 @@ function camOverlay(
     async draw(sample: VideoSample) {
       const t = sample.timestamp - offset;
       if (next === undefined) next = await pull();
-      while (next && next.timestamp <= t) {
+      while (next && (!shown || next.timestamp <= t)) {
         shown = next;
         next = await pull();
       }
