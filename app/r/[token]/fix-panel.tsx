@@ -1,14 +1,15 @@
-"use client";
-
-import { useState, useTransition } from "react";
-import { claimFix } from "@/app/actions";
 import type { Status } from "@/lib/report-rules";
 
 /** The developer's one button. After it is pressed, what happens next. */
-export function FixPanel({ token, status }: { token: string; status: Status }) {
-  const [failed, setFailed] = useState(false);
-  const [busy, startTransition] = useTransition();
-
+export function FixPanel({
+  status,
+  failed,
+  onFix,
+}: {
+  status: Status;
+  failed: boolean;
+  onFix(): void;
+}) {
   return (
     <section aria-label="Your fix" className="max-w-md">
       <p role="status" className="text-pretty">
@@ -20,23 +21,8 @@ export function FixPanel({ token, status }: { token: string; status: Status }) {
         )}
       </p>
       {(status === "open" || status === "still_broken") && (
-        <button
-          type="button"
-          className="btn btn-accent btn-big w-full md:min-w-72"
-          disabled={busy}
-          onClick={() =>
-            startTransition(async () => {
-              setFailed(false);
-              try {
-                await claimFix(token);
-              } catch (error) {
-                console.error(error);
-                setFailed(true);
-              }
-            })
-          }
-        >
-          {busy ? "Sending…" : "I fixed it"}
+        <button type="button" className="btn btn-accent btn-big w-full md:min-w-72" onClick={onFix}>
+          I fixed it
         </button>
       )}
       {failed && (

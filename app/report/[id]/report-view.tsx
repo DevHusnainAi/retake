@@ -1,24 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { setVerdict } from "@/app/actions";
 import { Header } from "@/app/header";
 import { LocalTime } from "@/app/local-time";
 import { StatusMark, StatusWord } from "@/app/marks";
 import { STATUS_TEXT, statusOf } from "@/lib/report-rules";
 import type { FullReport } from "@/lib/reports";
-import type { Recording } from "@/lib/types";
 import { BugVideo } from "./bug-video";
 import { CopyLink, Manage } from "./share";
 import { goToEnd, SideBySide, type Player } from "./side-by-side";
 
-export function ReportView({
-  report,
-  bug,
-  retakes,
-  children,
-}: FullReport & { children: React.ReactNode }) {
+type Judged = { id: string; verdict: "fixed" | "still_broken" };
+
+/** The report as it will be once this result is saved. */
+function withResult({ report, bug, retakes }: FullReport, { id, verdict }: Judged): FullReport {
+  return {
+    report: id === retakes.at(-1)?.id ? { ...report, fixClaimedAt: null } : report,
+    bug,
+    retakes: retakes.map((r) => (r.id === id ? { ...r, verdict } : r)),
+  };
+}
+
+export function ReportView({ children, ...saved }: FullReport & { children: React.ReactNode }) {
+  // A result shows at once and is saved behind that. If saving fails, React goes back to `saved`.
+  const [{ report, bug, retakes }, showResult] = useOptimistic(saved, withResult);
+  const [saving, startSaving] = useTransition();
+  /** The retake whose result was not saved. */
+  const [failedId, setFailedId] = useState<string>();
   const [openId, setOpenId] = useState<string>();
   /** From pressing "Fixed" until the last number is full. */
   const [filling, setFilling] = useState(false);
@@ -27,6 +37,22 @@ export function ReportView({
   const open = retakes.find((r) => r.id === openId) ?? newest;
   const status = statusOf(report.fixClaimedAt, newest);
   const share = status === "open" && !newest && report.linkOn;
+
+  function judge(id: string, verdict: Judged["verdict"], player: Player) {
+    setFailedId(undefined);
+    setFilling(verdict === "fixed");
+    if (verdict === "fixed") goToEnd(player);
+    startSaving(async () => {
+      showResult({ id, verdict });
+      try {
+        await setVerdict(report.id, id, verdict);
+      } catch (error) {
+        console.error(error);
+        setFailedId(id);
+        setFilling(false);
+      }
+    });
+  }
 
   const recordRetake = (look: string) => (
     <Link href={`/report/${report.id}/retake`} className={look}>
@@ -78,11 +104,11 @@ export function ReportView({
           >
             {(player) => (
               <Result
-                reportId={report.id}
-                retake={open}
-                player={player}
+                verdict={open.verdict}
+                saving={saving}
+                failed={failedId === open.id}
                 next={open.verdict === "still_broken" && open === newest && recordRetake("btn btn-primary")}
-                onFill={setFilling}
+                onJudge={(verdict) => judge(open.id, verdict, player)}
               />
             )}
           </SideBySide>
@@ -131,39 +157,19 @@ export function ReportView({
 }
 
 function Result({
-  reportId,
-  retake,
-  player,
+  verdict,
+  saving,
+  failed,
   next,
-  onFill,
+  onJudge,
 }: {
-  reportId: string;
-  retake: Recording;
-  player: Player;
+  verdict: Judged["verdict"] | undefined;
+  saving: boolean;
+  failed: boolean;
   /** What to do about it, when there is something. */
   next: React.ReactNode;
-  onFill(filling: boolean): void;
+  onJudge(verdict: Judged["verdict"]): void;
 }) {
-  const { verdict } = retake;
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function judge(verdict: "fixed" | "still_broken") {
-    setSaving(true);
-    // Nothing fills until the result is saved and the page has it.
-    onFill(verdict === "fixed");
-    if (verdict === "fixed") goToEnd(player);
-    try {
-      await setVerdict(reportId, retake.id, verdict);
-      setFailed(false);
-    } catch (error) {
-      console.error(error);
-      onFill(false);
-      setFailed(true);
-    }
-    setSaving(false);
-  }
-
   return (
     <section aria-label="Result">
       <div
@@ -179,7 +185,7 @@ function Result({
               type="button"
               className={verdict ? "link" : "btn btn-accent"}
               disabled={saving}
-              onClick={() => judge("fixed")}
+              onClick={() => onJudge("fixed")}
             >
               {verdict ? "Change to fixed" : "Fixed"}
             </button>
@@ -189,7 +195,7 @@ function Result({
               type="button"
               className={verdict ? "link" : "btn btn-secondary"}
               disabled={saving}
-              onClick={() => judge("still_broken")}
+              onClick={() => onJudge("still_broken")}
             >
               {verdict ? "Change to still broken" : "Still broken"}
             </button>

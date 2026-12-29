@@ -1,5 +1,7 @@
 "use client";
 
+import { startTransition, useOptimistic, useState } from "react";
+import { claimFix } from "@/app/actions";
 import { Header } from "@/app/header";
 import { LocalTime } from "@/app/local-time";
 import { StatusWord } from "@/app/marks";
@@ -8,7 +10,33 @@ import { SideBySide } from "@/app/report/[id]/side-by-side";
 import type { SharedReport } from "@/lib/reports";
 import { FixPanel } from "./fix-panel";
 
-export function SharedReportView({ token, title, status, fixClaimedAt, bug, retake }: SharedReport & { token: string }) {
+export function SharedReportView({
+  token,
+  title,
+  bug,
+  retake,
+  ...saved
+}: SharedReport & { token: string }) {
+  // "I fixed it" shows at once and is sent behind that. If sending fails, React goes back to `saved`.
+  const [{ status, fixClaimedAt }, showClaim] = useOptimistic(
+    saved,
+    (_, fixClaimedAt: number): typeof saved => ({ status: "fix_in", fixClaimedAt }),
+  );
+  const [failed, setFailed] = useState(false);
+
+  function fix() {
+    setFailed(false);
+    startTransition(async () => {
+      showClaim(Date.now());
+      try {
+        await claimFix(token);
+      } catch (error) {
+        console.error(error);
+        setFailed(true);
+      }
+    });
+  }
+
   const note = {
     open: retake
       ? "The bug was recorded again. The result is not in yet."
@@ -21,7 +49,7 @@ export function SharedReportView({ token, title, status, fixClaimedAt, bug, reta
     fixed: "The same steps were recorded again and the bug is gone. There is nothing left to do.",
     still_broken: "Compare both videos to see what is left. Press the button when your next fix is live.",
   }[status];
-  const panel = <FixPanel token={token} status={status} />;
+  const panel = <FixPanel status={status} failed={failed} onFix={fix} />;
 
   return (
     <>

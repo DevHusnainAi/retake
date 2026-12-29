@@ -137,6 +137,11 @@
     text-underline-offset: 4px;
   }
 
+  .link:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
   .link:hover:not(:disabled) {
     color: var(--color-ink);
     text-decoration-color: currentColor;
