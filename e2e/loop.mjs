@@ -146,7 +146,7 @@ try {
   assert.deepEqual(rows.map((r) => r.verdict), [null, "still_broken", "fixed"]);
   assert.equal((await filesOf(rows[0].reports.owner)).length, 3);
   await page.goto(BASE);
-  await page.getByText(/^Fixed, recorded/).waitFor();
+  await page.getByText("Fixed", { exact: true }).waitFor();
   console.log("OK fixed, and both sides see it");
 } finally {
   await userIn(owner);

@@ -36,7 +36,6 @@ export function EmailForm({
 }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const field = "mt-1 block h-11 w-full rounded-lg border border-line bg-panel px-3 text-base";
 
   return (
     <form
@@ -54,11 +53,11 @@ export function EmailForm({
         }
       }}
     >
-      <label className="font-medium">
+      <label className="font-bold">
         Email
-        <input name="email" type="email" required autoComplete="email" className={field} />
+        <input name="email" type="email" required autoComplete="email" className="field mt-1.5 block w-full" />
       </label>
-      <label className="font-medium">
+      <label className="font-bold">
         Password
         <input
           name="password"
@@ -66,16 +65,16 @@ export function EmailForm({
           required
           minLength={isNew ? 8 : undefined}
           autoComplete={isNew ? "new-password" : "current-password"}
-          className={field}
+          className="field mt-1.5 block w-full"
         />
-        {isNew && <span className="mt-1 block text-sm font-normal text-muted">At least 8 characters.</span>}
+        {isNew && <span className="mt-1.5 block text-sm font-normal text-muted">At least 8 characters.</span>}
       </label>
       {problem && (
-        <p role="alert" className="font-medium">
+        <p role="alert" className="font-bold">
           {problem}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={busy}>
+      <button type="submit" className="btn btn-primary btn-big" disabled={busy}>
         {busy ? "One moment…" : label}
       </button>
     </form>
@@ -119,11 +118,11 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
   );
 
   return (
-    <section aria-label="Account" className="mt-6 text-sm text-muted">
+    <section aria-label="Account" className="text-sm text-muted">
       {open === "keep" ? (
-        <div className="text-base text-ink">
-          <h2 className="text-lg font-semibold">Keep your reports on any device</h2>
-          <p className="mt-1 mb-4 max-w-prose text-muted">
+        <div className="py-6 text-base text-ink">
+          <h2 className="wide text-xl">Keep your reports on any device</h2>
+          <p className="mt-2 mb-5 max-w-prose text-muted">
             Add an email and a password, then sign in with them anywhere.
           </p>
           <EmailForm label="Keep my reports" isNew onSubmit={keep} />
@@ -132,9 +131,9 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
           </button>
         </div>
       ) : open === "leave" ? (
-        <div role="alert" className="text-base text-ink">
-          <h2 className="text-lg font-semibold">You would lose your reports</h2>
-          <p className="mt-1 mb-4 max-w-prose text-muted">
+        <div role="alert" className="py-6 text-base text-ink">
+          <h2 className="wide text-xl">You would lose your reports</h2>
+          <p className="mt-2 mb-5 max-w-prose text-muted">
             They are only kept for this browser. Without an email there is no way back to them after
             you sign out.
           </p>
@@ -173,7 +172,7 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
         </div>
       )}
       {problem && (
-        <p role="alert" className="mt-2 font-medium text-ink">
+        <p role="alert" className="mt-2 font-bold text-ink">
           {problem}
         </p>
       )}

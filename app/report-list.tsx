@@ -4,12 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { deleteDraft, listDrafts } from "@/lib/local";
 import { draftLock } from "@/lib/recorder";
-import { STATUS_TEXT } from "@/lib/report-rules";
 import type { LibraryRow } from "@/lib/reports";
 import { formatTime } from "@/lib/steps";
 import type { Draft } from "@/lib/types";
 import { LocalTime } from "./local-time";
-import { StatusMark } from "./marks";
+import { StatusWord } from "./marks";
 
 /** Recordings that were never saved, without the ones another tab is recording right now. */
 async function loadDrafts(): Promise<Draft[]> {
@@ -19,7 +18,7 @@ async function loadDrafts(): Promise<Draft[]> {
 }
 
 const RecordLink = () => (
-  <Link href="/record" className="btn btn-primary">
+  <Link href="/record" className="btn btn-primary btn-big">
     Record a bug
   </Link>
 );
@@ -34,7 +33,7 @@ export function ReportList({ reports }: { reports: LibraryRow[] }) {
   }, []);
 
   const unfinished = drafts.length > 0 && (
-    <section aria-label="Unfinished recordings" className="mb-8 flex flex-col gap-3">
+    <section aria-label="Unfinished recordings" className="mb-12 flex flex-col gap-3">
       {drafts.map((draft) => (
         <Unfinished
           key={draft.id}
@@ -49,9 +48,9 @@ export function ReportList({ reports }: { reports: LibraryRow[] }) {
     return (
       <>
         {unfinished}
-        <div className="rounded-2xl border border-line bg-panel p-6 sm:p-10">
-          <h1 className="text-2xl font-semibold tracking-tight">No bugs recorded yet</h1>
-          <p className="mt-2 mb-6 max-w-prose text-muted">
+        <div>
+          <h1 className="title">No bugs recorded yet</h1>
+          <p className="mt-4 mb-8 max-w-prose text-lg text-pretty text-muted">
             Record one and mark each step. When it&apos;s fixed, record the same steps again and watch
             both side by side.
           </p>
@@ -64,30 +63,31 @@ export function ReportList({ reports }: { reports: LibraryRow[] }) {
   return (
     <>
       {unfinished}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 md:mb-10">
+        <h1 className="title">Reports</h1>
         <RecordLink />
       </div>
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-panel">
+      <ul className="divide-y-2 divide-line border-y-2 border-line">
         {reports.map((report) => (
-          <li key={report.id} className="first:*:rounded-t-2xl last:*:rounded-b-2xl">
+          <li key={report.id}>
             <Link
               href={`/report/${report.id}`}
-              className="flex items-start gap-3 px-5 py-4 hover:bg-background"
+              className="group grid items-start gap-x-6 gap-y-1.5 py-4 md:grid-cols-[11rem_minmax(0,1fr)_auto] md:py-5"
             >
-              <StatusMark status={report.status} />
-              <span className="min-w-0">
-                <span className="block font-medium break-words">{report.title}</span>
-                <span className="mt-0.5 block text-sm text-muted">
-                  {STATUS_TEXT[report.status]}
-                  {report.fixClaimedAt !== null && (
-                    <>
-                      {" "}
-                      since <LocalTime ms={report.fixClaimedAt} />
-                    </>
-                  )}
-                  , recorded <LocalTime ms={report.createdAt} dateOnly />
-                </span>
+              <StatusWord status={report.status} />
+              <span className="text-lg leading-6 font-bold text-pretty wrap-anywhere group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
+                {report.title}
+              </span>
+              <span className="text-sm leading-6 text-muted">
+                {report.fixClaimedAt !== null ? (
+                  <>
+                    Since <LocalTime ms={report.fixClaimedAt} />
+                  </>
+                ) : (
+                  <>
+                    Recorded <LocalTime ms={report.createdAt} dateOnly />
+                  </>
+                )}
               </span>
             </Link>
           </li>
@@ -100,9 +100,9 @@ export function ReportList({ reports }: { reports: LibraryRow[] }) {
 function Unfinished({ draft, onDelete }: { draft: Draft; onDelete(): void }) {
   const [asking, setAsking] = useState(false);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-muted px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-dashed border-muted px-5 py-4">
       <div className="min-w-0">
-        <p className="font-medium break-words">
+        <p className="font-bold wrap-anywhere">
           {asking
             ? "Delete this recording for good?"
             : draft.kind === "retake"
