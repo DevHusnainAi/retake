@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Header, Message } from "@/app/header";
 import { startRecording, type EndReason, type RecorderState, type Session } from "@/lib/recorder";
 import { CAM, formatTime, LIMIT, stepName } from "@/lib/steps";
 import type { Draft, Step } from "@/lib/types";
+import { closeFloating, openFloating } from "./floating";
 import { CamPreview, MicLevel, Toggle, useMediaInput } from "./inputs";
 
 export type Original = { reportId: string; title: string; steps: Step[] };
@@ -67,6 +69,7 @@ export function Recorder({ original }: { original?: Original }) {
   const session = useRef<Session>(null);
   const screen = useRef<MediaStream>(null);
   const mounted = useRef(false);
+  const [floating, setFloating] = useState<Window | null>(null);
 
   // Leaving the page ends the recording. What was recorded waits on the home page.
   useEffect(() => {
@@ -75,6 +78,7 @@ export function Recorder({ original }: { original?: Original }) {
       mounted.current = false;
       session.current?.stop();
       screen.current?.getTracks().forEach((t) => t.stop());
+      closeFloating();
     };
   }, []);
 
@@ -88,6 +92,7 @@ export function Recorder({ original }: { original?: Original }) {
 
   function onEnd(draft: Draft, reason: EndReason) {
     session.current = null;
+    closeFloating();
     if (!mounted.current) return;
     if (reason === "storage" && draft.duration < 2) {
       setNotice("This browser could not store the recording. Free some disk space, or leave private browsing.");
@@ -101,9 +106,13 @@ export function Recorder({ original }: { original?: Original }) {
     setNotice(null);
     setPhase({ name: "picking" });
     let picked: MediaStream;
+    // Both need this click, and the window uses it up, so the screen goes first.
+    const picking = pickScreen();
+    const opened = openFloating(setFloating);
     try {
-      picked = await pickScreen();
+      picked = await picking;
     } catch (error) {
+      void opened.then(closeFloating); // it may still be on its way
       setNotice(explainScreen(error));
       setPhase({ name: "setup" });
       return;
@@ -121,6 +130,7 @@ export function Recorder({ original }: { original?: Original }) {
     }
     if (!mounted.current || track.readyState === "ended") {
       picked.getTracks().forEach((t) => t.stop());
+      closeFloating();
       if (mounted.current) setPhase({ name: "setup" });
       return;
     }
@@ -139,6 +149,7 @@ export function Recorder({ original }: { original?: Original }) {
     } catch (error) {
       console.error(error);
       picked.getTracks().forEach((t) => t.stop());
+      closeFloating();
       setNotice("The recording did not start. Reload the page and try again.");
       setPhase({ name: "setup" });
     }
@@ -155,9 +166,37 @@ export function Recorder({ original }: { original?: Original }) {
       : (original?.steps.map((s) => ({ ...s, t: null })) ?? []);
   const nextStep = original ? steps.findIndex((s) => s.t === null) : -1;
 
+  const live = phase.name === "recording" && (
+    <Live
+      phase={phase}
+      markLabel={nextStep >= 0 ? `Mark: ${steps[nextStep].label}` : "Mark step"}
+      canMark={!original || nextStep >= 0}
+      sound={mic.stream ? "Microphone on" : "Microphone off"}
+      picture={cam.stream ? "camera on" : "camera off"}
+      session={session}
+      onStop={stop}
+    />
+  );
+
   return (
     <div className={`mx-auto px-5 pb-16 ${original ? "max-w-6xl" : "max-w-3xl"}`}>
       <Header locked={busy} />
+      {floating &&
+        createPortal(
+          <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-panel p-4 text-center">
+            {live ||
+              (phase.name === "countdown" ? (
+                <p className="text-7xl font-semibold tabular-nums">{phase.left}</p>
+              ) : (
+                <p className="text-muted">
+                  {phase.name === "finishing"
+                    ? "Finishing your recording…"
+                    : "Your controls stay here while you record."}
+                </p>
+              ))}
+          </div>,
+          floating.document.body,
+        )}
       <main className={original ? "grid gap-8 pt-2 lg:grid-cols-[minmax(0,1fr)_20rem]" : "pt-2"}>
         {!supported ? (
           <Message
@@ -179,15 +218,7 @@ export function Recorder({ original }: { original?: Original }) {
               }`}
             >
               {phase.name === "recording" ? (
-                <Live
-                  phase={phase}
-                  markLabel={nextStep >= 0 ? `Mark: ${steps[nextStep].label}` : "Mark step"}
-                  canMark={!original || nextStep >= 0}
-                  sound={mic.stream ? "Microphone on" : "Microphone off"}
-                  picture={cam.stream ? "camera on" : "camera off"}
-                  session={session}
-                  onStop={stop}
-                />
+                live
               ) : phase.name === "countdown" ? (
                 <>
                   <p className="text-muted">Recording starts in</p>
@@ -212,7 +243,7 @@ export function Recorder({ original }: { original?: Original }) {
                     <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
                       {original ? "Record the retake" : "Record a bug"}
                     </h1>
-                    <p className="mx-auto mt-3 max-w-md text-muted text-pretty">
+                    <p className="mx-auto mt-3 max-w-md text-muted text-balance">
                       {original
                         ? `Do the same steps again for “${original.title}”.`
                         : "Show what goes wrong. Mark the steps while you record, or right after."}
