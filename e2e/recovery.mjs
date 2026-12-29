@@ -15,6 +15,7 @@ try {
   const other = await context.newPage();
   await other.goto(BASE);
   await other.getByText("No bugs recorded yet").waitFor();
+  await sleep(500); // drafts are read after the page shows
   assert.equal(await other.getByText("Unfinished recording").count(), 0, "a live recording is offered for deletion");
   await other.close();
 

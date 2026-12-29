@@ -40,6 +40,24 @@
   }
 }
 
+/* A quiet action inside or next to small text. */
+@layer components {
+  .link {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--color-muted);
+    text-underline-offset: 4px;
+  }
+
+  .link:hover:not(:disabled) {
+    color: var(--color-ink);
+    text-decoration-color: currentColor;
+  }
+}
+
 /* Every button: "btn" plus one of "btn-primary" or "btn-secondary". */
 @layer components {
   .btn {

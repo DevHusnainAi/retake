@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Header, Message } from "@/app/header";
-import { getDraft, getTrack, publishDraft, saveDraft } from "@/lib/local";
+import { deleteDraft, getDraft, getTrack, saveDraft } from "@/lib/local";
 import {
   CAM,
   finalSteps,
@@ -16,6 +16,7 @@ import {
   stepProblem,
 } from "@/lib/steps";
 import type { Draft } from "@/lib/types";
+import { SaveError, saveRecording } from "@/lib/upload";
 
 type Clip = {
   screen: Blob;
@@ -134,13 +135,15 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
   /** The step whose name field takes the cursor when it appears. */
   const [naming, setNaming] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [progress, setProgress] = useState<{ doing: string; share: number } | null>(null);
   const [ratio, setRatio] = useState(16 / 9);
   const video = useRef<HTMLVideoElement>(null);
   const camVideo = useRef<HTMLVideoElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLInputElement>(null);
   const saving = useRef<AbortController>(null);
+  /** The finished video, kept so that trying the upload again does not make it again. */
+  const [made, setMade] = useState<Blob | null>(null);
 
   const { steps } = draft;
   const isRetake = draft.kind === "retake";
@@ -222,37 +225,52 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
     }
     setNotice(null);
     video.current?.pause();
-    setProgress(0);
     const abort = new AbortController();
     saving.current = abort;
+    let blob = made;
     try {
-      const { exportMp4 } = await import("@/lib/convert");
-      const blob = await exportMp4({
-        screen: clip.screen,
-        cam: clip.cam,
-        duration: clip.duration,
-        signal: abort.signal,
-        onProgress: setProgress,
-      });
-      abort.signal.throwIfAborted();
+      if (!blob) {
+        const making = (share: number) => setProgress({ doing: "Making your video", share });
+        making(0);
+        const { exportMp4 } = await import("@/lib/convert");
+        blob = await exportMp4({
+          screen: clip.screen,
+          cam: clip.cam,
+          duration: clip.duration,
+          signal: abort.signal,
+          onProgress: making,
+        });
+        setMade(blob);
+      }
+      const uploading = (share: number) => setProgress({ doing: "Uploading", share });
+      uploading(0);
       const reportId = draft.reportId ?? draft.id;
-      await publishDraft(
-        { ...draft, title: draft.title.trim() },
+      await saveRecording(
         {
           id: draft.id,
           reportId,
           kind: draft.kind,
-          steps: finalSteps(steps),
+          title: draft.title,
+          // The player can stand a hair past the length that was measured.
+          steps: finalSteps(steps).map((s) => ({ ...s, t: Math.min(s.t, clip.duration) })),
           duration: clip.duration,
-          createdAt: draft.createdAt,
-          blob,
         },
+        blob,
+        { signal: abort.signal, onProgress: uploading },
       );
-      router.replace(`/report/${reportId}`);
+      // It is saved. A leftover draft is only untidy, so it must not look like a failure.
+      await deleteDraft(draft.id).catch(console.error);
+      if (!abort.signal.aborted) router.replace(`/report/${reportId}`);
     } catch (error) {
       if (abort.signal.aborted) return;
       console.error(error);
-      setNotice("Saving did not work. Your recording is still here, so you can try again.");
+      setNotice(
+        error instanceof SaveError
+          ? error.message
+          : blob
+            ? "The upload did not work. Your recording is safe in this browser, so nothing is lost."
+            : "Making the video did not work. Your recording is still here, so you can try again.",
+      );
       setProgress(null);
     }
   }
@@ -497,10 +515,10 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         {busy ? (
           <div role="status" className="py-1">
             <p className="mb-2 flex justify-between font-medium">
-              <span>Making your video</span>
-              <span className="tabular-nums">{Math.floor(progress * 100)}%</span>
+              <span>{progress.doing}</span>
+              <span className="tabular-nums">{Math.floor(progress.share * 100)}%</span>
             </p>
-            <progress className="progress block h-2 w-full" value={progress} max={1} />
+            <progress className="progress block h-2 w-full" value={progress.share} max={1} />
             <p className="mt-2 text-sm text-muted">Keep this tab open.</p>
           </div>
         ) : (
@@ -509,7 +527,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
             className={`btn w-full ${needsMark ? "btn-secondary" : "btn-primary"}`}
             onClick={save}
           >
-            {isRetake ? "Save retake" : "Save bug"}
+            {made ? "Try again" : isRetake ? "Save retake" : "Save bug"}
           </button>
         )}
       </section>

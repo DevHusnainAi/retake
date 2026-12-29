@@ -9,23 +9,31 @@ export type Step = {
 
 export type Recording = {
   id: string;
-  reportId: string;
   kind: "bug" | "retake";
   /** A retake's steps line up with the bug's steps by position in this list. */
   steps: Step[];
   /** Seconds. */
   duration: number;
-  /** Milliseconds since the epoch, from Date.now(). */
+  /** Milliseconds since the epoch. */
   createdAt: number;
   verdict?: "fixed" | "still_broken";
-  blob: Blob;
+  video: Video;
 };
+
+/** The address of a video, or the video itself. */
+export type Video = string | Blob;
+
+/** All the player needs. */
+export type Playable = Pick<Recording, "steps" | "duration" | "video">;
 
 export type Report = {
   id: string;
   title: string;
-  /** Milliseconds since the epoch, from Date.now(). */
   createdAt: number;
+  /** When the developer said it is fixed. The next result clears it. */
+  fixClaimedAt: number | null;
+  shareToken: string;
+  linkOn: boolean;
 };
 
 /** A step that may still be waiting for its time, which only happens in retakes. */

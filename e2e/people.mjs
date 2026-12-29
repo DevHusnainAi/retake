@@ -1,6 +1,7 @@
 // The choices people make: a webcam, another tab, no mic, a retake, naming steps, a phone.
 import assert from "node:assert/strict";
-import { BASE, begin, button, clockScreen, dbAll, launch, readClock, recordingUrl, SHOTS, sleep } from "./helpers.mjs";
+import { BASE, begin, button, clockScreen, launch, readClock, SHOTS, sleep } from "./helpers.mjs";
+import { cleanUp, savedBy, videoUrl } from "./cloud.mjs";
 
 const { browser, context, page } = await launch();
 try {
@@ -69,7 +70,7 @@ try {
   await page.screenshot({ path: `${SHOTS}/edit-cam.png` });
   await button(page, "Save bug").click();
   await page.waitForURL("**/report/**", { timeout: 60000 });
-  const [bug] = await dbAll(page, "recordings");
+  const [bug] = await savedBy(context);
   assert.deepEqual(bug.steps.map((s) => s.label), ["Open the cart", "Press Pay"]);
 
   // The webcam circle must change colour on the second, in step with the clock on the screen.
@@ -88,15 +89,15 @@ try {
       last = white;
     }
     return out;
-  }, await recordingUrl(page, bug.id));
-  const clock = await readClock(page, await recordingUrl(page, bug.id), [0.02]);
+  }, await videoUrl(page, bug));
+  const clock = await readClock(page, await videoUrl(page, bug), [0.02]);
   console.log("webcam changes at", flips, "expected", (1 - (clock.clock[0] % 1)).toFixed(2), "+ whole seconds");
   const first = 1 - (clock.clock[0] % 1);
   assert(flips.length >= 4, "the webcam froze over a still screen");
   assert(flips.every((t) => Math.abs(((t - first + 0.5) % 1 + 1) % 1 - 0.5) < 0.12), "the webcam is out of step");
 
   // A retake, with one step marked live and one on the edit page.
-  await begin(page, `/report/${bug.reportId}/retake`);
+  await begin(page, `/report/${bug.report_id}/retake`);
   await sleep(1200);
   await button(page, "Mark: Open the cart").click();
   await sleep(1200);
@@ -114,8 +115,8 @@ try {
   await button(page, /^Move to 0:02/).click();
   await button(page, "Save retake").click();
   await page.waitForURL("**/report/**", { timeout: 60000 });
-  const retake = (await dbAll(page, "recordings")).find((r) => r.kind === "retake");
-  assert.equal(retake.reportId, bug.reportId);
+  const retake = (await savedBy(context)).find((r) => r.kind === "retake");
+  assert.equal(retake.report_id, bug.report_id);
   assert.deepEqual(retake.steps.map((s) => s.label), bug.steps.map((s) => s.label));
   assert(retake.steps[0].t < retake.steps[1].t);
   await sleep(700);
@@ -153,4 +154,5 @@ try {
   console.log("OK");
 } finally {
   await browser.close();
+  await cleanUp();
 }

@@ -1,0 +1,134 @@
+import "server-only";
+import { isId, isToken, statusOf, type Status } from "./report-rules";
+import { admin, userClient } from "./supabase/server";
+import type { Playable, Recording, Report, Step } from "./types";
+
+// Reading reports. Owners read through row level security, share links by token only.
+
+export const videos = () => admin().storage.from("videos");
+const WATCH_SECONDS = 4 * 60 * 60;
+
+type RecordingRow = {
+  id: string;
+  kind: Recording["kind"];
+  steps: Step[];
+  duration: number;
+  storage_path: string;
+  verdict: Recording["verdict"] | null;
+  created_at: string;
+};
+const RECORDING = "id, kind, steps, duration, storage_path, verdict, created_at";
+
+const time = (value: string) => new Date(value).getTime();
+const maybeTime = (value: string | null) => (value === null ? null : time(value));
+
+/** Swaps storage paths for addresses that play for a few hours. */
+async function withVideos(rows: RecordingRow[]): Promise<Recording[]> {
+  const { data, error } = await videos().createSignedUrls(
+    rows.map((row) => row.storage_path),
+    WATCH_SECONDS,
+  );
+  if (error) throw error;
+  return rows.map(({ id, kind, steps, duration, verdict, created_at }, i) => ({
+    id,
+    kind,
+    steps,
+    duration,
+    createdAt: time(created_at),
+    verdict: verdict ?? undefined,
+    // A missing file has no address. The player then says that the video did not load.
+    video: data[i].signedUrl ?? "",
+  }));
+}
+
+export type LibraryRow = Pick<Report, "id" | "title" | "createdAt" | "fixClaimedAt"> & {
+  status: Status;
+};
+
+/** The signed-in user's reports, newest first. */
+export async function listReports(): Promise<LibraryRow[]> {
+  const { data, error } = await (await userClient())
+    .from("reports")
+    .select("id, title, created_at, fix_claimed_at, recordings(kind, verdict)")
+    .order("created_at", { ascending: false })
+    .order("created_at", { referencedTable: "recordings" });
+  if (error) throw error;
+  return data
+    .filter((row) => row.recordings.length > 0) // a save that stopped halfway
+    .map((row) => {
+      const fixClaimedAt = maybeTime(row.fix_claimed_at);
+      const newest = row.recordings.filter((r) => r.kind === "retake").at(-1);
+      return {
+        id: row.id,
+        title: row.title,
+        createdAt: time(row.created_at),
+        fixClaimedAt,
+        status: statusOf(fixClaimedAt, newest),
+      };
+    });
+}
+
+/** Retakes are oldest first, so a retake's number never changes. */
+export type FullReport = { report: Report; bug: Recording; retakes: Recording[] };
+
+/** One of the signed-in user's own reports, or null. */
+export async function getReport(id: string): Promise<FullReport | null> {
+  if (!isId(id)) return null;
+  const { data, error } = await (await userClient())
+    .from("reports")
+    .select(`id, title, created_at, fix_claimed_at, share_token, link_on, recordings(${RECORDING})`)
+    .eq("id", id)
+    .order("created_at", { referencedTable: "recordings" })
+    .maybeSingle();
+  if (error) throw error;
+  if (!data?.recordings.some((r) => r.kind === "bug")) return null;
+  const recordings = await withVideos(data.recordings);
+  return {
+    report: {
+      id: data.id,
+      title: data.title,
+      createdAt: time(data.created_at),
+      fixClaimedAt: maybeTime(data.fix_claimed_at),
+      shareToken: data.share_token,
+      linkOn: data.link_on,
+    },
+    bug: recordings.find((r) => r.kind === "bug")!,
+    retakes: recordings.filter((r) => r.kind === "retake"),
+  };
+}
+
+export type SharedReport = {
+  title: string;
+  status: Status;
+  fixClaimedAt: number | null;
+  bug: Playable;
+  /** The newest one only. */
+  retake?: Playable;
+};
+
+/** What a share link shows, or null when the link is unknown or turned off. */
+export async function getSharedReport(token: string): Promise<SharedReport | null> {
+  if (!isToken(token)) return null;
+  const { data, error } = await admin()
+    .from("reports")
+    .select(`title, fix_claimed_at, recordings(${RECORDING})`)
+    .eq("share_token", token)
+    .eq("link_on", true)
+    .order("created_at", { referencedTable: "recordings" })
+    .maybeSingle();
+  if (error) throw error;
+  const bugRow = data?.recordings.find((r) => r.kind === "bug");
+  if (!data || !bugRow) return null;
+  const retakeRow = data.recordings.filter((r) => r.kind === "retake").at(-1);
+
+  const [bug, retake] = await withVideos(retakeRow ? [bugRow, retakeRow] : [bugRow]);
+  const playable = ({ steps, duration, video }: Recording): Playable => ({ steps, duration, video });
+  const fixClaimedAt = maybeTime(data.fix_claimed_at);
+  return {
+    title: data.title,
+    status: statusOf(fixClaimedAt, retake),
+    fixClaimedAt,
+    bug: playable(bug),
+    retake: retake && playable(retake),
+  };
+}

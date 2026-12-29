@@ -1,9 +1,9 @@
 // Shared by the browser checks. Start the app first (npx next dev -p 3101), then
-// run one file at a time: node e2e/accuracy.mjs
+// run one file at a time: node --env-file=.env.local e2e/accuracy.mjs
 import { chromium } from "playwright-core";
+import { BASE, SHOTS } from "./cloud.mjs";
 
-export const BASE = process.env.BASE_URL ?? "http://localhost:3101";
-export const SHOTS = process.env.SHOTS ?? "/tmp/shots";
+export { BASE, SHOTS };
 
 export async function launch({ args = [], permissions = ["microphone", "camera"] } = {}) {
   const browser = await chromium.launch({
@@ -102,28 +102,11 @@ export const dbAll = (page, store) =>
           const req = open.result.transaction(store).objectStore(store).getAll();
           req.onsuccess = () => {
             open.result.close();
-            ok(req.result.map((r) => (r instanceof Blob ? r.size : { ...r, blob: undefined, size: r.blob?.size })));
+            ok(req.result.map((r) => (r instanceof Blob ? r.size : r)));
           };
         };
       }),
     store,
-  );
-
-/** An object URL for a saved recording, and its bytes when `bytes` is set. */
-export const recordingUrl = (page, id) =>
-  page.evaluate(
-    (id) =>
-      new Promise((ok) => {
-        const open = indexedDB.open("retake");
-        open.onsuccess = () => {
-          const req = open.result.transaction("recordings").objectStore("recordings").get(id);
-          req.onsuccess = () => {
-            open.result.close();
-            ok(URL.createObjectURL(req.result.blob));
-          };
-        };
-      }),
-    id,
   );
 
 export async function saveFile(page, url, path) {

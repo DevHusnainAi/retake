@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { openSync, readSync } from "node:fs";
-import { begin, button, clockScreen, dbAll, launch, readClock, recordingUrl, saveFile, SHOTS, sleep } from "./helpers.mjs";
+import { begin, button, clockScreen, dbAll, launch, readClock, saveFile, SHOTS, sleep } from "./helpers.mjs";
+import { cleanUp, savedBy, videoUrl } from "./cloud.mjs";
 
 const { browser, context, page } = await launch();
 try {
@@ -40,9 +41,9 @@ try {
   await page.screenshot({ path: `${SHOTS}/saving.png` });
   await page.waitForURL("**/report/**", { timeout: 90000 });
   await page.getByText("Clock test").first().waitFor();
-  const [rec] = await dbAll(page, "recordings");
+  const [rec] = await savedBy(context);
   console.log("save took", (Date.now() - t0) / 1000, "s for", rec.duration.toFixed(2), "s of video");
-  const url = await recordingUrl(page, rec.id);
+  const url = await videoUrl(page, rec);
 
   const steps = await readClock(page, url, rec.steps.map((s) => s.t));
   const errors = steps.clock.map((c, i) => +(c - marks[i]).toFixed(3));
@@ -54,13 +55,13 @@ try {
   const drift = seeks.clock.map((c, i) => +(c - steps.clock[0] - (times[i] - rec.steps[0].t)).toFixed(3));
   console.log("exported error between seeks (s):", drift);
 
-  await saveFile(page, url, "/tmp/shots/out.mp4");
+  await saveFile(page, url, `${SHOTS}/out.mp4`);
   const probe = execFileSync("ffprobe", ["-v", "error", "-count_packets", "-show_entries",
     "format=duration,size:stream=codec_name,profile,width,height,r_frame_rate,avg_frame_rate,nb_read_packets,sample_rate,start_time,duration",
-    "-of", "compact", "/tmp/shots/out.mp4"]).toString();
+    "-of", "compact", `${SHOTS}/out.mp4`]).toString();
   console.log(probe);
   const head = Buffer.alloc(64);
-  readSync(openSync("/tmp/shots/out.mp4"), head, 0, 64, 0);
+  readSync(openSync(`${SHOTS}/out.mp4`), head, 0, 64, 0);
   console.log("moov at byte", head.indexOf("moov"));
 
   assert(errors.every((e) => Math.abs(e) < 0.1), "a step is off by 0.1 s or more");
@@ -74,4 +75,5 @@ try {
   console.log("OK");
 } finally {
   await browser.close();
+  await cleanUp();
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { SIDES, type Segment, type Side } from "@/lib/sync";
-import type { Recording } from "@/lib/types";
+import type { Playable } from "@/lib/types";
 import { useSideBySide } from "@/lib/use-side-by-side";
 
 // Only the look. What the player does is in lib/use-side-by-side.ts.
@@ -14,8 +14,8 @@ const seconds = (t: number) => `${t.toFixed(1)} s`;
 const lengthOf = (segment: Segment, side: Side) => segment[side].end - segment[side].start;
 
 export function SideBySide(props: {
-  before: Recording;
-  after: Recording;
+  before: Playable;
+  after: Playable;
   /** Shown beside the step list. */
   children: React.ReactNode;
 }) {
