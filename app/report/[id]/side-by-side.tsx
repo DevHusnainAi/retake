@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Numeral } from "@/app/marks";
-import { PlayButton } from "@/app/play-button";
 import { SIDES, type Segment, type Side } from "@/lib/sync";
 import type { Playable } from "@/lib/types";
 import { useSideBySide } from "@/lib/use-side-by-side";
+import { Bars, barWidth, Controls, gaps, releaseFocus, share, SoundButton } from "./controls";
 
 // Only the look. What the player does is in lib/use-side-by-side.ts.
 // Before is hollow, after is solid. The step number is hollow and fills in as
@@ -17,8 +17,6 @@ const NAME = { before: "Before", after: "After" };
 const OTHER = { before: "After", after: "Before" };
 const seconds = (t: number) => `${t.toFixed(1)} s`;
 const lengthOf = (segment: Segment, side: Side) => segment[side].end - segment[side].start;
-const share = (part: number, whole: number) =>
-  whole ? Math.min(1, Math.max(0, part / whole)) : 1;
 
 /** The last number only fills up to here, like the "Fix is in" frame. Pressing "Fixed" fills the rest. */
 const UNDECIDED = 0.5;
@@ -48,7 +46,7 @@ export function SideBySide({
   before: Playable;
   after: Playable;
   fixed: boolean;
-  /** "Fixed" was just pressed: once it is saved, the last number fills up. */
+  /** "Fixed" was just pressed: the last number fills up. */
   filling?: boolean;
   onFilled?(): void;
   /** Beside the number. */
@@ -63,10 +61,7 @@ export function SideBySide({
   return (
     <div
       data-ended={player.ended || undefined}
-      onClick={(event) => {
-        // After a mouse click, give the space key back to play and pause.
-        if (event.detail > 0) (document.activeElement as HTMLElement | null)?.blur();
-      }}
+      onClick={releaseFocus}
       className="stage mx-auto flex flex-col"
     >
       <div className="grid gap-x-3 gap-y-1 md:grid-cols-2">
@@ -75,7 +70,7 @@ export function SideBySide({
         ))}
       </div>
       <div className="sticky bottom-0 z-10 -mx-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 bg-background px-4 pt-3 pb-2 md:static md:mx-0 md:grow md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:grid-rows-[1fr_auto] md:gap-x-8 md:px-0 md:pt-4">
-        <Controls player={player} />
+        <Controls {...player} disabled={player.before.failed && player.after.failed} />
         <div
           aria-hidden="true"
           onAnimationEnd={onFilled}
@@ -100,7 +95,6 @@ export function SideBySide({
 
 function Panel({ side, player }: { side: Side; player: Player }) {
   const { waiting, failed } = player[side];
-  const on = player.sound === side;
   const after = side === "after";
   return (
     <section aria-label={NAME[side]} data-waiting={waiting} className="min-w-0">
@@ -117,23 +111,12 @@ function Panel({ side, player }: { side: Side; player: Player }) {
         >
           Waiting for {OTHER[side]}
         </p>
-        <button
-          type="button"
-          aria-pressed={on}
-          aria-label={`Sound from ${NAME[side]}`}
+        <SoundButton
+          on={player.sound === side}
+          label={`Sound from ${NAME[side]}`}
           onClick={() => player.toggleSound(side)}
-          className={`-mr-2.5 ml-auto flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl md:mr-0 ${
-            on ? "" : "text-muted"
-          }`}
-        >
-          <svg viewBox="0 0 24 24" className="size-5.5 fill-none stroke-current stroke-2" aria-hidden="true">
-            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" className="fill-current" strokeLinejoin="round" />
-            <path
-              d={on ? "M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" : "m16 9.5 5 5m0-5-5 5"}
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
+          className="-mr-2.5 ml-auto md:mr-0"
+        />
       </div>
       <div className={`frame relative ${after ? "after" : ""}`}>
         <video
@@ -158,51 +141,10 @@ function Panel({ side, player }: { side: Side; player: Player }) {
   );
 }
 
-function Controls({ player }: { player: Player }) {
-  const { segments, index, playing, ended } = player;
-  const segment = segments[index];
-  const steps = segments.filter((s) => s.step !== null).length;
-  return (
-    <div className="flex items-center gap-3.5 md:gap-5">
-      <PlayButton
-        playing={playing}
-        ended={ended}
-        onClick={player.toggle}
-        disabled={player.before.failed && player.after.failed}
-        className="lg:size-18 lg:rounded-3xl"
-      />
-      <div className="min-w-0">
-        <p
-          title={segment.label}
-          className="line-clamp-3 leading-tight font-bold text-pretty wrap-anywhere md:text-xl lg:text-2xl"
-        >
-          {segment.label}
-        </p>
-        <p className="mt-0.5 text-sm text-muted md:mt-1 lg:text-base">
-          {segment.step === null
-            ? `${steps} ${steps === 1 ? "step" : "steps"}`
-            : `Step ${segment.step + 1} of ${steps}`}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 /** One bar for each step, to drag along, and its number and name to jump to. */
 function Strip({ player }: { player: Player }) {
-  const { segments, index, time } = player;
+  const { segments, index } = player;
   const [over, setOver] = useState<number | null>(null);
-  // Many steps need the room between them for themselves.
-  const row = `flex ${segments.length > 20 ? "gap-0.5" : segments.length > 9 ? "gap-1 md:gap-1.5" : "gap-1.5 md:gap-2"}`;
-  const width = ({ step }: Segment) => (step === null ? "w-4 flex-none md:w-6" : "min-w-0 flex-1");
-
-  function jump(event: React.PointerEvent<HTMLDivElement>) {
-    const parts = [...event.currentTarget.children].map((part) => part.getBoundingClientRect());
-    const at = Math.max(0, parts.findLastIndex((part) => part.left <= event.clientX));
-    const { start, length } = segments[at];
-    player.seek(at, start + share(event.clientX - parts[at].left, parts[at].width) * length);
-  }
-
   const hover = (i: number) => ({
     onPointerEnter: (event: React.PointerEvent) => event.pointerType === "mouse" && setOver(i),
     onPointerLeave: () => setOver(null),
@@ -210,38 +152,10 @@ function Strip({ player }: { player: Player }) {
 
   return (
     <section aria-label="Steps" className="col-span-full pt-2 md:pt-4">
-      {/* For the mouse and touch. The buttons do the same for keyboards and screen readers. */}
-      <div
-        aria-hidden="true"
-        data-timeline
-        className={`${row} cursor-pointer touch-pan-y py-1.5 select-none`}
-        onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          jump(event);
-        }}
-        onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) jump(event);
-        }}
-      >
-        {segments.map((segment, i) => {
-          const done = i === index ? share(time - segment.start, segment.length) : i < index ? 1 : 0;
-          return (
-            <div
-              key={i}
-              {...hover(i)}
-              className={`h-3.5 overflow-hidden rounded-full border-2 md:h-4 ${width(segment)} ${
-                done > 0 ? "border-accent" : "border-ink"
-              }`}
-            >
-              <div className="h-full bg-accent" style={{ width: `${done * 100}%` }} />
-            </div>
-          );
-        })}
-      </div>
-      <ol className={row}>
+      <Bars {...player} hover={hover} />
+      <ol className={gaps(segments)}>
         {segments.map((segment, i) => (
-          <li key={i} {...hover(i)} className={`relative ${width(segment)}`}>
+          <li key={i} {...hover(i)} className={`relative ${barWidth(segment)}`}>
             <button
               type="button"
               aria-current={i === index ? "step" : undefined}
