@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Header, Message } from "@/app/header";
+import { Numeral, StepMark } from "@/app/marks";
 import { startRecording, type EndReason, type RecorderState, type Session } from "@/lib/recorder";
 import { CAM, formatTime, LIMIT, stepName } from "@/lib/steps";
 import type { Draft, Step } from "@/lib/types";
@@ -179,14 +180,14 @@ export function Recorder({ original }: { original?: Original }) {
   );
 
   return (
-    <div className={`mx-auto px-5 pb-16 ${original ? "max-w-6xl" : "max-w-3xl"}`}>
+    <>
       <Header locked={busy} />
       {floating &&
         createPortal(
-          <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-panel p-4 text-center">
+          <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-3 text-center">
             {live ||
               (phase.name === "countdown" ? (
-                <p className="text-7xl font-semibold tabular-nums">{phase.left}</p>
+                <Count left={phase.left} />
               ) : (
                 <p className="text-muted">
                   {phase.name === "finishing"
@@ -197,33 +198,39 @@ export function Recorder({ original }: { original?: Original }) {
           </div>,
           floating.document.body,
         )}
-      <main className={original ? "grid gap-8 pt-2 lg:grid-cols-[minmax(0,1fr)_20rem]" : "pt-2"}>
+      <main
+        className={`mx-auto px-4 pt-2 pb-12 md:px-5 ${
+          original ? "grid max-w-7xl gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]" : "max-w-[62rem]"
+        }`}
+      >
         {!supported ? (
-          <Message
-            title="Recording needs a computer"
-            action={
-              <Link href="/" className="btn btn-primary">
-                See your reports
-              </Link>
-            }
-          >
-            This browser cannot record a screen. Open Retake in Chrome or Edge on a computer.
-          </Message>
+          <div className="pt-[8svh]">
+            <Message
+              title="Recording needs a computer"
+              action={
+                <Link href="/" className="btn btn-primary">
+                  See your reports
+                </Link>
+              }
+            >
+              This browser cannot record a screen. Open Retake in Chrome or Edge on a computer.
+            </Message>
+          </div>
         ) : (
           <div>
             <section
               aria-label="Recorder"
-              className={`relative flex min-h-104 flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-2 bg-panel px-6 py-10 text-center ${
-                original ? "border-accent" : "border-ink"
+              className={`frame relative flex min-h-[min(34rem,62svh)] flex-col items-center justify-center gap-8 bg-background! px-5 py-10 text-center ${
+                original ? "after" : ""
               }`}
             >
               {phase.name === "recording" ? (
                 live
               ) : phase.name === "countdown" ? (
                 <>
-                  <p className="text-muted">Recording starts in</p>
-                  <p role="timer" aria-live="assertive" className="text-9xl font-semibold tabular-nums">
-                    {phase.left}
+                  <p className="text-lg text-muted">Recording starts in</p>
+                  <p role="timer" aria-live="assertive">
+                    <Count left={phase.left} />
                   </p>
                   <button
                     type="button"
@@ -234,16 +241,16 @@ export function Recorder({ original }: { original?: Original }) {
                   </button>
                 </>
               ) : phase.name === "finishing" ? (
-                <p role="status" className="text-muted">
+                <p role="status" className="text-lg text-muted">
                   Finishing your recording…
                 </p>
               ) : (
                 <>
                   <div>
-                    <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+                    <h1 className="title">
                       {original ? "Record the retake" : "Record a bug"}
                     </h1>
-                    <p className="mx-auto mt-3 max-w-md text-muted text-balance">
+                    <p className="mx-auto mt-4 max-w-md text-lg text-balance wrap-anywhere text-muted">
                       {original
                         ? `Do the same steps again for “${original.title}”.`
                         : "Show what goes wrong. Mark the steps while you record, or right after."}
@@ -251,14 +258,14 @@ export function Recorder({ original }: { original?: Original }) {
                   </div>
                   <button
                     type="button"
-                    className="btn btn-primary min-h-13 px-6 text-lg"
+                    className="btn btn-primary btn-big"
                     disabled={phase.name === "picking"}
                     onClick={start}
                   >
                     {phase.name === "picking" ? "Waiting for your screen…" : "Choose a screen and record"}
                   </button>
                   {notice && (
-                    <p role="alert" className="max-w-md font-medium">
+                    <p role="alert" className="max-w-md font-bold text-balance">
                       {notice}
                     </p>
                   )}
@@ -266,7 +273,7 @@ export function Recorder({ original }: { original?: Original }) {
               )}
               {cam.stream && (
                 <div
-                  className="absolute overflow-hidden rounded-full border border-line"
+                  className="absolute overflow-hidden rounded-full border-3 border-ink"
                   style={{
                     height: `${CAM.size * 100}%`,
                     aspectRatio: 1,
@@ -295,18 +302,18 @@ export function Recorder({ original }: { original?: Original }) {
 
         {supported && steps.length > 0 && (
           <section aria-label="Steps" className={original ? "" : "mt-8"}>
-            <h2 className="mb-3 font-semibold">{original ? "Do these steps again" : "Steps"}</h2>
-            <ol className="divide-y divide-line rounded-2xl border border-line bg-panel">
+            <h2 className="wide mb-2 text-lg">{original ? "Do these steps again" : "Steps"}</h2>
+            <ol className="-mx-2">
               {steps.map((step, i) => (
                 <li
                   key={step.id}
                   aria-current={busy && i === nextStep ? "step" : undefined}
-                  className={`flex gap-3 px-4 py-3 ${busy && i === nextStep ? "bg-accent-tint font-semibold" : ""}`}
+                  className={`flex gap-3 rounded-xl px-2 py-2.5 ${busy && i === nextStep ? "bg-soft font-bold" : ""}`}
                 >
-                  <span className="w-5 shrink-0 text-muted tabular-nums">{i + 1}</span>
-                  <span className="min-w-0 flex-1 break-words">{stepName(step, i)}</span>
+                  <StepMark number={i + 1} reached={step.t !== null} />
+                  <span className="min-w-0 flex-1 wrap-anywhere">{stepName(step, i)}</span>
                   {step.t !== null && (
-                    <span className="text-muted tabular-nums">{formatTime(step.t)}</span>
+                    <span className="text-sm leading-6 text-muted">{formatTime(step.t)}</span>
                   )}
                 </li>
               ))}
@@ -314,9 +321,16 @@ export function Recorder({ original }: { original?: Original }) {
           </section>
         )}
       </main>
-    </div>
+    </>
   );
 }
+
+/** Each number starts hollow and is solid when its second is over. */
+const Count = ({ left }: { left: number }) => (
+  <span className="block text-[8rem] [&_.word]:[--outline:6px] md:text-[13rem] md:[&_.word]:[--outline:8px]">
+    <Numeral key={left} number={left} from={0} className="[animation-duration:1s] [animation-timing-function:linear]" />
+  </span>
+);
 
 const WARN_AT = 30;
 
@@ -341,24 +355,28 @@ function Live({
   return (
     <>
       <div>
-        <p role="status" className="font-medium">
+        <p role="status" className="wide flex items-center justify-center gap-2.5 text-lg">
+          <span
+            aria-hidden="true"
+            className={`size-3.5 rounded-full border-3 border-accent ${phase.paused ? "" : "bg-accent"}`}
+          />
           {phase.paused ? "Paused" : "Recording"}
         </p>
-        <p role="timer" className="mt-1 text-7xl font-semibold tracking-tight tabular-nums sm:text-8xl">
+        <p role="timer" className="mt-2 text-6xl leading-none font-black tabular-nums [font-stretch:130%] md:mt-3 md:text-[9rem]">
           {formatTime(phase.elapsed)}
         </p>
-        <p role="status" className="mt-2 min-h-6 text-muted">
+        <p role="status" className="mt-2 min-h-6 text-muted md:mt-3">
           {left <= WARN_AT ? `${Math.ceil(left)} seconds left` : `${sound}, ${picture}`}
         </p>
       </div>
-      <div className="flex max-w-full flex-wrap justify-center gap-3">
-        <button type="button" className="btn btn-primary min-h-13 px-6 text-lg" onClick={onStop}>
-          <span aria-hidden="true" className="size-3 rounded-sm bg-current" />
+      <div className="flex max-w-full flex-wrap justify-center gap-2 max-md:[&>*]:min-h-12 max-md:[&>*]:px-4 max-md:[&>*]:text-base md:gap-3">
+        <button type="button" className="btn btn-primary btn-big px-8" onClick={onStop}>
+          <span aria-hidden="true" className="size-3.5 rounded-xs bg-current" />
           Stop
         </button>
         <button
           type="button"
-          className="btn btn-secondary min-h-13 max-w-xs px-6 text-lg"
+          className="btn btn-secondary btn-big max-w-xs"
           disabled={!canMark}
           onClick={() => session.current?.mark()}
         >
@@ -366,7 +384,7 @@ function Live({
         </button>
         <button
           type="button"
-          className="btn btn-secondary min-h-13 px-6 text-lg"
+          className="btn btn-secondary btn-big"
           onClick={() => session.current?.togglePause()}
         >
           {phase.paused ? "Resume" : "Pause"}
