@@ -12,7 +12,8 @@ export type Session = {
   stop(): void;
 };
 
-const VIDEO_TYPES = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
+// VP9 first. On a busy 4-core computer at 1080p VP8 dropped up to a second of frames, VP9 none.
+const VIDEO_TYPES = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
 const SOUND_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 
 const DRAIN_MS = 1000;
