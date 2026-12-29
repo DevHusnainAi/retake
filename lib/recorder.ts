@@ -1,0 +1,155 @@
+import { saveChunk, type Track } from "./local";
+import { LIMIT, markStep } from "./steps";
+import type { Draft } from "./types";
+
+export type EndReason = "stopped" | "limit" | "storage";
+
+export type RecorderState = { draft: Draft; elapsed: number; paused: boolean };
+
+export type Session = {
+  mark(): void;
+  togglePause(): void;
+  stop(): void;
+};
+
+type Options = {
+  draft: Draft;
+  /** Stopped when the recording ends. The mic and webcam stay with the caller. */
+  screen: MediaStream;
+  mic: MediaStream | null;
+  cam: MediaStream | null;
+  onChange(state: RecorderState): void;
+  /** Called once, when every chunk is safely stored. */
+  onEnd(draft: Draft, reason: EndReason): void;
+};
+
+/** The home page uses this to leave out a draft that another tab is still recording. */
+export const draftLock = (id: string) => `draft-${id}`;
+
+/**
+ * Records the screen (with all sound) and the webcam as two files. They are
+ * merged later, because drawing them together now would slow down in a hidden tab.
+ */
+export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Options): Session {
+  let current = draft;
+  let paused = false;
+  let ended = false;
+  // The clock: time banked before the last pause, plus the time since it started again.
+  let banked = 0;
+  let runningSince: number | null = null;
+  let writes: Promise<unknown> = Promise.resolve();
+
+  const elapsed = () =>
+    Math.min(LIMIT, banked + (runningSince === null ? 0 : (performance.now() - runningSince) / 1000));
+  const changed = () => onChange({ draft: current, elapsed: elapsed(), paused });
+
+  // Always record the mixed track, even when it is silent. It runs from start to
+  // end, while a still screen sends no frames, so it gives the file its true length.
+  const audio = new AudioContext();
+  void audio.resume();
+  const mix = audio.createMediaStreamDestination();
+  for (const stream of [screen, mic]) {
+    if (stream?.getAudioTracks().length) audio.createMediaStreamSource(stream).connect(mix);
+  }
+
+  function recorder(track: Track, stream: MediaStream, videoBitsPerSecond: number) {
+    const mimeType = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find((type) =>
+      MediaRecorder.isTypeSupported(type),
+    );
+    const rec = new MediaRecorder(stream, {
+      mimeType,
+      videoBitsPerSecond,
+      // Chrome only: often enough that scrubbing on the edit page feels instant.
+      ...{ videoKeyFrameIntervalDuration: 2000 },
+    });
+    let n = 0;
+    rec.ondataavailable = ({ data }) => {
+      // Checked here because timers are slowed down in hidden tabs and this is not.
+      if (elapsed() >= LIMIT) void end("limit");
+      current = { ...current, duration: elapsed() };
+      if (data.size === 0) return;
+      const write = saveChunk(current, track, n++, data).catch((error) => {
+        console.error(error);
+        void end("storage");
+      });
+      writes = Promise.all([writes, write]);
+    };
+    rec.onerror = () => void end("stopped");
+    return rec;
+  }
+
+  const main = recorder(
+    "screen",
+    new MediaStream([...screen.getVideoTracks(), ...mix.stream.getAudioTracks()]),
+    4_000_000,
+  );
+  const camera = cam && recorder("cam", new MediaStream(cam.getVideoTracks()), 1_000_000);
+  const recorders = camera ? [main, camera] : [main];
+
+  const timer = setInterval(changed, 200);
+
+  async function end(reason: EndReason) {
+    if (ended) return;
+    ended = true;
+    clearInterval(timer);
+    banked = elapsed();
+    runningSince = null;
+    current = { ...current, duration: banked };
+
+    await Promise.all(
+      recorders.map(
+        (rec) =>
+          new Promise<void>((resolve) => {
+            if (rec.state === "inactive") return resolve();
+            rec.addEventListener("stop", () => resolve(), { once: true });
+            rec.stop();
+          }),
+      ),
+    );
+    await writes;
+    screen.getTracks().forEach((t) => t.stop());
+    void audio.close();
+    release();
+    onEnd(current, reason);
+  }
+
+  // The browser's own "Stop sharing" button, or a closed window.
+  screen.getVideoTracks()[0].addEventListener("ended", () => void end("stopped"));
+
+  let release = () => {};
+  void navigator.locks?.request(
+    draftLock(draft.id),
+    () => new Promise<void>((resolve) => (ended ? resolve() : (release = resolve))),
+  );
+
+  // Time zero is this call. The "start" event can come half a second later on a
+  // busy page, and every step would then point half a second too early.
+  const [mainStart, camStart] = recorders.map((rec) => {
+    rec.start(1000);
+    return performance.now();
+  });
+  runningSince = mainStart;
+  if (camera) current = { ...current, camOffset: (camStart - mainStart) / 1000 };
+
+  return {
+    mark() {
+      if (ended) return;
+      current = { ...current, steps: markStep(current.kind, current.steps, elapsed()) };
+      changed();
+    },
+    togglePause() {
+      if (ended) return;
+      if (paused) {
+        for (const rec of recorders) if (rec.state === "paused") rec.resume();
+        runningSince = performance.now();
+      } else {
+        for (const rec of recorders) if (rec.state === "recording") rec.pause();
+        banked = elapsed();
+        runningSince = null;
+      }
+      paused = !paused;
+      changed();
+    },
+    stop: () => void end("stopped"),
+  };
+}
