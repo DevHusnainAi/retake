@@ -1,0 +1,155 @@
+// The whole product: record, share, "I fixed it", still broken, fixed. Two people, two browsers.
+import assert from "node:assert/strict";
+import { cleanUp, filesOf, launch, PHONE, savedBy, SHOTS, userIn } from "./cloud.mjs";
+import { BASE, begin, button, clockScreen, dbAll, sleep } from "./helpers.mjs";
+
+const { browser, open } = await launch();
+const owner = await open({ permissions: ["microphone", "camera", "clipboard-read", "clipboard-write"] });
+const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+try {
+  await clockScreen(owner);
+  const page = await owner.newPage();
+  await page.goto(BASE);
+  await page.getByRole("link", { name: "Record a bug" }).click();
+  await page.waitForURL("**/record");
+  await page.getByText("Uploaded only when you save it.").waitFor();
+  assert.equal(await userIn(owner), null, "signed in before the first save");
+
+  await begin(page);
+  await sleep(1200);
+  await button(page, "Mark step").click();
+  await sleep(1300);
+  await button(page, "Mark step").click();
+  await sleep(1200);
+  await button(page, "Stop").click();
+  await page.waitForURL("**/edit/**");
+  await page.getByLabel("Name of the bug").fill("The save button does nothing");
+  await page.getByLabel("Name of step 1").fill("Open the form");
+  await page.getByLabel("Name of step 2").fill("Press Save");
+
+  // The upload fails, then its answer is lost, then it works. The video is made once.
+  await page.evaluate(() => {
+    window.__made = 0;
+    new MutationObserver(() => {
+      const making = document.body.innerText.includes("Making your video");
+      if (making && !window.__making) window.__made++;
+      window.__making = making;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  let uploads = 0;
+  await page.route("**/object/upload/sign/**", async (route) => {
+    if (route.request().method() !== "PUT") return route.fallback();
+    uploads++;
+    if (uploads === 1) return route.abort("internetdisconnected");
+    if (uploads === 2) return route.fetch().then(() => route.abort("connectionreset"));
+    await page.unroute("**/object/upload/sign/**");
+    return route.fallback();
+  });
+  const failed = page.getByText("The upload did not work. Your recording is safe");
+  await button(page, "Save bug").click();
+  await failed.waitFor({ timeout: 30_000 });
+  await shot(page, "upload-failed");
+  assert.equal((await dbAll(page, "drafts")).length, 1, "the draft is gone after a failed upload");
+  assert.equal((await savedBy(owner)).length, 0, "a report was saved without its video");
+  await button(page, "Try again").click();
+  await page.getByText("Uploading").waitFor();
+  await failed.waitFor({ timeout: 30_000 });
+
+  // The last try is slow, to see the progress move.
+  const cdp = await owner.newCDPSession(page);
+  const slow = (up) => cdp.send("Network.emulateNetworkConditions",
+    { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: up });
+  await cdp.send("Network.enable");
+  await slow(150_000);
+  await button(page, "Try again").click();
+  const seen = new Set();
+  for (let i = 0; i < 100 && page.url().includes("/edit/"); i++) {
+    const text = await page.getByText(/^\d+%$/).textContent({ timeout: 300 }).catch(() => null);
+    if (text) seen.add(text);
+    if (seen.size === 3) await shot(page, "uploading");
+    await sleep(100);
+  }
+  await page.waitForURL("**/report/**");
+  await slow(-1);
+  assert.ok(seen.size > 2, `progress did not move: ${[...seen]}`);
+  assert.equal(await page.evaluate(() => window.__made), 1, "the video was made again");
+  const [bug] = await savedBy(owner);
+  assert.equal((await dbAll(page, "drafts")).length, 0);
+  assert.equal((await userIn(owner)).is_anonymous, true);
+  console.log("OK saved on the third try, progress:", [...seen].join(" "));
+
+  await button(page, "Copy link").click();
+  await page.getByText("Link copied").waitFor();
+  await shot(page, "report");
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  const phone = await open(PHONE);
+  const dev = await phone.newPage();
+  await dev.goto(link);
+  await dev.getByRole("button", { name: /Press Save/ }).click();
+  await dev.waitForFunction((t) => {
+    const v = document.querySelector("video");
+    return Math.abs(v.currentTime - t) < 0.01 && v.readyState >= 2;
+  }, bug.steps[1].t);
+  await shot(dev, "dev-bug");
+  await button(dev, "I fixed it").click();
+  await dev.getByText("Thank you.").waitFor();
+  await shot(dev, "dev-claimed");
+  console.log("OK the developer watched on a phone and said it is fixed");
+
+  await page.goto(BASE);
+  await page.getByText("Fix is in").waitFor();
+  await shot(page, "library");
+  await page.getByRole("link", { name: /The save button/ }).click();
+  await page.getByText("said the developer on").waitFor();
+
+  const retake = async (n) => {
+    await page.getByRole("link", { name: "Record a retake" }).click();
+    await page.waitForURL("**/retake");
+    await begin(page, new URL(page.url()).pathname);
+    await sleep(700 + 200 * n);
+    await button(page, "Mark: Open the form").click();
+    await sleep(900);
+    await button(page, "Mark: Press Save").click();
+    await sleep(900);
+    await button(page, "Stop").click();
+    await page.waitForURL("**/edit/**");
+    await button(page, "Save retake").click();
+    await page.waitForURL(/\/report\/[^/]+$/, { timeout: 40_000 });
+    await page.getByText("Is it fixed?").waitFor();
+    await page.getByText(`Retake ${n}`, { exact: true }).waitFor();
+  };
+  await retake(1);
+  await button(page, "Still broken").click();
+  await button(page, "Change to fixed").waitFor();
+  await dev.reload();
+  await dev.getByText("Still broken").waitFor();
+  assert.equal(await dev.locator("video").count(), 2);
+  await button(dev, "I fixed it").click();
+  await dev.getByText("Thank you.").waitFor();
+  console.log("OK still broken, and the developer tried again");
+
+  await page.reload();
+  await page.getByText("said the developer on").waitFor();
+  await retake(2);
+  await page.getByRole("button", { name: "Fixed", exact: true }).click();
+  await button(page, "Change to still broken").waitFor();
+  await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
+  await page.screenshot({ path: `${SHOTS}/fixed.png`, fullPage: true });
+  assert.equal(await page.getByText(/^Retake \d$/).count(), 2);
+  await dev.reload();
+  await dev.getByText("There is nothing left to do").waitFor();
+  assert.equal(await button(dev, "I fixed it").count(), 0);
+  await dev.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
+  await shot(dev, "dev-fixed");
+  const rows = await savedBy(owner);
+  assert.deepEqual(rows.map((r) => r.verdict), [null, "still_broken", "fixed"]);
+  assert.equal((await filesOf(rows[0].reports.owner)).length, 3);
+  await page.goto(BASE);
+  await page.getByText(/^Fixed, recorded/).waitFor();
+  console.log("OK fixed, and both sides see it");
+} finally {
+  await userIn(owner);
+  await browser.close();
+  await cleanUp();
+}
