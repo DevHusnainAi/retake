@@ -1,41 +1,93 @@
 "use client";
 
+import { useState } from "react";
+import { Numeral } from "@/app/marks";
 import { SIDES, type Segment, type Side } from "@/lib/sync";
 import type { Playable } from "@/lib/types";
 import { useSideBySide } from "@/lib/use-side-by-side";
+import { Bars, barWidth, Controls, gaps, releaseFocus, share, SoundButton } from "./controls";
 
 // Only the look. What the player does is in lib/use-side-by-side.ts.
-// Before is a hollow outline, after is a solid accent fill.
+// Before is hollow, after is solid. The step number is hollow and fills in as
+// After plays through the step.
 
-type Player = ReturnType<typeof useSideBySide>;
+export type Player = ReturnType<typeof useSideBySide>;
 
 const NAME = { before: "Before", after: "After" };
+const OTHER = { before: "After", after: "Before" };
 const seconds = (t: number) => `${t.toFixed(1)} s`;
 const lengthOf = (segment: Segment, side: Side) => segment[side].end - segment[side].start;
 
-export function SideBySide(props: {
+/** The last number only fills up to here, like the "Fix is in" frame. Pressing "Fixed" fills the rest. */
+const UNDECIDED = 0.5;
+
+/** How much of the big number is solid. */
+function filled({ segments, index, time }: Player, fixed: boolean): number {
+  const segment = segments[index];
+  if (segment.step === null) return 0;
+  const done = share(time - segment.start, lengthOf(segment, "after"));
+  return index === segments.length - 1 && !fixed ? done * UNDECIDED : done;
+}
+
+export function goToEnd(player: Player) {
+  const last = player.segments.length - 1;
+  const { start, length } = player.segments[last];
+  player.seek(last, start + length);
+}
+
+export function SideBySide({
+  before,
+  after,
+  fixed,
+  filling = false,
+  onFilled,
+  children,
+}: {
   before: Playable;
   after: Playable;
-  /** Shown beside the step list. */
-  children: React.ReactNode;
+  fixed: boolean;
+  /** "Fixed" was just pressed: the last number fills up. */
+  filling?: boolean;
+  onFilled?(): void;
+  /** Beside the number. */
+  children: (player: Player) => React.ReactNode;
 }) {
-  const player = useSideBySide(props);
+  const player = useSideBySide({ before, after });
+  const { segments, index } = player;
+  const moment = fixed && filling;
+  // Before the first step its number is already there, still hollow.
+  const number = (segments[moment ? segments.length - 1 : index].step ?? 0) + 1;
+
   return (
     <div
-      onClick={(event) => {
-        // After a mouse click, give the space key back to play and pause.
-        if (event.detail > 0) (document.activeElement as HTMLElement | null)?.blur();
-      }}
+      data-ended={player.ended || undefined}
+      onClick={releaseFocus}
+      className="stage mx-auto flex flex-col"
     >
-      <div className="mb-1 grid gap-x-6 gap-y-2 md:grid-cols-2">
+      <div className="grid gap-x-3 gap-y-1 md:grid-cols-2">
         {SIDES.map((side) => (
           <Panel key={side} side={side} player={player} />
         ))}
       </div>
-      <Controls player={player} />
-      <div className="mt-6 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <StepList player={player} />
-        <div>{props.children}</div>
+      <div className="sticky bottom-0 z-10 -mx-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 bg-background px-4 pt-3 pb-2 md:static md:mx-0 md:grow md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:grid-rows-[1fr_auto] md:gap-x-8 md:px-0 md:pt-4">
+        <Controls {...player} disabled={player.before.failed && player.after.failed} />
+        <div
+          aria-hidden="true"
+          onAnimationEnd={onFilled}
+          className={`leading-none [&_.word]:[--outline:4px] md:text-[clamp(6rem,12vw,11rem)] md:[&_.word]:[--outline:7px] ${
+            number > 9 ? "text-[2.75rem]" : "text-[4rem]"
+          }`}
+        >
+          {moment ? (
+            <Numeral number={number} from={UNDECIDED} />
+          ) : (
+            <Numeral number={number} fill={filled(player, fixed)} />
+          )}
+        </div>
+        <div className="col-span-full max-md:order-last md:col-span-1 md:justify-self-end">
+          {children(player)}
+        </div>
+        <Strip player={player} />
       </div>
     </div>
   );
@@ -43,62 +95,42 @@ export function SideBySide(props: {
 
 function Panel({ side, player }: { side: Side; player: Player }) {
   const { waiting, failed } = player[side];
-  const on = player.sound === side;
+  const after = side === "after";
   return (
-    <section aria-label={NAME[side]} data-waiting={waiting}>
-      <div className="flex h-11 items-center gap-3">
-        <h2
-          className={`rounded-md border-2 px-2.5 py-0.5 text-sm font-semibold ${
-            side === "before" ? "border-ink" : "border-accent bg-accent text-panel"
-          }`}
-        >
+    <section aria-label={NAME[side]} data-waiting={waiting} className="min-w-0">
+      <div className="flex h-10 items-center gap-2.5 lg:h-14 lg:gap-4">
+        <h2 className={`word text-2xl lg:text-[2.1rem] xl:text-[2.6rem] ${after ? "solid" : ""}`}>
           {NAME[side]}
         </h2>
-        <button
-          type="button"
-          aria-pressed={on}
-          aria-label={`Sound from ${NAME[side]}`}
-          onClick={() => player.toggleSound(side)}
-          className={`-mr-2.5 ml-auto flex size-11 cursor-pointer items-center justify-center rounded-lg ${
-            on ? "" : "text-muted"
-          }`}
-        >
-          <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2" aria-hidden="true">
-            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" className="fill-current" strokeLinejoin="round" />
-            {on ? (
-              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" strokeLinecap="round" />
-            ) : (
-              <path d="m16 9.5 5 5m0-5-5 5" strokeLinecap="round" />
-            )}
-          </svg>
-        </button>
-      </div>
-      <div
-        className={`relative aspect-video max-h-[32svh] w-full overflow-hidden rounded-xl bg-panel ring-2 md:max-h-none ${
-          side === "before" ? "ring-ink" : "ring-accent"
-        }`}
-      >
-        <video
-          {...player.videoProps[side]}
-          className={`size-full object-contain transition-opacity duration-200 ${
-            waiting ? "opacity-50 delay-150" : ""
-          }`}
-        />
         {/* The delay keeps very short waits from flashing. */}
         <p
           aria-hidden={!waiting}
-          className={`absolute inset-x-0 bottom-3 mx-auto flex w-fit items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-sm font-medium text-panel transition-opacity duration-200 ${
-            waiting ? "opacity-100 delay-150" : "opacity-0"
-          }`}
+          className={`rounded-lg border-2 px-2 py-0.5 text-xs font-bold whitespace-nowrap transition-opacity duration-200 lg:text-sm xl:rounded-xl xl:px-3 xl:py-1 xl:text-base ${
+            after ? "border-accent bg-accent text-background" : "border-ink"
+          } ${waiting ? "opacity-100 delay-150" : "opacity-0"}`}
         >
-          Waiting for {NAME[side === "before" ? "after" : "before"]}
+          Waiting for {OTHER[side]}
         </p>
+        <SoundButton
+          on={player.sound === side}
+          label={`Sound from ${NAME[side]}`}
+          onClick={() => player.toggleSound(side)}
+          className="-mr-2.5 ml-auto md:mr-0"
+        />
+      </div>
+      <div className={`frame relative ${after ? "after" : ""}`}>
+        <video
+          {...player.videoProps[side]}
+          className={`block aspect-video w-full object-contain transition-opacity duration-200 ${
+            waiting ? "opacity-45 delay-150" : ""
+          }`}
+        />
         {failed && (
           <div
             role="alert"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-panel p-4 text-center"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-center"
           >
-            <p className="font-medium">This video did not load</p>
+            <p className="text-lg font-bold">This video did not load</p>
             <button type="button" className="btn btn-secondary" onClick={() => player.retry(side)}>
               Try again
             </button>
@@ -109,163 +141,56 @@ function Panel({ side, player }: { side: Side; player: Player }) {
   );
 }
 
-function Controls({ player }: { player: Player }) {
-  const { segments, index, playing, ended } = player;
-  const segment = segments[index];
-  const steps = segments.filter((s) => s.step !== null).length;
-  const action = playing ? "Pause" : ended ? "Play again" : "Play";
-  return (
-    <div className="sticky bottom-0 z-10 -mx-5 bg-background px-5 pt-3 pb-3 md:static md:pt-5">
-      <div className="mb-3 flex items-center gap-4">
-        <button
-          type="button"
-          aria-label={action}
-          onClick={player.toggle}
-          disabled={player.before.failed && player.after.failed}
-          className="btn btn-primary size-12 shrink-0 rounded-full p-0"
-        >
-          <svg viewBox="0 0 24 24" className="size-6 fill-current" aria-hidden="true">
-            {playing ? (
-              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
-            ) : ended ? (
-              <path
-                d="M5 12a7 7 0 1 0 2.2-5.1M7 3v4.2h4.2"
-                className="fill-none stroke-current stroke-2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            ) : (
-              <path d="M8 5v14l11-7z" />
-            )}
-          </svg>
-        </button>
-        <div className="min-w-0">
-          <p className="truncate text-lg leading-tight font-semibold">{segment.label}</p>
-          {segment.step !== null && (
-            <p className="text-sm text-muted">
-              Step {segment.step + 1} of {steps}
-            </p>
-          )}
-        </div>
-      </div>
-      <Timeline player={player} />
-    </div>
-  );
-}
-
-/** For the mouse and touch. The step list does the same for keyboards and screen readers. */
-function Timeline({ player }: { player: Player }) {
-  const { segments, index, time } = player;
-
-  function jump(event: React.PointerEvent<HTMLDivElement>) {
-    const parts = [...event.currentTarget.children].map((part) => part.getBoundingClientRect());
-    const at = Math.max(0, parts.findLastIndex((part) => part.left <= event.clientX));
-    const share = (event.clientX - parts[at].left) / parts[at].width;
-    const { start, length } = segments[at];
-    player.seek(at, start + Math.min(1, Math.max(0, share)) * length);
-  }
-
-  return (
-    <div
-      aria-hidden="true"
-      data-timeline
-      className="flex cursor-pointer touch-pan-y gap-1.5 select-none"
-      onPointerDown={(event) => {
-        if (event.button !== 0) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        jump(event);
-      }}
-      onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) jump(event);
-      }}
-    >
-      {segments.map((segment, i) => (
-        <div
-          key={i}
-          className="relative min-w-3 basis-0 space-y-1 py-1"
-          style={{ flexGrow: segment.length * 1000 }}
-        >
-          {SIDES.map((side) => (
-            <Bar key={side} segment={segment} side={side} />
-          ))}
-          {i === index && (
-            <div
-              className="absolute -inset-y-0.5 -ml-0.5 w-1 rounded-full bg-ink ring-2 ring-background"
-              style={{ left: `${segment.length ? ((time - segment.start) / segment.length) * 100 : 0}%` }}
-            />
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// flex-grow is times 1000 because values that add up to less than 1 do not fill the row.
-/** How long one side took, then a dashed line for as long as it waits. */
-function Bar({ segment, side }: { segment: Segment; side: Side }) {
-  const own = lengthOf(segment, side);
-  const waits = segment.length - own;
-  return (
-    <div className="flex h-6 items-center text-xs font-medium tabular-nums">
-      <div
-        style={{ flexGrow: own * 1000 }}
-        className={`@container h-full basis-0 overflow-hidden rounded-md ${
-          own === 0
-            ? ""
-            : side === "before"
-              ? "border-2 border-ink bg-panel leading-5"
-              : "bg-accent leading-6 text-panel"
-        }`}
-      >
-        <span className="hidden px-1.5 whitespace-nowrap @min-[2.25rem]:inline">{seconds(own)}</span>
-      </div>
-      {waits > 0 && (
-        <div
-          style={{ flexGrow: waits * 1000 }}
-          className="@container flex basis-0 items-center overflow-hidden text-muted"
-        >
-          <span className="hidden pl-2 whitespace-nowrap @min-[5.5rem]:inline">
-            waits {seconds(waits)}
-          </span>
-          <span className="mx-1 flex-1 border-t-2 border-dashed border-muted/50" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function StepList({ player }: { player: Player }) {
+/** One bar for each step, to drag along, and its number and name to jump to. */
+function Strip({ player }: { player: Player }) {
   const { segments, index } = player;
+  const [over, setOver] = useState<number | null>(null);
+  const hover = (i: number) => ({
+    onPointerEnter: (event: React.PointerEvent) => event.pointerType === "mouse" && setOver(i),
+    onPointerLeave: () => setOver(null),
+  });
+
   return (
-    <section aria-label="Steps" className="-mx-3">
-      <div className="flex gap-3 px-3 pb-2 text-sm font-semibold">
-        <h2 className="mr-auto text-base">Steps</h2>
-        <span className="w-14 text-right">Before</span>
-        <span className="w-14 text-right text-accent">After</span>
-      </div>
-      <ol>
+    <section aria-label="Steps" className="col-span-full pt-2 md:pt-4">
+      <Bars {...player} hover={hover} />
+      <ol className={gaps(segments)}>
         {segments.map((segment, i) => (
-          <li key={i}>
+          <li key={i} {...hover(i)} className={`relative ${barWidth(segment)}`}>
             <button
               type="button"
               aria-current={i === index ? "step" : undefined}
+              aria-label={segment.step === null ? segment.label : undefined}
               onClick={() => player.seek(i)}
-              className="flex min-h-11 w-full cursor-pointer items-baseline gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-panel aria-[current]:bg-panel aria-[current]:font-semibold"
+              className="group @container flex min-h-9 w-full flex-col cursor-pointer rounded-md text-left md:min-h-12"
             >
-              <span className="w-5 shrink-0 text-muted tabular-nums">
-                {segment.step === null ? "" : segment.step + 1}
-              </span>
-              <span className="mr-auto min-w-0 break-words">{segment.label}</span>
-              {SIDES.map((side) => (
-                <span
-                  key={side}
-                  className={`w-14 shrink-0 text-right text-sm font-medium tabular-nums ${
-                    side === "after" ? "text-accent" : ""
-                  }`}
-                >
-                  {seconds(lengthOf(segment, side))}
+              {segment.step !== null && (
+                <span className="flex items-baseline gap-2 pt-1">
+                  <span
+                    className={`wide shrink-0 max-md:text-sm md:text-lg ${i === index ? "" : "max-md:text-muted"}`}
+                  >
+                    {segment.step + 1}
+                  </span>
+                  <span className="sr-only min-w-0 text-sm leading-tight wrap-anywhere group-hover:underline group-aria-[current]:font-bold @min-[5.5rem]:not-sr-only @min-[5.5rem]:line-clamp-2 @min-[10rem]:text-base @min-[10rem]:leading-tight">
+                    {segment.label}
+                  </span>
                 </span>
-              ))}
+              )}
+              <span
+                className={`pointer-events-none absolute bottom-full z-10 mb-7 w-max max-w-72 rounded-xl border-2 border-ink bg-background px-3 py-2 text-sm group-focus-visible:block ${
+                  i < segments.length / 2 ? "left-0" : "right-0"
+                } ${over === i ? "block" : "hidden"}`}
+              >
+                <span aria-hidden="true" className="block font-bold wrap-anywhere">
+                  {segment.label}
+                </span>
+                <span className="flex gap-4">
+                  {SIDES.map((side) => (
+                    <span key={side} className={side === "after" ? "font-bold text-accent" : ""}>
+                      {NAME[side]} {seconds(lengthOf(segment, side))}
+                    </span>
+                  ))}
+                </span>
+              </span>
             </button>
           </li>
         ))}

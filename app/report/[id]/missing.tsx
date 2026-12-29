@@ -6,9 +6,9 @@ import type { User } from "@/lib/supabase/server";
 /** Says the same for a deleted report and for somebody else's. */
 export function ReportMissing({ user }: { user: User | null }) {
   return (
-    <div className="mx-auto max-w-3xl px-5 pb-16">
+    <>
       <Header />
-      <main className="pt-2">
+      <main className="page">
         <Message
           title="This report is not here"
           action={
@@ -20,8 +20,10 @@ export function ReportMissing({ user }: { user: User | null }) {
           It was deleted, or it belongs to another account. If someone sent you this page, ask them
           for the link from “Copy link”.
         </Message>
-        <Account user={user} />
+        <footer className="mt-12">
+          <Account user={user} />
+        </footer>
       </main>
-    </div>
+    </>
   );
 }

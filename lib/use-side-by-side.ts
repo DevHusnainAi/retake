@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { retryVideo, showVideo } from "./show-video";
 import { pairSteps, SIDES, toShared, toVideo, type Segment, type Side } from "./sync";
 import type { Playable } from "./types";
+import { usePlayerKeys } from "./use-player-keys";
 
 // Plays two videos in step. All of the player's behaviour is here; the look is
 // in whichever component uses the hook.
@@ -212,25 +213,7 @@ export function useSideBySide(recordings: Pair<Playable>) {
     if (segments[index]) engine.current?.seek(index, time);
   };
 
-  // Space plays and pauses, left and right jump between steps.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const target = event.target as HTMLElement;
-      if (target.closest("input, textarea, select, [contenteditable]")) return;
-      if (event.key === " ") {
-        // A focused button or link keeps its own space key.
-        if (target.closest("button, a") || event.repeat) return;
-        engine.current?.toggle();
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-        const next = state.index + (event.key === "ArrowLeft" ? -1 : 1);
-        if (segments[Math.max(0, next)]) engine.current?.seek(Math.max(0, next));
-      } else return;
-      event.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [segments, state.index]);
+  usePlayerKeys(toggle, (by) => seek(Math.max(0, state.index + by)));
 
   return {
     ...state,

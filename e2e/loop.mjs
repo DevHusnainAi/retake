@@ -6,6 +6,27 @@ import { BASE, begin, button, clockScreen, dbAll, sleep } from "./helpers.mjs";
 const { browser, open } = await launch();
 const owner = await open({ permissions: ["microphone", "camera", "clipboard-read", "clipboard-write"] });
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
+const isAction = (request) => request.method() === "POST" && !!request.headers()["next-action"];
+/** The page answers before it is saved, so wait for the server too. */
+const saved = async (page, act) => {
+  const response = page.waitForResponse((r) => isAction(r.request()));
+  await act();
+  await (await response).finished();
+};
+/** The connection breaks a second after the press: the answer is there at once, and goes away again. */
+const failing = async (page, act, now, after) => {
+  const slowly = async (route) => {
+    if (!isAction(route.request())) return route.fallback();
+    await sleep(1000);
+    return route.abort("internetdisconnected");
+  };
+  await page.route("**/*", slowly);
+  await act();
+  await now.waitFor({ timeout: 300 });
+  await after.waitFor();
+  await now.waitFor({ state: "detached" });
+  await page.unroute("**/*", slowly);
+};
 try {
   await clockScreen(owner);
   const page = await owner.newPage();
@@ -92,7 +113,9 @@ try {
     return Math.abs(v.currentTime - t) < 0.01 && v.readyState >= 2;
   }, bug.steps[1].t);
   await shot(dev, "dev-bug");
-  await button(dev, "I fixed it").click();
+  const claim = () => button(dev, "I fixed it").click();
+  await failing(dev, claim, dev.getByText("Thank you."), dev.getByText("That was not sent."));
+  await saved(dev, claim);
   await dev.getByText("Thank you.").waitFor();
   await shot(dev, "dev-claimed");
   console.log("OK the developer watched on a phone and said it is fixed");
@@ -120,19 +143,27 @@ try {
     await page.getByText(`Retake ${n}`, { exact: true }).waitFor();
   };
   await retake(1);
-  await button(page, "Still broken").click();
+  const notSaved = page.getByText("The result was not saved. Try again.");
+  const press = (name) => page.getByRole("button", { name, exact: true }).click();
+  await failing(page, async () => {
+    await press("Fixed");
+    assert.ok(await page.getByRole("button", { name: "Change to still broken" }).isDisabled(), "a second press is possible");
+  }, page.getByRole("button", { name: "Change to still broken" }), notSaved);
+  await failing(page, () => press("Still broken"), button(page, "Change to fixed"), notSaved);
+  await saved(page, () => press("Still broken"));
   await button(page, "Change to fixed").waitFor();
+  assert.equal(await notSaved.count(), 0);
   await dev.reload();
   await dev.getByText("Still broken").waitFor();
   assert.equal(await dev.locator("video").count(), 2);
-  await button(dev, "I fixed it").click();
+  await saved(dev, claim);
   await dev.getByText("Thank you.").waitFor();
   console.log("OK still broken, and the developer tried again");
 
   await page.reload();
   await page.getByText("said the developer on").waitFor();
   await retake(2);
-  await page.getByRole("button", { name: "Fixed", exact: true }).click();
+  await saved(page, () => press("Fixed"));
   await button(page, "Change to still broken").waitFor();
   await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
   await page.screenshot({ path: `${SHOTS}/fixed.png`, fullPage: true });
@@ -146,7 +177,7 @@ try {
   assert.deepEqual(rows.map((r) => r.verdict), [null, "still_broken", "fixed"]);
   assert.equal((await filesOf(rows[0].reports.owner)).length, 3);
   await page.goto(BASE);
-  await page.getByText(/^Fixed, recorded/).waitFor();
+  await page.getByText("Fixed", { exact: true }).waitFor();
   console.log("OK fixed, and both sides see it");
 } finally {
   await userIn(owner);

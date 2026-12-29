@@ -19,11 +19,11 @@ export function SignIn({ atRisk }: { atRisk: number }) {
   return (
     <>
       {atRisk > 0 && (
-        <p role="alert" className="mb-6 max-w-prose rounded-2xl border border-line bg-panel p-5">
+        <p role="alert" className="mb-8 max-w-prose rounded-2xl border-2 border-ink p-5">
           {atRisk === 1 ? "The report" : `The ${atRisk} reports`} you made in this browser{" "}
           {atRisk === 1 ? "is" : "are"} not kept under an email. If you sign in to another account
           here, you lose {atRisk === 1 ? "it" : "them"}.{" "}
-          <Link href="/" className="font-medium underline underline-offset-4">
+          <Link href="/" className="font-bold underline underline-offset-4">
             Go back and keep {atRisk === 1 ? "it" : "them"} first
           </Link>
         </p>

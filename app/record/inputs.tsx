@@ -77,17 +77,17 @@ export function Toggle({
         role="switch"
         aria-checked={input.on}
         onClick={input.toggle}
-        className="flex min-h-11 cursor-pointer items-center gap-3 font-medium"
+        className="flex min-h-11 cursor-pointer items-center gap-3 font-bold"
       >
         <span
           aria-hidden="true"
-          className={`flex h-6 w-10 shrink-0 items-center rounded-full border-2 p-0.5 transition-colors ${
-            input.on ? "border-ink bg-ink" : "border-muted bg-panel"
+          className={`flex h-7 w-12 shrink-0 items-center rounded-full border-2 border-ink p-1 transition-colors ${
+            input.on ? "bg-ink" : "bg-background"
           }`}
         >
           <span
             className={`size-4 rounded-full transition-transform ${
-              input.on ? "translate-x-4 bg-panel" : "bg-muted"
+              input.on ? "translate-x-5 bg-background" : "bg-ink"
             }`}
           />
         </span>
@@ -142,8 +142,8 @@ export function MicLevel({ stream }: { stream: MediaStream }) {
 
   return (
     <>
-      <span aria-hidden="true" className="mt-1 mb-2 block h-1.5 w-40 overflow-hidden rounded-full bg-line">
-        <span ref={bar} className="block h-full origin-left scale-x-0 rounded-full bg-ink" />
+      <span aria-hidden="true" className="mt-1 mb-2 block h-3 w-40 overflow-hidden rounded-full border-2 border-ink">
+        <span ref={bar} className="block h-full origin-left scale-x-0 bg-ink" />
       </span>
       {quiet && <p role="status">No sound yet. Say something to test it.</p>}
     </>

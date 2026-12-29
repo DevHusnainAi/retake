@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Header, Message } from "@/app/header";
+import { StepMark } from "@/app/marks";
+import { PlayButton } from "@/app/play-button";
 import { deleteDraft, getDraft, getTrack, saveDraft } from "@/lib/local";
 import {
   CAM,
@@ -89,11 +91,11 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
     </Link>
   );
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-16">
+    <>
       <Header />
-      <main className="pt-2">
+      <main className="mx-auto max-w-7xl px-4 pt-2 pb-12 md:px-5">
         {loaded === "loading" ? (
-          <p role="status" className="text-muted">
+          <p role="status" className="pt-[8svh] text-lg text-muted">
             Opening your recording…
           </p>
         ) : loaded === "missing" ? (
@@ -122,7 +124,7 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
           </>
         )}
       </main>
-    </div>
+    </>
   );
 }
 
@@ -277,10 +279,10 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
 
   const busy = progress !== null;
   return (
-    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="lg:col-span-2">
         {isRetake ? (
-          <h1 className="text-2xl font-semibold tracking-tight">Mark the steps of your retake</h1>
+          <h1 className="title">Mark the steps of your retake</h1>
         ) : (
           <input
             ref={title}
@@ -293,14 +295,14 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
               setNotice(null);
               setDraft((d) => ({ ...d, title: e.target.value }));
             }}
-            className="w-full border-b-2 border-line bg-transparent py-2 text-2xl font-semibold tracking-tight placeholder:text-muted focus:border-ink focus:outline-none"
+            className="w-full border-b-3 border-ink bg-transparent py-2 text-2xl font-bold placeholder:text-muted focus:border-accent focus:outline-none md:text-3xl"
           />
         )}
-        {isRetake && <p className="mt-1 text-muted">{draft.title}</p>}
+        {isRetake && <p className="mt-2 text-lg wrap-anywhere text-muted">{draft.title}</p>}
       </div>
 
       <div className="min-w-0">
-        <div className="flex justify-center overflow-hidden rounded-2xl border border-line bg-ink">
+        <div className={`frame flex justify-center ${isRetake ? "after" : ""}`}>
           <div className="relative w-full" style={{ aspectRatio: ratio, maxWidth: `calc(62vh * ${ratio})` }}>
             <video
               ref={video}
@@ -353,16 +355,8 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         </div>
 
         <div className="mt-4 flex items-end gap-4">
-          <button
-            ref={playButton}
-            type="button"
-            className="btn btn-secondary w-22"
-            onClick={togglePlay}
-            disabled={busy}
-          >
-            {playing ? "Pause" : "Play"}
-          </button>
-          <div className="relative min-w-0 flex-1 pt-7">
+          <PlayButton ref={playButton} playing={playing} onClick={togglePlay} disabled={busy} />
+          <div className="relative min-w-0 flex-1 pt-8 pb-2">
             {/* Inset by half the thumb, so each number sits right above its moment. */}
             <div className="absolute inset-x-2 top-0 h-6">
               {steps.map(
@@ -378,13 +372,11 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                         seek(step.t ?? 0);
                       }}
                       style={{ left: `${(step.t / clip.duration) * 100}%` }}
-                      className={`absolute grid h-6 min-w-6 -translate-x-1/2 cursor-pointer place-items-center rounded-md border px-1 text-xs font-semibold tabular-nums ${
-                        selected === step.id
-                          ? "z-10 border-ink bg-ink text-panel"
-                          : "border-muted bg-panel"
+                      className={`absolute -translate-x-1/2 cursor-pointer rounded-lg ${
+                        selected === step.id ? "z-10 outline-2 outline-offset-2 outline-ink" : ""
                       }`}
                     >
-                      {i + 1}
+                      <StepMark number={i + 1} reached={step.t <= time} />
                     </button>
                   ),
               )}
@@ -399,11 +391,12 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
               value={time}
               disabled={busy}
               onChange={(e) => seek(Number(e.target.value))}
-              className="block h-4 w-full cursor-pointer accent-ink"
+              style={{ "--share": time / clip.duration } as React.CSSProperties}
+              className="slider block w-full cursor-pointer"
             />
           </div>
-          <p className="text-sm text-muted tabular-nums">
-            <span className="font-semibold text-ink">{formatTime(time, true)}</span> /{" "}
+          <p className="pb-1.5 text-sm text-muted tabular-nums">
+            <span className="font-bold text-ink">{formatTime(time, true)}</span> /{" "}
             {formatTime(clip.duration)}
           </p>
         </div>
@@ -411,7 +404,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         {(needsMark || !isRetake) && (
           <button
             type="button"
-            className={`btn mt-5 max-w-full ${needsMark ? "btn-primary" : "btn-secondary"}`}
+            className={`btn btn-big mt-5 max-w-full ${needsMark ? "btn-primary" : "btn-secondary"}`}
             onClick={mark}
             disabled={busy}
           >
@@ -424,20 +417,20 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
 
       <section aria-label="Steps" className="flex flex-col gap-4">
         {steps.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-muted px-5 py-6 text-muted">
+          <p className="rounded-3xl border-2 border-dashed border-muted px-5 py-6 text-muted">
             No steps yet. Play the video and mark each thing you did.
           </p>
         ) : (
-          <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
+          <ol className="-mx-2">
             {steps.map((step, i) => (
               <li
                 key={step.id}
-                className={`px-4 py-2 ${selected === step.id ? "bg-background" : ""}`}
+                className={`rounded-xl px-2 py-1.5 ${selected === step.id ? "bg-soft" : ""}`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="w-5 shrink-0 text-sm text-muted tabular-nums">{i + 1}</span>
+                <div className="flex items-center gap-3">
+                  <StepMark number={i + 1} reached={step.t !== null && step.t <= time} />
                   {isRetake ? (
-                    <span className="min-w-0 flex-1 py-2 break-words">{stepName(step, i)}</span>
+                    <span className="min-w-0 flex-1 py-2 wrap-anywhere">{stepName(step, i)}</span>
                   ) : (
                     <input
                       aria-label={`Name of step ${i + 1}`}
@@ -456,14 +449,14 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                       onChange={(e) =>
                         setSteps(steps.map((s) => (s === step ? { ...s, label: e.target.value } : s)))
                       }
-                      className="min-w-0 flex-1 rounded bg-transparent py-2 placeholder:text-muted"
+                      className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-2 placeholder:text-muted"
                     />
                   )}
                   {step.t !== null ? (
                     <button
                       type="button"
                       aria-label={`Go to ${stepName(step, i)} at ${formatTime(step.t, true)}`}
-                      className="min-h-9 cursor-pointer rounded px-1 text-sm tabular-nums underline decoration-line underline-offset-4 hover:decoration-ink"
+                      className="min-h-9 cursor-pointer rounded px-1 text-sm underline decoration-muted underline-offset-4 hover:decoration-ink"
                       onClick={() => {
                         setSelected(step.id);
                         seek(step.t ?? 0);
@@ -476,7 +469,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                   )}
                 </div>
                 {selected === step.id && step.t !== null && (
-                  <div className="flex gap-4 pb-1 pl-7 text-sm font-medium">
+                  <div className="flex gap-5 pb-1 pl-11 text-sm font-bold">
                     <button
                       type="button"
                       disabled={busy}
@@ -498,7 +491,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                   </div>
                 )}
                 {problem?.index === i && step.t !== null && (
-                  <p role="alert" className="pb-2 pl-7 text-sm font-medium">
+                  <p role="alert" className="pb-2 pl-11 text-sm font-bold">
                     {problem.text}
                   </p>
                 )}
@@ -508,23 +501,23 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         )}
 
         {notice && (
-          <p role="alert" className="font-medium">
+          <p role="alert" className="font-bold">
             {notice}
           </p>
         )}
         {busy ? (
           <div role="status" className="py-1">
-            <p className="mb-2 flex justify-between font-medium">
+            <p className="mb-2 flex justify-between font-bold">
               <span>{progress.doing}</span>
               <span className="tabular-nums">{Math.floor(progress.share * 100)}%</span>
             </p>
-            <progress className="progress block h-2 w-full" value={progress.share} max={1} />
+            <progress className="progress block w-full" value={progress.share} max={1} />
             <p className="mt-2 text-sm text-muted">Keep this tab open.</p>
           </div>
         ) : (
           <button
             type="button"
-            className={`btn w-full ${needsMark ? "btn-secondary" : "btn-primary"}`}
+            className={`btn btn-big w-full ${needsMark ? "btn-secondary" : "btn-primary"}`}
             onClick={save}
           >
             {made ? "Try again" : isRetake ? "Save retake" : "Save bug"}
