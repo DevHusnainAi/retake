@@ -119,7 +119,7 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
   );
 
   return (
-    <section aria-label="Account" className="mt-6 border-t border-line pt-5 text-sm text-muted">
+    <section aria-label="Account" className="mt-6 text-sm text-muted">
       {open === "keep" ? (
         <div className="text-base text-ink">
           <h2 className="text-lg font-semibold">Keep your reports on any device</h2>

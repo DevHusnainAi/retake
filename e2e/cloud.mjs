@@ -1,0 +1,123 @@
+// Test users, reports and videos in the real Supabase project, and the clean-up.
+// Start the app on port 3104, then: node --env-file=.env.local e2e/access.mjs
+import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
+import { execFileSync } from "node:child_process";
+import { randomBytes, randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { chromium } from "playwright-core";
+
+export const BASE = process.env.BASE_URL ?? "http://localhost:3104";
+export const SHOTS = process.env.SHOTS ?? "/tmp/shots-cloud";
+mkdirSync(SHOTS, { recursive: true });
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const plain = { auth: { persistSession: false, autoRefreshToken: false } };
+export const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, plain);
+export const stranger = () => createClient(url, publicKey, plain);
+
+export const check = ({ data, error }) => {
+  if (error) throw error;
+  return data;
+};
+
+const users = new Set();
+/** Everything this run made is deleted by cleanUp(), also what the app made for this user. */
+export const remember = (userId) => users.add(userId);
+
+export async function makeUser() {
+  const client = stranger();
+  const { user, session } = check(await client.auth.signInAnonymously());
+  remember(user.id);
+  return { id: user.id, client, session };
+}
+
+/** Signs a browser context in as this user, with the same cookies the app writes. */
+export async function signIn(context, { session }) {
+  let jar = [];
+  const client = createServerClient(url, publicKey, {
+    cookies: { getAll: () => [], setAll: (all) => (jar = all) },
+  });
+  check(await client.auth.setSession(session));
+  await context.addCookies(jar.map(({ name, value }) => ({ name, value, url: BASE })));
+}
+
+/** Who is signed in in this context, so that cleanUp() can find a user the app made. */
+export async function userIn(context) {
+  const cookies = await context.cookies(BASE);
+  const client = createServerClient(url, publicKey, {
+    cookies: { getAll: () => cookies, setAll() {} },
+  });
+  const { data } = await client.auth.getUser();
+  if (data.user) remember(data.user.id);
+  return data.user;
+}
+
+/** A 1280x720 video with a running clock, about as heavy as a real one. */
+export function clip(seconds) {
+  const file = `${SHOTS}/clip-${seconds}.mp4`;
+  if (!existsSync(file)) {
+    execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", `testsrc2=s=1280x720:r=24:d=${seconds}`,
+      "-f", "lavfi", "-i", `sine=d=${seconds}`, "-c:v", "libx264", "-preset", "veryfast", "-b:v", "3M",
+      "-pix_fmt", "yuv420p", "-g", "48", "-c:a", "aac", "-movflags", "+faststart", file]);
+  }
+  return readFileSync(file);
+}
+
+const step = (t, i) => ({ id: String(i + 1), label: `Step number ${i + 1}`, t });
+
+export async function addRecording(user, reportId, kind, seconds, times, verdict = null) {
+  const id = randomUUID();
+  const path = `${user.id}/${reportId}/${id}`;
+  check(await admin.storage.from("videos").upload(path, clip(seconds), { contentType: "video/mp4" }));
+  check(await admin.from("recordings").insert({
+    id, report_id: reportId, kind, steps: times.map(step), duration: seconds, storage_path: path, verdict,
+  }));
+  return { id, path };
+}
+
+export async function addReport(user, title, seconds = 8, times = [1.5, 3, 5]) {
+  const id = randomUUID();
+  const token = randomBytes(24).toString("base64url");
+  check(await admin.from("reports").insert({ id, owner: user.id, title, share_token: token }));
+  return { id, token, bug: await addRecording(user, id, "bug", seconds, times) };
+}
+
+export async function filesOf(userId) {
+  const videos = admin.storage.from("videos");
+  const folders = check(await videos.list(userId));
+  const lists = await Promise.all(folders.map(async (folder) =>
+    check(await videos.list(`${userId}/${folder.name}`)).map((f) => `${userId}/${folder.name}/${f.name}`)));
+  return lists.flat();
+}
+
+export async function cleanUp() {
+  for (const id of users) {
+    const files = await filesOf(id);
+    if (files.length) check(await admin.storage.from("videos").remove(files));
+    check(await admin.auth.admin.deleteUser(id)); // its rows go with it
+  }
+  console.log("cleaned up", users.size, "test users");
+}
+
+export async function launch() {
+  const browser = await chromium.launch({
+    channel: "chrome",
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  });
+  const open = async (options = {}) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
+    context.setDefaultTimeout(10_000);
+    context.on("weberror", (e) => console.log("PAGE ERROR", e.error().message));
+    context.on("console", (m) => {
+      // Signed addresses must not end up in a log.
+      if (m.type() === "error") console.log("CONSOLE", m.text().replaceAll(/https?:\S+/g, "<url>").slice(0, 300));
+    });
+    return context;
+  };
+  return { browser, open };
+}
+
+export const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+export const button = (page, name) => page.getByRole("button", { name, exact: true });

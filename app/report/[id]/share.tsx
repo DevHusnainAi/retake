@@ -43,7 +43,7 @@ export function CopyLink({ report, primary }: { report: Report; primary: boolean
       className={`btn min-w-32 ${primary ? "btn-primary" : "btn-secondary"}`}
       onClick={copy}
     >
-      <span role="status">{state === "copied" ? "Link copied" : "Copy link"}</span>
+      <span aria-live="polite">{state === "copied" ? "Link copied" : "Copy link"}</span>
     </button>
   );
 }
