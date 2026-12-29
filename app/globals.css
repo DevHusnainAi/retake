@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-background: #f3f6f5;
+  --color-panel: #ffffff;
+  --color-ink: #14211d;
+  --color-muted: #5b6b65;
+  --color-line: #d9e1de;
+
+  /* The one accent. Before is a hollow outline, after is a solid accent fill.
+     To change it, edit this line and the same color in app/icon.svg. */
+  --color-accent: #12855a;
+  --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, white);
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Every button: "btn" plus one of "btn-primary" or "btn-secondary". */
+@layer components {
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.625rem;
+    padding: 0 1.125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-panel);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #2b3b36;
+  }
+
+  .btn-secondary {
+    border-color: var(--color-line);
+    background: var(--color-panel);
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-muted);
+  }
+}
