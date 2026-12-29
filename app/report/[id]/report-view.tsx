@@ -6,6 +6,8 @@ import { getReport, listRecordings, setVerdict } from "@/lib/local";
 import type { Recording, Report } from "@/lib/types";
 import { StatusMark } from "../../marks";
 import { BugVideo } from "./bug-video";
+import { LookA } from "./look-a";
+import { LookB } from "./look-b";
 import { SideBySide } from "./side-by-side";
 
 /** Retakes are oldest first, so a retake's number never changes. */
@@ -31,7 +33,7 @@ function Message({ title, text, children }: { title: string; text: string; child
   );
 }
 
-export function ReportView({ id }: { id: string }) {
+export function ReportView({ id, look }: { id: string; look?: "a" | "b" }) {
   const [data, setData] = useState<Loaded | "loading" | "missing" | "error">("loading");
   const [openId, setOpenId] = useState<string>();
   const [saveFailed, setSaveFailed] = useState(false);
@@ -116,6 +118,94 @@ export function ReportView({ id }: { id: string }) {
     </Link>
   );
 
+  const result = open && (
+    <section aria-label="Result">
+      <h2 className="text-lg font-semibold">
+        {open.verdict ? verdictText[open.verdict] : "Is it fixed?"}
+      </h2>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {open.verdict === "still_broken" && open === newest && recordRetake}
+        {open.verdict !== "fixed" && (
+          <button
+            type="button"
+            className={`btn ${open.verdict ? "btn-secondary" : "btn-primary"}`}
+            onClick={() => judge(open, "fixed")}
+          >
+            {open.verdict ? "Change to fixed" : "Fixed"}
+          </button>
+        )}
+        {open.verdict !== "still_broken" && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => judge(open, "still_broken")}
+          >
+            {open.verdict ? "Change to still broken" : "Still broken"}
+          </button>
+        )}
+      </div>
+      {saveFailed && (
+        <p role="alert" className="mt-3 text-sm">
+          The result was not saved. Try again.
+        </p>
+      )}
+    </section>
+  );
+
+  const history = open && (
+    <section aria-labelledby="history" className="mt-8">
+      <h2 id="history" className="mb-2 font-semibold">
+        Retakes
+      </h2>
+      <ul className="-mx-3">
+        {retakes
+          .map((retake, i) => (
+            <li key={retake.id}>
+              <button
+                type="button"
+                aria-current={retake === open || undefined}
+                onClick={() => {
+                  setSaveFailed(false);
+                  setOpenId(retake.id);
+                }}
+                className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-panel aria-[current]:bg-panel"
+              >
+                <span className={retake === open ? "font-semibold" : ""}>Retake {i + 1}</span>
+                <time
+                  dateTime={new Date(retake.createdAt).toISOString()}
+                  className="text-sm text-muted"
+                >
+                  {new Date(retake.createdAt).toLocaleString(undefined, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </time>
+                <span className="ml-auto text-sm">
+                  {retake.verdict ? verdictText[retake.verdict] : "No result yet"}
+                </span>
+              </button>
+            </li>
+          ))
+          .reverse()}
+      </ul>
+    </section>
+  );
+
+  if (look && open) {
+    const Look = look === "a" ? LookA : LookB;
+    return (
+      <Look
+        key={open.id}
+        before={bug}
+        after={open}
+        title={report.title}
+        fixed={fixed}
+        result={result}
+        history={history}
+      />
+    );
+  }
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-x-8 gap-y-2">
@@ -132,74 +222,8 @@ export function ReportView({ id }: { id: string }) {
         <BugVideo recording={bug} action={recordRetake} />
       ) : (
         <SideBySide key={open.id} before={bug} after={open}>
-          <section aria-label="Result">
-            <h2 className="text-lg font-semibold">
-              {open.verdict ? verdictText[open.verdict] : "Is it fixed?"}
-            </h2>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              {open.verdict === "still_broken" && open === newest && recordRetake}
-              {open.verdict !== "fixed" && (
-                <button
-                  type="button"
-                  className={`btn ${open.verdict ? "btn-secondary" : "btn-primary"}`}
-                  onClick={() => judge(open, "fixed")}
-                >
-                  {open.verdict ? "Change to fixed" : "Fixed"}
-                </button>
-              )}
-              {open.verdict !== "still_broken" && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => judge(open, "still_broken")}
-                >
-                  {open.verdict ? "Change to still broken" : "Still broken"}
-                </button>
-              )}
-            </div>
-            {saveFailed && (
-              <p role="alert" className="mt-3 text-sm">
-                The result was not saved. Try again.
-              </p>
-            )}
-          </section>
-
-          <section aria-labelledby="history" className="mt-8">
-            <h2 id="history" className="mb-2 font-semibold">
-              Retakes
-            </h2>
-            <ul className="-mx-3">
-              {retakes
-                .map((retake, i) => (
-                  <li key={retake.id}>
-                    <button
-                      type="button"
-                      aria-current={retake === open || undefined}
-                      onClick={() => {
-                        setSaveFailed(false);
-                        setOpenId(retake.id);
-                      }}
-                      className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-panel aria-[current]:bg-panel"
-                    >
-                      <span className={retake === open ? "font-semibold" : ""}>Retake {i + 1}</span>
-                      <time
-                        dateTime={new Date(retake.createdAt).toISOString()}
-                        className="text-sm text-muted"
-                      >
-                        {new Date(retake.createdAt).toLocaleString(undefined, {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
-                      </time>
-                      <span className="ml-auto text-sm">
-                        {retake.verdict ? verdictText[retake.verdict] : "No result yet"}
-                      </span>
-                    </button>
-                  </li>
-                ))
-                .reverse()}
-            </ul>
-          </section>
+          {result}
+          {history}
         </SideBySide>
       )}
     </>
