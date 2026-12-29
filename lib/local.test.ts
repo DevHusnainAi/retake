@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { chromium } from "playwright-core";
 
 // Node has no IndexedDB, so this runs lib/local.ts in the installed Chrome.
-test("reports and recordings survive a round trip", async () => {
+test("a draft from before reports moved to the server survives, and the old reports go", async () => {
   const source = await readFile(new URL("./local.ts", import.meta.url), "utf8");
   const browser = await chromium.launch({ channel: "chrome" });
   try {
@@ -18,47 +18,54 @@ test("reports and recordings survive a round trip", async () => {
     await page.goto("http://localhost/");
 
     const result = await page.evaluate(async () => {
-      const url = "/local.js";
-      const db: typeof import("./local") = await import(url);
-      const recording = (id: string, reportId: string, createdAt: number) => ({
+      const draft = (id: string, createdAt: number) => ({
         id,
-        reportId,
-        createdAt,
         kind: "bug" as const,
+        title: id,
         steps: [],
         duration: 1,
-        blob: new Blob([id]),
+        createdAt,
+      });
+      // The database as version 2 left it.
+      await new Promise<void>((done) => {
+        const req = indexedDB.open("retake", 2);
+        req.onupgradeneeded = () => {
+          for (const name of ["reports", "recordings", "drafts"]) {
+            req.result.createObjectStore(name, { keyPath: "id" });
+          }
+          req.result.createObjectStore("chunks");
+          req.transaction!.objectStore("drafts").put(draft("old", 1));
+          req.transaction!.objectStore("chunks").put(new Blob(["one"]), ["old", "screen", 0]);
+        };
+        req.onsuccess = () => {
+          req.result.close();
+          done();
+        };
       });
 
-      await db.saveReport({ id: "a", title: "Old", createdAt: 1 });
-      await db.saveReport({ id: "b", title: "New", createdAt: 2 });
-      await db.saveRecording(recording("late", "a", 20));
-      await db.saveRecording(recording("early", "a", 3));
-      await db.saveRecording(recording("other", "b", 5));
-      await db.setVerdict("late", "fixed");
-
-      const recordings = await db.listRecordings("a");
+      const url = "/local.js";
+      const db: typeof import("./local") = await import(url);
+      await db.saveChunk(draft("old", 1), "screen", 1, new Blob([" two"]));
+      await db.saveChunk(draft("new", 2), "screen", 0, new Blob(["other"]));
+      const stores = [...(await db.openDb()).objectStoreNames];
+      const drafts = (await db.listDrafts()).map((d) => d.id);
+      const video = await (await db.getTrack("old", "screen"))?.text();
+      await db.deleteDraft("old");
       return {
-        reports: (await db.listReports()).map((r) => r.id),
-        title: (await db.getReport("a"))?.title,
-        missing: await db.getReport("nope"),
-        recordings: recordings.map((r) => [r.id, r.verdict]),
-        fixed: await db.isFixed("a"),
-        open: await db.isFixed("b"),
-        blob: await recordings[1].blob.text(),
-        badVerdict: await db.setVerdict("nope", "fixed").catch((e: Error) => e.message),
+        stores,
+        drafts,
+        video,
+        gone: [await db.getDraft("old"), await db.getTrack("old", "screen")],
+        kept: await (await db.getTrack("new", "screen"))?.text(),
       };
     });
 
     assert.deepEqual(result, {
-      reports: ["b", "a"],
-      title: "Old",
-      missing: undefined,
-      recordings: [["early", undefined], ["late", "fixed"]],
-      fixed: true,
-      open: false,
-      blob: "late",
-      badVerdict: "No recording with id nope",
+      stores: ["chunks", "drafts"],
+      drafts: ["new", "old"],
+      video: "one two",
+      gone: [undefined, null],
+      kept: "other",
     });
   } finally {
     await browser.close();

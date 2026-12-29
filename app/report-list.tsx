@@ -2,18 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { deleteDraft, isFixed, listDrafts, listReports } from "@/lib/local";
+import { deleteDraft, listDrafts } from "@/lib/local";
 import { draftLock } from "@/lib/recorder";
+import { STATUS_TEXT } from "@/lib/report-rules";
+import type { LibraryRow } from "@/lib/reports";
 import { formatTime } from "@/lib/steps";
-import type { Draft, Report } from "@/lib/types";
+import type { Draft } from "@/lib/types";
+import { LocalTime } from "./local-time";
 import { StatusMark } from "./marks";
-
-type Row = Report & { fixed: boolean };
-
-async function loadRows(): Promise<Row[]> {
-  const reports = await listReports();
-  return Promise.all(reports.map(async (r) => ({ ...r, fixed: await isFixed(r.id) })));
-}
 
 /** Recordings that were never saved, without the ones another tab is recording right now. */
 async function loadDrafts(): Promise<Draft[]> {
@@ -28,55 +24,14 @@ const RecordLink = () => (
   </Link>
 );
 
-export function ReportList() {
-  const [reports, setReports] = useState<Row[] | "loading" | "error">("loading");
+export function ReportList({ reports }: { reports: LibraryRow[] }) {
   const [drafts, setDrafts] = useState<Draft[]>([]);
-
-  const load = () =>
-    Promise.all([loadRows(), loadDrafts()]).then(
-      ([rows, unfinished]) => {
-        setReports(rows);
-        setDrafts(unfinished);
-      },
-      (error) => {
-        console.error(error);
-        setReports("error");
-      },
-    );
+  // Private windows can block this storage. The saved reports still show.
+  const load = () => loadDrafts().then(setDrafts, console.error);
 
   useEffect(() => {
     load();
   }, []);
-
-  if (reports === "loading") {
-    return (
-      <p role="status" className="text-muted">
-        Loading your reports…
-      </p>
-    );
-  }
-
-  if (reports === "error") {
-    return (
-      <div role="alert" className="rounded-2xl border border-line bg-panel p-6 sm:p-10">
-        <h1 className="text-2xl font-semibold tracking-tight">Your reports did not load</h1>
-        <p className="mt-2 mb-6 max-w-prose text-muted">
-          Retake keeps reports in this browser&apos;s storage and could not open it. Private windows
-          and blocked site data can cause this.
-        </p>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => {
-            setReports("loading");
-            load();
-          }}
-        >
-          Try again
-        </button>
-      </div>
-    );
-  }
 
   const unfinished = drafts.length > 0 && (
     <section aria-label="Unfinished recordings" className="mb-8 flex flex-col gap-3">
@@ -120,11 +75,18 @@ export function ReportList() {
               href={`/report/${report.id}`}
               className="flex items-start gap-3 px-5 py-4 hover:bg-background"
             >
-              <StatusMark fixed={report.fixed} />
+              <StatusMark status={report.status} />
               <span className="min-w-0">
                 <span className="block font-medium break-words">{report.title}</span>
                 <span className="mt-0.5 block text-sm text-muted">
-                  {report.fixed ? "Fixed" : "Open"}, recorded <DateText ms={report.createdAt} />
+                  {STATUS_TEXT[report.status]}
+                  {report.fixClaimedAt !== null && (
+                    <>
+                      {" "}
+                      since <LocalTime ms={report.fixClaimedAt} />
+                    </>
+                  )}
+                  , recorded <LocalTime ms={report.createdAt} dateOnly />
                 </span>
               </span>
             </Link>
@@ -134,12 +96,6 @@ export function ReportList() {
     </>
   );
 }
-
-const DateText = ({ ms }: { ms: number }) => (
-  <time dateTime={new Date(ms).toISOString()}>
-    {new Date(ms).toLocaleDateString(undefined, { dateStyle: "medium" })}
-  </time>
-);
 
 function Unfinished({ draft, onDelete }: { draft: Draft; onDelete(): void }) {
   const [asking, setAsking] = useState(false);
@@ -154,7 +110,7 @@ function Unfinished({ draft, onDelete }: { draft: Draft; onDelete(): void }) {
               : draft.title || "Unfinished recording"}
         </p>
         <p className="mt-0.5 text-sm text-muted">
-          {formatTime(draft.duration)} long, recorded <DateText ms={draft.createdAt} />
+          {formatTime(draft.duration)} long, recorded <LocalTime ms={draft.createdAt} dateOnly />
         </p>
       </div>
       <div className="flex gap-3">

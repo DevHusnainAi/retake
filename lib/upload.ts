@@ -14,8 +14,14 @@ async function ensureUser() {
   if (error) throw error;
 }
 
+type Options = {
+  /** Stops the upload. Nothing is saved then. */
+  signal: AbortSignal;
+  onProgress(share: number): void;
+};
+
 /** fetch() cannot report upload progress, so this is an XMLHttpRequest. */
-function put(url: string, video: Blob, onProgress: (share: number) => void): Promise<void> {
+function put(url: string, video: Blob, { signal, onProgress }: Options): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open("PUT", url);
@@ -24,6 +30,8 @@ function put(url: string, video: Blob, onProgress: (share: number) => void): Pro
     request.onload = () =>
       request.status < 300 ? resolve() : reject(new Error(`Upload failed: ${request.status}`));
     request.onerror = () => reject(new Error("Upload failed: no connection"));
+    request.onabort = () => reject(new Error("Upload stopped"));
+    signal.addEventListener("abort", () => request.abort());
     request.send(video);
   });
 }
@@ -32,13 +40,14 @@ function put(url: string, video: Blob, onProgress: (share: number) => void): Pro
 export async function saveRecording(
   recording: NewRecording,
   video: Blob,
-  onProgress: (share: number) => void,
+  options: Options,
 ): Promise<void> {
   await ensureUser();
   const started = await startUpload(recording);
   if ("error" in started) throw new SaveError(started.error);
   if ("saved" in started) return;
-  await put(started.uploadUrl, video, onProgress);
+  options.signal.throwIfAborted();
+  await put(started.uploadUrl, video, options);
   const finished = await finishUpload(recording);
   if ("error" in finished) throw new SaveError(finished.error);
 }

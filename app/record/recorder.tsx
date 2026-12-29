@@ -286,7 +286,7 @@ export function Recorder({ original }: { original?: Original }) {
                 </Toggle>
                 <Toggle label="Camera" input={cam} />
                 <p className="flex min-h-11 items-center text-sm text-muted">
-                  Up to {LIMIT / 60} minutes. Stays in this browser.
+                  Up to {LIMIT / 60} minutes. Uploaded only when you save it.
                 </p>
               </div>
             )}

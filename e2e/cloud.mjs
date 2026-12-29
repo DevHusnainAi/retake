@@ -1,5 +1,5 @@
 // Test users, reports and videos in the real Supabase project, and the clean-up.
-// Start the app on port 3104, then: node --env-file=.env.local e2e/access.mjs
+// Start the app first (npx next dev -p 3101), then: node --env-file=.env.local e2e/access.mjs
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
@@ -7,8 +7,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-export const BASE = process.env.BASE_URL ?? "http://localhost:3104";
-export const SHOTS = process.env.SHOTS ?? "/tmp/shots-cloud";
+export const BASE = process.env.BASE_URL ?? "http://localhost:3101";
+export const SHOTS = process.env.SHOTS ?? "/tmp/shots";
 mkdirSync(SHOTS, { recursive: true });
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -82,6 +82,20 @@ export async function addReport(user, title, seconds = 8, times = [1.5, 3, 5]) {
   const token = randomBytes(24).toString("base64url");
   check(await admin.from("reports").insert({ id, owner: user.id, title, share_token: token }));
   return { id, token, bug: await addRecording(user, id, "bug", seconds, times) };
+}
+
+/** What the app saved for whoever is signed in in this context, oldest first. */
+export async function savedBy(context) {
+  const user = await userIn(context);
+  if (!user) return [];
+  return check(await admin.from("recordings")
+    .select("*, reports!inner(owner, title)").eq("reports.owner", user.id).order("created_at"));
+}
+
+/** The saved video as an object URL, because a page cannot read the pixels of another site's video. */
+export async function videoUrl(page, row) {
+  const { signedUrl } = check(await admin.storage.from("videos").createSignedUrl(row.storage_path, 600));
+  return page.evaluate(async (url) => URL.createObjectURL(await (await fetch(url)).blob()), signedUrl);
 }
 
 export async function filesOf(userId) {

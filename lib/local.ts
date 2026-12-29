@@ -1,11 +1,11 @@
-import type { Draft, Recording, Report } from "./types";
+import type { Draft } from "./types";
 
-// Reports and recordings saved in this browser, in IndexedDB.
+// Recordings that are not saved yet, in this browser's IndexedDB.
 //
-// To add a store: raise VERSION and add an `if (oldVersion < 3)` block below.
+// To add a store: raise VERSION and add an `if (oldVersion < 4)` block below.
 // Never change a block that shipped.
 const NAME = "retake";
-const VERSION = 2;
+const VERSION = 3;
 
 let opening: Promise<IDBDatabase> | undefined;
 
@@ -25,6 +25,11 @@ export function openDb(): Promise<IDBDatabase> {
         db.createObjectStore("drafts", { keyPath: "id" });
         // Keys are [draftId, track, number], so they sort in recording order.
         db.createObjectStore("chunks");
+      }
+      if (oldVersion < 3) {
+        // Saved reports live on the server now.
+        db.deleteObjectStore("reports");
+        db.deleteObjectStore("recordings");
       }
     };
     req.onsuccess = () => {
@@ -61,51 +66,6 @@ async function run<T>(
     // A full disk aborts the transaction without an error on the request.
     tx.onabort = () => reject(tx.error ?? req.error);
   });
-}
-
-/** Newest first. */
-export async function listReports(): Promise<Report[]> {
-  const reports = await run<Report[]>("reports", "readonly", (s) => s.index("createdAt").getAll());
-  return reports.reverse();
-}
-
-export function getReport(id: string): Promise<Report | undefined> {
-  return run("reports", "readonly", (s) => s.get(id));
-}
-
-export async function saveReport(report: Report): Promise<void> {
-  await run("reports", "readwrite", (s) => s.put(report));
-}
-
-/** Oldest first, so the bug comes before its retakes. */
-export function listRecordings(reportId: string): Promise<Recording[]> {
-  // An array sorts after every number, so this covers all createdAt values.
-  const range = IDBKeyRange.bound([reportId], [reportId, []]);
-  return run("recordings", "readonly", (s) => s.index("byReport").getAll(range));
-}
-
-/** The newest recording decides, so a new retake stays open until it has a verdict. */
-export async function isFixed(reportId: string): Promise<boolean> {
-  return (await listRecordings(reportId)).at(-1)?.verdict === "fixed";
-}
-
-export async function saveRecording(recording: Recording): Promise<void> {
-  await run("recordings", "readwrite", (s) => s.put(recording));
-}
-
-export async function setVerdict(
-  recordingId: string,
-  verdict: NonNullable<Recording["verdict"]>,
-): Promise<void> {
-  // Read and write in one transaction, so nothing can change in between.
-  const found = await run<Recording | undefined>("recordings", "readwrite", (s) => {
-    const req: IDBRequest<Recording | undefined> = s.get(recordingId);
-    req.onsuccess = () => {
-      if (req.result) s.put({ ...req.result, verdict });
-    };
-    return req;
-  });
-  if (!found) throw new Error(`No recording with id ${recordingId}`);
 }
 
 export type Track = "screen" | "sound" | "cam";
@@ -158,22 +118,5 @@ export function deleteDraft(id: string): Promise<void> {
   return write(["drafts", "chunks"], (tx) => {
     tx.objectStore("drafts").delete(id);
     tx.objectStore("chunks").delete(chunkRange(id));
-  });
-}
-
-/** Turns a finished draft into a recording. Saving twice gives the same result as saving once. */
-export function publishDraft(draft: Draft, recording: Recording): Promise<void> {
-  return write(["reports", "recordings", "drafts", "chunks"], (tx) => {
-    if (draft.kind === "bug") {
-      const report: Report = {
-        id: recording.reportId,
-        title: draft.title,
-        createdAt: draft.createdAt,
-      };
-      tx.objectStore("reports").put(report);
-    }
-    tx.objectStore("recordings").put(recording);
-    tx.objectStore("drafts").delete(draft.id);
-    tx.objectStore("chunks").delete(chunkRange(draft.id));
   });
 }
