@@ -1,11 +1,11 @@
-import type { Recording, Report } from "./types";
+import type { Draft, Recording, Report } from "./types";
 
 // Reports and recordings saved in this browser, in IndexedDB.
 //
-// To add a store (drafts and chunks come with the recorder): raise VERSION and
-// add an `if (oldVersion < 2)` block below. Never change a block that shipped.
+// To add a store: raise VERSION and add an `if (oldVersion < 3)` block below.
+// Never change a block that shipped.
 const NAME = "retake";
-const VERSION = 1;
+const VERSION = 2;
 
 let opening: Promise<IDBDatabase> | undefined;
 
@@ -20,6 +20,11 @@ export function openDb(): Promise<IDBDatabase> {
           "reportId",
           "createdAt",
         ]);
+      }
+      if (oldVersion < 2) {
+        db.createObjectStore("drafts", { keyPath: "id" });
+        // Keys are [draftId, "screen" or "cam", number], so they sort in recording order.
+        db.createObjectStore("chunks");
       }
     };
     req.onsuccess = () => {
@@ -101,4 +106,74 @@ export async function setVerdict(
     return req;
   });
   if (!found) throw new Error(`No recording with id ${recordingId}`);
+}
+
+export type Track = "screen" | "cam";
+
+// An array sorts after every string and number, so these cover all keys that start the same way.
+const chunkRange = (...start: string[]) => IDBKeyRange.bound(start, [...start, []]);
+
+/** Runs several writes as one: all of them happen, or none. */
+async function write(stores: string[], work: (tx: IDBTransaction) => void): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(stores, "readwrite");
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+    work(tx);
+  });
+}
+
+/** Newest first. */
+export async function listDrafts(): Promise<Draft[]> {
+  const drafts = await run<Draft[]>("drafts", "readonly", (s) => s.getAll());
+  return drafts.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export function getDraft(id: string): Promise<Draft | undefined> {
+  return run("drafts", "readonly", (s) => s.get(id));
+}
+
+export async function saveDraft(draft: Draft): Promise<void> {
+  await run("drafts", "readwrite", (s) => s.put(draft));
+}
+
+/** Saves the next second of video together with the draft it belongs to. */
+export function saveChunk(draft: Draft, track: Track, n: number, chunk: Blob): Promise<void> {
+  return write(["drafts", "chunks"], (tx) => {
+    tx.objectStore("drafts").put(draft);
+    tx.objectStore("chunks").put(chunk, [draft.id, track, n]);
+  });
+}
+
+/** Everything recorded on one track, or null when there is nothing. */
+export async function getTrack(draftId: string, track: Track): Promise<Blob | null> {
+  const chunks = await run<Blob[]>("chunks", "readonly", (s) =>
+    s.getAll(chunkRange(draftId, track)),
+  );
+  return chunks.length ? new Blob(chunks, { type: chunks[0].type }) : null;
+}
+
+export function deleteDraft(id: string): Promise<void> {
+  return write(["drafts", "chunks"], (tx) => {
+    tx.objectStore("drafts").delete(id);
+    tx.objectStore("chunks").delete(chunkRange(id));
+  });
+}
+
+/** Turns a finished draft into a recording. Saving twice gives the same result as saving once. */
+export function publishDraft(draft: Draft, recording: Recording): Promise<void> {
+  return write(["reports", "recordings", "drafts", "chunks"], (tx) => {
+    if (draft.kind === "bug") {
+      const report: Report = {
+        id: recording.reportId,
+        title: draft.title,
+        createdAt: draft.createdAt,
+      };
+      tx.objectStore("reports").put(report);
+    }
+    tx.objectStore("recordings").put(recording);
+    tx.objectStore("drafts").delete(draft.id);
+    tx.objectStore("chunks").delete(chunkRange(draft.id));
+  });
 }

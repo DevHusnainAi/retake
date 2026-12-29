@@ -27,3 +27,25 @@ export type Report = {
   /** Milliseconds since the epoch, from Date.now(). */
   createdAt: number;
 };
+
+/** A step that may still be waiting for its time, which only happens in retakes. */
+export type DraftStep = Omit<Step, "t"> & { t: number | null };
+
+/**
+ * A recording that has not been saved as a report yet. Its video sits next to
+ * it in small chunks, so a refresh or a crash loses a second at most.
+ */
+export type Draft = {
+  id: string;
+  /** Set for retakes only. A bug gets its report when it is saved. */
+  reportId?: string;
+  kind: Recording["kind"];
+  title: string;
+  /** A retake starts with every step of the original, all without a time. */
+  steps: DraftStep[];
+  /** Seconds recorded so far, without pauses. */
+  duration: number;
+  /** Seconds the webcam started after the screen. Missing without a webcam. */
+  camOffset?: number;
+  createdAt: number;
+};
