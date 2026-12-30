@@ -3,7 +3,7 @@
 /* One look: night. Text on every pair used here has a contrast of at least 4.5:1. */
 @theme static {
   --color-background: #070709;
-  /* The sidebar and the top. */
+  /* The sidebar and the top of the library. */
   --color-side: #0b0b0e;
   /* Anything that lies on the page. */
   --color-soft: #0f0f12;

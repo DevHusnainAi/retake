@@ -28,7 +28,7 @@ export function Header({
 }) {
   const name = <span className={beside ? "max-md:sr-only" : ""}>Retake</span>;
   return (
-    <header className="md:border-b md:border-line md:bg-side">
+    <header>
       <div className="col flex min-h-12 items-center gap-3 md:min-h-14 md:gap-4">
         {locked ? (
           <span className={LOGO}>

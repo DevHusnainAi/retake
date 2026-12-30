@@ -9,12 +9,6 @@
   overflow: clip;
 }
 
-/* The headline starts right below the top, so here that has no line. */
-.page > header {
-  border-color: transparent;
-  background: none;
-}
-
 /* 100cqw is the width of the page's column. */
 .top {
   container-type: inline-size;
