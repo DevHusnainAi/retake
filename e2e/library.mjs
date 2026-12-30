@@ -17,8 +17,13 @@ const change = async (table, id, values) => check(await admin.from(table).update
 const step = (label) => [{ id: "1", label, t: 1 }];
 
 const { browser, open } = await launch();
-const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", { ...PHONE, viewport: { width: 390, height: 664 } }]];
-/** The library of this user, as it looks on a computer and on a phone. */
+const sizes = [
+  ["desktop", { viewport: { width: 1440, height: 900 } }],
+  ["tablet", { viewport: { width: 1024, height: 768 } }],
+  ["phone", { ...PHONE, viewport: { width: 390, height: 664 } }],
+  ["small", { ...PHONE, viewport: { width: 320, height: 568 } }],
+];
+/** The library of this user, as it looks on each screen. */
 const look = async (user, name) => {
   await Promise.all(sizes.map(async ([size, options]) => {
     const context = await open(options);
@@ -95,7 +100,12 @@ async function filters() {
   const all = await titles(page);
   assert.deepEqual(all.slice(0, 4), ["Photos load sideways", BUGS[1][0], "Pay does nothing", "Email is sent twice"]);
   const boxes = await Promise.all((await page.locator("main li").all()).map((card) => card.boundingBox()));
-  assert.equal(new Set(boxes.map((b) => Math.round(b.height))).size, 1, "the cards are not the same height");
+  for (const row of Map.groupBy(boxes, (b) => b.y).values()) {
+    assert.equal(new Set(row.map((b) => Math.round(b.height))).size, 1, "the cards in a row are not the same height");
+  }
+  for (const reason of ["Say if it is fixed", "Record a retake to check the fix"]) {
+    assert.equal(await page.getByText(reason).count(), 1);
+  }
   assert.equal(new Set(boxes.map((b) => b.x)).size, 3, "not 3 cards across");
   assert.equal(await page.getByText("No retake yet").count(), 4);
 
@@ -109,7 +119,8 @@ async function filters() {
   await filter(page, "Needs you").click();
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
   assert.deepEqual(await titles(page), all.slice(0, 2));
-  await page.reload();
+  // Back before the page is ready is a full load: right too, but not what this is about.
+  await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
   assert.deepEqual(await titles(page), all.slice(0, 2));
   await page.goBack();

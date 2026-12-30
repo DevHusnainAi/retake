@@ -1,7 +1,7 @@
 // Adding an email keeps the reports, and they are there after signing in somewhere else.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { addReport, BASE, button, cleanUp, launch, makeAnonymous, SHOTS, signIn, userIn } from "./cloud.mjs";
+import { addReport, BASE, button, cleanUp, launch, makeAnonymous, signIn, userIn } from "./cloud.mjs";
 
 const { browser, open } = await launch();
 try {
@@ -18,16 +18,14 @@ try {
   await signIn(first, ann);
   const page = await first.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
-  await button(page, "Sign out").click();
-  await page.getByText("You would lose your reports").waitFor();
-  await page.screenshot({ path: `${SHOTS}/sign-out-warning.png`, fullPage: true });
-  await button(page, "Keep them with an email").click();
+  await button(page, "Save your account").waitFor();
+  assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
+  await button(page, "Save your account").click();
   await fill(page);
-  await button(page, "Keep my reports").click();
+  await button(page, "Save your account").click();
   await page.getByText(`Signed in as ${email}`).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
-  // No warning now, because nothing is lost.
   await button(page, "Sign out").click();
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(first), null);
@@ -59,9 +57,9 @@ try {
   await button(bobPage, "Sign in").click();
   await bobPage.getByText("not kept under an email").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
-  await button(bobPage, "Keep your reports on any device").click();
+  await button(bobPage, "Save your account").click();
   await fill(bobPage);
-  await button(bobPage, "Keep my reports").click();
+  await button(bobPage, "Save your account").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 
