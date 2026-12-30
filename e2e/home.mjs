@@ -244,7 +244,7 @@ try {
     await signIn(context, user);
     const page = await context.newPage();
     await page.goto(BASE);
-    await page.getByRole("heading", { name: "Reports" }).waitFor();
+    await page.getByRole("heading", { name: "All bugs" }).waitFor();
     assert.equal(await page.locator("video").count(), 0);
     console.log("OK someone with a report sees the library");
     await context.close();
