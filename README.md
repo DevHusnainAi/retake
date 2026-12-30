@@ -2,87 +2,154 @@
 
 Loom shows the problem. Retake proves it's fixed.
 
-You record a bug. When a fix is in, you record the same steps again. Retake plays both videos side by side, matched step by step, so anyone can see whether the bug is gone.
+**Try it: https://retake-eosin.vercel.app** (no sign-up; to record, use Chrome on a computer)
 
-**Try it: https://retake-eosin.vercel.app** (no sign-up; recording needs a computer, use Chrome)
+**See a fixed bug: [a discount code that turned the total into $NaN](https://retake-eosin.vercel.app/r/qaQ6zLudxGoszi0aWfqHA3TTyLyKPhml)**
 
-## Why
+![The same three steps before and after the fix. Before, the total is $NaN. After, it is $28.80, and the bug is marked Fixed.](docs/player.webp)
 
-A bug isn't closed because someone said so. It's closed when a second recording shows it.
+## What it does
+
+1. **Record the bug.** Your screen, with your microphone and camera if you like, for up to 5 minutes.
+2. **Mark the steps** while you record or right after, name them and save.
+3. **Send the link.** The developer watches without an account and presses "I fixed it".
+4. **Record a retake.** You do the same steps again and mark them.
+5. **Watch both side by side** and choose "Fixed" or "Still broken". The developer sees the result on the same link.
+
+Around that:
+
+- **Accounts.** Your first save makes a guest account in that browser. Add an email and a password to open your bugs anywhere.
+- **Replies.** With an account you can reply to a bug, at a moment in the video or about the whole bug.
+- **Live updates.** An open bug looks for news every 10 seconds. Replies, "I fixed it" and results appear by themselves. A new retake waits until you press "Show it".
+- **Workspaces.** A shared list of bugs for a team. People join with an invite link. The owner can reset that link and remove people.
+- **Storage.** Each person has 250 MB. A retake counts for whoever made the bug.
 
 ## How it works
 
-1. Record your screen, with your microphone and camera if you like.
-2. Mark the steps, name them and save.
-3. Send the link. The developer watches without an account and presses "I fixed it".
-4. Record a retake and mark the same steps.
-5. Watch before and after together, then choose "Fixed" or "Still broken". The developer sees the result on the same link.
+| Part | What it does here |
+| --- | --- |
+| [Next.js](https://nextjs.org) | The pages, and the server functions that make every change to a bug |
+| [Supabase](https://supabase.com) | Accounts, the database and the private video storage |
+| [Mediabunny](https://mediabunny.dev) | Makes the finished video, in the browser |
+| [Vercel](https://vercel.com) | Hosts the live site |
 
-The technical choices that matter:
+**Both videos stay on the same step.** The marked steps cut each video into parts, and part 2 of one plays with part 2 of the other. Whoever finishes a part first holds its picture until the other gets there. Neither video is sped up or slowed down. ([sync.ts](lib/sync.ts), [use-side-by-side.ts](lib/use-side-by-side.ts))
 
-- **The faster side waits.** Marked steps pair the two videos. When one side finishes a step first, it waits for the other. Neither video is sped up or slowed down. ([sync.ts](lib/sync.ts))
-- **A refresh doesn't lose the recording.** Screen, sound and camera are recorded separately and saved in the browser in one-second pieces. ([recorder.ts](lib/recorder.ts))
-- **One conversion, in the browser.** Saving turns those pieces into one MP4 under 50 MB that jumps to the right moment. ([convert.ts](lib/convert.ts))
-- **Videos are private.** They play from signed links that last 4 hours. You can turn off a report's share link at any time. ([reports.ts](lib/reports.ts))
-- **No sign-up first.** The first save creates an anonymous account. You can add an email and password later to use it on other devices. ([upload.ts](lib/upload.ts))
+**A recording stays on your device until you save it.** While you record, the browser stores it in pieces of about a second, so a refresh does not lose it. Unsaved recordings wait on the home page. Saving turns the pieces into one MP4 under 50 MB and uploads it. If the upload fails, the recording is still there. ([recorder.ts](lib/recorder.ts), [local.ts](lib/local.ts), [convert.ts](lib/convert.ts))
+
+**Who can see and do what** ([access-rules.ts](lib/access-rules.ts)):
+
+| | See it | Reply | "I fixed it" | Record a retake, choose the result | Delete it, turn its link off |
+| --- | --- | --- | --- | --- | --- |
+| Who made the bug | yes | yes | with the link | yes | yes |
+| Others in its workspace | yes | yes | with the link | yes | no |
+| Anyone with the link | the bug and its newest retake | with an account | yes | no | no |
+
+- Everyone in a workspace sees all its bugs. Bugs in "Mine" are only yours, until you send a link.
+- The database checks who may read what, too. Browsers cannot write to its tables. Every change to a bug or a workspace goes through the server, which checks who is asking. ([migrations](supabase/migrations))
+- Videos are in private storage. They play from signed addresses that work for 4 hours. ([reports.ts](lib/reports.ts))
+- Share links cannot be guessed. Turning a link off stops new visits. A page that is already open says so, but its video can play on.
+- The secret key of Supabase is only used on the server and never sent to the browser. ([server.ts](lib/supabase/server.ts))
+
+## Known limits
+
+Sharing:
+
+- Links have no password and no end date.
+- Someone who was removed from a workspace can still open a bug if they have its share link.
+- A video address that was already given out works for up to 4 hours, also after the link is turned off.
+- There are no black boxes to hide part of a video. Do not record secrets.
+- Slack and other apps can keep a preview that they already showed.
+
+Accounts and workspaces:
+
+- Email addresses are not checked, so an account can have someone else's address or one with a typo.
+- A guest who clears the browser's data loses the way to their bugs.
+- You can be in one workspace at a time, and you cannot leave it by yourself. The owner has to remove you.
+- A workspace cannot be renamed or deleted.
+- When someone is removed, the bugs they made there stay. Nobody can delete those or turn their links off.
+- You cannot delete your account yet.
+
+Bugs:
+
+- After saving, the name and steps of a bug cannot be changed, and a bug cannot move between "Mine" and a workspace.
+- A single retake cannot be deleted, only the whole bug.
+- Retake sends no messages. You have to open the bug to see what is new.
+
+Also:
+
+- There are no rate limits of our own, only those of Supabase and a maximum of 200 replies per bug.
+- It was not tested in Safari or Firefox. The browser checks run in Chrome with a simulated screen, microphone and camera.
+
+## What's next
+
+- **Shared with me:** a list of the bugs that others sent you.
+- **Copy for AI:** the steps and pictures of a bug as text for a coding agent.
+- **AI agents that record the retake** after a fix.
 
 ## Run it yourself
 
-You need Node (tested on 26), `psql` and a new Supabase project. In Supabase, turn anonymous sign-ins on and "Confirm email" off.
+You need Node (made with version 26), `psql`, Chrome and a new [Supabase](https://supabase.com) project.
+
+**1. Install**
 
 ```sh
 npm ci
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`:
+**2. Fill in `.env.local`** with the values of your Supabase project:
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `SUPABASE_SECRET_KEY` (server only)
-- `DATABASE_URL` (only for the next command)
+| Name | What it is |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | The address of the project |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key |
+| `SUPABASE_SECRET_KEY` | The secret key. Never give it a `NEXT_PUBLIC_` name. |
+| `DATABASE_URL` | The database address (session pooler). Only for step 3; the app does not use it. |
 
-Create the tables and the video storage once, then start the app:
+**3. Create the tables and the storage.** Run this once. It also makes the private `videos` bucket, so there is nothing to set up for that by hand.
 
 ```sh
 for file in supabase/migrations/*.sql; do
-  psql "$(grep '^DATABASE_URL=' .env.local | cut -d= -f2-)" -v ON_ERROR_STOP=1 -f "$file"
+  psql "$(grep '^DATABASE_URL=' .env.local | cut -d= -f2-)" -v ON_ERROR_STOP=1 -f "$file" || break
 done
+```
+
+**4. Change these settings in Supabase**, under Authentication:
+
+- Turn on "Allow anonymous sign-ins". The first save needs it.
+- Turn off "Confirm email".
+- Only for "Forgot password?":
+  - Set the Site URL to the address of your app.
+  - In the "Reset password" email, link to `{{ .SiteURL }}/new-password#{{ .TokenHash }}`.
+  - Set up your own SMTP server. Without one, Supabase only sends to members of your Supabase organization.
+
+**5. Start it**
+
+```sh
 npm run dev
 ```
 
-Reports from before link previews have no pictures. `node --env-file=.env.local scripts/add-stills.mjs` adds them (needs `ffmpeg`).
+Open http://localhost:3000. The example on the home page is in our database, so yours shows two empty frames in its place.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (needs Chrome) and `npm run build`. The browser checks are in [e2e](e2e).
+### Checks
 
-## Left out on purpose
+```sh
+npm run typecheck
+npm run lint
+npm test          # opens Chrome for one test
+npm run build
+```
 
-The goal was one complete flow that feels good, not scale or security features. So there are no:
+The browser checks in [e2e](e2e) use the installed Chrome and the Supabase project in `.env.local`. They make test users there and delete them at the end, so do not point them at a project that matters. Start the app on port 3101, then run one file at a time in a second terminal:
 
-- **Passwords on links or link expiry.** Links can't be guessed and can be turned off.
-- **Black boxes over secrets.** Don't record anything the developer shouldn't see.
-- **Rate limits.** They matter with many users, not for a first version.
-- **Long security test.** Only the basics were checked: other people can't read or change your reports, and a link that is off stops opening.
+```sh
+npm run dev -- -p 3101
+node --env-file=.env.local e2e/loop.mjs
+```
 
-## Known limits
-
-- Recordings stop at 5 minutes.
-- Email addresses are not checked.
-- If an upload stops halfway, a private file can stay in storage.
-- If you turn a link off, a page that is already open can keep playing, and Slack can keep a preview it already showed.
-
-## Not tested
-
-The full flow was tested in Chrome with a simulated screen and microphone. The camera was simulated too, in a separate check. These were not tested:
-
-- A real screen, microphone and camera. One real recording was started, but the logs don't say how it turned out.
-- A real phone, Safari, Firefox or a screen reader.
-- A full 5-minute upload.
-- What happens when signed links run out after 4 hours.
-- The floating recording controls on a real tiling desktop, after a fix for them opening too big. That fix was only checked by imitating one.
+`loop.mjs` goes through the whole product with two people. Some files need more than this, such as `forgot-password.mjs` and `size.mjs`. Their first lines say what. `home.mjs` needs our example.
 
 ## How it was built
 
-The owner decided what to build and leave out. A lead bot split up the work, worker bots wrote the code in [pull requests](https://github.com/DevHusnainAi/retake/pulls?q=is%3Apr+is%3Amerged), and the lead reviewed and merged them. The first commit was at 1:02 AM on December 30, 2026. A first version was live about an hour later, and sharing was merged at 2:12 AM.
-
-The session logs are in [.claude-logs](.claude-logs). **Messages between the bot and its workers also appear there as prompts, so not every prompt was typed by a person.**
+The owner decided what to build and leave out. A lead bot split up the work, worker bots wrote the code in [pull requests](https://github.com/DevHusnainAi/retake/pulls?q=is%3Apr+is%3Amerged), and the lead reviewed and merged them. The session logs are in [.claude-logs](.claude-logs). Messages between the bot and its workers also appear there as prompts, so not every prompt was typed by a person.
