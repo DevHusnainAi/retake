@@ -55,6 +55,8 @@ try {
   arrive();
   await slow.waitForFunction(() => Object.keys(document.forms[0] ?? {}).some((key) => key.startsWith("__react")));
   assert.equal(await field.inputValue(), "typed-before-ready", "what was typed is gone");
+  await slow.getByLabel("Show password", { exact: true }).check();
+  assert.equal(await field.getAttribute("type"), "text");
   await button(slow, "Save and sign in").click();
   await slow.waitForURL(`${BASE}/`);
   console.log("OK a password typed before the scripts came is still there, and is saved");

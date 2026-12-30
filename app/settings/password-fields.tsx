@@ -19,7 +19,15 @@ export function NewPassword({ shown }: { shown: boolean }) {
 }
 
 /** Against typos in a new password. */
-export function ShowPasswords({ shown, onChange }: { shown: boolean; onChange(shown: boolean): void }) {
+export function ShowPasswords({
+  label,
+  shown,
+  onChange,
+}: {
+  label: string;
+  shown: boolean;
+  onChange(shown: boolean): void;
+}) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3">
       <input
@@ -28,7 +36,7 @@ export function ShowPasswords({ shown, onChange }: { shown: boolean; onChange(sh
         onChange={(event) => onChange(event.target.checked)}
         className="size-5 accent-ink"
       />
-      Show passwords
+      {label}
     </label>
   );
 }
