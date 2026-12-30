@@ -1,13 +1,16 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
-import type { Answer } from "./actions";
+import type { Answer } from "@/lib/password";
 
 /** Sends its fields to the server and says how that went. */
 export function SettingsForm({
   name,
   action,
   label,
+  busyLabel = "Saving…",
+  primary = false,
   done,
   empties = false,
   children,
@@ -16,8 +19,11 @@ export function SettingsForm({
   name: string;
   action(form: FormData): Promise<Answer>;
   label: string;
-  /** Shown when it worked. */
-  done: string;
+  busyLabel?: string;
+  /** The one thing to do on its page. */
+  primary?: boolean;
+  /** Shown when it worked. Not needed when that leads to another page. */
+  done?: string;
   /** Clears what was sent when it worked. */
   empties?: boolean;
   children: React.ReactNode;
@@ -37,6 +43,7 @@ export function SettingsForm({
         // Not form.reset(): that also unticks boxes, without React knowing.
         if (empties && "saved" in answered) form.querySelectorAll("input").forEach((field) => field.name && (field.value = ""));
       } catch (error) {
+        unstable_rethrow(error); // a redirect
         console.error(error);
         setAnswer({ error: "That did not work. Check your connection and try again." });
       }
@@ -54,8 +61,8 @@ export function SettingsForm({
     >
       {children}
       <div>
-        <button type="submit" className="btn btn-secondary" disabled={busy}>
-          {busy ? "Saving…" : label}
+        <button type="submit" className={`btn ${primary ? "btn-primary btn-big w-full" : "btn-secondary"}`} disabled={busy}>
+          {busy ? busyLabel : label}
         </button>
         <p role="status" className="mt-3 text-pretty empty:mt-0">
           {answer && "saved" in answer && done}

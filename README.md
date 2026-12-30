@@ -67,7 +67,7 @@ The goal was one complete flow that feels good, not scale or security features. 
 ## Known limits
 
 - Recordings stop at 5 minutes.
-- There is no password reset, and email addresses are not checked.
+- Email addresses are not checked.
 - If an upload stops halfway, a private file can stay in storage.
 - If you turn a link off, a page that is already open can keep playing, and Slack can keep a preview it already showed.
 
