@@ -4,7 +4,10 @@
 export type Owned = { owner: string; workspace_id: string | null };
 export type Person = { id: string; /** The one workspace they are in now. */ workspaceId: string | null };
 
-/** `see` includes adding a retake and marking the result. `manage` is deleting it and changing its link. */
+/**
+ * `see` includes adding a retake, marking the result and replying.
+ * `manage` is deleting it or a reply to it, and changing its link.
+ */
 export type Access = { see: boolean; manage: boolean };
 
 export function accessTo(report: Owned, person: Person): Access {

@@ -2,8 +2,10 @@
 
 import { Numeral } from "@/app/marks";
 import { SIDES, type Side } from "@/lib/sync";
+import type { Reply } from "@/lib/story";
 import type { Playable } from "@/lib/types";
 import { useLarge } from "@/lib/use-large";
+import { usePlayerHandle, type PlayerHandle } from "@/lib/use-player-handle";
 import { useSideBySide } from "@/lib/use-side-by-side";
 import { Clock, Controls, lengthOf, releaseFocus, share } from "./controls";
 import { Panel } from "./panel";
@@ -40,6 +42,8 @@ export function SideBySide({
   onFilled,
   rest,
   pictures,
+  handle,
+  replies,
   children,
 }: {
   before: Playable;
@@ -52,10 +56,14 @@ export function SideBySide({
   rest?: number;
   /** Shown until the videos load. */
   pictures?: Record<Side, string>;
+  handle?: React.Ref<PlayerHandle>;
+  /** Marked on the timeline. */
+  replies?: Reply[];
   /** At the end of the row under the videos. */
   children: (player: Player) => React.ReactNode;
 }) {
   const player = useSideBySide({ before, after }, rest);
+  usePlayerHandle(handle, player);
   const { large, toggle, place } = useLarge();
   const { segments, index } = player;
   const moment = fixed && filling;
@@ -87,7 +95,7 @@ export function SideBySide({
               )}
             </div>
           </Controls>
-          <Strip player={player} />
+          <Strip player={player} replies={replies} />
           <Clock {...player} />
           <div className="actions empty:hidden">{children(player)}</div>
         </div>

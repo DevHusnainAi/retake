@@ -1,0 +1,123 @@
+// Replies on the screen: written on a phone from the link, seen, jumped to and deleted by the maker.
+import assert from "node:assert/strict";
+import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeUser, PHONE, SHOTS, signIn } from "./cloud.mjs";
+
+const { browser, open } = await launch();
+const isAction = (request) => request.method() === "POST" && !!request.headers()["next-action"];
+const saved = async (page, act) => {
+  const response = page.waitForResponse((r) => isAction(r.request()));
+  await act();
+  await (await response).finished();
+};
+const ready = (page) => page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2 && !v.seeking));
+const at = (page, nth, t) => page.waitForFunction(([nth, t]) => {
+  const v = document.querySelectorAll("video")[nth];
+  return v && Math.abs(v.currentTime - t) < 0.05 && !v.seeking;
+}, [nth, t]);
+const fits = async (page) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "scrolls sideways");
+try {
+  const maker = await makeUser();
+  const report = await addReport(maker, "The discount code breaks the total");
+  const phone = await open({ ...PHONE, viewport: { width: 390, height: 664 } });
+  const dev = await phone.newPage();
+  await dev.goto(`${BASE}/r/${report.token}`);
+  await ready(dev);
+
+  // On the bug alone: a second after step 2.
+  const text = dev.getByRole("textbox", { name: /^Reply at/ });
+  await dev.locator("video").evaluate((v) => (v.currentTime = 4));
+  await dev.getByText("Reply at 0:04.0").waitFor();
+  await dev.getByLabel("Your name").fill("Sam");
+  await text.fill("The total is empty here");
+  await saved(dev, () => button(dev, "Send").click());
+  const first = dev.getByRole("listitem").getByRole("button", { name: /Sam, from the link.*The total is empty here/ });
+  await first.waitFor();
+  assert.equal(await dev.getByLabel("Your name").count(), 0, "asks for the name again");
+  await dev.getByText("As Sam").waitFor();
+  await fits(dev);
+
+  // The connection breaks: the reply is there at once, goes away, and the text comes back.
+  await dev.route("**/*", async (route) => {
+    if (!isAction(route.request())) return route.fallback();
+    await new Promise((done) => setTimeout(done, 1000));
+    return route.abort("internetdisconnected");
+  });
+  await text.fill("Second try");
+  await text.press("Enter");
+  const second = dev.getByRole("listitem").getByText("Second try");
+  await second.waitFor({ timeout: 500 });
+  assert.equal(await text.inputValue(), "");
+  await dev.getByText("Your reply was not sent. Check your connection and try again.").waitFor();
+  await second.waitFor({ state: "detached" });
+  assert.equal(await text.inputValue(), "Second try");
+  await dev.unroute("**/*");
+  console.log("OK a reply from the link on a phone, and one that failed");
+
+  // Two retakes. Step 2 begins at 2 s in the first one and at 4 s in the second.
+  const one = await addRecording(maker, report.id, "retake", 8, [1, 2, 6], "still_broken");
+  await addRecording(maker, report.id, "retake", 8, [1, 4, 6]);
+  check(await admin.from("replies").insert({
+    report_id: report.id, name: "Olive", text: "Only in the first retake", from_link: false, retake_id: one.id, step: 1, seconds: 3,
+  }));
+  const desk = await open({ viewport: { width: 1440, height: 900 } });
+  await signIn(desk, maker);
+  const page = await desk.newPage();
+  const row = (on, name) => on.getByRole("region", { name: "Story" }).getByRole("button", { name });
+  await page.goto(`${BASE}/report/${report.id}`);
+  await ready(page);
+  const marks = page.getByRole("list", { name: "Replies" }).getByRole("button");
+  assert.equal(await marks.count(), 1, "a mark of another retake shows");
+  await row(page, /The total is empty here/).click();
+  await at(page, 0, 4); // the bug's own second 4, in whichever pair
+  await at(page, 1, 5);
+  await row(page, /Only in the first retake/).click();
+  await page.waitForFunction(() => document.querySelector("[aria-current][class*=tap]")?.textContent.includes("Retake 1"));
+  await at(page, 1, 5); // 3 s into the step that begins at 2 s
+  assert.equal(await marks.count(), 2);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+
+  // With the keyboard, and playing stops for writing.
+  await marks.first().focus();
+  await page.keyboard.press("Enter");
+  await at(page, 1, 3);
+  await button(page, "Play").click();
+  const field = page.getByRole("textbox", { name: /^Reply at/ });
+  await field.click();
+  await button(page, "Play").waitFor();
+  await page.getByLabel("Your name").fill("Olive");
+  await field.fill("Fixed on my side, watch the total");
+  await saved(page, () => field.press("Enter"));
+  assert.equal(await marks.count(), 3);
+  const rows = check(await admin.from("replies").select().eq("report_id", report.id).order("created_at"));
+  assert.deepEqual(rows.map((r) => [r.name, r.from_link, r.retake_id]), [
+    ["Sam", true, null], ["Olive", false, one.id], ["Olive", false, one.id],
+  ]);
+  await fits(page);
+  await page.mouse.move(0, 0);
+  await ready(page);
+  await page.screenshot({ path: `${SHOTS}/story-desk.png`, fullPage: true });
+
+  await dev.reload();
+  await ready(dev);
+  assert.equal(await button(dev, "Delete the reply from Sam").count(), 0);
+  await row(dev, /Only in the first retake/).tap();
+  await at(dev, 1, 6 - 0.1); // the same step in the newest, which is shorter there: its last frame
+  await at(dev, 0, 5 - 0.1);
+  await ready(dev);
+  await fits(dev);
+  const box = await dev.getByRole("list", { name: "Replies" }).getByRole("button").first().boundingBox();
+  assert.ok(box.width >= 24 && box.height >= 24, `too small for a finger: ${box.width} x ${box.height}`);
+  await dev.screenshot({ path: `${SHOTS}/story-phone-top.png` });
+  await dev.getByRole("form", { name: "Reply" }).scrollIntoViewIfNeeded();
+  await dev.screenshot({ path: `${SHOTS}/story-phone.png` });
+  console.log("OK jumps, marks and the right retake");
+
+  await button(page, "Delete the reply from Sam").click();
+  await saved(page, () => button(page, "Yes, delete the reply from Sam").click());
+  await row(page, /The total is empty here/).waitFor({ state: "detached" });
+  assert.equal(check(await admin.from("replies").select("id").eq("report_id", report.id)).length, 2);
+  console.log("OK the maker deletes one");
+} finally {
+  await browser.close();
+  await cleanUp();
+}

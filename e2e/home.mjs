@@ -113,7 +113,7 @@ try {
       console.log("OK pauses in a hidden tab, stays paused, and Record a bug opens the recorder");
     } else {
       await record(page).click();
-      await page.getByText("Recording needs a computer").waitFor();
+      await page.getByRole("heading", { name: "Recording needs a computer" }).waitFor();
       console.log("OK a phone hears that recording needs a computer");
     }
     await context.close();

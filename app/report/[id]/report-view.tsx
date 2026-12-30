@@ -1,15 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { setVerdict } from "@/app/actions";
+import { deleteReply, replyToReport } from "@/app/reply-actions";
 import { STATUS_TEXT, statusOf } from "@/lib/report-rules";
 import type { FullReport } from "@/lib/reports";
+import type { Reply, Story as SavedStory } from "@/lib/story";
+import type { PlayerHandle } from "@/lib/use-player-handle";
 import { BugVideo } from "./bug-video";
+import { ReplyField } from "./reply-field";
 import { ReportPage } from "./report-page";
 import { CopyLink, Manage } from "./share";
 import { goToEnd, SideBySide, type Player } from "./side-by-side";
 import { Story, storyOf } from "./story";
+import { useReplies } from "./use-replies";
 
 type Judged = { id: string; verdict: "fixed" | "still_broken" };
 
@@ -22,7 +28,17 @@ function withResult({ report, bug, retakes }: FullReport, { id, verdict }: Judge
   };
 }
 
-export function ReportView({ children, ...saved }: FullReport & { children: React.ReactNode }) {
+export function ReportView({
+  story,
+  memberName,
+  children,
+  ...saved
+}: FullReport & {
+  story: SavedStory;
+  /** Their name in the workspace, for replies. */
+  memberName?: string;
+  children: React.ReactNode;
+}) {
   // A result shows at once and is saved behind that. If saving fails, React goes back to `saved`.
   const [{ report, bug, retakes }, showResult] = useOptimistic(saved, withResult);
   const [saving, startSaving] = useTransition();
@@ -31,9 +47,19 @@ export function ReportView({ children, ...saved }: FullReport & { children: Reac
   const [openId, setOpenId] = useState<string>();
   /** From pressing "Fixed" until the last number is full. */
   const [filling, setFilling] = useState(false);
+  const player = useRef<PlayerHandle>(null);
+  const { replies, send, remove } = useReplies(story.replies, {
+    fromLink: false,
+    send: (reply) => replyToReport(saved.report.id, reply),
+    remove: (replyId) => deleteReply(saved.report.id, replyId),
+  });
 
   const newest = retakes.at(-1);
   const open = retakes.find((r) => r.id === openId) ?? newest;
+  const openNumber = open ? retakes.indexOf(open) + 1 : null;
+  /** The retake a reply opens. One from before the first retake fits beside each of them. */
+  const retakeOf = ({ retake }: Reply) => (retake === null ? open : retakes[retake - 1]);
+  const marked = replies.filter((reply) => retakeOf(reply) === open);
   const status = statusOf(report.fixClaimedAt, newest);
   const share = status === "open" && !newest && report.linkOn;
 
@@ -53,6 +79,18 @@ export function ReportView({ children, ...saved }: FullReport & { children: Reac
     });
   }
 
+  function show(id: string | undefined) {
+    setFilling(false);
+    setOpenId(id);
+  }
+
+  function jump(reply: Reply) {
+    // The player of another retake has to be there before it can jump.
+    flushSync(() => show(retakeOf(reply)?.id));
+    player.current?.show(reply);
+    scrollTo(0, 0);
+  }
+
   const recordRetake = (look: string) => (
     <Link href={`/report/${report.id}/retake`} className={look}>
       Record a retake
@@ -69,6 +107,8 @@ export function ReportView({ children, ...saved }: FullReport & { children: Reac
       {!open ? (
         <BugVideo
           recording={bug}
+          handle={player}
+          replies={marked}
           action={
             share ? (
               <div className="flex flex-wrap items-center gap-x-5 lg:block">
@@ -91,6 +131,8 @@ export function ReportView({ children, ...saved }: FullReport & { children: Reac
           fixed={open.verdict === "fixed"}
           filling={filling}
           onFilled={() => setFilling(false)}
+          handle={player}
+          replies={marked}
         >
           {(player) => (
             <Result
@@ -104,17 +146,14 @@ export function ReportView({ children, ...saved }: FullReport & { children: Reac
         </SideBySide>
       )}
       <Story
-        events={storyOf(report, retakes)}
+        events={storyOf({ ...story, retakes, replies }, (reply) => [bug, retakeOf(reply) ?? bug])}
         open={open?.id}
-        onOpen={
-          retakes.length > 1
-            ? (id) => {
-                setFilling(false);
-                setOpenId(id);
-              }
-            : undefined
-        }
-      />
+        onOpen={retakes.length > 1 ? show : undefined}
+        onJump={jump}
+        onDelete={remove}
+      >
+        <ReplyField player={player} retake={openNumber} memberName={memberName} onSend={send} />
+      </Story>
       <footer className="mt-8 flex flex-wrap justify-between gap-x-10 text-sm text-muted">
         <Manage report={report} />
         {children}

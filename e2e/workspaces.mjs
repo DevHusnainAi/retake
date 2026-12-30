@@ -1,76 +1,9 @@
 // An owner, a member and an outsider. The outsider and a removed member get nothing.
-//
-// Workspaces have no screens yet. So this puts a page in the dev server while it runs, which hands
-// the app's own server functions to the browser. They are then called as any screen would call
-// them: over HTTP, with real cookies. The page is never committed. Needs `next dev`, not a build.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { addReport, admin, BASE, check, cleanUp, clip, filesOf, launch, makeAnonymous, makeUser, signIn, stranger } from "./cloud.mjs";
+import { addReport, admin, BASE, check, clip, filesOf, makeAnonymous, makeUser, stranger } from "./cloud.mjs";
+import { recording, withServer } from "./server.mjs";
 
-const folder = new URL("../app/e2e-workspaces/", import.meta.url);
-mkdirSync(folder, { recursive: true });
-writeFileSync(new URL("calls.tsx", folder), `"use client";
-import { useEffect } from "react";
-import * as reports from "@/app/actions";
-import * as workspaces from "@/app/workspace-actions";
-export function Calls() {
-  useEffect(() => void Object.assign(window, { calls: { ...reports, ...workspaces } }), []);
-  return null;
-}`);
-writeFileSync(new URL("page.tsx", folder), `import { getReport, listReports } from "@/lib/reports";
-import { getUser } from "@/lib/supabase/server";
-import { getInvite, getWorkspace } from "@/lib/workspaces";
-import { Calls } from "./calls";
-export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
-  const { report = "", workspace = "", invite = "" } = await searchParams;
-  const seen = {
-    workspace: await getWorkspace(),
-    mine: (await getUser()) ? await listReports() : [],
-    shared: workspace ? await listReports(workspace) : [],
-    report: await getReport(report),
-    invite: await getInvite(invite),
-  };
-  return <><pre>{JSON.stringify(seen)}</pre><Calls /></>;
-}`);
-
-const { browser, open } = await launch();
-try {
-  /** Someone with a browser of their own. */
-  const person = async (user) => {
-    const context = await open();
-    if (user) await signIn(context, user);
-    const page = await context.newPage();
-    const see = async (query = {}) => {
-      await page.goto(`${BASE}/e2e-workspaces?${new URLSearchParams(query)}`);
-      return JSON.parse(await page.locator("pre").textContent());
-    };
-    await see();
-    const call = async (name, ...args) => {
-      await page.waitForFunction(() => window.calls);
-      return page.evaluate(([name, args]) => window.calls[name](...args), [name, args]);
-    };
-    const refused = async (name, ...args) => {
-      const said = await call(name, ...args).then((r) => r?.error ?? assert.fail(`${name} worked`), (e) => {
-        if (e.code === "ERR_ASSERTION") throw e;
-        return e.message;
-      });
-      assert.match(said, /Not your|another account|not in this workspace|invite link does not|already in|Add an email|Cannot remove/, name);
-    };
-    /** Saves a recording the way lib/upload.ts does. */
-    const save = async (recording) => {
-      const started = await call("startUpload", recording);
-      if (!started.uploadUrl) return started;
-      const put = await fetch(started.uploadUrl, { method: "PUT", body: clip(8), headers: { "content-type": "video/mp4" } });
-      assert.equal(put.status, 200);
-      return call("finishUpload", recording);
-    };
-    return { ...user, context, page, see, call, refused, save };
-  };
-  const recording = (kind, reportId = randomUUID(), more = {}) => ({
-    id: randomUUID(), reportId, kind, title: "A bug", duration: 8,
-    steps: [1.5, 3, 5].map((t, i) => ({ id: String(i + 1), label: `Step ${i + 1}`, t })), ...more,
-  });
+await withServer("workspaces", async (person) => {
   /** What the data API gives someone, straight from Supabase. */
   const direct = async (client) => {
     const rows = {};
@@ -233,8 +166,4 @@ try {
   assert.ok(!left.some((f) => f.includes(olives)), "videos are left over");
   assert.equal((await nobody.page.goto(link)).status(), 404);
   console.log("OK share link, and delete takes the member's videos too");
-} finally {
-  await browser.close();
-  rmSync(folder, { recursive: true });
-  await cleanUp();
-}
+});
