@@ -70,15 +70,17 @@ try {
   await button(owner, "Link copied").waitFor();
   const first = await owner.evaluate(() => navigator.clipboard.readText());
   assert.match(first, new RegExp(`^${new URL(BASE).origin}/join/[\\w-]{32}$`));
-  assert.equal(await owner.getByLabel("Invite link").inputValue(), first);
+  assert.equal(await owner.getByLabel("Invite link", { exact: true }).inputValue(), first);
   await button(owner, "Reset link").click();
-  await owner.getByText("The old one stops working at once.").waitFor();
+  await owner.getByRole("dialog", { name: "Make a new invite link?" }).waitFor();
+  await sleep(300);
+  await shot(owner, "reset");
   await button(owner, "Cancel").click();
-  assert.equal(await owner.getByLabel("Invite link").inputValue(), first);
+  assert.equal(await owner.getByLabel("Invite link", { exact: true }).inputValue(), first);
   await button(owner, "Reset link").click();
   await button(owner, "Yes, reset it").click();
   await owner.waitForFunction((old) => document.querySelector("[aria-label='Invite link']").value !== old, first);
-  const invite = await owner.getByLabel("Invite link").inputValue();
+  const invite = await owner.getByLabel("Invite link", { exact: true }).inputValue();
   console.log("OK the invite link is copied, and reset after a question");
 
   // Someone without an account: first the old link, then the new one.
@@ -142,7 +144,7 @@ try {
   // Both places, on a computer and on a phone.
   await member.goto(`${BASE}/workspace`);
   await title(member, "Mug shop");
-  assert.equal(await member.getByLabel("Invite link").count() + (await button(member, "Remove Olive").count()), 0);
+  assert.equal(await member.getByLabel("Invite link", { exact: true }).count() + (await button(member, "Remove Olive").count()), 0);
   await shot(member, "members-member");
   const { context: phoneContext, page: phone } = await person(null, { ...PHONE, viewport: { width: 390, height: 664 } });
   await phoneContext.addCookies(await ownerContext.cookies());
@@ -174,11 +176,12 @@ try {
   await owner.goto(`${BASE}/workspace`);
   await shot(owner, "members-owner");
   await button(owner, "Remove Max").click();
-  await owner.getByText("Remove Max? They can no longer open this workspace.").waitFor();
+  await owner.getByRole("dialog", { name: "Remove Max?" }).waitFor();
+  await sleep(300); // it has come in
   await shot(owner, "remove");
   await button(owner, "Yes, remove").click();
   await owner.getByText("Only you so far.").waitFor();
-  assert.notEqual(await owner.getByLabel("Invite link").inputValue(), invite);
+  assert.notEqual(await owner.getByLabel("Invite link", { exact: true }).inputValue(), invite);
 
   await button(member, "Save bug").click();
   await button(member, "Save in Mine").waitFor({ timeout: 40_000 });

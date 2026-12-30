@@ -36,7 +36,7 @@ export function Frame({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 px-4 pt-2 pb-8 md:flex-nowrap md:items-start md:gap-0 md:p-0">
-      <aside className="contents md:sticky md:top-0 md:flex md:h-svh md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-line md:px-3 md:py-2.5">
+      <aside className="contents md:sticky md:top-0 md:flex md:h-svh md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-line md:bg-side md:px-3 md:py-2.5">
         <div className="md:mb-4 md:px-2">
           <HomeLink />
         </div>
@@ -45,19 +45,19 @@ export function Frame({
         <AccountMenu email={email} />
       </aside>
       <div className="contents md:flex md:min-h-svh md:min-w-0 md:flex-1 md:flex-col">
-        <div className="flex w-full gap-3 py-2 md:justify-between md:border-b md:border-line md:px-6 md:py-2.5">
+        <div className="flex w-full gap-3 py-2 md:justify-between md:border-b md:border-line md:bg-side md:px-6 md:py-2.5">
           <input
             type="search"
             aria-label="Search bugs and steps"
             placeholder="Search bugs"
             value={search}
             onChange={(event) => onSearch(event.target.value)}
-            className="field h-11 min-w-0 flex-1 border-line md:max-w-md"
+            className="field h-11 min-w-0 flex-1 border-strong md:max-w-md"
           />
           <RecordLink workspaceId={workspaceId} className="shrink-0" />
         </div>
         <main className="w-full max-md:order-2 pt-3 md:flex md:flex-1 md:flex-col md:p-6">
-          <h1 className="mb-1 text-2xl font-bold max-md:sr-only">{VIEW_TEXT[view].title}</h1>
+          <h1 className="title mb-1 max-md:sr-only">{VIEW_TEXT[view].title}</h1>
           <p className="mb-4 flex min-h-6 flex-wrap items-baseline gap-x-2 text-muted max-md:text-sm md:mb-5">
             {view === "drafts" ? (
               "Not saved yet, so nobody else can see these."

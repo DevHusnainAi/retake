@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Icon } from "@/app/icons";
 import { resetInvite } from "@/app/workspace-actions";
 import { Ask } from "./ask";
 
@@ -34,7 +35,7 @@ export function Invite({ token }: { token: string }) {
         aria-label="Invite link"
         value={link}
         onFocus={(event) => event.target.select()}
-        className="field w-full"
+        className="field mono w-full"
       />
       {state === "failed" && (
         <p role="alert" className="text-pretty">
@@ -43,11 +44,13 @@ export function Invite({ token }: { token: string }) {
       )}
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn btn-primary min-w-44" onClick={copy}>
+          <Icon name={state === "copied" ? "check" : "link"} className="size-4.5" />
           <span aria-live="polite">{state === "copied" ? "Link copied" : "Copy invite link"}</span>
         </button>
         <Ask
           label="Reset link"
-          question="Make a new link? The old one stops working at once. Everyone who joined stays."
+          question="Make a new invite link?"
+          text="The old one stops working at once. Everyone who joined stays."
           yes="Yes, reset it"
           action={resetInvite}
         />

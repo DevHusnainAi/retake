@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/app/icons";
 import { StepMark } from "@/app/marks";
 import type { Reply } from "@/lib/story";
 import { retryVideo, showVideo } from "@/lib/show-video";
@@ -106,15 +107,13 @@ export function BugVideo({
   });
 
   return (
-    // The video is as wide as it can be while its controls still fit in the window. The two columns
-    // are one on a phone: the video, what to do next, the steps, the story.
-    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,max(34rem,calc((100svh-13rem)*1.7778)))_minmax(20rem,1fr)] lg:gap-8">
+    <div className="one-video">
       <div className="contents lg:block">
         <section
           ref={box}
           aria-label="The bug"
           onClick={releaseFocus}
-          className="flex min-w-0 flex-col bg-background [&:fullscreen]:p-4"
+          className="flex min-w-0 flex-col [&:fullscreen]:bg-background [&:fullscreen]:p-4"
         >
           <div className={`frame relative ${full ? "min-h-0 flex-1" : ""}`}>
             <video
@@ -169,23 +168,9 @@ export function BugVideo({
               aria-pressed={full}
               aria-label="Full screen"
               onClick={toggleFull}
-              className="tap -ml-3 flex size-11 shrink-0 items-center justify-center rounded-xl"
+              className="tap -ml-3 flex size-tap shrink-0 items-center justify-center rounded-xl"
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="size-5.5 fill-none stroke-current stroke-2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d={
-                    full
-                      ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
-                      : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
-                  }
-                />
-              </svg>
+              <Icon name={full ? "leaveFullScreen" : "fullScreen"} />
             </button>
           </div>
         </section>
@@ -204,11 +189,11 @@ export function BugVideo({
                     disabled={failed}
                     aria-current={i === reached ? "step" : undefined}
                     onClick={() => seek(segments.findIndex((segment) => segment.step === i))}
-                    className="tap flex min-h-11 w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left aria-[current]:bg-raised aria-[current]:font-semibold"
+                    className="tap flex min-h-tap w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left aria-[current]:bg-raised aria-[current]:font-semibold"
                   >
                     <StepMark number={i + 1} reached={i <= reached} />
                     <span className="min-w-0 wrap-anywhere">{step.label || `Step ${i + 1}`}</span>
-                    <span className="ml-auto text-sm leading-6 font-normal text-muted">
+                    <span className="mono ml-auto text-muted">
                       {formatTime(step.t)}
                     </span>
                   </button>

@@ -160,7 +160,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
             onGoTo={goTo}
             onSeek={seek}
           />
-          <p className="text-sm text-muted tabular-nums max-lg:ml-auto">
+          <p className="mono text-muted max-lg:ml-auto">
             <span className="font-semibold text-ink">{formatTime(time, true)}</span> /{" "}
             {formatTime(clip.duration)}
           </p>
@@ -214,7 +214,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
           <div role="status" className="py-1">
             <p className="mb-2 flex justify-between font-bold">
               <span>{progress.doing}</span>
-              {progress.share < 1 && <span className="tabular-nums">{Math.floor(progress.share * 100)}%</span>}
+              {progress.share < 1 && <span className="mono">{Math.floor(progress.share * 100)}%</span>}
             </p>
             <progress className={`progress block w-full ${progress.share < 1 ? "" : "animate-pulse"}`} value={progress.share} max={1} />
             <p className="mt-2 text-sm text-muted">Keep this tab open.</p>

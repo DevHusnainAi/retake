@@ -44,7 +44,7 @@ export function StepList({
           <div className="flex items-center gap-3">
             <StepMark number={i + 1} reached={step.t !== null && step.t <= time} />
             {isRetake ? (
-              <span className="min-w-0 flex-1 py-2 wrap-anywhere">{stepName(step, i)}</span>
+              <span className="min-w-0 flex-1 py-1.5 wrap-anywhere">{stepName(step, i)}</span>
             ) : (
               <input
                 aria-label={`Name of step ${i + 1}`}
@@ -61,14 +61,14 @@ export function StepList({
                 }}
                 onFocus={() => onSelect(step)}
                 onChange={(e) => onRename(step, e.target.value)}
-                className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-2 placeholder:text-muted"
+                className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-1.5 placeholder:text-muted"
               />
             )}
             {step.t !== null ? (
               <button
                 type="button"
                 aria-label={`Go to ${stepName(step, i)} at ${formatTime(step.t, true)}`}
-                className="link px-1 text-sm"
+                className="link mono px-1"
                 onClick={() => onGoTo(step)}
               >
                 {formatTime(step.t, true)}

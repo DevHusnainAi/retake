@@ -115,7 +115,7 @@ function EventRow({
       </span>
     </>
   );
-  const look = "flex min-h-12 w-full flex-wrap items-center gap-x-3 py-2 text-left";
+  const look = "flex min-h-11 w-full flex-wrap items-center gap-x-3 py-2 text-left";
   if (!opens || !onOpen) return <div className={look}>{row}</div>;
   return (
     <button

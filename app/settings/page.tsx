@@ -28,7 +28,7 @@ export default async function SettingsPage() {
       </Header>
       <main className="col page">
         <div className="mx-auto max-w-3xl">
-          <h1 className="text-2xl font-bold">Settings</h1>
+          <h1 className="title">Settings</h1>
           <Part
             title="Name"
             about={`Shown next to your replies${membership ? ", and to everyone in your workspace" : ""}.`}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "@/app/icons";
 import type { Report } from "@/lib/types";
 
 /** Big where it is the one thing to do. In the top bar only its icon shows on a phone. */
@@ -39,21 +40,11 @@ export function CopyLink({ report, primary = false }: { report: Report; primary?
   return (
     <button
       type="button"
-      className={`btn ${primary ? "btn-primary btn-big md:min-w-40" : "btn-secondary max-md:bg-transparent max-md:px-2.5 md:min-w-38"}`}
+      className={`btn ${primary ? "btn-primary btn-big md:min-w-40" : "btn-secondary max-md:bg-transparent max-md:px-2.5 max-md:border-transparent md:min-w-30"}`}
       onClick={copy}
     >
       {!primary && (
-        <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2 md:size-5" aria-hidden="true">
-          {state === "copied" ? (
-            <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-          ) : (
-            <path
-              d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-        </svg>
+        <Icon name={state === "copied" ? "check" : "link"} className="size-5 md:size-4" />
       )}
       <span aria-live="polite" className={primary ? "" : "max-md:sr-only"}>
         {state === "copied" ? "Link copied" : "Copy link"}

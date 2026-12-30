@@ -54,7 +54,7 @@ export function OwnerNext({
           <button
             key={verdict}
             type="button"
-            className="btn btn-primary btn-big md:min-w-40"
+            className={`btn btn-big md:min-w-40 ${verdict === "fixed" ? "btn-primary" : "btn-secondary"}`}
             disabled={saving}
             onClick={() => onJudge(verdict)}
           >

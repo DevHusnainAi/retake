@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { CreateAccount } from "@/app/account";
 
-const ROW = "tap flex min-h-11 w-full items-center rounded-xl px-3 font-semibold";
+const ROW = "tap flex min-h-tap w-full items-center gap-2.5 rounded-xl px-3 font-medium";
 
 export function AccountMenu({ email }: { email?: string }) {
   return (
@@ -15,7 +15,7 @@ export function AccountMenu({ email }: { email?: string }) {
           <span className="truncate text-muted" title={email}>
             {email}
           </span>
-          <span className="font-semibold">Settings</span>
+          <span className="font-medium">Settings</span>
         </Link>
       ) : (
         <Guest />
@@ -37,7 +37,7 @@ function Guest() {
       <dialog
         ref={dialog}
         aria-label="Create an account"
-        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-soft p-6 text-base text-ink backdrop:bg-background/80"
+        className="pop m-auto w-[min(28rem,calc(100vw-2rem))] p-6 text-base"
       >
         <CreateAccount onClose={() => dialog.current?.close()} />
       </dialog>

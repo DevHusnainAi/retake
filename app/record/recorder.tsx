@@ -88,14 +88,14 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
               onStart={start}
             />
             {original && (
-              <div className="w-full max-w-lg lg:max-w-80 lg:pt-1.5">
+              <div className="w-full max-w-md lg:max-w-72 lg:pt-1">
                 <Steps title="Do these steps again" steps={steps} />
               </div>
             )}
           </div>
         </main>
       ) : (
-        <main className="col pt-1 pb-10">
+        <main className="col pt-4 pb-10">
           {/* As wide as the window allows with the bar and the steps still below it. */}
           <section
             aria-label="Recorder"
@@ -105,7 +105,7 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
             {live && (
               <>
                 <LiveBar {...live} />
-                <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-6 text-sm text-muted">
+                <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 text-sm text-muted">
                   <LiveStatus {...live} />
                   {!floating && canFloat() && (
                     <button type="button" className="link" onClick={float}>

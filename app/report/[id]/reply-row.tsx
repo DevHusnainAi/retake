@@ -24,8 +24,8 @@ export function ReplyRow({
           {name}
           {fromLink && <span className="text-muted">, from the link</span>}
         </span>
-        {clock && <span className="text-muted tabular-nums">{clock}</span>}
-        <span className="ml-auto text-sm leading-6 text-muted">
+        {clock && <span className="mono leading-6 text-muted">{clock}</span>}
+        <span className="ml-auto text-sm text-muted">
           <LocalTime ms={createdAt} />
         </span>
       </span>
@@ -35,11 +35,11 @@ export function ReplyRow({
   return (
     <div className="relative">
       {clock ? (
-        <button type="button" onClick={onJump} className="tap block min-h-12 w-full py-3 text-left">
+        <button type="button" onClick={onJump} className="tap block w-full py-2.5 text-left">
           {content}
         </button>
       ) : (
-        <div className="py-3">{content}</div>
+        <div className="py-2.5">{content}</div>
       )}
       {id && onDelete && <DeleteButton name={name} onDelete={() => onDelete(id)} />}
     </div>

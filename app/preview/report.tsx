@@ -6,8 +6,10 @@ const BORDER = 3;
 /** 16:9 inside the border, like most screens. */
 const SHOT = { width: 542, height: 305 };
 
+const PILL = { open: COLOR.open, fix_in: COLOR.claimed, still_broken: COLOR.broken, fixed: COLOR.accent };
+
 export function ReportPreview({ title, status, before, after }: Preview) {
-  const fixed = status === "fixed";
+  const pill = PILL[status];
   return (
     <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "space-between" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -15,13 +17,17 @@ export function ReportPreview({ title, status, before, after }: Preview) {
         <div
           style={{
             display: "flex",
-            padding: "4px 22px 6px",
-            borderRadius: 14,
-            border: `2px solid ${fixed ? COLOR.accent : COLOR.track}`,
-            background: fixed ? COLOR.accent : COLOR.soft,
+            alignItems: "center",
+            gap: 14,
+            padding: "4px 24px 6px",
+            borderRadius: 32,
+            border: `2px solid ${pill}`,
+            background: status === "fixed" ? pill : `${pill}24`,
+            color: status === "fixed" ? COLOR.ink : pill,
             fontSize: 34,
           }}
         >
+          <Dot color={status === "fixed" ? COLOR.ink : pill} />
           {STATUS_TEXT[status]}
         </div>
       </div>
@@ -42,6 +48,10 @@ export function ReportPreview({ title, status, before, after }: Preview) {
   );
 }
 
+const Dot = ({ color }: { color: string }) => (
+  <div style={{ width: 18, height: 18, borderRadius: 9, background: color }} />
+);
+
 function Side({
   label,
   dot = false,
@@ -60,7 +70,7 @@ function Side({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 34, lineHeight: 1.2 }}>
-        {dot && <div style={{ width: 18, height: 18, borderRadius: 9, background: COLOR.accent }} />}
+        {dot && <Dot color={COLOR.accent} />}
         {label}
       </div>
       <div

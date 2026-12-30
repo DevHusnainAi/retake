@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Header, Message } from "@/app/header";
-import { Card } from "@/app/workspace/card";
+import { Card } from "@/app/sign-in/card";
 import { NameForm } from "@/app/workspace/name-form";
 import { accountName } from "@/lib/account-name";
 import { getUser } from "@/lib/supabase/server";

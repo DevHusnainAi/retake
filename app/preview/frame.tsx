@@ -10,23 +10,26 @@ export const size = { width: 1200, height: 630 };
 
 /** The same values as in globals.css. */
 export const COLOR = {
-  background: "#111112",
-  soft: "#1c1c1e",
-  ink: "#f2f1ef",
-  muted: "#a8a7a5",
-  track: "#48484c",
+  background: "#070709",
+  soft: "#0f0f12",
+  ink: "#fafafa",
+  muted: "#9a9aa5",
+  track: "#3c3c46",
   accent: "#2b5bff",
+  open: "#f5a524",
+  claimed: "#8fabff",
+  broken: "#ff8a80",
 };
 
-const [text, wide, icon] = await Promise.all([
-  readFile(join(process.cwd(), "assets/atkinson-semibold.ttf")),
+const [text, logo, icon] = await Promise.all([
+  readFile(join(process.cwd(), "assets/geist-semibold.ttf")),
   readFile(join(process.cwd(), "assets/anybody-logo.ttf")),
   readFile(join(process.cwd(), "app/icon.svg"), "base64"),
 ]);
 
 export function Logo({ height }: { height: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: height * 0.3, fontFamily: "Wide", fontSize: height * 0.75 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: height * 0.2, fontFamily: "Logo", fontSize: height * 0.68 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- there is no browser here */}
       <img src={`data:image/svg+xml;base64,${icon}`} width={height} height={height} alt="" />
       Retake
@@ -56,7 +59,7 @@ export async function drawPreview(children: ReactNode, headers?: Record<string, 
       headers,
       fonts: [
         { name: "Text", data: text, weight: 600 },
-        { name: "Wide", data: wide, weight: 800 },
+        { name: "Logo", data: logo, weight: 800 },
       ],
     },
   );

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef } from "react";
 import { useAction } from "./use-action";
 
-/** A button that says what will happen, and asks, before it does anything. */
+/** A button that asks, and says what will happen, before it does anything. */
 export function Ask({
   label,
-  name = label,
+  name,
   question,
+  text,
   yes,
   action,
 }: {
@@ -15,45 +16,44 @@ export function Ask({
   /** For screen readers, where the label alone does not say what it is about. */
   name?: string;
   question: string;
+  text: string;
   yes: string;
   action(): Promise<void>;
 }) {
-  const [asking, setAsking] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
   const { busy, problem, run } = useAction();
 
-  if (!asking) {
-    return (
-      <button type="button" aria-label={name} className="btn btn-secondary" onClick={() => setAsking(true)}>
+  const confirm = () =>
+    run(async () => {
+      await action();
+      dialog.current?.close();
+    });
+
+  return (
+    <>
+      <button type="button" aria-label={name} className="btn btn-secondary" onClick={() => dialog.current?.showModal()}>
         {label}
       </button>
-    );
-  }
-  return (
-    <div role="group" aria-label={name} className="w-full">
-      <p className="text-pretty wrap-anywhere">{question}</p>
-      {problem && (
-        <p role="alert" className="mt-2 font-bold text-pretty">
-          {problem}
-        </p>
-      )}
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" autoFocus className="btn btn-secondary" disabled={busy} onClick={() => setAsking(false)}>
-          Cancel
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={busy}
-          onClick={() =>
-            run(async () => {
-              await action();
-              setAsking(false);
-            })
-          }
-        >
-          {busy ? "One moment…" : yes}
-        </button>
-      </div>
-    </div>
+      <dialog ref={dialog} aria-labelledby={title} className="pop m-auto w-[min(26rem,calc(100vw-2rem))] p-5">
+        <h2 id={title} className="text-lg font-semibold wrap-anywhere">
+          {question}
+        </h2>
+        <p className="mt-1 text-pretty text-muted">{text}</p>
+        {problem && (
+          <p role="alert" className="mt-3 font-semibold text-pretty">
+            {problem}
+          </p>
+        )}
+        <div className="mt-5 flex gap-3 *:flex-1">
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => dialog.current?.close()}>
+            Cancel
+          </button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={confirm}>
+            {busy ? "One moment…" : yes}
+          </button>
+        </div>
+      </dialog>
+    </>
   );
 }

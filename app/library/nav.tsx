@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { Icon, type IconName } from "@/app/icons";
 import type { Filter, View } from "@/lib/library-rules";
 import type { Place } from "./frame";
 import { goToFilter } from "./use-filter";
 
-export const VIEW_TEXT: Record<View, { label: string; title: string }> = {
-  "needs-you": { label: "Needs you", title: "Needs you" },
-  waiting: { label: "Waiting", title: "Waiting" },
-  fixed: { label: "Fixed", title: "Fixed" },
-  all: { label: "All", title: "All bugs" },
-  drafts: { label: "Drafts", title: "Drafts" },
+export const VIEW_TEXT: Record<View, { label: string; title: string; icon: IconName }> = {
+  "needs-you": { label: "Needs you", title: "Needs you", icon: "needsYou" },
+  waiting: { label: "Waiting", title: "Waiting", icon: "waiting" },
+  fixed: { label: "Fixed", title: "Fixed", icon: "fixed" },
+  all: { label: "All", title: "All bugs", icon: "all" },
+  drafts: { label: "Drafts", title: "Drafts", icon: "drafts" },
 };
 
 /** The address of a view in "Mine", or in the workspace. */
@@ -40,7 +41,7 @@ export function ViewLink({
 }
 
 const ITEM =
-  "tap flex min-h-11 min-w-0 items-center gap-2 px-3 text-muted aria-[current]:text-ink";
+  "tap flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-muted md:min-h-9.5";
 
 export function Filters({
   current,
@@ -79,17 +80,18 @@ export function Filters({
           view={view}
           workspaceId={workspaceId}
           aria-current={view === current ? "page" : undefined}
-          className={`${ITEM} shrink-0 rounded-xl max-md:px-2.5 font-semibold aria-[current]:bg-raised md:justify-between`}
+          className={`${ITEM} group shrink-0 max-md:gap-1.5 aria-[current]:bg-[#fff] aria-[current]:text-background`}
         >
+          <Icon name={VIEW_TEXT[view].icon} className="size-4.5 max-md:hidden" />
           {VIEW_TEXT[view].label}
-          <span className="min-w-[1ch] font-normal text-muted tabular-nums">{view === "drafts" ? drafts : counts?.[view]}</span>
+          <span className="mono min-w-[1ch] group-aria-[current]:text-background/70 md:ml-auto">{view === "drafts" ? drafts : counts?.[view]}</span>
         </ViewLink>
       ))}
     </nav>
   );
 }
 
-/** "Mine" and the workspace. Quieter than the filters: the chosen one has a line and heavier letters. */
+/** "Mine" and the workspace. Quieter than the filters. */
 export function Places({ workspace, workspaceId }: { workspace?: Place | null; workspaceId: string | null }) {
   const places = [{ id: null, name: "Mine" }, ...(workspace ? [workspace] : [])];
   return (
@@ -102,14 +104,14 @@ export function Places({ workspace, workspaceId }: { workspace?: Place | null; w
           key={name + id}
           href={addressOf("all", id)}
           aria-current={id === workspaceId ? "page" : undefined}
-          className={`${ITEM} max-md:px-2 ${id ? "" : "shrink-0"} border-transparent aria-[current]:border-ink aria-[current]:font-semibold max-md:border-b-2 md:border-l-2`}
+          className={`${ITEM} ${id ? "" : "shrink-0"} aria-[current]:bg-raised aria-[current]:text-ink`}
         >
           <span className="truncate">{name}</span>
         </Link>
       ))}
       {workspace === null && (
-        <Link href="/workspace" className={`${ITEM} min-w-11 shrink-0 max-md:justify-center max-md:px-2 md:pl-3.5`}>
-          <span aria-hidden="true">+</span>
+        <Link href="/workspace" className={`${ITEM} min-w-11 shrink-0 max-md:justify-center max-md:px-2`}>
+          <Icon name="add" className="size-4.5" />
           <span className="md:hidden max-[22rem]:sr-only">Workspace</span>
           <span className="max-md:hidden">Create a workspace</span>
         </Link>

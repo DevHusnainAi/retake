@@ -21,7 +21,7 @@ export function Setup({
 }) {
   const [quiet, setQuiet] = useState(false);
   return (
-    <section aria-label="Recorder" className="w-full max-w-lg">
+    <section aria-label="Recorder" className="w-full max-w-md">
       <h1 className="title">{title !== undefined ? "Record the retake" : "Record a bug"}</h1>
       <p className="mt-2 text-pretty wrap-anywhere text-muted">
         {title !== undefined
@@ -29,8 +29,8 @@ export function Setup({
           : "Show what goes wrong. Mark the steps while you record, or right after."}
       </p>
 
-      <div className="mt-6 divide-y divide-line rounded-xl border border-line bg-soft">
-        <div className="flex min-h-18 items-center justify-between gap-4 px-4">
+      <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-soft">
+        <div className="flex min-h-15 items-center justify-between gap-4 px-4">
           <span className="font-semibold">Screen</span>
           <span className="text-right text-sm text-muted">You choose it next.</span>
         </div>
@@ -43,7 +43,7 @@ export function Setup({
         </Switch>
         <Switch label="Camera" input={cam}>
           {cam.stream && (
-            <span className="block size-13 overflow-hidden rounded-full">
+            <span className="block size-11 overflow-hidden rounded-full">
               <CamPreview stream={cam.stream} />
             </span>
           )}

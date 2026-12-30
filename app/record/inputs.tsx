@@ -82,19 +82,19 @@ export function Switch({
         aria-label={label}
         aria-checked={input.on}
         onClick={input.toggle}
-        className="flex min-h-18 w-full cursor-pointer items-center gap-4 px-4 text-left"
+        className="flex min-h-15 w-full cursor-pointer items-center gap-4 px-4 text-left"
       >
         <span className="flex-1 font-semibold">{label}</span>
         {children}
         <span
           aria-hidden="true"
-          className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors ${
+          className={`flex h-6 w-10 shrink-0 items-center rounded-full p-1 transition-colors ${
             input.on ? "bg-ink" : "bg-track"
           }`}
         >
           <span
-            className={`size-5 rounded-full transition-transform ${
-              input.on ? "translate-x-5 bg-background" : "bg-ink"
+            className={`size-4 rounded-full transition-transform ${
+              input.on ? "translate-x-4 bg-background" : "bg-ink"
             }`}
           />
         </span>

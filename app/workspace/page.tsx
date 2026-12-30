@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Header } from "@/app/header";
 import { Part } from "@/app/settings/part";
+import { Card } from "@/app/sign-in/card";
 import { accountName } from "@/lib/account-name";
 import { getUser } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspaces";
-import { Card } from "./card";
 import { Invite } from "./invite";
 import { Members } from "./members";
 import { NameForm } from "./name-form";
@@ -42,7 +42,7 @@ export default async function WorkspacePage() {
       </Header>
       <main className="col page">
         <div className="mx-auto max-w-3xl">
-          <h1 className="text-2xl font-bold wrap-anywhere">{name}</h1>
+          <h1 className="title wrap-anywhere">{name}</h1>
           <p className="mt-1 max-w-prose text-pretty text-muted">
             Everyone here can watch its bugs, reply and record retakes. Only the person who made a bug can delete it or
             turn its link off.

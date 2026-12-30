@@ -1,21 +1,31 @@
 import { STATUS_TEXT, type Status } from "@/lib/report-rules";
 
-// Grey fills in with the accent color: the status, the big number and the step markers.
+// The logo, the status, and what fills in with the accent color: the big number and the step markers.
 
 export function Logo() {
   return (
-    <svg viewBox="0 0 28 22" className="h-6 w-7.5 shrink-0" aria-hidden="true">
-      <rect x="1.25" y="1.25" width="16" height="12.5" rx="3" className="fill-none stroke-ink" strokeWidth="2.5" />
-      <rect x="9" y="7" width="19" height="15" rx="4" className="fill-accent" />
+    <svg viewBox="0 0 20 20" className="size-6 shrink-0" aria-hidden="true">
+      <rect x="2" y="2" width="10" height="10" rx="2.5" className="fill-none stroke-ink" strokeWidth="1.75" />
+      <rect x="8" y="8" width="10" height="10" rx="2.5" className="fill-accent" />
     </svg>
   );
 }
 
-/** `fills` plays "Fixed" filling in. */
+const PILL: Record<Status, string> = {
+  open: "border-open/35 bg-open/10 text-open",
+  fix_in: "border-accent/50 bg-accent/15 text-claimed",
+  still_broken: "border-broken/35 bg-broken/10 text-broken",
+  fixed: "border-accent",
+};
+
+/** A dot, a color and always the word. `fills` plays "Fixed" filling in. */
 export function StatusPill({ status, fills = false }: { status: Status; fills?: boolean }) {
   return (
-    <p className="relative isolate w-max shrink-0 overflow-hidden rounded-full bg-raised px-2.5 text-sm leading-6 font-semibold whitespace-nowrap">
+    <p
+      className={`relative isolate flex h-6 w-max shrink-0 items-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-xs font-semibold whitespace-nowrap ${PILL[status]}`}
+    >
       {status === "fixed" && <span className={`absolute inset-0 -z-10 bg-accent ${fills ? "fills" : ""}`} />}
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {STATUS_TEXT[status]}
     </p>
   );
@@ -34,7 +44,7 @@ export function Numeral({
   className?: string;
 }) {
   return (
-    <span className="relative inline-block leading-none font-extrabold text-muted tabular-nums">
+    <span className="relative inline-block leading-none font-bold text-muted tabular-nums">
       {number}
       <span
         aria-hidden="true"
@@ -55,7 +65,7 @@ export function Numeral({
 export function StepMark({ number, reached }: { number: number; reached: boolean }) {
   return (
     <span
-      className={`grid h-6 min-w-6 shrink-0 place-items-center rounded-md px-1 text-sm leading-none font-bold ${
+      className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-md px-1 text-xs leading-none font-semibold ${
         reached ? "bg-accent" : "bg-raised"
       }`}
     >

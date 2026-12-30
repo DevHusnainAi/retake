@@ -59,7 +59,7 @@ function DraftRow({ draft, onDelete }: { draft: Draft; onDelete(): Promise<void>
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-soft px-5 py-4">
+    <li className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-soft px-5 py-4">
       <div className="min-w-0">
         <p className="font-bold wrap-anywhere">
           {asking ? "Delete this recording for good?" : draftTitle(draft)}
