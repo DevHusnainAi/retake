@@ -42,7 +42,7 @@ export function Frame({
         <Places workspace={workspace} workspaceId={workspaceId} />
         <AccountMenu email={email} />
       </aside>
-      <div className="contents md:block md:min-w-0 md:flex-1">
+      <div className="contents md:flex md:min-h-svh md:min-w-0 md:flex-1 md:flex-col">
         <div className="flex w-full gap-3 py-2 md:justify-between md:border-b md:border-line md:px-6 md:py-2.5">
           <input
             type="search"
@@ -54,7 +54,7 @@ export function Frame({
           />
           <RecordLink workspaceId={workspaceId} className="shrink-0" />
         </div>
-        <main className="w-full max-md:order-2 pt-3 md:p-6">
+        <main className="w-full max-md:order-2 pt-3 md:flex md:flex-1 md:flex-col md:p-6">
           <h1 className="mb-5 text-2xl font-bold max-md:sr-only">{VIEW_TEXT[view].title}</h1>
           {children}
         </main>
