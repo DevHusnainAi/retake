@@ -14,7 +14,7 @@ try {
 
   const other = await context.newPage();
   await other.goto(BASE);
-  await other.getByRole("link", { name: "Record a bug" }).waitFor();
+  await other.getByRole("link", { name: "Record a bug" }).first().waitFor();
   await sleep(500); // drafts are read after the page shows
   assert.equal(await other.getByText("Unfinished recording").count(), 0, "a live recording is offered for deletion");
   await other.close();
