@@ -22,18 +22,40 @@ type Options = {
   onProgress(share: number): void;
 };
 
+/** A connection can die without telling the browser. Long, because on a slow one the last part of a
+ * video is on its way for a while without any news. Trying again is always safe. */
+const QUIET_MS = 2 * 60_000;
+
+const answered = <T>(work: Promise<T>): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout>;
+  const quiet = new Promise<never>((_, reject) => {
+    timer = setTimeout(reject, QUIET_MS, new Error("The server did not answer"));
+  });
+  return Promise.race([work, quiet]).finally(() => clearTimeout(timer));
+};
+
 /** fetch() cannot report upload progress, so this is an XMLHttpRequest. */
 function put(url: string, video: Blob, { signal, onProgress }: Options): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open("PUT", url);
     request.setRequestHeader("content-type", video.type);
-    request.upload.onprogress = (event) => onProgress(event.loaded / event.total);
+    let timer: ReturnType<typeof setTimeout>;
+    const alive = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => request.abort(), QUIET_MS);
+    };
+    request.upload.onprogress = (event) => {
+      alive();
+      onProgress(event.loaded / event.total);
+    };
+    request.onloadend = () => clearTimeout(timer);
     request.onload = () =>
       request.status < 300 ? resolve() : reject(new Error(`Upload failed: ${request.status}`));
     request.onerror = () => reject(new Error("Upload failed: no connection"));
     request.onabort = () => reject(new Error("Upload stopped"));
     signal.addEventListener("abort", () => request.abort());
+    alive();
     request.send(video);
   });
 }
@@ -60,14 +82,14 @@ export async function saveRecording(
   video: Blob,
   options: Options,
 ): Promise<void> {
-  await ensureUser();
-  const started = await startUpload(recording, video.size);
+  await answered(ensureUser());
+  const started = await answered(startUpload(recording, video.size));
   if ("error" in started) throw new SaveError(started.error);
   if ("saved" in started) return;
   options.signal.throwIfAborted();
   await put(started.uploadUrl, video, options);
   options.onProgress(1);
-  const finished = await finishUpload(recording);
+  const finished = await answered(finishUpload(recording));
   if ("error" in finished) throw new SaveError(finished.error);
   // Saved. A missing still only makes the previews plainer.
   if (started.stillUrl) await uploadStill(started.stillUrl, recording, video).catch(console.error);
