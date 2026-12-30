@@ -39,7 +39,7 @@ function Still({ address }: { address?: string | null }) {
 /** The bar below a video. */
 const Bar = () => (
   <div className="bar">
-    <div className="h-11" />
+    <div className="h-tap" />
   </div>
 );
 
@@ -57,9 +57,9 @@ const TwoVideos = ({ before, after }: { before?: string | null; after?: string |
   </div>
 );
 
-/** The columns are the ones of bug-video.tsx. e2e/loading.mjs compares both. */
+/** In the same place as bug-video.tsx. e2e/loading.mjs compares both. */
 const OneVideo = ({ still }: { still: string | null }) => (
-  <div className="grid gap-6 lg:grid-cols-[minmax(0,max(34rem,calc((100svh-13rem)*1.7778)))_minmax(20rem,1fr)] lg:gap-8">
+  <div className="one-video">
     <div>
       <div className="frame aspect-video">
         {still && (

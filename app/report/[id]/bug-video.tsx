@@ -107,9 +107,7 @@ export function BugVideo({
   });
 
   return (
-    // The video is as wide as it can be while its controls still fit in the window. The two columns
-    // are one on a phone: the video, what to do next, the steps, the story.
-    <div className="flex flex-col md:pt-4 lg:grid lg:grid-cols-[minmax(0,max(34rem,calc((100svh-15rem)*1.7778)))_minmax(20rem,1fr)] lg:gap-8">
+    <div className="one-video">
       <div className="contents lg:block">
         <section
           ref={box}
