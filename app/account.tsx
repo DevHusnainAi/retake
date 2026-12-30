@@ -125,9 +125,14 @@ export function useSignOut() {
   const [problem, setProblem] = useState<string | null>(null);
 
   async function signOut() {
-    const { browserClient } = await import("@/lib/supabase/browser");
-    const { error } = await browserClient().auth.signOut({ scope: "local" });
-    if (error) return setProblem(explainAuth(error));
+    setProblem(null);
+    try {
+      const { browserClient } = await import("@/lib/supabase/browser");
+      const { error } = await browserClient().auth.signOut({ scope: "local" });
+      if (error) throw error;
+    } catch (error) {
+      return setProblem(explainAuth(error));
+    }
     router.replace("/");
     router.refresh();
   }
