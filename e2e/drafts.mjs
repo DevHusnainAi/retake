@@ -75,14 +75,17 @@ try {
   assert.equal(await page.locator("main li").count(), 2);
 
   const retake = page.locator("main li").filter({ hasText: "Unfinished retake of Pay does nothing" });
+  await button(retake, "Delete").dblclick();
+  await sleep(300);
+  assert.equal(await page.locator("main li").count(), 2, "a double click deletes");
   await button(retake, "Delete").click();
   await page.getByText("Delete this recording for good?").waitFor();
   await page.screenshot({ path: `${SHOTS}/drafts-asking.png` });
   await button(page, "Keep it").click();
   await button(retake, "Delete").click();
   await button(page, "Yes, delete").click();
-  await retake.waitFor({ state: "detached" });
-  assert.match(await entry(page).innerText(), /Drafts\s*1/);
+  await entry(page).filter({ hasText: /Drafts\s*1$/ }).waitFor();
+  assert.equal(await page.locator("main li").count(), 1);
 
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/edit/**");

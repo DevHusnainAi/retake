@@ -121,9 +121,10 @@ async function filters() {
   await filter(page, "Needs you").click();
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
   assert.deepEqual(await titles(page), all.slice(0, 2));
-  // Back before the page is ready is a full load: right too, but not what this is about.
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload();
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
+  // Back before React has the list is a full load: right too, but not what this is about.
+  await page.waitForFunction(() => Object.keys(document.querySelector("main li") ?? {}).some((key) => key.startsWith("__react")));
   assert.deepEqual(await titles(page), all.slice(0, 2));
   await page.goBack();
   await page.getByRole("heading", { name: "Fixed" }).waitFor();

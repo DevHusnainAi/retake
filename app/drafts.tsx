@@ -77,11 +77,12 @@ function DraftRow({ draft, onDelete }: { draft: Draft; onDelete(): Promise<void>
       <div className="flex gap-3">
         {asking ? (
           <>
-            <button type="button" className="btn btn-secondary" disabled={state === "deleting"} onClick={remove}>
-              {state === "deleting" ? "Deleting…" : "Yes, delete"}
-            </button>
+            {/* First, so that a double click on Delete does not delete. */}
             <button type="button" className="btn btn-secondary" disabled={state === "deleting"} onClick={() => setState("idle")}>
               Keep it
+            </button>
+            <button type="button" className="btn btn-secondary" disabled={state === "deleting"} onClick={remove}>
+              {state === "deleting" ? "Deleting…" : "Yes, delete"}
             </button>
           </>
         ) : (
