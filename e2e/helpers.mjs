@@ -5,12 +5,16 @@ import { BASE, SHOTS } from "./cloud.mjs";
 
 export { BASE, SHOTS };
 
-export async function launch({ args = [], permissions = ["microphone", "camera"] } = {}) {
+export async function launch({
+  args = [],
+  permissions = ["microphone", "camera"],
+  viewport = { width: 1280, height: 860 },
+} = {}) {
   const browser = await chromium.launch({
     channel: "chrome",
     args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", ...args],
   });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, permissions });
+  const context = await browser.newContext({ viewport, permissions });
   const page = await context.newPage();
   page.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
   page.on("console", (m) => m.type() === "error" && console.log("CONSOLE", m.text().slice(0, 300)));
