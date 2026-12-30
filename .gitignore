@@ -6,3 +6,6 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 .claude/settings.local.json
+
+# Made and removed by e2e/workspaces.mjs
+/app/e2e-workspaces/

@@ -27,6 +27,7 @@ test("a good recording comes back trimmed, with nothing extra", () => {
   assert.deepEqual(checkRecording({ ...good, owner: "someone else" }), {
     ...good,
     title: "Save does nothing",
+    workspaceId: null,
     steps: [
       { id: "1", label: "Click save", t: 1 },
       { id: "2", label: "Click save", t: 2.5 },

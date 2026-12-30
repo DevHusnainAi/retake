@@ -34,6 +34,12 @@ export type Report = {
   fixClaimedAt: number | null;
   shareToken: string;
   linkOn: boolean;
+  /** Null in "Mine". */
+  workspaceId: string | null;
+  /** The maker's name in the workspace. Null in "Mine". */
+  madeBy: string | null;
+  /** Whether the reader may delete it and change its link. */
+  canManage: boolean;
 };
 
 /** A step that may still be waiting for its time, which only happens in retakes. */

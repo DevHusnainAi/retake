@@ -1,9 +1,10 @@
 import "server-only";
+import { accessTo } from "./access-rules";
 import { isId, isToken, statusOf, type Status } from "./report-rules";
-import { admin, userClient } from "./supabase/server";
+import { admin, getUser, userClient } from "./supabase/server";
 import type { Playable, Recording, Report, Step } from "./types";
 
-// Reading reports. Owners read through row level security, share links by token only.
+// Reading reports. People read through row level security, share links by token only.
 
 export const videos = () => admin().storage.from("videos");
 const WATCH_SECONDS = 4 * 60 * 60;
@@ -41,15 +42,21 @@ async function withVideos(rows: RecordingRow[]): Promise<Recording[]> {
   }));
 }
 
-export type LibraryRow = Pick<Report, "id" | "title" | "createdAt" | "fixClaimedAt"> & {
+export type LibraryRow = Pick<
+  Report,
+  "id" | "title" | "createdAt" | "fixClaimedAt" | "madeBy"
+> & {
   status: Status;
 };
 
-/** The signed-in user's reports, newest first. */
-export async function listReports(): Promise<LibraryRow[]> {
-  const { data, error } = await (await userClient())
+/** The signed-in user's own reports, or the ones in their workspace. Newest first. */
+export async function listReports(workspaceId: string | null = null): Promise<LibraryRow[]> {
+  const reports = (await userClient())
     .from("reports")
-    .select("id, title, created_at, fix_claimed_at, recordings(kind, verdict)")
+    .select("id, title, created_at, fix_claimed_at, maker_name, recordings(kind, verdict)");
+  const { data, error } = await (
+    workspaceId === null ? reports.is("workspace_id", null) : reports.eq("workspace_id", workspaceId)
+  )
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "recordings" });
   if (error) throw error;
@@ -63,6 +70,7 @@ export async function listReports(): Promise<LibraryRow[]> {
         title: row.title,
         createdAt: time(row.created_at),
         fixClaimedAt,
+        madeBy: row.maker_name,
         status: statusOf(fixClaimedAt, newest),
       };
     });
@@ -71,12 +79,16 @@ export async function listReports(): Promise<LibraryRow[]> {
 /** Retakes are oldest first, so a retake's number never changes. */
 export type FullReport = { report: Report; bug: Recording; retakes: Recording[] };
 
-/** One of the signed-in user's own reports, or null. */
+/** A report the signed-in user may see, or null. */
 export async function getReport(id: string): Promise<FullReport | null> {
-  if (!isId(id)) return null;
+  const user = await getUser();
+  if (!user || !isId(id)) return null;
   const { data, error } = await (await userClient())
     .from("reports")
-    .select(`id, title, created_at, fix_claimed_at, share_token, link_on, recordings(${RECORDING})`)
+    .select(
+      `id, title, created_at, fix_claimed_at, share_token, link_on, owner, workspace_id, maker_name,
+       recordings(${RECORDING})`,
+    )
     .eq("id", id)
     .order("created_at", { referencedTable: "recordings" })
     .maybeSingle();
@@ -91,6 +103,10 @@ export async function getReport(id: string): Promise<FullReport | null> {
       fixClaimedAt: maybeTime(data.fix_claimed_at),
       shareToken: data.share_token,
       linkOn: data.link_on,
+      workspaceId: data.workspace_id,
+      madeBy: data.maker_name,
+      // Being able to read it here means that they are in its workspace.
+      canManage: accessTo(data, { id: user.id, workspaceId: data.workspace_id }).manage,
     },
     bug: recordings.find((r) => r.kind === "bug")!,
     retakes: recordings.filter((r) => r.kind === "retake"),

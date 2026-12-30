@@ -23,6 +23,8 @@ export function statusOf(
 }
 
 export const MAX_TEXT = 120;
+/** For people and workspaces. */
+export const MAX_NAME = 60;
 const MAX_STEPS = 200;
 /** The recorder stops at 5 minutes. The last moments of video can run a little past that. */
 const MAX_SECONDS = 5 * 60 + 15;
@@ -42,23 +44,31 @@ export type NewRecording = {
   kind: Recording["kind"];
   /** The name of the bug. Not used for a retake. */
   title: string;
+  /** Where a new bug goes. Empty means "Mine". A retake goes where its report is. */
+  workspaceId?: string | null;
   steps: Step[];
   duration: number;
 };
 
-const cleanText = (value: unknown) => {
+/** Trimmed, or null when it is empty or too long. */
+export const cleanText = (value: unknown, max = MAX_TEXT) => {
   const text = typeof value === "string" ? value.trim() : "";
-  return text.length > 0 && text.length <= MAX_TEXT ? text : null;
+  return text.length > 0 && text.length <= max ? text : null;
 };
 
 /** Returns a clean copy, or the reason it cannot be saved. The input can be anything. */
 export function checkRecording(input: unknown): NewRecording | string {
-  const { id, reportId, kind, title, steps, duration } = (input ?? {}) as Record<string, unknown>;
+  const { id, reportId, kind, title, workspaceId, steps, duration } = (input ?? {}) as Record<
+    string,
+    unknown
+  >;
   if (!isId(id) || !isId(reportId) || (kind !== "bug" && kind !== "retake")) {
     return "This recording is not valid.";
   }
   const name = kind === "bug" ? cleanText(title) : "";
   if (name === null) return `Give the bug a name of up to ${MAX_TEXT} characters.`;
+  const home = kind === "bug" ? (workspaceId ?? null) : null;
+  if (home !== null && !isId(home)) return "This workspace is not valid.";
   if (typeof duration !== "number" || !(duration > 0 && duration <= MAX_SECONDS)) {
     return "This recording is too long, or has no length.";
   }
@@ -77,5 +87,5 @@ export function checkRecording(input: unknown): NewRecording | string {
     last = t;
     clean.push({ id: String(i + 1), label, t });
   }
-  return { id, reportId, kind, title: name, steps: clean, duration };
+  return { id, reportId, kind, title: name, workspaceId: home, steps: clean, duration };
 }
