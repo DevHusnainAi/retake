@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useTransition } from "react";
+import { useRef } from "react";
+import { shownName } from "@/lib/report-rules";
 import type { User } from "@/lib/supabase/server";
-import { CreateAccountDialog, useSignOut } from "./account";
+import { CreateAccountDialog } from "./account";
+import { AccountRows } from "./account-rows";
 import { Icon } from "./icons";
 import { Initial } from "./marks";
 import { Menu, ROW } from "./menu";
@@ -25,23 +27,17 @@ export function AccountButton({ user, name }: { user: Pick<User, "email"> | null
         className="w-60"
         picture={
           <span className="grid size-8 place-items-center rounded-full border border-strong bg-raised text-xs font-semibold">
-            {user?.email ? <Initial name={name ?? user.email} /> : <Icon name="person" className="size-4" />}
+            {user?.email ? <Initial name={shownName(user.email, name)} /> : <Icon name="person" className="size-4" />}
           </span>
         }
       >
         {user?.email ? (
-          <>
-            <p title={user.email} className="truncate px-3 py-2 text-sm text-muted">
-              {user.email}
-            </p>
+          <AccountRows email={user.email} name={name} onClose={close}>
             <Link href="/" className={ROW} onClick={close}>
+              <Icon name="recorded" className="size-4.5" />
               Your bugs
             </Link>
-            <Link href="/settings" className={ROW} onClick={close}>
-              Settings
-            </Link>
-            <SignOutRow />
-          </>
+          </AccountRows>
         ) : (
           <>
             {user && (
@@ -72,23 +68,6 @@ export function AccountButton({ user, name }: { user: Pick<User, "email"> | null
         )}
       </Menu>
       {user && !user.email && <CreateAccountDialog ref={dialog} />}
-    </>
-  );
-}
-
-function SignOutRow() {
-  const { signOut, problem } = useSignOut();
-  const [busy, start] = useTransition();
-  return (
-    <>
-      <button type="button" className={ROW} disabled={busy} onClick={() => start(signOut)}>
-        {busy ? "Signing out…" : "Sign out"}
-      </button>
-      {problem && (
-        <p role="alert" className="px-3 py-2 text-sm font-semibold text-pretty">
-          {problem}
-        </p>
-      )}
     </>
   );
 }

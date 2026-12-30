@@ -268,9 +268,60 @@ async function guests() {
   console.log("OK a guest can save the account");
 }
 
+/** The row at the end of the sidebar, on a phone the round letter: who is here, Settings and Sign out. */
+async function account() {
+  const user = await makeUser();
+  await addBug(user, "Pay does nothing");
+  const context = await open({ viewport: { width: 1440, height: 600 } });
+  await signIn(context, user);
+  const page = await context.newPage();
+  await page.goto(BASE);
+  await page.locator("[inert] nav").waitFor({ state: "detached" });
+  const row = page.getByRole("region", { name: "Account" }).getByRole("button", { name: user.email });
+  const menu = page.locator("#account");
+  // Without a name it is the part before the @.
+  assert.deepEqual((await row.innerText()).split("\n").slice(-2), [user.email.split("@")[0], user.email]);
+  for (const [width, height] of [[1440, 600], [820, 600], [390, 664]]) {
+    await page.setViewportSize({ width, height });
+    await row.press("Enter");
+    await menu.getByText(user.email, { exact: true }).waitFor();
+    await menu.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+    const box = await menu.boundingBox();
+    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${width}: the menu is cut off`);
+    assert.ok(await menu.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth), `${width}: the menu scrolls`);
+    await page.screenshot({ path: `${SHOTS}/library-account-${width}.png` });
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+    assert.ok(await row.evaluate((el) => el === document.activeElement), "the focus did not come back");
+  }
+
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await row.click();
+  await menu.getByRole("link", { name: "Settings" }).click();
+  await page.waitForURL("**/settings");
+  await page.getByLabel("Your name").fill("Élodie");
+  await button(page, "Save name").click();
+  await page.getByText("Name saved.").waitFor();
+  await page.goBack();
+  await row.getByText("Élodie", { exact: true }).waitFor();
+
+  await row.click();
+  await menu.getByText("Élodie", { exact: true }).waitFor();
+  await context.setOffline(true);
+  await button(page, "Sign out").click();
+  await menu.getByText("Check your connection and try again.").waitFor();
+  await context.setOffline(false);
+  await button(page, "Sign out").click();
+  await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal((await context.cookies(BASE)).filter(({ name }) => name.includes("auth-token")).length, 0, "still signed in");
+  console.log("OK the account menu, the name in it, and signing out");
+}
+
 try {
   clip(2); // once, before several users need it
-  const results = await Promise.allSettled([empty(), few(), filters(), workspaces(), guests()]);
+  const results = await Promise.allSettled([empty(), few(), filters(), workspaces(), guests(), account()]);
   const problems = results.filter((r) => r.status === "rejected").map((r) => r.reason);
   if (problems.length > 0) throw new AggregateError(problems, "library");
 } finally {

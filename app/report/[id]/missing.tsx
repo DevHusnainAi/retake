@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { AccountButton } from "@/app/account-button";
 import { Header, Message } from "@/app/header";
+import { accountName } from "@/lib/account-name";
 import type { User } from "@/lib/supabase/server";
 
 /** Says the same for a deleted report and for somebody else's. */
-export function ReportMissing({ user }: { user: User | null }) {
+export async function ReportMissing({ user }: { user: User | null }) {
   return (
     <>
       <Header>
-        <AccountButton user={user} />
+        <AccountButton user={user} name={user?.email ? await accountName(user) : undefined} />
       </Header>
       <main className="col middle">
         <Message

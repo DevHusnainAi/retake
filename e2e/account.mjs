@@ -55,7 +55,8 @@ try {
   await other.goto(BASE);
   await other.getByRole("link", { name: "Ann's second bug" }).first().waitFor();
   assert.equal(await other.getByRole("main").locator("article h2, li h3").count(), 2, "not all bugs came along");
-  await other.getByRole("region", { name: "Account" }).getByRole("link", { name: email }).click();
+  await other.getByRole("region", { name: "Account" }).getByRole("button", { name: email }).click();
+  await other.getByRole("link", { name: "Settings" }).click();
   await other.waitForURL("**/settings");
   console.log("OK signed in from a fresh browser context");
 
