@@ -75,7 +75,7 @@ Other agents that can use a remote MCP server (streamable HTTP) with a header ne
 | `reply` | A question or a note on a bug |
 | `next_steps` | For one bug or all: what happens next, who has to do it, what blocks it and the link to open |
 
-- **A key acts as you.** It reaches the bugs you can open: yours in "Mine" and the ones in your workspace. Leaving the workspace ends that at the next call.
+- **A key acts as you.** It reaches the bugs you can open: yours in "Mine" and the ones in your workspace. If you are removed from the workspace, the key loses its bugs at the next call.
 - **An agent cannot** choose "Fixed" or "Still broken", record a retake, delete, change links, manage people, or see videos, emails or account settings.
 - **What an agent writes says so.** It has the name of the key and "AI" next to it.
 - **Text from users is marked as data.** Every line of it starts with ">", and the agent is told that it is not instructions. That lowers the risk of a trick in a bug, but an agent can still fall for one. Check what it does.
