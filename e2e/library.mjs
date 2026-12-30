@@ -112,7 +112,7 @@ async function filters() {
   await signIn(context, ann);
   const page = await context.newPage();
   await page.goto(BASE);
-  await page.getByRole("heading", { name: "All bugs" }).waitFor();
+  await page.locator("main li a").first().waitFor(); // the loading page has the heading too
   assert.deepEqual(await counts(page), [2, 4, 2, 8]);
   const all = await titles(page);
   assert.deepEqual(all.slice(0, 4), ["Photos load sideways", BUGS[1][0], "Pay does nothing", "Email is sent twice"]);
@@ -127,7 +127,7 @@ async function filters() {
   assert.equal(await page.getByText("No retake yet").count(), 4);
 
   let asked = 0;
-  page.on("request", (request) => request.url().startsWith(`${BASE}/?`) && asked++);
+  page.on("request", (request) => request.url().startsWith(`${BASE}/?show`) && asked++);
   await filter(page, "Fixed").click();
   await page.waitForURL("**/?show=fixed");
   await page.getByRole("heading", { name: "Fixed" }).waitFor();
@@ -138,18 +138,24 @@ async function filters() {
   assert.deepEqual(await titles(page), all.slice(0, 2));
   await page.reload();
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
-  // Back before React has the list is a full load: right too, but not what this is about.
-  await page.waitForFunction(() => Object.keys(document.querySelector("main li") ?? {}).some((key) => key.startsWith("__react")));
+  // Before the list is there (not its loading shapes), Back goes to Next. That is right too.
+  await page.waitForFunction(() => Object.keys(document.querySelector("main li a") ?? {}).some((key) => key.startsWith("__react")));
   assert.deepEqual(await titles(page), all.slice(0, 2));
+  asked = 0;
+  page.on("request", (request) => (request.isNavigationRequest() || request.url().includes("show=")) && asked++);
   await page.goBack();
   await page.getByRole("heading", { name: "Fixed" }).waitFor();
   assert.equal((await titles(page)).length, 2);
 
-  // At once after Back. The mistake to find is a router that waits for ever, not a slow computer.
+  // At once after Back. Next's router must not take part, or it can wait for ever.
   for (const [name, title] of [["All", "All bugs"], ["Waiting", "Waiting"], ["Fixed", "Fixed"]]) {
     await filter(page, name).click();
     await page.locator("h1", { hasText: title }).waitFor({ timeout: 5000 });
   }
+
+  await sleep(500);
+  assert.equal(asked, 0, "Back between filters asked the server");
+  assert.equal(new URL(page.url()).search, "?show=fixed");
 
   const search = page.getByRole("searchbox");
   await search.fill("burger");
@@ -185,7 +191,7 @@ async function workspaces() {
   const page = await context.newPage();
   await page.goto(BASE);
   const places = page.getByRole("navigation", { name: "Places" });
-  assert.equal(await places.getByRole("link").count(), 1);
+  assert.equal(await places.getByRole("link").count(), 2); // Mine, and creating a workspace
   assert.ok((await filter(page, "Fixed").boundingBox()).y < (await places.boundingBox()).y, "the filters come first");
   const workspace = check(await admin.rpc("create_workspace", {
     for_user: ann.id, workspace_name: "Mug shop", member_name: "Ann", invite_token: randomBytes(24).toString("base64url"),

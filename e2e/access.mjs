@@ -93,7 +93,7 @@ try {
   }
   await button(annPage, "More").click();
   await button(annPage, "Turn link off").click();
-  await button(annPage, "Copy link").waitFor({ state: "detached" });
+  await annPage.getByText("Turn link on").first().waitFor({ state: "attached" }); // it is saved
   await annPage.screenshot({ path: `${SHOTS}/link-off.png` });
   const off = await visitor.goto(link);
   const offText = await visitor.locator("body").innerText();
