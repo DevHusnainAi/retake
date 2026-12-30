@@ -7,7 +7,7 @@ const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
   title: `Bug ${id}`,
   steps: ["Open the cart", "Press Pay"],
   status: "open",
-  needsYou: false,
+  need: null,
   createdAt,
   madeBy: null,
   before: null,
@@ -15,9 +15,9 @@ const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
   ...more,
 });
 const bugs = [
-  bug("old-claimed", 1, { status: "fix_in", needsYou: true }),
+  bug("old-claimed", 1, { status: "fix_in", need: "retake" }),
   bug("fixed", 2, { status: "fixed" }),
-  bug("no-result", 3, { needsYou: true }),
+  bug("no-result", 3, { need: "result" }),
   bug("broken", 4, { status: "still_broken", title: "Total is $NaN", steps: ["Add a Mug"] }),
   bug("new", 5),
 ];

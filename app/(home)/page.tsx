@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
+import { Library } from "@/app/library/library";
+import { Welcome } from "@/app/welcome";
 import { getLibrary } from "@/lib/library";
 import { isId } from "@/lib/report-rules";
 import { getExample } from "@/lib/reports";
 import { getUser } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspaces";
-import { Library } from "./library/library";
-import { Welcome } from "./welcome";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const [user, { in: place }] = await Promise.all([getUser(), searchParams]);

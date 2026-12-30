@@ -1,5 +1,5 @@
 // What the library shows. No browser or server APIs.
-import type { Status } from "./report-rules";
+import type { Need, Status } from "./report-rules";
 
 export type Bug = {
   id: string;
@@ -7,7 +7,8 @@ export type Bug = {
   /** The names of its steps. */
   steps: string[];
   status: Status;
-  needsYou: boolean;
+  /** Why it needs you. Null when it does not. */
+  need: Need | null;
   createdAt: number;
   /** The maker's name in the workspace. Null in "Mine". */
   madeBy: string | null;
@@ -18,7 +19,7 @@ export type Bug = {
 };
 
 const TESTS = {
-  "needs-you": (bug: Bug) => bug.needsYou,
+  "needs-you": (bug: Bug) => bug.need !== null,
   all: () => true,
   open: (bug: Bug) => bug.status !== "fixed",
   fixed: (bug: Bug) => bug.status === "fixed",
@@ -47,6 +48,6 @@ export function lookThrough(bugs: Bug[], filter: Filter, search: string): Librar
     counts: { "needs-you": count("needs-you"), all: count("all"), open: count("open"), fixed: count("fixed") },
     shown: bugs
       .filter((bug) => TESTS[filter](bug) && matches(bug))
-      .sort((a, b) => Number(b.needsYou) - Number(a.needsYou) || b.createdAt - a.createdAt),
+      .sort((a, b) => Number(b.need !== null) - Number(a.need !== null) || b.createdAt - a.createdAt),
   };
 }

@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { accessTo } from "./access-rules";
 import { EXAMPLE } from "./example";
-import { isId, isToken, needsMaker, statusOf, type Status } from "./report-rules";
+import { isId, isToken, needOf, statusOf, type Need, type Status } from "./report-rules";
 import { stillPath } from "./still-rules";
 import { admin, getUser, userClient } from "./supabase/server";
 import type { Playable, Recording, Report, Step } from "./types";
@@ -52,7 +52,7 @@ async function withVideos(rows: RecordingRow[]): Promise<Recording[]> {
 
 export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & {
   status: Status;
-  needsYou: boolean;
+  need: Need | null;
   /** The names of the bug's steps. */
   steps: string[];
   /** Storage paths of the bug and of its newest retake. */
@@ -65,7 +65,7 @@ export async function listReports(workspaceId: string | null = null): Promise<Re
   const reports = (await userClient())
     .from("reports")
     .select(
-      "id, title, created_at, fix_claimed_at, maker_name, recordings(kind, verdict, steps, storage_path)",
+      "id, title, created_at, fix_claimed_at, maker_name, recordings(kind, verdict, steps, storage_path, created_at)",
     );
   const { data, error } = await (
     workspaceId === null ? reports.is("workspace_id", null) : reports.eq("workspace_id", workspaceId)
@@ -84,7 +84,7 @@ export async function listReports(workspaceId: string | null = null): Promise<Re
       createdAt: time(row.created_at),
       madeBy: row.maker_name,
       status: statusOf(fixClaimedAt, newest),
-      needsYou: needsMaker(fixClaimedAt, newest),
+      need: needOf(fixClaimedAt, newest && { verdict: newest.verdict, createdAt: time(newest.created_at) }),
       steps: (bug.steps as Step[]).map((step) => step.label),
       bugPath: bug.storage_path,
       retakePath: newest?.storage_path ?? null,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Filter } from "@/lib/library-rules";
-import type { Place } from "./library";
+import type { Place } from "./frame";
 import { goToFilter } from "./use-filter";
 
 export const FILTER_TEXT: Record<Filter, { label: string; title: string }> = {
@@ -38,7 +38,7 @@ export function FilterLink({
 }
 
 const ITEM =
-  "tap flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-3 text-muted aria-[current]:bg-raised aria-[current]:text-ink md:justify-between";
+  "tap flex min-h-11 min-w-0 items-center gap-2 px-3 text-muted aria-[current]:text-ink";
 
 export function Filters({
   current,
@@ -46,7 +46,8 @@ export function Filters({
   workspaceId,
 }: {
   current: Filter;
-  counts: Record<Filter, number>;
+  /** Missing while the bugs are on their way. */
+  counts?: Record<Filter, number>;
   workspaceId: string | null;
 }) {
   return (
@@ -60,17 +61,17 @@ export function Filters({
           filter={filter}
           workspaceId={workspaceId}
           aria-current={filter === current ? "page" : undefined}
-          className={`${ITEM} shrink-0 font-semibold`}
+          className={`${ITEM} shrink-0 rounded-xl font-semibold aria-[current]:bg-raised md:justify-between`}
         >
           {FILTER_TEXT[filter].label}
-          <span className="font-normal text-muted tabular-nums">{counts[filter]}</span>
+          <span className="min-w-[1ch] font-normal text-muted tabular-nums">{counts?.[filter]}</span>
         </FilterLink>
       ))}
     </nav>
   );
 }
 
-/** "Mine" and the workspace. */
+/** "Mine" and the workspace. Quieter than the filters: the open one has a line and heavier letters. */
 export function Places({ workspace, workspaceId }: { workspace: Place | null; workspaceId: string | null }) {
   const places = [{ id: null, name: "Mine" }, ...(workspace ? [workspace] : [])];
   return (
@@ -83,7 +84,7 @@ export function Places({ workspace, workspaceId }: { workspace: Place | null; wo
           key={name + id}
           href={addressOf("all", id)}
           aria-current={id === workspaceId ? "page" : undefined}
-          className={`${ITEM} font-semibold`}
+          className={`${ITEM} max-md:px-2 ${id ? "" : "shrink-0"} border-transparent aria-[current]:border-ink aria-[current]:font-semibold max-md:border-b-2 md:border-l-2`}
         >
           <span className="truncate">{name}</span>
         </Link>

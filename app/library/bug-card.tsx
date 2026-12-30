@@ -3,11 +3,18 @@ import { useState } from "react";
 import { LocalTime } from "@/app/local-time";
 import { StatusPill } from "@/app/marks";
 import type { Bug } from "@/lib/library-rules";
+import { setOpened } from "@/lib/opened";
 
-/** Every part has a fixed height, so all cards are the same size. */
+const NEED = { retake: "Record a retake to check the fix", result: "Say if it is fixed" };
+
+/** As high as the highest card in its row. */
 export function BugCard({ bug }: { bug: Bug }) {
   return (
-    <Link href={`/report/${bug.id}`} className="tap block overflow-hidden rounded-xl border border-line">
+    <Link
+      href={`/report/${bug.id}`}
+      onNavigate={() => setOpened(bug)}
+      className="tap block h-full overflow-hidden rounded-xl border border-line"
+    >
       <span className="grid grid-cols-2 gap-px">
         <Still address={bug.before} />
         {bug.after ? (
@@ -26,7 +33,8 @@ export function BugCard({ bug }: { bug: Bug }) {
         )}
       </span>
       <span className="block px-4 pt-1 pb-4">
-        <span className="line-clamp-2 min-h-12 leading-6 font-semibold wrap-anywhere">{bug.title}</span>
+        <span className="line-clamp-2 leading-6 font-semibold wrap-anywhere">{bug.title}</span>
+        {bug.need && <span className="block text-sm leading-6 text-muted">{NEED[bug.need]}</span>}
         <span className="mt-3 flex items-center gap-3">
           <StatusPill status={bug.status} />
           <span className="ml-auto flex min-w-0 gap-1.5 text-sm text-muted">

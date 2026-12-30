@@ -15,9 +15,8 @@ type Example = NonNullable<Awaited<ReturnType<typeof getExample>>>;
 
 const PICTURES = { before: picture("before"), after: picture("after") };
 
-/** The home page of someone without reports: what Retake does, and a real report playing.
- * `children` is the account of someone who has one. */
-export function Welcome({ example, children }: { example: Example | null; children?: React.ReactNode }) {
+/** The home page of someone without bugs: what Retake does, and a real bug and its retake playing. */
+export function Welcome({ example }: { example: Example | null }) {
   const [broken, setBroken] = useState(false);
   const plays = example && !broken;
 
@@ -25,11 +24,9 @@ export function Welcome({ example, children }: { example: Example | null; childr
   return (
     <>
       <Header>
-        {!children && (
-          <Link href="/sign-in" className="link text-muted">
-            Sign in
-          </Link>
-        )}
+        <Link href="/sign-in" className="link text-muted">
+          Sign in
+        </Link>
       </Header>
       {/* On a phone the videos are as wide as the headline and the button. */}
       <main className="col pb-8 [--around:0rem]">
@@ -57,7 +54,6 @@ export function Welcome({ example, children }: { example: Example | null; childr
         ) : (
           <EmptyStage />
         )}
-        {children}
       </main>
     </>
   );
