@@ -69,8 +69,9 @@ export function ShareCard({ children }: { children: React.ReactNode }) {
       <div
         ref={box}
         className={`${styles.split} ${beat === PRESS ? styles.pressing : ""} ${beat >= SENT ? styles.sent : ""} ${beat === RETAKE ? styles.retaken : ""}`}
+        onPointerEnter={() => setOver(true)}
         onPointerMove={(event) => {
-          // Not on entering: the mouse can be here before the page is ready.
+          // Again, because the mouse can be here before the page is ready.
           setOver(true);
           turn(event);
         }}
