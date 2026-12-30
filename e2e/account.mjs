@@ -7,6 +7,7 @@ const { browser, open } = await launch();
 try {
   const ann = await makeAnonymous();
   const report = await addReport(ann, "Ann's bug");
+  await addReport(ann, "Ann's second bug");
   const email = `retake-${randomUUID()}@example.com`;
   const password = randomUUID();
   const fill = async (page, { mail = email, word = password } = {}) => {
@@ -18,11 +19,11 @@ try {
   await signIn(first, ann);
   const page = await first.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
-  await button(page, "Save your account").waitFor();
+  await button(page, "Create an account").waitFor();
   assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
-  await button(page, "Save your account").click();
+  await button(page, "Create an account").click();
   await fill(page);
-  await button(page, "Save your account").click();
+  await button(page, "Create an account").click();
   await page.getByText(`Signed in as ${email}`).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
@@ -44,6 +45,9 @@ try {
   await other.waitForURL(`${BASE}/`);
   await other.goto(`${BASE}/report/${report.id}`);
   await other.getByRole("heading", { name: "Ann's bug" }).waitFor();
+  await other.goto(BASE);
+  await other.getByRole("link", { name: "Ann's second bug" }).waitFor();
+  assert.equal(await other.getByRole("main").getByRole("listitem").getByRole("link").count(), 2, "not all bugs came along");
   console.log("OK signed in from a fresh browser context");
 
   // An anonymous user with a report is warned before switching accounts, and cannot take this email.
@@ -57,9 +61,9 @@ try {
   await button(bobPage, "Sign in").click();
   await bobPage.getByText("not kept under an email").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
-  await button(bobPage, "Save your account").click();
+  await button(bobPage, "Create an account").click();
   await fill(bobPage);
-  await button(bobPage, "Save your account").click();
+  await button(bobPage, "Create an account").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 
