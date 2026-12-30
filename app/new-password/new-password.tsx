@@ -32,7 +32,7 @@ export function ChoosePassword() {
         >
           <input type="hidden" name="token" value={token ?? ""} />
           <NewPassword shown={shown} />
-          <ShowPasswords shown={shown} onChange={setShown} />
+          <ShowPasswords label="Show password" shown={shown} onChange={setShown} />
         </SettingsForm>
       )}
       <p className="mt-5 border-t border-line pt-3 text-center">

@@ -28,7 +28,7 @@ export function PasswordForm({ email }: { email: string }) {
         />
       </label>
       <NewPassword shown={shown} />
-      <ShowPasswords shown={shown} onChange={setShown} />
+      <ShowPasswords label="Show passwords" shown={shown} onChange={setShown} />
     </SettingsForm>
   );
 }
