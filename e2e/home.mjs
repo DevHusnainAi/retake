@@ -7,6 +7,7 @@ import { begin, clockScreen, sleep } from "./helpers.mjs";
 
 const example = check(await admin.from("reports").select("recordings(steps)").eq("share_token", EXAMPLE)
   .order("created_at", { referencedTable: "recordings" }).single());
+const names = example.recordings[0].steps.map((s) => s.label);
 const marks = [example.recordings[0], example.recordings.at(-1)].map((r) => r.steps.map((s) => s.t));
 
 const { browser, open } = await launch();
@@ -55,22 +56,24 @@ try {
     const top = await page.locator(".stage").boundingBox();
     assert.ok(top.y < options.viewport.height * 0.7, "the stage starts too low");
     if (options.isMobile) await fits(page, "video");
-    // Where both videos are on the first frame of each step.
-    const starts = await page.evaluate(() => new Promise((ok) => {
+    // Where both videos are on the first frame of each step. By name, because on a slow computer the
+    // first step can be on its way already. Then it comes again in the next round.
+    const starts = await page.evaluate((names) => new Promise((ok) => {
       const [a, b] = document.querySelectorAll("video");
-      const now = () => document.querySelector("li [aria-current=step]");
+      const now = () => names.findIndex((name) =>
+        document.querySelector("li [aria-current=step]")?.textContent.includes(name));
       let step = now();
       const starts = [];
       const look = () => {
         if (now() !== step) {
           step = now();
-          starts.push([a.currentTime, b.currentTime]);
+          if (step >= 0) starts[step] = [a.currentTime, b.currentTime];
         }
-        if (starts.length === 3) return ok(starts);
+        if (names.every((_, i) => starts[i])) return ok(starts);
         requestAnimationFrame(look);
       };
       look();
-    }));
+    }), names);
     await page.screenshot({ path: `${SHOTS}/home-${name}.png` });
     const shift = await page.evaluate(() => window.__shift);
     assert.ok(shift < 0.01, `the page moved while loading: ${shift}`);
