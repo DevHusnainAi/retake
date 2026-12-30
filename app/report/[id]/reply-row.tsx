@@ -36,14 +36,15 @@ export function ReplyRow({
             <LocalTime ms={createdAt} />
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2">
-          <p className="whitespace-pre-line wrap-anywhere">{text}</p>
+        {/* The time follows the last word, also of a text with many lines. */}
+        <div>
+          <p className="mr-1 inline whitespace-pre-line wrap-anywhere">{text}</p>{" "}
           {clock && (
             <button
               type="button"
               aria-label={`Go to ${clock}, ${name}: ${text}`}
               onClick={onJump}
-              className="-my-1.5 flex min-h-tap cursor-pointer items-center rounded-xl"
+              className="-my-1.5 inline-flex min-h-tap align-middle cursor-pointer items-center rounded-xl"
             >
               <span className="chip tap">
                 <Icon name="play" className="size-2.5" />
