@@ -55,6 +55,8 @@ export type Draft = {
   id: string;
   /** Set for retakes only. A bug gets its report when it is saved. */
   reportId?: string;
+  /** Where a bug goes. Missing means "Mine". */
+  workspaceId?: string;
   kind: Recording["kind"];
   title: string;
   /** A retake starts with every step of the original, all without a time. */

@@ -81,11 +81,9 @@ export function EmailForm({
   );
 }
 
-/** The quiet line at the bottom of a page: who is signed in, and what they can do about it. */
-export function Account({ user, hasReports = false }: { user: User | null; hasReports?: boolean }) {
+/** Adds an email to someone who has none, so their reports are not only in this browser. */
+export function KeepReports({ onClose }: { onClose(): void }) {
   const router = useRouter();
-  const [open, setOpen] = useState<"none" | "keep" | "leave">("none");
-  const [problem, setProblem] = useState<string | null>(null);
 
   async function keep(email: string, password: string) {
     const { browserClient } = await import("@/lib/supabase/browser");
@@ -94,18 +92,42 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
     if (error) throw error;
     // The old token still says that this user is anonymous.
     await auth.refreshSession();
-    setOpen("none");
+    onClose();
     router.refresh();
   }
+
+  return (
+    <>
+      <h2 className="text-xl font-bold">Keep your reports on any device</h2>
+      <p className="mt-2 mb-5 max-w-prose text-muted">
+        Add an email and a password, then sign in with them anywhere.
+      </p>
+      <EmailForm label="Keep my reports" isNew onSubmit={keep} />
+      <button type="button" className="link mt-2 text-sm text-muted" onClick={onClose}>
+        Not now
+      </button>
+    </>
+  );
+}
+
+export function useSignOut() {
+  const router = useRouter();
+  const [problem, setProblem] = useState<string | null>(null);
 
   async function signOut() {
     const { browserClient } = await import("@/lib/supabase/browser");
     const { error } = await browserClient().auth.signOut({ scope: "local" });
     if (error) return setProblem(explainAuth(error));
-    setOpen("none");
     router.replace("/");
     router.refresh();
   }
+  return { signOut, problem };
+}
+
+/** The quiet line at the bottom of a page: who is signed in, and what they can do about it. */
+export function Account({ user, hasReports = false }: { user: User | null; hasReports?: boolean }) {
+  const [open, setOpen] = useState<"none" | "keep" | "leave">("none");
+  const { signOut, problem } = useSignOut();
 
   const signOutButton = (
     <button
@@ -121,14 +143,7 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
     <section aria-label="Account" className="text-sm text-muted">
       {open === "keep" ? (
         <div className="py-6 text-base text-ink">
-          <h2 className="text-xl font-bold">Keep your reports on any device</h2>
-          <p className="mt-2 mb-5 max-w-prose text-muted">
-            Add an email and a password, then sign in with them anywhere.
-          </p>
-          <EmailForm label="Keep my reports" isNew onSubmit={keep} />
-          <button type="button" className="link mt-2 text-sm" onClick={() => setOpen("none")}>
-            Not now
-          </button>
+          <KeepReports onClose={() => setOpen("none")} />
         </div>
       ) : open === "leave" ? (
         <div role="alert" className="py-6 text-base text-ink">

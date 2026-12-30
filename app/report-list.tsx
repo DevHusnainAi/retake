@@ -4,11 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { deleteDraft, listDrafts } from "@/lib/local";
 import { draftLock } from "@/lib/recorder";
-import type { LibraryRow } from "@/lib/reports";
 import { formatTime } from "@/lib/steps";
 import type { Draft } from "@/lib/types";
 import { LocalTime } from "./local-time";
-import { StatusPill } from "./marks";
 
 /** Recordings that were never saved, without the ones another tab is recording right now. */
 async function loadDrafts(): Promise<Draft[]> {
@@ -17,8 +15,18 @@ async function loadDrafts(): Promise<Draft[]> {
   return (await listDrafts()).filter((draft) => !live.has(draftLock(draft.id)));
 }
 
-export const RecordLink = () => (
-  <Link href="/record" className="btn btn-primary btn-big">
+export const RecordLink = ({
+  workspaceId,
+  className = "btn-big",
+}: {
+  /** Where the bug goes. Without it, that is "Mine". */
+  workspaceId?: string | null;
+  className?: string;
+}) => (
+  <Link
+    href={workspaceId ? `/record?workspace=${workspaceId}` : "/record"}
+    className={`btn btn-primary ${className}`}
+  >
     Record a bug
   </Link>
 );
@@ -43,44 +51,6 @@ export function UnfinishedList() {
         />
       ))}
     </section>
-  );
-}
-
-export function ReportList({ reports }: { reports: LibraryRow[] }) {
-  return (
-    <>
-      <UnfinishedList />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 md:mb-10">
-        <h1 className="title">Reports</h1>
-        <RecordLink />
-      </div>
-      <ul className="divide-y divide-line border-y border-line">
-        {reports.map((report) => (
-          <li key={report.id}>
-            <Link
-              href={`/report/${report.id}`}
-              className="group grid items-start gap-x-6 gap-y-1.5 py-4 md:grid-cols-[11rem_minmax(0,1fr)_auto] md:py-5"
-            >
-              <StatusPill status={report.status} />
-              <span className="text-lg leading-6 font-bold text-pretty wrap-anywhere group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
-                {report.title}
-              </span>
-              <span className="text-sm leading-6 text-muted">
-                {report.fixClaimedAt !== null ? (
-                  <>
-                    Since <LocalTime ms={report.fixClaimedAt} />
-                  </>
-                ) : (
-                  <>
-                    Recorded <LocalTime ms={report.createdAt} dateOnly />
-                  </>
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }
 

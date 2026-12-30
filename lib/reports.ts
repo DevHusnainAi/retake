@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { accessTo } from "./access-rules";
 import { EXAMPLE } from "./example";
-import { isId, isToken, statusOf, type Status } from "./report-rules";
+import { isId, isToken, needsMaker, statusOf, type Status } from "./report-rules";
 import { stillPath } from "./still-rules";
 import { admin, getUser, userClient } from "./supabase/server";
 import type { Playable, Recording, Report, Step } from "./types";
@@ -48,38 +48,46 @@ async function withVideos(rows: RecordingRow[]): Promise<Recording[]> {
   }));
 }
 
-export type LibraryRow = Pick<
-  Report,
-  "id" | "title" | "createdAt" | "fixClaimedAt" | "madeBy"
-> & {
+export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & {
   status: Status;
+  needsYou: boolean;
+  /** The names of the bug's steps. */
+  steps: string[];
+  /** Storage paths of the bug and of its newest retake. */
+  bugPath: string;
+  retakePath: string | null;
 };
 
 /** The signed-in user's own reports, or the ones in their workspace. Newest first. */
-export async function listReports(workspaceId: string | null = null): Promise<LibraryRow[]> {
+export async function listReports(workspaceId: string | null = null): Promise<ReportRow[]> {
   const reports = (await userClient())
     .from("reports")
-    .select("id, title, created_at, fix_claimed_at, maker_name, recordings(kind, verdict)");
+    .select(
+      "id, title, created_at, fix_claimed_at, maker_name, recordings(kind, verdict, steps, storage_path)",
+    );
   const { data, error } = await (
     workspaceId === null ? reports.is("workspace_id", null) : reports.eq("workspace_id", workspaceId)
   )
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "recordings" });
   if (error) throw error;
-  return data
-    .filter((row) => row.recordings.length > 0) // a save that stopped halfway
-    .map((row) => {
-      const fixClaimedAt = maybeTime(row.fix_claimed_at);
-      const newest = row.recordings.filter((r) => r.kind === "retake").at(-1);
-      return {
-        id: row.id,
-        title: row.title,
-        createdAt: time(row.created_at),
-        fixClaimedAt,
-        madeBy: row.maker_name,
-        status: statusOf(fixClaimedAt, newest),
-      };
-    });
+  return data.flatMap((row) => {
+    const bug = row.recordings.find((r) => r.kind === "bug");
+    if (!bug) return []; // a save that stopped halfway
+    const fixClaimedAt = maybeTime(row.fix_claimed_at);
+    const newest = row.recordings.filter((r) => r.kind === "retake").at(-1);
+    return {
+      id: row.id,
+      title: row.title,
+      createdAt: time(row.created_at),
+      madeBy: row.maker_name,
+      status: statusOf(fixClaimedAt, newest),
+      needsYou: needsMaker(fixClaimedAt, newest),
+      steps: (bug.steps as Step[]).map((step) => step.label),
+      bugPath: bug.storage_path,
+      retakePath: newest?.storage_path ?? null,
+    };
+  });
 }
 
 /** Retakes are oldest first, so a retake's number never changes. */

@@ -254,6 +254,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
           reportId,
           kind: draft.kind,
           title: draft.title,
+          workspaceId: draft.workspaceId,
           // The player can stand a hair past the length that was measured.
           steps: finalSteps(steps).map((s) => ({ ...s, t: Math.min(s.t, clip.duration) })),
           duration: clip.duration,
