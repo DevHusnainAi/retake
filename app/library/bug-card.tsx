@@ -35,7 +35,7 @@ export function BugCard({ bug }: { bug: Bug }) {
       <span className="block px-4 pt-1 pb-4">
         <span className="line-clamp-2 leading-6 font-semibold wrap-anywhere">{bug.title}</span>
         {bug.need && <span className="block text-sm leading-6 text-muted">{NEED[bug.need]}</span>}
-        <span className="mt-3.5 flex items-center gap-3">
+        <span className="mt-3 flex items-center gap-3">
           <StatusPill status={bug.status} />
           <span className="ml-auto flex min-w-0 gap-1.5 text-sm text-muted">
             {bug.madeBy && (

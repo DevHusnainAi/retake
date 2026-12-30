@@ -40,7 +40,7 @@ export const GhostGrid = () => (
     {Array.from({ length: 6 }, (_, i) => (
       <li key={i} className="overflow-hidden rounded-2xl border border-line bg-soft">
         <div className="aspect-[32/9] bg-raised" />
-        <div className="h-8 border-t border-line" />
+        <div className="box-content h-8 border-t border-line" />
         <div className="px-4 pt-1 pb-4">
           <div className="h-6 py-1">
             <div className="h-full w-3/5 rounded bg-raised" />

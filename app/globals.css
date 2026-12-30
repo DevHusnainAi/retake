@@ -377,10 +377,10 @@
         transform: translateY(-0.25rem) scale(0.98);
       }
     }
+  }
 
-    &::backdrop {
-      background: rgb(7 7 9 / 0.75);
-    }
+  dialog.pop::backdrop {
+    background: rgb(7 7 9 / 0.75);
   }
 
   /* One video or screen on its own. "after" is for a retake. */
