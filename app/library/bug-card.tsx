@@ -5,7 +5,7 @@ import { StatusPill } from "@/app/marks";
 import type { Bug } from "@/lib/library-rules";
 import { setOpened } from "@/lib/opened";
 
-const NEED = { retake: "Record a retake to check the fix", result: "Say if it is fixed" };
+const NEED = { retake: "Record a retake", result: "Check the retake" };
 
 /** As high as the highest card in its row. */
 export function BugCard({ bug }: { bug: Bug }) {

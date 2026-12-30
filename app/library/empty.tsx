@@ -48,7 +48,7 @@ const NOTHING: Record<Exclude<Filter, "all">, [title: string, text: string]> = {
     "Nothing needs you",
     "A bug shows up here when someone says it is fixed, or when its retake has no result yet.",
   ],
-  open: ["Nothing is open", "Every bug here is fixed."],
+  waiting: ["Nothing is waiting", "Every bug here is fixed or needs you."],
   fixed: ["Nothing is fixed yet", "Record a retake after the fix and press Fixed."],
 };
 

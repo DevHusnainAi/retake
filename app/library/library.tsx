@@ -26,8 +26,7 @@ export function Library({
   const filter = useFilter(workspaceId);
   const [search, setSearch] = useState("");
   const { counts, shown } = lookThrough(bugs, filter, search);
-  /** At most one row of cards. */
-  const isShort = bugs.length <= 3 && filter === "all" && search === "";
+  const isNew = counts.fixed === 0 && filter === "all" && search === "";
 
   return (
     <Frame
@@ -49,7 +48,7 @@ export function Library({
       ) : (
         <NoMatches search={search.trim()} filter={filter} onClear={() => setSearch("")} />
       )}
-      {isShort && <HowItWorks />}
+      {isNew && <HowItWorks />}
     </Frame>
   );
 }

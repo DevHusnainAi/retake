@@ -4,7 +4,7 @@ const STEPS = [
   ["Record a retake", "Repeat the same steps. Both videos play side by side."],
 ];
 
-/** Under a library that is still short. */
+/** Under the bugs until the first one is fixed. */
 export function HowItWorks() {
   return (
     <section aria-label="How it works" className="mt-8 border-t border-line pt-6 md:mt-12">

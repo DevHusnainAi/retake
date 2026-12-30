@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRef } from "react";
-import { SaveAccount, useSignOut } from "@/app/account";
+import { CreateAccount, useSignOut } from "@/app/account";
 
 const ROW = "tap flex min-h-11 w-full items-center rounded-xl px-3 font-semibold";
 
@@ -39,17 +39,17 @@ function Guest() {
   return (
     <>
       <button type="button" className={ROW} onClick={() => dialog.current?.showModal()}>
-        Save your account
+        Create an account
       </button>
       <Link href="/sign-in" className={`${ROW} text-muted`}>
         Sign in
       </Link>
       <dialog
         ref={dialog}
-        aria-label="Save your account"
+        aria-label="Create an account"
         className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-soft p-6 text-base text-ink backdrop:bg-background/80"
       >
-        <SaveAccount onClose={() => dialog.current?.close()} />
+        <CreateAccount onClose={() => dialog.current?.close()} />
       </dialog>
     </>
   );

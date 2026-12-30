@@ -82,7 +82,7 @@ export function EmailForm({
 }
 
 /** Adds an email to a guest, so their bugs are not only in this browser. */
-export function SaveAccount({ onClose }: { onClose(): void }) {
+export function CreateAccount({ onClose }: { onClose(): void }) {
   const router = useRouter();
 
   async function save(email: string, password: string) {
@@ -98,11 +98,11 @@ export function SaveAccount({ onClose }: { onClose(): void }) {
 
   return (
     <>
-      <h2 className="text-xl font-bold">Save your account</h2>
+      <h2 className="text-xl font-bold">Create an account</h2>
       <p className="mt-2 mb-5 max-w-prose text-muted">
-        Add an email and a password. Then your bugs are there on any device where you sign in.
+        You keep the bugs you made here, and see them on any device where you sign in.
       </p>
-      <EmailForm label="Save your account" isNew onSubmit={save} />
+      <EmailForm label="Create an account" isNew onSubmit={save} />
       <button type="button" className="link mt-2 text-sm text-muted" onClick={onClose}>
         Not now
       </button>
@@ -126,14 +126,14 @@ export function useSignOut() {
 
 /** The quiet line at the bottom of a page: who is signed in, and what they can do about it. */
 export function Account({ user, hasReports = false }: { user: User | null; hasReports?: boolean }) {
-  const [saving, setSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
   const { signOut, problem } = useSignOut();
 
   return (
     <section aria-label="Account" className="text-sm text-muted">
-      {saving ? (
+      {creating ? (
         <div className="py-6 text-base text-ink">
-          <SaveAccount onClose={() => setSaving(false)} />
+          <CreateAccount onClose={() => setCreating(false)} />
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-x-6">
@@ -147,8 +147,8 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
           ) : (
             <>
               {hasReports && (
-                <button type="button" className="link" onClick={() => setSaving(true)}>
-                  Save your account
+                <button type="button" className="link" onClick={() => setCreating(true)}>
+                  Create an account
                 </button>
               )}
               <Link href="/sign-in" className="link">

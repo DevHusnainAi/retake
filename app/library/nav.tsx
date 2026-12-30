@@ -5,9 +5,9 @@ import { goToFilter } from "./use-filter";
 
 export const FILTER_TEXT: Record<Filter, { label: string; title: string }> = {
   "needs-you": { label: "Needs you", title: "Needs you" },
-  all: { label: "All", title: "All bugs" },
-  open: { label: "Open", title: "Open" },
+  waiting: { label: "Waiting", title: "Waiting" },
   fixed: { label: "Fixed", title: "Fixed" },
+  all: { label: "All", title: "All bugs" },
 };
 
 /** The address of a filter in "Mine", or in the workspace. */
@@ -40,6 +40,9 @@ export function FilterLink({
 const ITEM =
   "tap flex min-h-11 min-w-0 items-center gap-2 px-3 text-muted aria-[current]:text-ink";
 
+/** On a small phone the row of filters is wider than the window. */
+const showLink = (link: HTMLAnchorElement | null) => link?.scrollIntoView({ block: "nearest", inline: "nearest" });
+
 export function Filters({
   current,
   counts,
@@ -53,7 +56,7 @@ export function Filters({
   return (
     <nav
       aria-label="Filters"
-      className="-mx-4 max-md:order-1 flex w-screen gap-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:w-auto md:shrink-0 md:flex-col md:overflow-visible md:p-0"
+      className="-mx-4 max-md:order-1 flex w-screen gap-1 overflow-x-auto scroll-px-4 px-4 py-1 [scrollbar-width:none] md:mx-0 md:w-auto md:shrink-0 md:flex-col md:overflow-visible md:p-0"
     >
       {(Object.keys(FILTER_TEXT) as Filter[]).map((filter) => (
         <FilterLink
@@ -61,7 +64,8 @@ export function Filters({
           filter={filter}
           workspaceId={workspaceId}
           aria-current={filter === current ? "page" : undefined}
-          className={`${ITEM} shrink-0 rounded-xl font-semibold aria-[current]:bg-raised md:justify-between`}
+          ref={filter === current ? showLink : undefined}
+          className={`${ITEM} shrink-0 rounded-xl max-md:px-2.5 font-semibold aria-[current]:bg-raised md:justify-between`}
         >
           {FILTER_TEXT[filter].label}
           <span className="min-w-[1ch] font-normal text-muted tabular-nums">{counts?.[filter]}</span>
@@ -71,7 +75,7 @@ export function Filters({
   );
 }
 
-/** "Mine" and the workspace. Quieter than the filters: the open one has a line and heavier letters. */
+/** "Mine" and the workspace. Quieter than the filters: the chosen one has a line and heavier letters. */
 export function Places({ workspace, workspaceId }: { workspace: Place | null; workspaceId: string | null }) {
   const places = [{ id: null, name: "Mine" }, ...(workspace ? [workspace] : [])];
   return (
