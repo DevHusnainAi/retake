@@ -6,22 +6,29 @@ import type { Version } from "@/lib/story";
 
 const EVERY = 10_000;
 
-type Held = { element: Element; top: number } | null;
+type Held = { element: Element; top: number; room: number } | null;
+
+/** Someone writes a reply, or is about to send it. */
+const isTyping = () => Boolean(document.activeElement?.closest(".reply"));
+/** How much of the top of the window the message has for itself. */
+const roomForMessage = () => document.querySelector<HTMLElement>("[data-room]")?.offsetHeight ?? 0;
 
 /** When something new comes in, the field someone types in stays where it is in the window, or else what
- * they read. A class, because only this sees the page right before a change. */
+ * they read. A message at the top moves it down by its own height, so that it covers nothing.
+ * A class, because only this sees the page right before a change. */
 class HoldStill extends Component<Version> {
   getSnapshotBeforeUpdate(): Held {
     const active = document.activeElement;
     const middle = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
     // A list that scrolls by itself shows its newest row by itself, and the page stays.
     const element = active?.matches("input, textarea") ? active : (middle?.closest(".newest") ?? middle);
-    return element && { element, top: element.getBoundingClientRect().top };
+    return element && { element, top: element.getBoundingClientRect().top, room: roomForMessage() };
   }
   componentDidUpdate(before: Version, _: unknown, held: Held) {
     // Another retake is another player, and that was asked for.
     if (!held?.element.isConnected || before.retakes !== this.props.retakes) return;
-    scrollBy({ top: held.element.getBoundingClientRect().top - held.top, behavior: "instant" });
+    const top = held.top + roomForMessage() - held.room;
+    scrollBy({ top: held.element.getBoundingClientRect().top - top, behavior: "instant" });
   }
   render() {
     return null;
@@ -39,13 +46,21 @@ export function LiveUpdates({ path, gone, version, retakes }: Version & {
   const router = useRouter();
   /** The last answer, or null when there is nothing to see any more. */
   const [latest, setLatest] = useState<Version | null>({ version, retakes });
+  /** The message came while someone was typing: it waits above the page until they are done. */
+  const [waits, setWaits] = useState(false);
+
+  const hasMessage = latest === null || latest.retakes > retakes;
 
   const ask = useEffectEvent(async (signal: AbortSignal) => {
     const answer = await fetch(`${path}/version`, { cache: "no-store", signal });
-    if (answer.status === 404) return setLatest(null);
+    if (answer.status === 404) {
+      if (!hasMessage) setWaits(isTyping());
+      return setLatest(null);
+    }
     if (!answer.ok) return;
     const now: Version = await answer.json();
     if (signal.aborted) return;
+    if (now.retakes > retakes && !hasMessage) setWaits(isTyping());
     setLatest(now);
     if (now.version !== version && now.retakes === retakes) router.refresh();
   });
@@ -69,14 +84,25 @@ export function LiveUpdates({ path, gone, version, retakes }: Version & {
     };
   }, []);
 
-  const isNew = latest !== null && latest.retakes > retakes;
+  useEffect(() => {
+    if (!hasMessage || !waits) return;
+    // Not when the focus leaves: the page would move away under the press that took it.
+    const look = () => setWaits(isTyping());
+    document.addEventListener("click", look);
+    document.addEventListener("keyup", look);
+    return () => {
+      document.removeEventListener("click", look);
+      document.removeEventListener("keyup", look);
+    };
+  }, [hasMessage, waits]);
+
   return (
-    // At the top: at the bottom it would cover the field of someone who types.
-    <div role="status" className="pointer-events-none fixed inset-x-4 top-2 z-10 flex justify-center">
+    // A row of its own above the page. It stays in the window when the page scrolls.
+    <div role="status" data-room={(hasMessage && !waits) || undefined} className="top-0 z-10 data-room:sticky">
       <HoldStill version={version} retakes={retakes} />
-      {(isNew || !latest) && (
-        <div className="pointer-events-auto flex items-center gap-4 rounded-xl border border-line bg-raised py-2 pr-2 pl-4">
-          <p className="py-2">{latest ? "There is a new retake." : gone}</p>
+      {hasMessage && (
+        <div className="flex min-h-13 items-center justify-center gap-4 border-b border-line bg-raised px-4 py-1.5">
+          <p>{latest ? "There is a new retake." : gone}</p>
           {latest && (
             <button type="button" className="btn btn-primary" onClick={() => router.refresh()}>
               Show it
