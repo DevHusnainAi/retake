@@ -135,7 +135,7 @@
     </main>
     <script>
       const PRICE = 36;
-      const DISCOUNTS = new Map([["MUG20", "20%"]]);
+      const PERCENT_OFF = new Map([["MUG20", 20]]);
 
       const code = document.getElementById("code");
       const total = document.getElementById("total");
@@ -143,15 +143,15 @@
 
       document.querySelector("form").addEventListener("submit", (event) => {
         event.preventDefault();
-        const discount = DISCOUNTS.get(code.value.trim().toUpperCase());
-        if (!discount) {
+        const percent = PERCENT_OFF.get(code.value.trim().toUpperCase());
+        if (!percent) {
           total.textContent = `$${PRICE.toFixed(2)}`;
           note.textContent = "We don't know that code.";
           return;
         }
-        const toPay = PRICE - (PRICE * discount) / 100;
+        const toPay = PRICE - (PRICE * percent) / 100;
         total.textContent = `$${toPay.toFixed(2)}`;
-        note.textContent = `${discount} off`;
+        note.textContent = `${percent}% off`;
       });
     </script>
   </body>
