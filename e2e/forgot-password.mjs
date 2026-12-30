@@ -105,7 +105,10 @@ try {
   await shot("used");
   const replaced = await link();
   const newest = await link();
-  await page.goto(replaced);
+  /** Only the part after the # changes, and the page starts again for that. */
+  const openInSameTab = (url) => Promise.all([page.waitForEvent("load"), page.goto(url)]);
+  await openInSameTab(replaced);
+  assert.equal(await page.getByText(old).count(), 0, "still talks about the last link");
   await save(page, randomUUID());
   await page.getByText(old).waitFor();
   await page.goto(`${BASE}/new-password`);
@@ -126,7 +129,7 @@ try {
   broken = false;
   assert.equal(await userIn(context), null, "signed in without a new password");
   assert.ok(await works(password));
-  await page.goto(await link());
+  await openInSameTab(await link());
   await save(page, password); // the one they had
   await page.waitForURL(`${BASE}/`);
   console.log("OK no connection keeps the link, and a failed save signs nobody in");

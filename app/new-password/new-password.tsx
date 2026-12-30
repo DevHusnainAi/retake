@@ -6,10 +6,11 @@ import { SettingsForm } from "@/app/settings/form";
 import { NewPassword, ShowPasswords } from "@/app/settings/password-fields";
 import { choosePassword } from "./actions";
 
-/** Another link from an email can open in the same tab. */
-function onNewLink(changed: () => void) {
-  addEventListener("hashchange", changed);
-  return () => removeEventListener("hashchange", changed);
+/** Another link from an email can open in the same tab. It starts with an empty form. */
+function onNewLink() {
+  const again = () => location.reload();
+  addEventListener("hashchange", again);
+  return () => removeEventListener("hashchange", again);
 }
 
 /** The code is after the # of the address, which browsers never send, so no log can hold it. */
@@ -24,7 +25,6 @@ export function ChoosePassword() {
         </p>
       ) : (
         <SettingsForm
-          key={token}
           name="New password"
           action={choosePassword}
           label="Save and sign in"
