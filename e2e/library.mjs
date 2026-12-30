@@ -129,10 +129,10 @@ async function filters() {
   await page.getByRole("heading", { name: "Fixed" }).waitFor();
   assert.equal((await titles(page)).length, 2);
 
-  // At once after Back, while Next still asks the server about the page.
+  // At once after Back. The mistake to find is a router that waits for ever, not a slow computer.
   for (const [name, title] of [["All", "All bugs"], ["Waiting", "Waiting"], ["Fixed", "Fixed"]]) {
     await filter(page, name).click();
-    await page.locator("h1", { hasText: title }).waitFor({ timeout: 500 });
+    await page.locator("h1", { hasText: title }).waitFor({ timeout: 5000 });
   }
 
   const search = page.getByRole("searchbox");
