@@ -1,12 +1,13 @@
 // Adding an email keeps the reports, and they are there after signing in somewhere else.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { addReport, BASE, button, cleanUp, launch, makeAnonymous, SHOTS, signIn, userIn } from "./cloud.mjs";
+import { addReport, BASE, button, cleanUp, launch, makeAnonymous, signIn, userIn } from "./cloud.mjs";
 
 const { browser, open } = await launch();
 try {
   const ann = await makeAnonymous();
   const report = await addReport(ann, "Ann's bug");
+  await addReport(ann, "Ann's second bug");
   const email = `retake-${randomUUID()}@example.com`;
   const password = randomUUID();
   const fill = async (page, { mail = email, word = password } = {}) => {
@@ -18,16 +19,14 @@ try {
   await signIn(first, ann);
   const page = await first.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
-  await button(page, "Sign out").click();
-  await page.getByText("You would lose your reports").waitFor();
-  await page.screenshot({ path: `${SHOTS}/sign-out-warning.png`, fullPage: true });
-  await button(page, "Keep them with an email").click();
+  await button(page, "Create an account").waitFor();
+  assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
+  await button(page, "Create an account").click();
   await fill(page);
-  await button(page, "Keep my reports").click();
+  await button(page, "Create an account").click();
   await page.getByText(`Signed in as ${email}`).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
-  // No warning now, because nothing is lost.
   await button(page, "Sign out").click();
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(first), null);
@@ -46,6 +45,9 @@ try {
   await other.waitForURL(`${BASE}/`);
   await other.goto(`${BASE}/report/${report.id}`);
   await other.getByRole("heading", { name: "Ann's bug" }).waitFor();
+  await other.goto(BASE);
+  await other.getByRole("link", { name: "Ann's second bug" }).waitFor();
+  assert.equal(await other.getByRole("main").getByRole("listitem").getByRole("link").count(), 2, "not all bugs came along");
   console.log("OK signed in from a fresh browser context");
 
   // An anonymous user with a report is warned before switching accounts, and cannot take this email.
@@ -59,9 +61,9 @@ try {
   await button(bobPage, "Sign in").click();
   await bobPage.getByText("not kept under an email").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
-  await button(bobPage, "Keep your reports on any device").click();
+  await button(bobPage, "Create an account").click();
   await fill(bobPage);
-  await button(bobPage, "Keep my reports").click();
+  await button(bobPage, "Create an account").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 

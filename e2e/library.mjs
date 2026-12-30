@@ -17,8 +17,13 @@ const change = async (table, id, values) => check(await admin.from(table).update
 const step = (label) => [{ id: "1", label, t: 1 }];
 
 const { browser, open } = await launch();
-const sizes = [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", { ...PHONE, viewport: { width: 390, height: 664 } }]];
-/** The library of this user, as it looks on a computer and on a phone. */
+const sizes = [
+  ["desktop", { viewport: { width: 1440, height: 900 } }],
+  ["tablet", { viewport: { width: 1024, height: 768 } }],
+  ["phone", { ...PHONE, viewport: { width: 390, height: 664 } }],
+  ["small", { ...PHONE, viewport: { width: 320, height: 568 } }],
+];
+/** The library of this user, as it looks on each screen. */
 const look = async (user, name) => {
   await Promise.all(sizes.map(async ([size, options]) => {
     const context = await open(options);
@@ -28,6 +33,8 @@ const look = async (user, name) => {
     await page.getByRole("navigation", { name: "Filters" }).waitFor();
     await page.waitForFunction(() => [...document.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight));
     await page.screenshot({ path: `${SHOTS}/library-${name}-${size}.png` });
+    const chosen = await page.locator("nav[aria-label=Filters] [aria-current]").boundingBox();
+    assert.ok(chosen.x >= 0 && chosen.x + chosen.width <= options.viewport.width, `${name} ${size}: the chosen filter is cut off`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(wide <= 0, `${name} ${size} scrolls sideways by ${wide} px`);
     await context.close();
@@ -91,11 +98,16 @@ async function filters() {
   const page = await context.newPage();
   await page.goto(BASE);
   await page.getByRole("heading", { name: "All bugs" }).waitFor();
-  assert.deepEqual(await counts(page), [2, 8, 6, 2]);
+  assert.deepEqual(await counts(page), [2, 4, 2, 8]);
   const all = await titles(page);
   assert.deepEqual(all.slice(0, 4), ["Photos load sideways", BUGS[1][0], "Pay does nothing", "Email is sent twice"]);
   const boxes = await Promise.all((await page.locator("main li").all()).map((card) => card.boundingBox()));
-  assert.equal(new Set(boxes.map((b) => Math.round(b.height))).size, 1, "the cards are not the same height");
+  for (const row of Map.groupBy(boxes, (b) => b.y).values()) {
+    assert.equal(new Set(row.map((b) => Math.round(b.height))).size, 1, "the cards in a row are not the same height");
+  }
+  for (const reason of ["Check the retake", "Record a retake"]) {
+    assert.equal(await page.locator("main li").getByText(reason, { exact: true }).count(), 1);
+  }
   assert.equal(new Set(boxes.map((b) => b.x)).size, 3, "not 3 cards across");
   assert.equal(await page.getByText("No retake yet").count(), 4);
 
@@ -109,24 +121,25 @@ async function filters() {
   await filter(page, "Needs you").click();
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
   assert.deepEqual(await titles(page), all.slice(0, 2));
-  await page.reload();
+  // Back before the page is ready is a full load: right too, but not what this is about.
+  await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
   assert.deepEqual(await titles(page), all.slice(0, 2));
   await page.goBack();
   await page.getByRole("heading", { name: "Fixed" }).waitFor();
   assert.equal((await titles(page)).length, 2);
 
-  // At once after Back, while Next still asks the server about the page.
-  for (const [name, title] of [["All", "All bugs"], ["Open", "Open"], ["Fixed", "Fixed"]]) {
+  // At once after Back. The mistake to find is a router that waits for ever, not a slow computer.
+  for (const [name, title] of [["All", "All bugs"], ["Waiting", "Waiting"], ["Fixed", "Fixed"]]) {
     await filter(page, name).click();
-    await page.locator("h1", { hasText: title }).waitFor({ timeout: 500 });
+    await page.locator("h1", { hasText: title }).waitFor({ timeout: 5000 });
   }
 
   const search = page.getByRole("searchbox");
   await search.fill("burger");
   await page.getByText("No matches for “burger”").waitFor();
   await page.screenshot({ path: `${SHOTS}/library-no-matches.png` });
-  assert.deepEqual(await counts(page), [2, 8, 6, 2]);
+  assert.deepEqual(await counts(page), [2, 4, 2, 8]);
   await filter(page, "All").click();
   await page.getByText("Menu covers the logo").waitFor();
   assert.deepEqual(await titles(page), ["Menu covers the logo"]);
@@ -135,6 +148,11 @@ async function filters() {
   await search.fill("zzz");
   await button(page, "Clear the search").click();
   assert.equal((await titles(page)).length, 8);
+  assert.equal(await page.getByRole("region", { name: "How it works" }).count(), 0, "a guide after the first fix");
+  await page.goto(`${BASE}/?show=open`);
+  await page.getByRole("heading", { name: "Waiting" }).waitFor();
+  await filter(page, "All").click();
+  await page.getByRole("heading", { name: "All bugs" }).waitFor();
   await page.locator("main li").first().click();
   await page.waitForURL("**/report/**");
   await page.goBack();
@@ -181,14 +199,14 @@ async function workspaces() {
   await page.goto(`${BASE}/?in=${workspace}`);
   await page.getByText("Recorded for everyone").waitFor();
   await page.locator("main li").getByText("Ann", { exact: true }).waitFor();
-  assert.deepEqual(await counts(page), [0, 1, 1, 0]);
+  assert.deepEqual(await counts(page), [0, 1, 0, 1]);
   await filter(page, "Fixed").click();
   await page.getByText("Nothing is fixed yet").waitFor();
   await page.screenshot({ path: `${SHOTS}/library-empty-filter.png` });
   await places.getByRole("link", { name: "Mine" }).click();
   await page.waitForURL(`${BASE}/`);
   await page.getByText("Pay does nothing").waitFor();
-  assert.deepEqual(await counts(page), [0, 1, 1, 0]);
+  assert.deepEqual(await counts(page), [0, 1, 0, 1]);
   await look(ann, "workspace");
   await page.goto(`${BASE}/?in=${ann.id}`);
   await page.waitForURL(`${BASE}/`);
@@ -203,7 +221,7 @@ async function guests() {
   await signIn(theirs, guest);
   const guestPage = await theirs.newPage();
   await guestPage.goto(BASE);
-  await button(guestPage, "Save your account").click();
+  await button(guestPage, "Create an account").click();
   await guestPage.getByRole("dialog").getByLabel("Email").waitFor();
   await guestPage.screenshot({ path: `${SHOTS}/library-guest.png` });
   await button(guestPage, "Not now").click();

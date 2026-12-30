@@ -22,11 +22,18 @@ export function statusOf(
   return newestRetake?.verdict ?? "open";
 }
 
-/** Whether the maker has something to do: retake a fix that is in, or say what a retake showed. */
-export const needsMaker = (
+/** What the maker has to do: retake a fix that came in, or say what the newest retake showed. */
+export type Need = "retake" | "result";
+
+export function needOf(
   fixClaimedAt: number | null,
-  newestRetake: Pick<Recording, "verdict"> | undefined,
-) => fixClaimedAt !== null || (newestRetake !== undefined && !newestRetake.verdict);
+  newestRetake: Pick<Recording, "verdict" | "createdAt"> | undefined,
+): Need | null {
+  const waits = newestRetake !== undefined && !newestRetake.verdict;
+  if (fixClaimedAt === null) return waits ? "result" : null;
+  // A retake from before the fix came in does not show it.
+  return waits && newestRetake.createdAt > fixClaimedAt ? "result" : "retake";
+}
 
 export const MAX_TEXT = 120;
 /** For people and workspaces. */

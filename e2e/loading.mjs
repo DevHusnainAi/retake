@@ -1,0 +1,95 @@
+// What shows while the library or a report is on its way, and that nothing jumps when it comes.
+// Start the app first (npm run build, npx next start -p 3101), then: node --env-file=.env.local e2e/loading.mjs
+import assert from "node:assert/strict";
+import { addRecording, addReport, BASE, cleanUp, launch, makeUser, PHONE, SHOTS, signIn } from "./cloud.mjs";
+
+const SIZES = [[1440, 900], [1024, 768], [390, 664], [320, 568]];
+const { browser, open } = await launch();
+const box = async (page, selector) => {
+  const { x, y, width, height } = await page.locator(selector).first().boundingBox();
+  return [x, y, width, height].map(Math.round);
+};
+const near = (a, b, what) => assert.ok(a.every((v, i) => Math.abs(v - b[i]) <= 1), `${what} jumps from ${a} to ${b}`);
+/** Holds back what the server says about this page until release() is called. The loading page is not held. */
+async function hold(page, path) {
+  let release;
+  const gate = new Promise((ok) => (release = ok));
+  await page.route(`**${path}?_rsc=*`, async (route) => {
+    if (!route.request().headers()["next-router-prefetch"]) await gate;
+    return route.continue();
+  });
+  return release;
+}
+
+async function check([width, height]) {
+  const name = `${width}x${height}`;
+  const context = await open({ ...(width < 500 && PHONE), viewport: { width, height } });
+  await signIn(context, ann);
+  const page = await context.newPage();
+  const shot = (what) => page.screenshot({ path: `${SHOTS}/loading-${what}-${name}.png` });
+  await page.goto(BASE);
+  await page.waitForLoadState("networkidle");
+
+  for (const [id, title, video] of [[one.id, "One video", "section[aria-label='The bug'] .frame"], [two.id, "Two videos", ".view"]]) {
+    let release = await hold(page, `/report/${id}`);
+    await page.getByRole("link", { name: title }).click();
+    await page.locator("[aria-busy]").waitFor({ timeout: 1000 });
+    await page.getByRole("heading", { name: title }).waitFor();
+    const before = await box(page, id === one.id ? "[aria-busy] .frame" : ".view");
+    await shot(title.replace(" ", "-"));
+    release();
+    await page.locator("[aria-busy]").waitFor({ state: "detached" });
+    near(before, await box(page, video), title);
+
+    // Back over the logo, so the library is asked for again.
+    release = await hold(page, "/");
+    await page.locator("header a[href='/']").click();
+    await page.locator("[inert] nav").first().waitFor({ timeout: 1000 });
+    const search = await box(page, "input[type=search]");
+    const card = await box(page, "main li");
+    await shot("library");
+    release();
+    await page.locator("[inert] nav").first().waitFor({ state: "detached" });
+    near(search, await box(page, "input[type=search]"), "the search");
+    near(card, await box(page, "main li"), "the first card");
+    await page.waitForLoadState("networkidle");
+  }
+  console.log(`OK ${name} nothing jumps`);
+  await context.close();
+}
+
+/** Someone new never sees a library, also not for a moment. */
+async function stranger() {
+  const context = await open();
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.querySelector("nav[aria-label=Filters]")) window.__library = true;
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await page.goto(BASE);
+  await page.getByRole("link", { name: "Record a bug" }).click();
+  await page.waitForURL("**/record");
+  await page.waitForLoadState("networkidle");
+  const release = await hold(page, "/");
+  await page.locator("header a[href='/']").click();
+  await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor({ timeout: 1000 });
+  await page.screenshot({ path: `${SHOTS}/loading-home.png` });
+  release();
+  await page.locator("video").first().waitFor();
+  assert.equal(await page.evaluate(() => window.__library), undefined, "a stranger saw a library");
+  console.log("OK a stranger only sees the home page");
+}
+
+let ann, one, two;
+try {
+  ann = await makeUser();
+  [one, two] = [await addReport(ann, "One video", 2, [0.2, 0.8]), await addReport(ann, "Two videos", 2, [0.2, 0.8])];
+  await addRecording(ann, two.id, "retake", 2, [0.2, 0.8], "fixed");
+  const results = await Promise.allSettled([stranger(), ...SIZES.map(check)]);
+  const problems = results.filter((r) => r.status === "rejected").map((r) => r.reason);
+  if (problems.length > 0) throw new AggregateError(problems, "loading");
+} finally {
+  await browser.close();
+  await cleanUp();
+}

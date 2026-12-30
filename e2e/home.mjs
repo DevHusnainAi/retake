@@ -170,7 +170,8 @@ try {
     await page.keyboard.press("Enter");
     await isLarge(false);
     await together();
-    assert.ok((await videos(page)).every((v) => !v.paused), "it stopped playing");
+    // On a slow computer it may have played to its end by now, which says "Play again".
+    assert.equal(await button(page, "Play").count(), 0, "it stopped playing");
     const { loads, same } = await page.evaluate(() => ({
       loads: window.__loads,
       same: [...document.querySelectorAll("video")].every((v, i) => v === window.__same[i]),

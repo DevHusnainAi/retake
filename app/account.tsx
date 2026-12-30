@@ -81,11 +81,11 @@ export function EmailForm({
   );
 }
 
-/** Adds an email to someone who has none, so their reports are not only in this browser. */
-export function KeepReports({ onClose }: { onClose(): void }) {
+/** Adds an email to a guest, so their bugs are not only in this browser. */
+export function CreateAccount({ onClose }: { onClose(): void }) {
   const router = useRouter();
 
-  async function keep(email: string, password: string) {
+  async function save(email: string, password: string) {
     const { browserClient } = await import("@/lib/supabase/browser");
     const { auth } = browserClient();
     const { error } = await auth.updateUser({ email, password });
@@ -98,11 +98,11 @@ export function KeepReports({ onClose }: { onClose(): void }) {
 
   return (
     <>
-      <h2 className="text-xl font-bold">Keep your reports on any device</h2>
+      <h2 className="text-xl font-bold">Create an account</h2>
       <p className="mt-2 mb-5 max-w-prose text-muted">
-        Add an email and a password, then sign in with them anywhere.
+        You keep the bugs you made here, and see them on any device where you sign in.
       </p>
-      <EmailForm label="Keep my reports" isNew onSubmit={keep} />
+      <EmailForm label="Create an account" isNew onSubmit={save} />
       <button type="button" className="link mt-2 text-sm text-muted" onClick={onClose}>
         Not now
       </button>
@@ -126,62 +126,34 @@ export function useSignOut() {
 
 /** The quiet line at the bottom of a page: who is signed in, and what they can do about it. */
 export function Account({ user, hasReports = false }: { user: User | null; hasReports?: boolean }) {
-  const [open, setOpen] = useState<"none" | "keep" | "leave">("none");
+  const [creating, setCreating] = useState(false);
   const { signOut, problem } = useSignOut();
-
-  const signOutButton = (
-    <button
-      type="button"
-      className="link"
-      onClick={user?.email || !hasReports ? signOut : () => setOpen("leave")}
-    >
-      Sign out
-    </button>
-  );
 
   return (
     <section aria-label="Account" className="text-sm text-muted">
-      {open === "keep" ? (
+      {creating ? (
         <div className="py-6 text-base text-ink">
-          <KeepReports onClose={() => setOpen("none")} />
-        </div>
-      ) : open === "leave" ? (
-        <div role="alert" className="py-6 text-base text-ink">
-          <h2 className="text-xl font-bold">You would lose your reports</h2>
-          <p className="mt-2 mb-5 max-w-prose text-muted">
-            They are only kept for this browser. Without an email there is no way back to them after
-            you sign out.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn btn-primary" onClick={() => setOpen("keep")}>
-              Keep them with an email
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={signOut}>
-              Sign out and lose them
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setOpen("none")}>
-              Stay signed in
-            </button>
-          </div>
+          <CreateAccount onClose={() => setCreating(false)} />
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-x-6">
           {user?.email ? (
             <>
               <p className="min-w-0 break-words">Signed in as {user.email}</p>
-              {signOutButton}
+              <button type="button" className="link" onClick={signOut}>
+                Sign out
+              </button>
             </>
           ) : (
             <>
               {hasReports && (
-                <button type="button" className="link" onClick={() => setOpen("keep")}>
-                  Keep your reports on any device
+                <button type="button" className="link" onClick={() => setCreating(true)}>
+                  Create an account
                 </button>
               )}
               <Link href="/sign-in" className="link">
                 Sign in
               </Link>
-              {user && signOutButton}
             </>
           )}
         </div>

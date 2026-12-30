@@ -1,5 +1,5 @@
 // What the library shows. No browser or server APIs.
-import type { Status } from "./report-rules";
+import type { Need, Status } from "./report-rules";
 
 export type Bug = {
   id: string;
@@ -7,7 +7,8 @@ export type Bug = {
   /** The names of its steps. */
   steps: string[];
   status: Status;
-  needsYou: boolean;
+  /** Why it needs you. Null when it does not. */
+  need: Need | null;
   createdAt: number;
   /** The maker's name in the workspace. Null in "Mine". */
   madeBy: string | null;
@@ -17,18 +18,17 @@ export type Bug = {
   after: { still: string | null } | null;
 };
 
-const TESTS = {
-  "needs-you": (bug: Bug) => bug.needsYou,
-  all: () => true,
-  open: (bug: Bug) => bug.status !== "fixed",
-  fixed: (bug: Bug) => bug.status === "fixed",
-};
+export type Filter = "needs-you" | "waiting" | "fixed" | "all";
 
-export type Filter = keyof typeof TESTS;
+/** Every bug is in exactly one group, so these counts add up to "all". */
+export const groupOf = ({ need, status }: Pick<Bug, "need" | "status">): Exclude<Filter, "all"> =>
+  need !== null ? "needs-you" : status === "fixed" ? "fixed" : "waiting";
 
 /** The one in the address. Anything unknown is "all". */
-export const filterOf = (value: string | null): Filter =>
-  value !== null && Object.hasOwn(TESTS, value) ? (value as Filter) : "all";
+export function filterOf(value: string | null): Filter {
+  if (value === "open") return "waiting"; // its old name
+  return value === "needs-you" || value === "waiting" || value === "fixed" ? value : "all";
+}
 
 type Library = { counts: Record<Filter, number>; shown: Bug[] };
 
@@ -42,11 +42,12 @@ export function lookThrough(bugs: Bug[], filter: Filter, search: string): Librar
     const text = [title, ...steps].join("\n").toLowerCase();
     return words.every((word) => text.includes(word));
   };
-  const count = (name: Filter) => bugs.filter(TESTS[name]).length;
+  const counts = { "needs-you": 0, waiting: 0, fixed: 0, all: bugs.length };
+  for (const bug of bugs) counts[groupOf(bug)]++;
   return {
-    counts: { "needs-you": count("needs-you"), all: count("all"), open: count("open"), fixed: count("fixed") },
+    counts,
     shown: bugs
-      .filter((bug) => TESTS[filter](bug) && matches(bug))
-      .sort((a, b) => Number(b.needsYou) - Number(a.needsYou) || b.createdAt - a.createdAt),
+      .filter((bug) => (filter === "all" || groupOf(bug) === filter) && matches(bug))
+      .sort((a, b) => Number(b.need !== null) - Number(a.need !== null) || b.createdAt - a.createdAt),
   };
 }
