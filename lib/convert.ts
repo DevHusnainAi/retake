@@ -100,12 +100,16 @@ type ExportOptions = {
   onProgress(share: number): void;
 };
 
+/** Not every browser can encode AAC on its own. */
+export async function loadAacEncoder() {
+  if (await canEncodeAudio("aac")) return;
+  const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
+  registerAacEncoder();
+}
+
 /** The one conversion: a small MP4 that plays everywhere and starts before it has fully loaded. */
 export async function exportMp4(options: ExportOptions): Promise<Blob> {
-  if (!(await canEncodeAudio("aac"))) {
-    const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
-    registerAacEncoder();
-  }
+  await loadAacEncoder();
   const bitrate = videoBitrate(options.duration);
   const blob = await encode(options, bitrate, 1920, 1080);
   if (blob.size < MAX_BYTES) return blob;
