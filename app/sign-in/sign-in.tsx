@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmailForm } from "@/app/account";
+import { Card, LoseBugs } from "./card";
 
 /** `atRisk` counts the reports of an anonymous user, who cannot come back to them. */
 export function SignIn({
@@ -17,7 +19,6 @@ export function SignIn({
 }) {
   const router = useRouter();
   const [isNew, setIsNew] = useState(startNew || atRisk > 0);
-  const them = atRisk === 1 ? "it" : "them";
 
   async function submit(email: string, password: string) {
     const { browserClient } = await import("@/lib/supabase/browser");
@@ -41,36 +42,36 @@ export function SignIn({
   }
 
   return (
-    <section aria-labelledby="sign-in" className="w-full max-w-100 md:rounded-2xl md:border md:border-line md:bg-soft md:p-6">
-      <h1 id="sign-in" className="text-2xl font-bold">
-        {isNew ? "Create an account" : "Sign in"}
-      </h1>
-      <p className="mt-1 mb-6 text-pretty text-muted">
-        {/^\/(r|report)\//.test(next)
+    <Card
+      title={isNew ? "Create an account" : "Sign in"}
+      about={
+        /^\/(r|report)\//.test(next)
           ? "Then send your reply. You come back to the same moment."
           : isNew && atRisk > 0
             ? `Keep the ${atRisk === 1 ? "bug" : `${atRisk} bugs`} you made here, on any device.`
-            : "Your bugs on any device."}
-      </p>
-      {!isNew && atRisk > 0 && (
-        <p role="alert" className="mb-6 text-sm text-pretty">
-          The {atRisk === 1 ? "bug" : `${atRisk} bugs`} you made in this browser{" "}
-          {atRisk === 1 ? "is" : "are"} not kept under an email. If you sign in to another account here, you lose{" "}
-          {them}. Create an account to keep {them}.
-        </p>
-      )}
+            : "Your bugs on any device."
+      }
+    >
+      {!isNew && <LoseBugs count={atRisk} />}
       <EmailForm
         key={String(isNew)}
         label={isNew ? "Create account" : atRisk > 0 ? "Sign in anyway" : "Sign in"}
         isNew={isNew}
         onSubmit={submit}
       />
+      {!isNew && (
+        <p className="mt-2 -mb-2 text-center">
+          <Link href="/forgot-password" className="link text-muted">
+            Forgot password?
+          </Link>
+        </p>
+      )}
       <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 border-t border-line pt-3 text-muted">
         {isNew ? "Have an account?" : "New here?"}
         <button type="button" className="link text-ink" onClick={() => setIsNew(!isNew)}>
           {isNew ? "Sign in" : "Create an account"}
         </button>
       </p>
-    </section>
+    </Card>
   );
 }
