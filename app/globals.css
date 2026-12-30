@@ -71,6 +71,14 @@
   --font-wide: var(--font-site-wide), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Two characters, the dot that Chrome and Safari (U+2022) and the one that Firefox (U+25CF) show for a
+   hidden letter: 5 px wide and 8 px apart in a field of 16 px. In here, so that it is there with the first letter. */
+@font-face {
+  font-family: "Password dots";
+  src: url("data:font/woff2;base64,d09GMgABAAAAAAE8AAoAAAAAAnQAAADzAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAooQwE2AiQDBgsGAAQgBVcHIBvVAQCeBXbjU8O5YIjFQbA41rg9vM3i+a+97tzdl9C6Kk2hq+1GR2mwoEErFN2F8R/LevunVFVqQhIfmGCK7ZsTihwFVULQPMrS+noAUvefG5yWDoP64IsOYvvgwzYOttsYPqcqRNA4XdEzRCOFck8P8LIFODgym59/6T+5AAAcgIaOTV2wqRxjrETb4k8e8P39diIAaKAQzGIZUIDMTl8f78N7Os+aaFgdAIKwtf0LK/zN0n9hSi3kJia+ZHQNhMMswwT8AgEAJAMmEM2sgAYAgHIhIAoBzYzSpebErIUem2Ubd9zkidT/YLFGOEnWFVGlCAAAAA==") format("woff2");
+  unicode-range: U+2022, U+25CF;
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -335,6 +343,11 @@
     .field:hover {
       border-color: var(--color-muted);
     }
+  }
+
+  /* Small dots, not the big ones of the system. The text keeps its size: under 16 px an iPhone zooms in. */
+  input[type="password"]:not(:placeholder-shown) {
+    font-family: "Password dots", var(--font-sans);
   }
 
   /* Menus and dialogs come in softly and leave the same way. */
