@@ -15,7 +15,7 @@ const id = crypto.randomUUID();
 const { browser, context, page } = await launch();
 try {
   await page.goto(BASE);
-  await page.getByText("No bugs recorded yet").waitFor();
+  await page.getByRole("link", { name: "Record a bug" }).waitFor();
   await page.evaluate(async (id) => {
     const blobs = [];
     for (const n of [0, 1, 2]) blobs.push(await (await fetch(`http://localhost:3199/${n}`)).blob());

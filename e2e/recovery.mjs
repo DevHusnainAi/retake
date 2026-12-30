@@ -14,7 +14,7 @@ try {
 
   const other = await context.newPage();
   await other.goto(BASE);
-  await other.getByText("No bugs recorded yet").waitFor();
+  await other.getByRole("link", { name: "Record a bug" }).waitFor();
   await sleep(500); // drafts are read after the page shows
   assert.equal(await other.getByText("Unfinished recording").count(), 0, "a live recording is offered for deletion");
   await other.close();
@@ -28,6 +28,7 @@ try {
   await page.getByText("Unfinished recording").waitFor();
   await page.screenshot({ path: `${SHOTS}/home-unfinished.png` });
   await page.getByRole("link", { name: "Continue" }).click();
+  await page.waitForURL("**/edit/**");
   await page.locator("video").first().waitFor();
   const [draft] = await dbAll(page, "drafts");
   const src = await page.locator("video").first().getAttribute("src");
