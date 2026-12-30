@@ -13,12 +13,14 @@ import { useView } from "./use-filter";
 export function Library({
   bugs,
   email,
+  name,
   workspace,
   inWorkspace,
 }: {
   bugs: Bug[];
   /** Missing for a guest. */
   email?: string;
+  name?: string;
   workspace: Place | null;
   /** Whether these are the workspace's bugs, or "Mine". */
   inWorkspace: boolean;
@@ -48,6 +50,7 @@ export function Library({
       workspace={workspace}
       workspaceId={workspaceId}
       email={email}
+      name={name}
       search={search}
       onSearch={setSearch}
     >

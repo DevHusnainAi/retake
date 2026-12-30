@@ -38,6 +38,8 @@ export function needOf(
 export const MAX_TEXT = 120;
 /** For people and workspaces. */
 export const MAX_NAME = 60;
+/** What to call someone with an account. Nobody is asked for a name at sign-up. */
+export const shownName = (email: string, name?: string) => name ?? email.slice(0, email.lastIndexOf("@"));
 /** The answer to saving a bug into a workspace that its maker has left. */
 export const LEFT_WORKSPACE = "You are not in this workspace any more. Save it in Mine instead.";
 const MAX_STEPS = 200;

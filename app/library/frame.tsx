@@ -19,6 +19,7 @@ export function Frame({
   workspace,
   workspaceId,
   email,
+  name,
   search,
   onSearch,
   children,
@@ -35,6 +36,8 @@ export function Frame({
   workspaceId: string | null;
   /** Missing for a guest. */
   email?: string;
+  /** What to call them. Missing until it is known. */
+  name?: string;
   search: string;
   onSearch(search: string): void;
   children: React.ReactNode;
@@ -48,7 +51,7 @@ export function Frame({
         </Link>
         <SpaceMenu workspace={workspace} workspaceId={workspaceId} />
         <Filters current={view} counts={counts} drafts={drafts} workspaceId={workspaceId} />
-        <Me email={email} />
+        <Me email={email} name={name} />
       </aside>
       <main className={styles.main}>
         <div className={styles.head}>

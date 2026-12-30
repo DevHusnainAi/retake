@@ -3,7 +3,7 @@
 /** One row of a menu: a button or a link. */
 export const ROW = "tap flex min-h-tap w-full items-center gap-2.5 rounded-xl px-3 text-sm text-left whitespace-nowrap";
 
-/** A button and the menu under it. The browser closes it on Escape and on a press beside it. */
+/** A button and its menu. The browser closes it on Escape and on a press beside it. */
 export function Menu({
   ref,
   id,
@@ -24,13 +24,16 @@ export function Menu({
   className?: string;
   children: React.ReactNode;
 }) {
-  /** Under the button, because it lies above the whole page. On its side of the window, so it fits. */
+  /** Next to the button, because it lies above the whole page. Towards the middle of the window, so it fits. */
   function place(event: React.MouseEvent<HTMLButtonElement>) {
-    const { bottom, left, right } = event.currentTarget.getBoundingClientRect();
-    const width = document.documentElement.clientWidth;
+    const { top, bottom, left, right } = event.currentTarget.getBoundingClientRect();
+    const { clientWidth: width, clientHeight: height } = document.documentElement;
     const onLeft = left + right < width;
+    const onTop = top + bottom < height;
     Object.assign(ref.current!.style, {
-      top: `${bottom + 4}px`,
+      top: onTop ? `${bottom + 4}px` : "auto",
+      bottom: onTop ? "auto" : `${height - top + 4}px`,
+      maxHeight: `${(onTop ? height - bottom : top) - 8}px`,
       left: onLeft ? `${left}px` : "auto",
       right: onLeft ? "auto" : `${width - right}px`,
     });
