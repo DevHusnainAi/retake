@@ -4,6 +4,7 @@ import { size } from "@/app/preview/frame";
 import { STATUS_TEXT } from "@/lib/report-rules";
 import { findShared, getSharedReport } from "@/lib/reports";
 import { getSharedStory } from "@/lib/story";
+import { getUser } from "@/lib/supabase/server";
 import { SharedReportView } from "./shared-report";
 
 export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
@@ -25,10 +26,10 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
   };
 }
 
-/** What the developer sees. No account, only the link. */
+/** What the developer sees. No account, only the link. A reply needs one. */
 export default async function SharePage({ params }: PageProps<"/r/[token]">) {
   const { token } = await params;
-  const [shared, story] = await Promise.all([getSharedReport(token), getSharedStory(token)]);
+  const [shared, story, user] = await Promise.all([getSharedReport(token), getSharedStory(token), getUser()]);
   if (!shared || !story) notFound();
-  return <SharedReportView token={token} story={story} {...shared} />;
+  return <SharedReportView token={token} story={story} signedIn={!!user?.email} {...shared} />;
 }

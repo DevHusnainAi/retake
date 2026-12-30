@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { MAX_REPLY, type NewReply } from "@/lib/reply-rules";
+import { useRouter } from "next/navigation";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { MAX_REPLY, type NewReply, type Pin } from "@/lib/reply-rules";
 import { MAX_NAME } from "@/lib/report-rules";
 import type { PlayerHandle } from "@/lib/use-player-handle";
+import { keepReply, takeReply } from "./waiting-reply";
 
 const NAME = "retake-name";
 
@@ -30,34 +32,59 @@ function everyMoment(changed: () => void) {
   return () => clearInterval(timer);
 }
 
-/** Writes a reply to the moment that the player shows. */
+/** Writes a reply to the moment that the player shows. Without an account, signing in comes first. */
 export function ReplyField({
   player,
   retake,
+  signedIn,
   memberName,
+  onJump,
   onSend,
 }: {
   player: React.RefObject<PlayerHandle | null>;
   /** The number of the retake that is open. */
   retake: number | null;
+  /** With an email. */
+  signedIn: boolean;
   /** Set when there is no need to ask for a name. */
   memberName?: string;
+  /** Shows the moment of a reply that waited for signing in. */
+  onJump(pin: Pin): void;
   /** Resolves to what went wrong, or null. */
   onSend(reply: NewReply): Promise<string | null>;
 }) {
+  const router = useRouter();
+  const field = useRef<HTMLInputElement>(null);
   const clock = useSyncExternalStore(everyMoment, () => player.current?.clock() ?? "0:00.0", () => "0:00.0");
   const known = useSyncExternalStore(() => () => {}, savedName, () => "");
   const [typed, setTyped] = useState<string>();
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   /** The name field stays until a reply is sent with it. */
-  const asks = memberName === undefined && (known === "" || typed !== undefined);
+  const asks = signedIn && memberName === undefined && (known === "" || typed !== undefined);
   const name = memberName ?? typed ?? known;
+
+  const restore = useEffectEvent(() => {
+    const waiting = takeReply();
+    if (!waiting) return;
+    setText(waiting.text);
+    onJump(waiting);
+    field.current?.focus();
+  });
+  useEffect(() => {
+    // Later, because the player has to be there and may have to change to another retake.
+    const timer = setTimeout(restore);
+    return () => clearTimeout(timer);
+  }, []);
 
   async function send(event: React.SubmitEvent) {
     event.preventDefault();
     if (!player.current) return;
     const moment = player.current.moment();
+    if (!signedIn) {
+      keepReply({ text, retake, ...moment });
+      return router.push(`/sign-in?next=${location.pathname}`);
+    }
     setText("");
     setProblem(null);
     if (asks) {
@@ -93,19 +120,20 @@ export function ReplyField({
         <input
           className="field w-full text-base text-ink"
           value={text}
+          ref={field}
           onFocus={() => player.current?.pause()}
           onChange={(event) => setText(event.target.value)}
-          required
-          pattern=".*\S.*"
+          required={signedIn}
+          pattern={signedIn ? ".*\\S.*" : undefined}
           maxLength={MAX_REPLY}
           autoComplete="off"
           enterKeyHint="send"
         />
       </label>
-      <button type="submit" className="btn btn-secondary min-h-12">
-        Send
+      <button type="submit" className={`btn btn-secondary min-h-12 ${signedIn ? "" : "w-full"}`}>
+        {signedIn ? "Send" : "Sign in to reply"}
       </button>
-      {memberName === undefined && !asks && (
+      {signedIn && memberName === undefined && !asks && (
         <p className="flex w-full items-center gap-2 text-sm text-muted">
           <span className="min-w-0 truncate">As {known}</span>
           <button type="button" className="link" onClick={() => setTyped(known)}>

@@ -18,7 +18,7 @@ export default async function ReportPage({ params }: PageProps<"/report/[id]">) 
 
   if (!user || !found || !story) return <ReportMissing user={user} />;
   return (
-    <ReportView key={id} {...found} story={story} memberName={membership?.name}>
+    <ReportView key={id} {...found} story={story} signedIn={!!user.email} memberName={membership?.name}>
       <Account user={user} hasReports />
     </ReportView>
   );

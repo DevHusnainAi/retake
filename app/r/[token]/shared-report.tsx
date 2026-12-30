@@ -13,7 +13,8 @@ import { Story, storyOf } from "@/app/report/[id]/story";
 import { useReplies } from "@/app/report/[id]/use-replies";
 import { CAPTION, EXAMPLE } from "@/lib/example";
 import type { SharedReport } from "@/lib/reports";
-import type { Reply, Story as SavedStory } from "@/lib/story";
+import type { Pin } from "@/lib/reply-rules";
+import type { Story as SavedStory } from "@/lib/story";
 import type { PlayerHandle } from "@/lib/use-player-handle";
 import { Fix } from "./fix";
 
@@ -24,7 +25,8 @@ export function SharedReportView({
   retake,
   status: savedStatus,
   story,
-}: SharedReport & { token: string; story: SavedStory }) {
+  signedIn,
+}: SharedReport & { token: string; story: SavedStory; signedIn: boolean }) {
   // "I fixed it" shows at once and is sent behind that. If sending fails, React goes back to what is saved.
   const [{ status, claims }, showClaim] = useOptimistic(
     { status: savedStatus, claims: story.claims },
@@ -39,7 +41,7 @@ export function SharedReportView({
   const newest = story.retakes.length;
 
   // Only the newest retake can be watched here, so replies to an older one show the same step in it.
-  function jump(reply: Reply) {
+  function jump(reply: Pin) {
     player.current?.show(reply);
     scrollTo(0, 0);
   }
@@ -69,7 +71,7 @@ export function SharedReportView({
       ) : (
         <>
           {status !== "fixed" && <Fix status={status} again={!!retake} failed={failed} onFix={fix} />}
-          <ReplyField player={player} retake={newest || null} onSend={send} />
+          <ReplyField player={player} retake={newest || null} signedIn={signedIn} onJump={jump} onSend={send} />
         </>
       )}
     </NextPanel>
