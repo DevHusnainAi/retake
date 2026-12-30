@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PlayButton } from "@/app/play-button";
 import { saveDraft } from "@/lib/local";
+import { LEFT_WORKSPACE } from "@/lib/report-rules";
 import { formatTime, markStep, sortSteps, stepName, stepProblem } from "@/lib/steps";
 import type { Draft, DraftStep } from "@/lib/types";
 import type { Clip } from "./clip";
@@ -102,6 +103,14 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
     void save(draft);
   }
 
+  /** Only when they ask for it: the bug was meant for everyone in the workspace. */
+  function saveInMine() {
+    const mine = { ...draft, workspaceId: undefined };
+    setDraft(mine);
+    void save(mine);
+  }
+
+  const left = notice === LEFT_WORKSPACE;
   const busy = progress !== null;
   return (
     <div className="grid items-start gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -214,9 +223,9 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
           <button
             type="button"
             className={`btn w-full ${needsMark ? "btn-secondary" : "btn-primary"}`}
-            onClick={check}
+            onClick={left ? saveInMine : check}
           >
-            {made ? "Try again" : isRetake ? "Save retake" : "Save bug"}
+            {left ? "Save in Mine" : made ? "Try again" : isRetake ? "Save retake" : "Save bug"}
           </button>
         )}
       </section>

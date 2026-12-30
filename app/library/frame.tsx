@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { HomeLink } from "@/app/header";
 import { RecordLink } from "@/app/record-link";
 import type { Filter, View } from "@/lib/library-rules";
 import { AccountMenu } from "./account-menu";
 import { Filters, Places, VIEW_TEXT } from "./nav";
 
-export type Place = { id: string; name: string };
+export type Place = { id: string; name: string; /** How many people are in it. */ members: number };
 
 /** On a computer the sidebar stands on the left. On a phone its parts lie in the rows of the page. */
 export function Frame({
@@ -23,7 +24,8 @@ export function Frame({
   counts?: Record<Filter, number>;
   /** How many recordings are not saved yet. */
   drafts: number;
-  workspace: Place | null;
+  /** Missing until it is known. */
+  workspace?: Place | null;
   /** The open place. Null for "Mine". */
   workspaceId: string | null;
   /** Missing for a guest. */
@@ -55,7 +57,25 @@ export function Frame({
           <RecordLink workspaceId={workspaceId} className="shrink-0" />
         </div>
         <main className="w-full max-md:order-2 pt-3 md:flex md:flex-1 md:flex-col md:p-6">
-          <h1 className="title mb-5 max-md:sr-only">{VIEW_TEXT[view].title}</h1>
+          <h1 className="title mb-1 max-md:sr-only">{VIEW_TEXT[view].title}</h1>
+          <p className="mb-4 flex min-h-6 flex-wrap items-baseline gap-x-2 text-muted max-md:text-sm md:mb-5">
+            {view === "drafts" ? (
+              "Not saved yet, so nobody else can see these."
+            ) : workspaceId === null ? (
+              "Only you can see this list."
+            ) : (
+              workspace && (
+                <>
+                  <Link href="/workspace" className="link -my-2.5 min-w-0 text-ink">
+                    <span className="truncate">{workspace.name}</span>
+                  </Link>
+                  <span>
+                    {workspace.members === 1 ? "Only you are in it so far." : `${workspace.members} people can see these bugs.`}
+                  </span>
+                </>
+              )
+            )}
+          </p>
           {children}
         </main>
       </div>

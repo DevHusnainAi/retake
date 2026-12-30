@@ -1,35 +1,48 @@
 import { useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { viewOf, type View } from "@/lib/library-rules";
+import { MOVED } from "@/lib/moved";
 
-/** Changes the address without asking the server: the whole list is already here. */
-export const goToFilter = (href: string) => window.history.pushState(null, "", href);
+// The whole list is already here, so a filter only changes the address. Next's router must not hear of
+// it: after a reload it asks the server about every older address, and a filter that is chosen before
+// the answer comes leaves it waiting for ever. So these go past its own pushState and replaceState.
+const { pushState, replaceState } = typeof window === "undefined" ? ({} as History) : History.prototype;
+const CHANGED = "filter";
 
-/**
- * What the address asks for. Back and forward between filters of the same place stay in the browser
- * too. After a reload Next would ask the server for the older entry, and a filter that is chosen
- * before the answer comes leaves its router waiting for ever.
- */
+/** Changes the address without asking the server. */
+export function goToFilter(href: string) {
+  pushState.call(window.history, window.history.state, "", href);
+  window.dispatchEvent(new Event(CHANGED));
+}
+
+/** What the address asks for. Back and forward between filters of the same place stay in the browser too. */
 export function useView(workspaceId: string | null): View {
+  const params = useSearchParams();
+  /** Chosen since Next last changed the address. */
+  const [chosen, setChosen] = useState<{ since: typeof params; view: View } | null>(null);
   const page = useRef<unknown>(null);
   // What Next keeps in the history about the page that is on the screen.
   useLayoutEffect(() => {
     page.current = window.history.state;
   });
 
-  useEffect(() => {
-    const onMove = (event: PopStateEvent) => {
+  useLayoutEffect(() => {
+    const read = () => setChosen({ since: params, view: viewOf(new URLSearchParams(window.location.search).get("show")) });
+    const onMove = (event: Event) => {
       const { pathname, searchParams, href } = new URL(window.location.href);
       if (pathname !== "/" || searchParams.get("in") !== workspaceId) return;
-      event.stopImmediatePropagation();
-      // Straight to the browser: the entry now belongs to this page. Then Next hears the address.
-      History.prototype.replaceState.call(window.history, page.current, "", href);
-      window.history.replaceState(null, "", href);
+      event.preventDefault();
+      // The entry now belongs to this page.
+      replaceState.call(window.history, page.current, "", href);
+      read();
     };
-    // Capturing, to be earlier than Next.
-    window.addEventListener("popstate", onMove, { capture: true });
-    return () => window.removeEventListener("popstate", onMove, { capture: true });
-  }, [workspaceId]);
+    window.addEventListener(CHANGED, read);
+    window.addEventListener(MOVED, onMove);
+    return () => {
+      window.removeEventListener(CHANGED, read);
+      window.removeEventListener(MOVED, onMove);
+    };
+  }, [params, workspaceId]);
 
-  return viewOf(useSearchParams().get("show"));
+  return chosen?.since === params ? chosen.view : viewOf(params.get("show"));
 }
