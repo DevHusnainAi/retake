@@ -21,10 +21,10 @@ export default async function ReportPage({ params }: PageProps<"/report/[id]">) 
   if (!user || !found || !story) return <ReportMissing user={user} />;
   return (
     <>
+      <LiveUpdates path={`/report/${id}`} gone="This bug was deleted, or you can’t open it any more." {...versionOf(story)} />
       <ReportView key={id} {...found} story={story} signedIn={!!user.email} name={membership?.name ?? name} canRename={!membership}>
         <AccountButton user={user} name={membership?.name ?? name} />
       </ReportView>
-      <LiveUpdates path={`/report/${id}`} gone="This bug was deleted, or you can’t open it any more." {...versionOf(story)} />
     </>
   );
 }

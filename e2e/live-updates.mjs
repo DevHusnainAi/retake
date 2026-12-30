@@ -34,6 +34,17 @@ const stillPlays = async (page) => assert.deepEqual(
   await page.evaluate(() => [window.__video.isConnected, window.__video.paused, window.__video.src === window.__src, window.__stops]),
   [true, false, true, 0]);
 const field = (page) => page.getByRole("textbox", { name: /^Reply/ });
+/** What the message lies on: titles, statuses and things to press. */
+const covered = (page) => page.evaluate(() => {
+  const message = document.querySelector("[data-room]").getBoundingClientRect();
+  return [...document.querySelectorAll("header *, h1, h2, h3, button, a, input, textarea, .room p")]
+    .filter((element) => !element.closest("[role=status], .newest") && element.checkVisibility())
+    .filter((element) => {
+      const { top, bottom, height } = element.getBoundingClientRect();
+      return height && bottom > message.top + 1 && top < message.bottom - 1;
+    })
+    .map((element) => element.outerHTML.slice(0, 80));
+});
 const topOf = async (page, locator) => (await locator.boundingBox()).y;
 
 async function people() {
@@ -88,10 +99,18 @@ async function updates() {
   assert.ok(await field(typing).evaluate((element) => element === document.activeElement));
 
   // A retake changes the player, so it waits until someone wants it.
+  const before = await topOf(typing, field(typing));
   const retake = await addRecording(maker, bug.id, "retake", 6, [1, 2, 4]);
   await Promise.all([owner, developer, typing].map(comeBack));
   await Promise.all([owner, developer, typing].map((page) => page.getByText("There is a new retake.").waitFor()));
   await Promise.all([owner, developer].map(stillPlays));
+  for (const page of [owner, developer]) assert.deepEqual(await covered(page), [], "the message covers something");
+  // Someone who types keeps their place, and gets the message when they are done.
+  assert.ok(Math.abs((await topOf(typing, field(typing))) - before) < 2, "the message moved the field");
+  assert.equal(await typing.locator("[data-room]").count(), 0);
+  await typing.getByRole("heading", { name: "Activity" }).tap();
+  await typing.locator("[data-room]").waitFor();
+  assert.ok((await topOf(typing, field(typing))) > before + 40, "the message has no room of its own");
   await Promise.all([owner.screenshot({ path: `${SHOTS}/live-owner.png` }), typing.screenshot({ path: `${SHOTS}/live-phone.png` })]);
   await Promise.all([owner, developer, typing].map((page) => button(page, "Show it").click()));
   await Promise.all([owner, developer, typing].map((page) => page.locator("video").nth(1).waitFor()));
@@ -127,7 +146,7 @@ async function endings() {
   await comeBack(developer);
   await sleep(500);
   await reply(bug.id, "Written while they were offline");
-  assert.equal(await developer.locator("[role=status].fixed").textContent(), "");
+  assert.equal(await developer.locator("[data-room]").count(), 0);
   await stillPlays(developer);
   await phone.setOffline(false);
   await comeBack(developer);
