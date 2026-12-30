@@ -24,7 +24,7 @@ export function LiveBar(live: LiveProps) {
             ),
         )}
       </div>
-      <p className="text-muted tabular-nums max-lg:ml-auto">
+      <p className="mono text-muted max-lg:ml-auto">
         <span role="timer" className="font-semibold text-ink">
           {formatTime(elapsed)}
         </span>{" "}

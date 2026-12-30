@@ -47,7 +47,7 @@ export function LiveButtons({ phase, markLabel, session, onStop }: Omit<LiveProp
         {phase.paused ? "Resume" : "Pause"}
       </button>
       <button type="button" className="btn btn-primary" onClick={onStop}>
-        <span aria-hidden="true" className="size-3 rounded-xs bg-current" />
+        <span aria-hidden="true" className="size-3 rounded-[2px] bg-current" />
         Stop
       </button>
     </>

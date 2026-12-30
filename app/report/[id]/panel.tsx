@@ -1,3 +1,4 @@
+import { Icon } from "@/app/icons";
 import type { Side } from "@/lib/sync";
 import { SoundButton, VideoFailed } from "./controls";
 import type { Player } from "./side-by-side";
@@ -68,17 +69,9 @@ function LargeButton({ on, label, onClick }: { on: boolean; label: string; onCli
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}
-      className="tap flex size-11 items-center justify-center rounded-xl"
+      className="tap flex size-tap items-center justify-center rounded-xl"
     >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-5.5 fill-none stroke-current stroke-2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d={on ? "M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7" : "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"} />
-      </svg>
+      <Icon name={on ? "small" : "large"} />
     </button>
   );
 }

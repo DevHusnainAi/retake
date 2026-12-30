@@ -52,7 +52,7 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
   return (
     <>
       <Header />
-      <main className={`col ${typeof loaded === "string" ? "middle" : "pt-2 pb-12"}`}>
+      <main className={`col ${typeof loaded === "string" ? "middle" : "pt-4 pb-12"}`}>
         {loaded === "loading" ? (
           <p role="status" className="text-lg text-muted">
             Opening your recording…

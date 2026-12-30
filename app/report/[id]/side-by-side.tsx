@@ -78,7 +78,7 @@ export function SideBySide({
         <div className="bar">
           <Controls {...player} disabled={player.before.failed && player.after.failed}>
             {step !== null && (
-              <div aria-hidden="true" onAnimationEnd={onFilled} className="text-[2rem] leading-none">
+              <div aria-hidden="true" onAnimationEnd={onFilled} className="text-[1.75rem] leading-none">
                 {moment ? (
                   <Numeral number={step + 1} from={UNDECIDED} />
                 ) : (

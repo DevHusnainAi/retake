@@ -82,7 +82,7 @@ export function ReplyField({
         <label className="flex w-full flex-col gap-1.5 text-sm text-muted">
           Your name
           <input
-            className="field text-base text-ink"
+            className="field text-ink"
             value={typed ?? known ?? ""}
             onChange={(event) => setTyped(event.target.value)}
             required
@@ -92,18 +92,18 @@ export function ReplyField({
           />
         </label>
       )}
-      <label className="flex min-w-0 flex-1 basis-52 flex-col gap-1.5 text-sm text-muted">
+      <label className="flex min-w-0 flex-1 basis-40 flex-col gap-1.5 text-sm text-muted">
         <span>
           {clock ? (
             <>
-              Reply at <span className="text-ink tabular-nums">{clock}</span>
+              Reply at <span className="mono text-ink">{clock}</span>
             </>
           ) : (
             "Reply"
           )}
         </span>
         <input
-          className="field w-full text-base text-ink"
+          className="field w-full text-ink"
           value={text}
           ref={field}
           onFocus={() => player.current?.pause()}
@@ -115,7 +115,7 @@ export function ReplyField({
           enterKeyHint="send"
         />
       </label>
-      <button type="submit" className="btn btn-secondary min-h-12">
+      <button type="submit" className="btn btn-secondary h-11 md:h-10">
         {signedIn ? "Send" : "Sign in to reply"}
       </button>
       {signedIn && canRename && !asks && (

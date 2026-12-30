@@ -1,5 +1,6 @@
 import { useState, useTransition } from "react";
 import { setLink } from "@/app/actions";
+import { Icon } from "@/app/icons";
 import type { Report } from "@/lib/types";
 
 /** Turns the link off, or on again. */
@@ -30,6 +31,7 @@ export function LinkSwitch({
   return (
     <>
       <button type="button" className={className} disabled={busy} onClick={press}>
+        <Icon name={report.linkOn ? "linkOff" : "link"} className="size-4.5" />
         {report.linkOn ? "Turn link off" : "Turn link on"}
       </button>
       {failed && (
