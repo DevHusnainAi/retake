@@ -9,20 +9,27 @@ export function Steps({
   index,
   seek,
   disabled,
+  copy,
 }: {
   segments: Segment[];
   /** Of the current segment. */
   index: number;
   seek(index: number): void;
   disabled: boolean;
+  /** At the end of the heading row. */
+  copy: React.ReactNode;
 }) {
   const steps = segments.flatMap((segment, i) => (segment.step === null ? [] : [{ ...segment, i }]));
   if (steps.length === 0) return null;
   return (
     <section aria-labelledby="steps" onClick={releaseFocus} className="steps">
-      <h2 id="steps" className="flex items-center justify-between px-2 pb-1 font-semibold">
-        Steps <span className="mono text-muted">{steps.length}</span>
-      </h2>
+      <div className="flex flex-wrap items-center gap-x-2 px-2 pb-1">
+        <h2 id="steps" className="font-semibold">
+          Steps
+        </h2>
+        <span className="mono text-muted last:ml-auto">{steps.length}</span>
+        {copy}
+      </div>
       <ol>
         {steps.map(({ i, step, label, start }) => (
           <li key={i}>
