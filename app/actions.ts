@@ -1,9 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import type { Access } from "@/lib/access-rules";
 import { EXAMPLE } from "@/lib/example";
-import { findReport } from "@/lib/report-access";
+import { findReport, reportFor } from "@/lib/report-access";
 import { checkRecording, isToken, type NewRecording } from "@/lib/report-rules";
 import { videos } from "@/lib/reports";
 import { stillPath } from "@/lib/still-rules";
@@ -15,14 +14,6 @@ import { membershipOf } from "@/lib/workspaces";
 // checks the input and what the user may do, and only then writes with the secret key.
 
 type Failed = { error: string };
-
-/** The report, if the signed-in user may do this with it. */
-async function reportFor(may: keyof Access, reportId: unknown) {
-  const user = await getUser();
-  const found = user && (await findReport(user, reportId));
-  if (!found?.access[may]) throw new Error("Not your report");
-  return found.report;
-}
 
 /** All files of a report are in its maker's folder, whoever recorded them. */
 const folderOf = (owner: string, reportId: string) => `${owner}/${reportId}`;
@@ -128,9 +119,9 @@ export async function setVerdict(
   recordingId: string,
   verdict: "fixed" | "still_broken",
 ): Promise<void> {
-  const { recordings } = await reportFor("see", reportId);
+  const { report } = await reportFor("see", reportId);
   if (verdict !== "fixed" && verdict !== "still_broken") throw new Error("Unknown result");
-  const retakes = recordings.filter((r) => r.kind === "retake");
+  const retakes = report.recordings.filter((r) => r.kind === "retake");
   if (!retakes.some((r) => r.id === recordingId)) throw new Error("No such retake");
 
   const db = admin();
@@ -154,10 +145,10 @@ export async function setLink(reportId: string, on: boolean): Promise<void> {
 }
 
 export async function deleteReport(reportId: string): Promise<void> {
-  const { owner } = await reportFor("manage", reportId);
+  const { report } = await reportFor("manage", reportId);
   // Files first: if this fails, the report is still there to try again.
   // The folder also holds uploads that were never finished.
-  const folder = folderOf(owner, reportId);
+  const folder = folderOf(report.owner, reportId);
   const files = await videos().list(folder, { limit: 1000 });
   if (files.error) throw files.error;
   if (files.data.length > 0) {

@@ -68,3 +68,20 @@ export function toShared(segment: Segment, side: Side, time: number): number {
   const { start, end } = segment[side];
   return segment.start + Math.max(0, Math.min(end, time) - start);
 }
+
+/**
+ * A moment by its place in a step. The shared time of the same moment is different beside
+ * every retake, because a segment lasts as long as its slower side. This is not.
+ */
+export type Moment = {
+  /** As in Segment. */
+  step: number | null;
+  /** Shared seconds since the step began. */
+  seconds: number;
+};
+
+/** Where a moment is in these segments, or null when they have no such step. */
+export function findMoment(segments: Segment[], { step, seconds }: Moment) {
+  const index = segments.findIndex((segment) => segment.step === step);
+  return index < 0 ? null : { index, seconds: Math.min(seconds, segments[index].length) };
+}
