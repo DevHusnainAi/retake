@@ -39,6 +39,8 @@ export function EmailForm({
 
   return (
     <form
+      // Pressed before React is there, the browser sends the form itself. Never in the address.
+      method="post"
       className="flex max-w-sm flex-col gap-4"
       onSubmit={async (event) => {
         event.preventDefault();

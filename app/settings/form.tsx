@@ -44,7 +44,14 @@ export function SettingsForm({
   }
 
   return (
-    <form aria-label={name} className="flex flex-col gap-4" onSubmit={send} onChange={() => setAnswer(null)}>
+    <form
+      // Pressed before React is there, the browser sends the form itself. Never in the address.
+      method="post"
+      aria-label={name}
+      className="flex flex-col gap-4"
+      onSubmit={send}
+      onChange={() => setAnswer(null)}
+    >
       {children}
       <div>
         <button type="submit" className="btn btn-secondary" disabled={busy}>
