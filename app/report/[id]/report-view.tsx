@@ -6,8 +6,9 @@ import { flushSync } from "react-dom";
 import { setVerdict } from "@/app/actions";
 import { deleteReply, replyToReport } from "@/app/reply-actions";
 import { STATUS_TEXT, statusOf } from "@/lib/report-rules";
+import type { Pin } from "@/lib/reply-rules";
 import type { FullReport } from "@/lib/reports";
-import type { Reply, Story as SavedStory } from "@/lib/story";
+import type { Story as SavedStory } from "@/lib/story";
 import type { PlayerHandle } from "@/lib/use-player-handle";
 import { BugVideo } from "./bug-video";
 import { ReplyField } from "./reply-field";
@@ -31,11 +32,13 @@ function withResult({ report, bug, retakes }: FullReport, { id, verdict }: Judge
 
 export function ReportView({
   story,
+  signedIn,
   memberName,
   children,
   ...saved
 }: FullReport & {
   story: SavedStory;
+  signedIn: boolean;
   /** Their name in the workspace, for replies. */
   memberName?: string;
   children: React.ReactNode;
@@ -59,7 +62,7 @@ export function ReportView({
   const open = retakes.find((r) => r.id === openId) ?? newest;
   const openNumber = open ? retakes.indexOf(open) + 1 : null;
   /** The retake a reply opens. One from before the first retake fits beside each of them. */
-  const retakeOf = ({ retake }: Reply) => (retake === null ? open : retakes[retake - 1]);
+  const retakeOf = ({ retake }: Pin) => (retake === null ? open : retakes[retake - 1]);
   const marked = replies.filter((reply) => retakeOf(reply) === open);
   const status = statusOf(report.fixClaimedAt, newest);
   const share = status === "open" && !newest && report.linkOn;
@@ -85,7 +88,7 @@ export function ReportView({
     setOpenId(id);
   }
 
-  function jump(reply: Reply) {
+  function jump(reply: Pin) {
     // The player of another retake has to be there before it can jump.
     flushSync(() => show(retakeOf(reply)?.id));
     player.current?.show(reply);
@@ -112,7 +115,7 @@ export function ReportView({
         {status === "fix_in" && <p className="text-muted">The fix is in. Record the same steps to check it.</p>}
         {recordRetake}
       </div>
-      <ReplyField player={player} retake={openNumber} memberName={memberName} onSend={send} />
+      <ReplyField player={player} retake={openNumber} signedIn={signedIn} memberName={memberName} onJump={jump} onSend={send} />
       {report.canManage && <Manage report={report} />}
     </NextPanel>
   );

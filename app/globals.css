@@ -118,6 +118,18 @@
       padding-top: 2.5rem;
     }
   }
+
+  /* One thing in the middle of the window, below the top. */
+  .middle {
+    display: flex;
+    min-height: calc(100svh - 4rem);
+    flex-direction: column;
+    padding-block: 1.5rem 4rem;
+  }
+
+  .middle > :first-child {
+    margin: auto;
+  }
 }
 
 /* A quiet action inside or next to small text. */

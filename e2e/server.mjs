@@ -63,7 +63,7 @@ export async function withServer(name, test) {
         if (e.code === "ERR_ASSERTION") throw e;
         return e.message;
       });
-      assert.match(said, /Not your|another account|not in this workspace|invite link does not|already in|Add an email|Cannot remove|This link does not work|is full/, name);
+      assert.match(said, /Not your|another account|not in this workspace|invite link does not|already in|Add an email|Cannot remove|This link does not work|is full|Sign in to reply/, name);
     };
     /** Saves a recording the way lib/upload.ts does. */
     const save = async (recording) => {

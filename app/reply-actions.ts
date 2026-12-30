@@ -5,7 +5,7 @@ import { EXAMPLE } from "@/lib/example";
 import { findByLink, reportFor, type Found } from "@/lib/report-access";
 import { checkReply, type NewReply } from "@/lib/reply-rules";
 import { isId } from "@/lib/report-rules";
-import { admin } from "@/lib/supabase/server";
+import { admin, getUser } from "@/lib/supabase/server";
 
 // Every change to the replies. As in actions.ts, anyone can call these with anything.
 
@@ -16,6 +16,8 @@ async function save(
   input: unknown,
   from: { link: boolean; memberName?: string },
 ): Promise<Sent> {
+  // An anonymous user has no email.
+  if (!(await getUser())?.email) return { error: "Sign in to reply." };
   const reply = checkReply(input, report.recordings, from.memberName);
   if (typeof reply === "string") return { error: reply };
   const { error } = await admin()
@@ -34,7 +36,7 @@ export async function replyToReport(reportId: string, reply: NewReply): Promise<
   return save(report, reply, { link: false, memberName: name });
 }
 
-/** From anyone with the link, under the name they typed. */
+/** From anyone who is signed in and has the link, under the name they typed. */
 export async function replyToLink(token: string, reply: NewReply): Promise<Sent> {
   // The home page's example has a public token.
   const report = token === EXAMPLE ? null : await findByLink(token);

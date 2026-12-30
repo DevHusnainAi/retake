@@ -1,6 +1,7 @@
-// Replies on the screen: written on a phone from the link, seen, jumped to and deleted by the maker.
+// Replies on the screen: signing in first with the text kept, written on a phone from the link, seen, jumped to and deleted by the maker.
 import assert from "node:assert/strict";
-import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeUser, PHONE, SHOTS, signIn } from "./cloud.mjs";
+import { randomUUID } from "node:crypto";
+import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeUser, PHONE, SHOTS, signIn, userIn } from "./cloud.mjs";
 
 const { browser, open } = await launch();
 const isAction = (request) => request.method() === "POST" && !!request.headers()["next-action"];
@@ -27,8 +28,23 @@ try {
   const text = dev.getByRole("textbox", { name: /^Reply at/ });
   await dev.locator("video").evaluate((v) => (v.currentTime = 4));
   await dev.getByText("Reply at 0:04.0").waitFor();
-  await dev.getByLabel("Your name").fill("Sam");
   await text.fill("The total is empty here");
+  await dev.screenshot({ path: `${SHOTS}/reply-signed-out.png`, fullPage: true });
+  assert.equal(await button(dev, "Send").count(), 0);
+
+  // Without an account, signing in comes first. The text and the moment are still there after it.
+  await button(dev, "Sign in to reply").tap();
+  await dev.waitForURL(`${BASE}/sign-in?next=/r/${report.token}`);
+  await button(dev, "Create an account").click();
+  await dev.getByLabel("Email").fill(`retake-${randomUUID()}@example.com`);
+  await dev.getByLabel("Password").fill(randomUUID());
+  await button(dev, "Create account").click();
+  await dev.waitForURL(`${BASE}/r/${report.token}`);
+  assert.ok((await userIn(phone)).email);
+  await dev.getByText("Reply at 0:04.0").waitFor();
+  assert.equal(await text.inputValue(), "The total is empty here");
+  await at(dev, 0, 4);
+  await dev.getByLabel("Your name").fill("Sam");
   await saved(dev, () => button(dev, "Send").click());
   const first = dev.getByRole("listitem").getByRole("button", { name: /Sam, from the link.*The total is empty here/ });
   await first.waitFor();

@@ -55,6 +55,8 @@ try {
   await signIn(third, bob);
   const bobPage = await third.newPage();
   await bobPage.goto(`${BASE}/sign-in`);
+  await bobPage.getByText("Keep the report you made here").waitFor();
+  await button(bobPage, "Sign in").click();
   await bobPage.getByText("not kept under an email").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
   await button(bobPage, "Keep your reports on any device").click();
@@ -62,6 +64,17 @@ try {
   await button(bobPage, "Keep my reports").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
+
+  // Creating an account on the sign-in page keeps them too, and never sends anyone to another site.
+  await bobPage.goto(`${BASE}/sign-in?next=//example.com`);
+  await fill(bobPage, { mail: `retake-${randomUUID()}@example.com` });
+  await button(bobPage, "Create account").click();
+  await bobPage.waitForURL(`${BASE}/`);
+  assert.equal((await userIn(third)).id, bob.id, "the account went to another user");
+  await bobPage.goto(`${BASE}/sign-in?next=/report/${bobs.id}`);
+  await bobPage.waitForURL(`${BASE}/report/${bobs.id}`);
+  await bobPage.getByRole("heading", { name: "Bob's bug" }).waitFor();
+  console.log("OK an account from the sign-in page keeps the reports");
 } finally {
   await browser.close();
   await cleanUp();

@@ -45,7 +45,7 @@ export function Header({
   );
 }
 
-/** A page with one message, and at most one thing to do about it. */
+/** One message, and at most one thing to do about it. For a page with "middle". */
 export function Message({
   title,
   children,
@@ -56,10 +56,10 @@ export function Message({
   action?: React.ReactNode;
 }) {
   return (
-    <div role="alert">
-      <h1 className="title max-w-2xl">{title}</h1>
-      <p className="mt-4 max-w-prose text-lg text-pretty text-muted">{children}</p>
-      {action && <div className="mt-8">{action}</div>}
+    <div role="alert" className="max-w-md text-center">
+      <h1 className="title">{title}</h1>
+      <p className="mt-3 text-pretty text-muted">{children}</p>
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }

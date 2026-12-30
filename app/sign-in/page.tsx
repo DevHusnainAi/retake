@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Header } from "@/app/header";
+import { nextPath } from "@/lib/next-path";
 import { listReports } from "@/lib/reports";
 import { getUser } from "@/lib/supabase/server";
 import { SignIn } from "./sign-in";
 
 export const metadata: Metadata = { title: "Sign in · Retake" };
 
-export default async function SignInPage() {
+export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
+  const next = nextPath((await searchParams).next);
   const user = await getUser();
-  if (user?.email) redirect("/");
+  if (user?.email) redirect(next);
   const atRisk = user ? (await listReports()).length : 0;
   return (
     <>
       <Header />
-      <main className="col page">
-        <h1 className="title mb-8">Sign in</h1>
-        <SignIn atRisk={atRisk} />
+      <main className="col middle">
+        <SignIn next={next} atRisk={atRisk} />
       </main>
     </>
   );

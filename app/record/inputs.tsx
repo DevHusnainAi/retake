@@ -61,57 +61,64 @@ export function useMediaInput(kind: keyof typeof CONSTRAINTS, startOn: boolean):
   };
 }
 
-export function Toggle({
+/** One row: the name, what comes in, and on or off. A problem gets a line of its own below. */
+export function Switch({
   label,
   input,
+  note,
   children,
 }: {
   label: string;
   input: MediaInput;
+  note?: string | null;
   children?: React.ReactNode;
 }) {
+  const waiting = input.on && !input.stream && "Allow it in your browser to use it.";
   return (
-    <div className="min-w-0">
+    <div>
       <button
         type="button"
         role="switch"
+        aria-label={label}
         aria-checked={input.on}
         onClick={input.toggle}
-        className="flex min-h-11 cursor-pointer items-center gap-3 font-bold"
+        className="flex min-h-18 w-full cursor-pointer items-center gap-4 px-4 text-left"
       >
+        <span className="flex-1 font-semibold">{label}</span>
+        {children}
         <span
           aria-hidden="true"
-          className={`flex h-7 w-12 shrink-0 items-center rounded-full border-2 border-ink p-1 transition-colors ${
-            input.on ? "bg-ink" : "bg-background"
+          className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors ${
+            input.on ? "bg-ink" : "bg-track"
           }`}
         >
           <span
-            className={`size-4 rounded-full transition-transform ${
+            className={`size-5 rounded-full transition-transform ${
               input.on ? "translate-x-5 bg-background" : "bg-ink"
             }`}
           />
         </span>
-        {label} {input.on ? "on" : "off"}
       </button>
-      <div className="max-w-56 text-sm text-muted">
-        {input.problem ? (
-          <p role="alert">{input.problem}</p>
-        ) : input.on && !input.stream ? (
-          <p>Allow it in your browser to use it.</p>
-        ) : (
-          children
-        )}
-      </div>
+      {input.problem ? (
+        <p role="alert" className="px-4 pb-4 text-sm">
+          {input.problem}
+        </p>
+      ) : (
+        (waiting || note) && (
+          <p role="status" className="px-4 pb-4 text-sm text-muted">
+            {waiting || note}
+          </p>
+        )
+      )}
     </div>
   );
 }
 
 const QUIET_AFTER = 4000;
 
-/** Moves with your voice, and says so when nothing comes in. */
-export function MicLevel({ stream }: { stream: MediaStream }) {
+/** Moves with your voice, and tells when nothing comes in. */
+export function MicLevel({ stream, onQuiet }: { stream: MediaStream; onQuiet(quiet: boolean): void }) {
   const bar = useRef<HTMLSpanElement>(null);
-  const [quiet, setQuiet] = useState(false);
 
   useEffect(() => {
     const audio = new AudioContext();
@@ -128,7 +135,7 @@ export function MicLevel({ stream }: { stream: MediaStream }) {
       analyser.getFloatTimeDomainData(samples);
       const loudest = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0);
       if (loudest > 0.02 || audio.state !== "running") heard = performance.now();
-      setQuiet(performance.now() - heard > QUIET_AFTER);
+      onQuiet(performance.now() - heard > QUIET_AFTER);
       if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, Math.sqrt(loudest))})`;
       frame = requestAnimationFrame(draw);
     };
@@ -138,15 +145,12 @@ export function MicLevel({ stream }: { stream: MediaStream }) {
       document.removeEventListener("pointerdown", wake);
       void audio.close();
     };
-  }, [stream]);
+  }, [stream, onQuiet]);
 
   return (
-    <>
-      <span aria-hidden="true" className="mt-1 mb-2 block h-3 w-40 overflow-hidden rounded-full border-2 border-ink">
-        <span ref={bar} className="block h-full origin-left scale-x-0 bg-ink" />
-      </span>
-      {quiet && <p role="status">No sound yet. Say something to test it.</p>}
-    </>
+    <span aria-hidden="true" className="block h-1.5 w-28 overflow-hidden rounded-full bg-track">
+      <span ref={bar} className="block h-full origin-left scale-x-0 rounded-full bg-ink" />
+    </span>
   );
 }
 

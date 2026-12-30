@@ -8,7 +8,7 @@ export function ReportMissing({ user }: { user: User | null }) {
   return (
     <>
       <Header />
-      <main className="col page">
+      <main className="col middle">
         <Message
           title="This report is not here"
           action={
@@ -20,7 +20,7 @@ export function ReportMissing({ user }: { user: User | null }) {
           It was deleted, or it belongs to another account. If someone sent you this page, ask them
           for the link from “Copy link”.
         </Message>
-        <footer className="mt-12">
+        <footer className="mx-auto">
           <Account user={user} />
         </footer>
       </main>
