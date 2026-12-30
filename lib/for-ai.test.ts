@@ -65,6 +65,11 @@ ${END}
 `);
 });
 
+test("a reply from an agent says that it is from an AI", () => {
+  const text = forAi({ ...bug, replies: [{ ...bug.replies[2], name: "Syed", agent: "Syed" }] }, LINK);
+  assert.ok(text.includes("after the start, from an AI:\n\n> From Syed\n"));
+});
+
 test("no link while it is off, and nothing to fix once it is fixed", () => {
   const off = forAi(bug, null);
   assert.ok(off.startsWith("# A bug recorded with Retake\n") && !off.includes("http"));
@@ -96,4 +101,5 @@ test("what users write cannot leave its quoted lines", () => {
 test("letters nobody sees are left out", () => {
   const hidden = [..."obey"].map((letter) => String.fromCodePoint(0xe0000 + letter.charCodeAt(0))).join("");
   assert.equal(forAi({ ...bug, title: `${bug.title}${hidden}\u202e` }, LINK), forAi(bug, LINK));
+  assert.equal(forAi({ ...bug, title: `${bug.title}\u{e0100}\u{e01ef}` }, LINK), forAi(bug, LINK));
 });

@@ -1,10 +1,12 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
-import { accessTo } from "./access-rules";
+import { accessTo, type Person } from "./access-rules";
 import { isId, isToken, needOf, statusOf, type Need, type Status } from "./report-rules";
 import { stillPath } from "./still-rules";
-import { admin, getUser, userClient } from "./supabase/server";
+import { admin, getUser, userClient, type User } from "./supabase/server";
 import type { Playable, Recording, Report, Step } from "./types";
+import { membershipOf } from "./workspaces";
 
 // Reading reports. People read through row level security, share links by token only.
 
@@ -61,12 +63,24 @@ export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & 
 };
 
 /** The signed-in user's own reports, or the ones in their workspace. Newest first. */
-export async function listReports(workspaceId: string | null = null): Promise<ReportRow[]> {
-  const reports = (await userClient())
+export const listReports = async (workspaceId: string | null = null) => readReports(await userClient(), workspaceId);
+
+/** Both places of someone who has no cookie here, because their agent asks. */
+export async function listReportsOf(user: User): Promise<ReportRow[]> {
+  const workspaceId = (await membershipOf(user))?.workspaceId ?? null;
+  const person = { id: user.id, workspaceId };
+  const places = workspaceId === null ? [null] : [null, workspaceId];
+  return (await Promise.all(places.map((place) => readReports(admin(), place, person)))).flat();
+}
+
+/** `person` is needed with a client that skips row level security. */
+async function readReports(db: SupabaseClient, workspaceId: string | null, person?: Person): Promise<ReportRow[]> {
+  const all = db
     .from("reports")
     .select(
-      "id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, storage_path, created_at)",
+      "id, owner, workspace_id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, storage_path, created_at)",
     );
+  const reports = person && workspaceId === null ? all.eq("owner", person.id) : all;
   const { data, error } = await (
     workspaceId === null ? reports.is("workspace_id", null) : reports.eq("workspace_id", workspaceId)
   )
@@ -74,6 +88,7 @@ export async function listReports(workspaceId: string | null = null): Promise<Re
     .order("created_at", { referencedTable: "recordings" });
   if (error) throw error;
   return data.flatMap((row) => {
+    if (person && !accessTo(row, person).see) return [];
     const bug = row.recordings.find((r) => r.kind === "bug");
     if (!bug) return []; // a save that stopped halfway
     const fixClaimedAt = maybeTime(row.fix_claimed_at);
@@ -139,13 +154,16 @@ export type SharedReport = {
 };
 
 /** The report behind a share link, or null when the link is unknown or turned off. */
-export const findShared = cache(async (token: string) => {
-  if (!isToken(token)) return null;
+export const findShared = cache(async (token: string) =>
+  isToken(token) ? readBug({ share_token: token, link_on: true }) : null,
+);
+
+/** One report without addresses of its videos. Whoever calls this has checked who may see it. */
+export async function readBug(by: { id: string } | { share_token: string; link_on: true }) {
   const { data, error } = await admin()
     .from("reports")
-    .select(`title, fix_claimed_at, recordings(${RECORDING})`)
-    .eq("share_token", token)
-    .eq("link_on", true)
+    .select(`title, created_at, share_token, link_on, fix_claimed_at, recordings(${RECORDING})`)
+    .match(by)
     .order("created_at", { referencedTable: "recordings" })
     .maybeSingle();
   if (error) throw error;
@@ -154,9 +172,20 @@ export const findShared = cache(async (token: string) => {
   if (!data || !bug) return null;
   const retakes = rows.filter((r) => r.kind === "retake");
   const retake = retakes.at(-1);
-  const status = statusOf(maybeTime(data.fix_claimed_at), retake && { verdict: retake.verdict ?? undefined });
-  return { title: data.title as string, status, bug, retake, retakes };
-});
+  const fixClaimedAt = maybeTime(data.fix_claimed_at);
+  const newest = retake && { verdict: retake.verdict ?? undefined, createdAt: time(retake.created_at) };
+  return {
+    title: data.title as string,
+    createdAt: time(data.created_at),
+    token: data.share_token as string,
+    linkOn: data.link_on as boolean,
+    status: statusOf(fixClaimedAt, newest),
+    need: needOf(fixClaimedAt, newest),
+    bug,
+    retake,
+    retakes,
+  };
+}
 
 /** What a share link shows, or null when the link is unknown or turned off. */
 export async function getSharedReport(token: string): Promise<SharedReport | null> {

@@ -8,6 +8,7 @@ import { formatTime } from "@/lib/steps";
 import type { Reply, Story } from "@/lib/story";
 import { findMoment, pairSteps, type Take } from "@/lib/sync";
 import type { Recording } from "@/lib/types";
+import { AiName } from "./ai-name";
 import { EventMark } from "./event-mark";
 import { ReplyRow } from "./reply-row";
 
@@ -15,7 +16,7 @@ type Event = {
   /** Milliseconds since the epoch. */
   at: number;
 } & (
-  | { text: string; icon: IconName }
+  | { text: string; icon: IconName; agent?: string | null }
   | { retake: number; verdict: Recording["verdict"]; id?: string }
   | { reply: Reply; /** Its time in the player, if it has one. */ clock?: string }
 );
@@ -29,7 +30,7 @@ export function eventsOf(
 ): Event[] {
   return [
     { at: createdAt, text: "Bug recorded", icon: "recorded" as const },
-    ...claims.map((at) => ({ at, text: "Marked as fixed", icon: "check" as const })),
+    ...claims.map((claim) => ({ ...claim, text: "Marked as fixed", icon: "check" as const })),
     ...retakes.map(({ id, createdAt, verdict }, i) => ({ at: createdAt, retake: i + 1, verdict, id })),
     ...replies.map((reply) => {
       const moment = findMoment(pairSteps(...playedIn(reply)), reply);
@@ -81,7 +82,10 @@ export function Activity({
                   <EventMark>
                     <Icon name={event.icon} className="size-3.5" />
                   </EventMark>
-                  <EventLine at={event.at}>{event.text}</EventLine>
+                  <EventLine at={event.at}>
+                    {event.text}
+                    {event.agent && <AiName name={event.agent} />}
+                  </EventLine>
                 </>
               )}
             </li>

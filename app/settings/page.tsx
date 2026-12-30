@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AccountButton } from "@/app/account-button";
 import { Header } from "@/app/header";
+import { listKeys } from "@/lib/agent-keys";
 import { accountName } from "@/lib/account-name";
 import { MAX_NAME } from "@/lib/report-rules";
 import { usedBy } from "@/lib/storage-use";
@@ -10,6 +11,7 @@ import { getUser } from "@/lib/supabase/server";
 import { membershipOf } from "@/lib/workspaces";
 import { changeName } from "./actions";
 import { SettingsForm } from "./form";
+import { Keys } from "./keys";
 import { Part } from "./part";
 import { PasswordForm } from "./password";
 import { SignOut } from "./sign-out";
@@ -19,7 +21,12 @@ export const metadata: Metadata = { title: "Settings · Retake" };
 export default async function SettingsPage() {
   const user = await getUser();
   if (!user?.email) redirect("/sign-in?next=/settings&new=1");
-  const [membership, name, used] = await Promise.all([membershipOf(user), accountName(user), usedBy(user.id)]);
+  const [membership, name, used, keys] = await Promise.all([
+    membershipOf(user),
+    accountName(user),
+    usedBy(user.id),
+    listKeys(user),
+  ]);
 
   return (
     <>
@@ -48,8 +55,14 @@ export default async function SettingsPage() {
               </label>
             </SettingsForm>
           </Part>
-          <Part title="Password" about="Changing it signs you out on your other devices.">
+          <Part title="Password" about="Changing it signs you out on your other devices. Keys of your AI keep working.">
             <PasswordForm email={user.email} />
+          </Part>
+          <Part
+            title="Connect your AI"
+            about="A coding agent can read the bugs you can open, reply, and say “I fixed it”. Only a person can say that it is fixed."
+          >
+            <Keys keys={keys} />
           </Part>
           <Part title="Storage" about="Deleting a bug makes room. In a workspace, a retake counts for whoever made the bug.">
             <p>{usedText(used)}</p>

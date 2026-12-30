@@ -24,6 +24,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Not for files, and not for share links, which have no session.
-  matcher: ["/((?!_next/|r/|.*\\.).*)"],
+  // Not for files, and not for share links and agents, which have no session.
+  matcher: ["/((?!_next/|r/|mcp$|.*\\.).*)"],
 };
