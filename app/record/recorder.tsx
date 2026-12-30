@@ -9,7 +9,7 @@ import { Numeral, StepMark } from "@/app/marks";
 import { startRecording, type EndReason, type RecorderState, type Session } from "@/lib/recorder";
 import { CAM, formatTime, LIMIT, stepName } from "@/lib/steps";
 import type { Draft, Step } from "@/lib/types";
-import { closeFloating, openFloating } from "./floating";
+import { canFloat, closeFloating, openFloating } from "./floating";
 import { CamPreview, MicLevel, Toggle, useMediaInput } from "./inputs";
 
 export type Original = { reportId: string; title: string; steps: Step[] };
@@ -225,7 +225,18 @@ export function Recorder({ original }: { original?: Original }) {
               }`}
             >
               {phase.name === "recording" ? (
-                live
+                <>
+                  {live}
+                  {!floating && canFloat() && (
+                    <button
+                      type="button"
+                      className="link text-sm text-muted"
+                      onClick={() => openFloating(setFloating, true)}
+                    >
+                      Float these controls
+                    </button>
+                  )}
+                </>
               ) : phase.name === "countdown" ? (
                 <>
                   <p className="text-lg text-muted">Recording starts in</p>
