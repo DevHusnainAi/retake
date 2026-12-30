@@ -10,7 +10,7 @@ export type Pin = (Moment | NoMoment) & { /** Null when there was only the bug. 
 export type NewReply = Pin & { text: string; /** Empty when the server knows it. */ name: string };
 
 /** One line without characters that hide or turn around the text next to them. */
-function cleanLine(value: unknown, max: number) {
+export function cleanLine(value: unknown, max: number) {
   if (typeof value !== "string") return null;
   const line = value.toWellFormed().replace(/[\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\s\p{Cc}]+/gu, " ");
   return /[\p{L}\p{N}\p{P}\p{S}]/u.test(line) ? cleanText(line, max) : null;

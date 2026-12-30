@@ -34,7 +34,7 @@ export async function makeUser() {
   remember(user.id);
   const client = stranger();
   const { session } = check(await client.auth.signInWithPassword({ email, password }));
-  return { id: user.id, client, session, email };
+  return { id: user.id, client, session, email, password };
 }
 
 /** Only for checks about anonymous users: this computer can make 30 an hour. */
