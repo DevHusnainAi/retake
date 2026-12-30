@@ -9,7 +9,11 @@ import { begin, clockScreen, dbAll, sleep } from "./helpers.mjs";
 const { browser, open } = await launch();
 const WIDE = { viewport: { width: 1440, height: 900 } };
 const link = (page, name) => page.getByRole("link", { name });
-const places = (page) => page.getByRole("navigation", { name: "Places" });
+/** Opens the menu with "Mine" and the workspace. */
+const places = async (page) => {
+  await page.getByRole("button", { name: /^Workspace: / }).click();
+  return page.locator("#space");
+};
 const person = async (user, options = WIDE) => {
   const context = await open(options);
   if (user) await signIn(context, user);
@@ -45,9 +49,9 @@ try {
   await addReport(guest, "A guest's bug", 2, [0.2, 0.8]);
   const { context: ownerContext, page: owner } = await person(guest);
   await owner.goto(BASE);
-  await owner.getByText("Only you can see this list.").first().waitFor();
+  await title(owner, "Nothing needs you.");
   await shot(owner, "library-no-workspace");
-  await link(places(owner), "Create a workspace").click();
+  await link(await places(owner), "Create a workspace").click();
   await owner.waitForURL("**/sign-in?next=/workspace&new=1");
   await signUp(owner);
   await owner.waitForURL("**/workspace");
@@ -101,7 +105,7 @@ try {
   await button(member, "Join Mug shop").click();
   await member.waitForURL("**/?in=*");
   const workspace = new URL(member.url()).searchParams.get("in");
-  await member.getByText("2 people can see these bugs.").first().waitFor();
+  await link(member, "2 people in Mug shop").waitFor();
   await member.goto(invite);
   await title(member, "You are in Mug shop");
   await link(member, "Open Mug shop").click();
@@ -121,7 +125,7 @@ try {
   const bug = await addReport(guest, "Total shows $NaN", 2, [0.2, 0.8]);
   check(await admin.from("reports").update({ workspace_id: workspace, maker_name: "Olive" }).eq("id", bug.id));
   await member.goto(`${BASE}/?in=${workspace}`);
-  await member.locator("main li").getByText("Olive", { exact: true }).waitFor();
+  await member.locator("main article").getByText("Olive", { exact: true }).waitFor();
   await link(member, "Total shows $NaN").click();
   await member.waitForURL(`**/report/${bug.id}`);
   await member.waitForFunction(() => document.querySelector("video")?.readyState >= 2);
@@ -150,14 +154,14 @@ try {
   await phoneContext.addCookies(await ownerContext.cookies());
   await phone.goto(BASE);
   await phone.getByText("A guest's bug").waitFor();
-  await link(places(phone), "Mug shop").tap();
+  await link(await places(phone), "Mug shop").tap();
   await phone.getByText("Total shows $NaN").waitFor();
   await phone.screenshot({ path: `${SHOTS}/switch-phone.png` });
-  await link(phone.getByRole("main"), "Mug shop").tap();
+  await phone.getByRole("main").getByRole("link", { name: "2 people in Mug shop. Members and invite" }).tap();
   await title(phone, "Mug shop");
   await phone.goBack();
-  await link(places(phone), "Mine").tap();
-  await phone.getByText("Only you can see this list.").first().waitFor();
+  await link(await places(phone), "Mine").tap();
+  await phone.getByText("A guest's bug").waitFor();
   await owner.goto(`${BASE}/?in=${workspace}`);
   await owner.getByText("Total shows $NaN").waitFor();
   await shot(owner, "library-workspace");
@@ -200,10 +204,13 @@ try {
   console.log("OK a removed member saves an unsaved bug in Mine, when they ask for it");
 
   // Outsider and removed member: no list, no bug, no way back in with the old link.
-  for (const [who, page] of [["removed member", member], ["outsider", other]]) {
+  for (const [who, page, headline] of [
+    ["removed member", member, "Nothing needs you."],
+    ["outsider", other, "Your bugs will show up here."],
+  ]) {
     await page.goto(`${BASE}/?in=${workspace}`);
     await page.waitForURL(`${BASE}/`);
-    await page.getByText("Only you can see this list.").first().waitFor();
+    await title(page, headline);
     assert.equal(await page.getByText("Total shows $NaN").count(), 0, `${who} sees the bug`);
     await page.goto(`${BASE}/report/${bug.id}`);
     await page.getByText("This bug is not here").waitFor();

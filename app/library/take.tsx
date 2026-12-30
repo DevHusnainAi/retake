@@ -1,0 +1,51 @@
+import { useState } from "react";
+import styles from "./library.module.css";
+
+type Pictures = { before: string | null; after: { still: string | null } | null };
+
+/** Before and After as one picture. The line follows the mouse, and goes back to the middle. */
+export function Take({ before, after, now = false }: Pictures & { /** At the top of the page. */ now?: boolean }) {
+  function follow({ pointerType, currentTarget, clientX }: React.PointerEvent<HTMLElement>) {
+    if (pointerType !== "mouse") return;
+    const { left, width } = currentTarget.getBoundingClientRect();
+    currentTarget.dataset.held = "";
+    currentTarget.style.setProperty("--x", `${((clientX - left) / width) * 100}%`);
+  }
+
+  function letGo({ currentTarget }: React.PointerEvent<HTMLElement>) {
+    delete currentTarget.dataset.held;
+    currentTarget.style.removeProperty("--x");
+  }
+
+  return (
+    // The link around it has the words.
+    <span
+      aria-hidden="true"
+      className={styles.take}
+      onPointerMove={after ? follow : undefined}
+      onPointerLeave={after ? letGo : undefined}
+    >
+      <Still address={before} now={now} />
+      {after && (
+        <>
+          <span className={styles.after}>
+            <Still address={after.still} now={now} />
+          </span>
+          <span className={styles.cut} />
+          <span className={`${styles.label} ${styles.labelBefore}`}>Before</span>
+          <span className={`${styles.label} ${styles.labelAfter}`}>After</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** A picture of one recording. Without one it is a plain frame. */
+function Still({ address, now }: { address: string | null; now: boolean }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  if (!address || address === broken) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- already small, and its address changes every time
+    <img src={address} alt="" loading={now ? "eager" : "lazy"} onError={() => setBroken(address)} />
+  );
+}

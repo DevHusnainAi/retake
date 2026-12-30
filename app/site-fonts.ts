@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
 
-// The fonts of the landing page and the account pages. The app itself uses Geist, see layout.tsx.
+// The fonts of the whole app: layout.tsx sets them, globals.css gives them their jobs.
 
 export const serif = localFont({ src: "./fonts/instrument-serif.woff2", weight: "400", variable: "--font-serif" });
 export const sans = localFont({ src: "./fonts/dm-sans.woff2", weight: "400 700", variable: "--font-dm" });

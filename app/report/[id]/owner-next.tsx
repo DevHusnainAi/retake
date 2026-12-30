@@ -41,7 +41,7 @@ export function OwnerNext({
     </Link>
   );
   const share = report.linkOn ? (
-    <CopyLink report={report} primary />
+    <CopyLink token={report.shareToken} look="primary" />
   ) : (
     report.canManage && <LinkSwitch report={report} className="btn btn-primary btn-big" />
   );

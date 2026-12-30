@@ -1,86 +1,23 @@
-import type { Filter, View } from "@/lib/library-rules";
-import { VIEW_TEXT, ViewLink } from "./nav";
+import type { View } from "@/lib/library-rules";
+import styles from "./library.module.css";
+import { VIEW_TEXT } from "./nav";
 
-function Empty({
-  title,
-  children,
-  action,
-}: {
-  title: string;
-  children: React.ReactNode;
-  action?: React.ReactNode;
-}) {
+/** Why there is nothing on the screen. The headline above it has said that there is nothing. */
+export function Empty({ view, searching, isNew }: { view: View; searching: boolean; /** Without any bugs. */ isNew: boolean }) {
+  const [title, text] = searching
+    ? [
+        "Try another word.",
+        view === "drafts"
+          ? "The search looks at the names of your drafts."
+          : `The search looks at the names of bugs and steps${view === "all" ? "" : ` in “${VIEW_TEXT[view]}”`}.`,
+      ]
+    : isNew
+      ? ["Nothing here yet.", "Record a bug, mark the steps, then send one link."]
+      : ["Nothing here right now.", "Bugs move here by themselves."];
   return (
-    <div role="status" className="grid justify-items-center px-4 py-16 text-center md:py-28">
-      <h2 className="max-w-full text-xl font-bold wrap-anywhere">{title}</h2>
-      <p className="mt-2 max-w-sm text-balance text-muted">{children}</p>
-      {action && <div className="mt-6">{action}</div>}
-    </div>
-  );
-}
-
-export function EmptyLibrary({ workspaceName }: { workspaceName?: string }) {
-  return (
-    <div role="status" className="grid items-center gap-x-4 gap-y-6 lg:grid-cols-3">
-      <div aria-hidden="true" className="grid grid-cols-2 gap-3 text-sm text-muted lg:col-span-2 lg:gap-4">
-        <div className="frame aspect-video p-3 md:p-4">Before</div>
-        <div className="frame after flex aspect-video items-start gap-2 p-3 md:p-4">
-          <span className="mt-1.5 size-2 rounded-full bg-accent" />
-          After
-        </div>
-      </div>
-      <div className="lg:pl-4">
-        <h2 className="text-xl font-bold wrap-anywhere">
-          {workspaceName ? `No bugs in ${workspaceName} yet` : "No bugs yet"}
-        </h2>
-        <p className="mt-2 max-w-sm text-pretty text-muted">
-          {workspaceName
-            ? "Record one here and everyone in the workspace can see it."
-            : "Record one and it shows up here, with the bug on the left and the fix on the right."}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-const NOTHING: Record<Exclude<Filter, "all">, [title: string, text: string]> = {
-  "needs-you": [
-    "Nothing needs you",
-    "A bug shows up here when someone says it is fixed, or when its retake has no result yet.",
-  ],
-  waiting: ["Nothing is waiting", "Every bug here is fixed or needs you."],
-  fixed: ["Nothing is fixed yet", "Record a retake after the fix and press Fixed."],
-};
-
-export function EmptyFilter({ filter, workspaceId }: { filter: Filter; workspaceId: string | null }) {
-  if (filter === "all") return null; // then the library is empty
-  const [title, text] = NOTHING[filter];
-  return (
-    <Empty
-      title={title}
-      action={
-        <ViewLink view="all" workspaceId={workspaceId} className="btn btn-secondary">
-          Show all bugs
-        </ViewLink>
-      }
-    >
+    <div className={`${styles.none} ${styles.in}`}>
+      <p>{title}</p>
       {text}
-    </Empty>
-  );
-}
-
-export function NoMatches({ search, view, onClear }: { search: string; view: View; onClear(): void }) {
-  return (
-    <Empty
-      title={`No matches for “${search}”`}
-      action={
-        <button type="button" className="btn btn-secondary" onClick={onClear}>
-          Clear the search
-        </button>
-      }
-    >
-      The search looks at the names of bugs and steps
-      {view === "all" ? "." : ` in “${VIEW_TEXT[view].label}”.`}
-    </Empty>
+    </div>
   );
 }

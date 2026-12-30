@@ -146,7 +146,7 @@ export function ReportView({
       filling={filling}
       tools={
         <>
-          {!isShared && <CopyLink report={report} />}
+          {!isShared && report.linkOn && <CopyLink token={report.shareToken} />}
           {report.canManage && <MoreMenu report={report} />}
           {children}
         </>

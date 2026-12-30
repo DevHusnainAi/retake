@@ -24,12 +24,9 @@ export function explainAuth(error: unknown): string {
 
 export function EmailForm({
   label,
-  isNew = false,
   onSubmit,
 }: {
   label: string;
-  /** For a password that is being chosen now. */
-  isNew?: boolean;
   onSubmit(email: string, password: string): Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
@@ -63,11 +60,11 @@ export function EmailForm({
           name="password"
           type="password"
           required
-          minLength={isNew ? 8 : undefined}
-          autoComplete={isNew ? "new-password" : "current-password"}
+          minLength={8}
+          autoComplete="new-password"
           className="field mt-1.5 block w-full"
         />
-        {isNew && <span className="mt-1.5 block text-sm font-normal text-muted">At least 8 characters.</span>}
+        <span className="mt-1.5 block text-sm font-normal text-muted">At least 8 characters.</span>
       </label>
       {problem && (
         <p role="alert" className="font-bold">
@@ -102,7 +99,7 @@ function CreateAccount({ onClose }: { onClose(): void }) {
       <p className="mt-2 mb-5 max-w-prose text-muted">
         You keep the bugs you made here, and see them on any device where you sign in.
       </p>
-      <EmailForm label="Create an account" isNew onSubmit={save} />
+      <EmailForm label="Create an account" onSubmit={save} />
       <button type="button" className="link mt-2 text-sm text-muted" onClick={onClose}>
         Not now
       </button>

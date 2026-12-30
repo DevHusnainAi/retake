@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { viewOf, groupOf, lookThrough, type Bug } from "./library-rules.ts";
+import { headline, viewOf, groupOf, lookThrough, type Bug } from "./library-rules.ts";
 import { needOf, statusOf } from "./report-rules.ts";
 
 const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
@@ -13,6 +13,7 @@ const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
   madeBy: null,
   before: null,
   after: null,
+  link: null,
   ...more,
 });
 const bugs = [
@@ -61,4 +62,18 @@ test("an unknown filter in the address shows everything", () => {
   assert.equal(viewOf("open"), "waiting");
   assert.equal(viewOf("drafts"), "drafts");
   for (const value of [null, "", "toString", "nope"]) assert.equal(viewOf(value), "all");
+});
+
+test("the headline says what is on the screen", () => {
+  const say = (more: Partial<Parameters<typeof headline>[0]>) =>
+    headline({ view: "all", searching: false, shown: 12, needs: 2, total: 12, ...more });
+  assert.equal(say({}), "Two bugs need you.");
+  assert.equal(say({ view: "needs-you", needs: 1 }), "One bug needs you.");
+  assert.equal(say({ needs: 0 }), "Nothing needs you.");
+  assert.equal(say({ view: "needs-you", needs: 0, total: 0 }), "Nothing needs you.");
+  assert.equal(say({ needs: 0, total: 0 }), "Your bugs will show up here.");
+  assert.equal(say({ view: "waiting" }), "12 bugs waiting.");
+  assert.equal(say({ view: "fixed", shown: 0 }), "No bugs fixed.");
+  assert.equal(say({ searching: true, shown: 1 }), "One bug found.");
+  assert.equal(say({ view: "drafts", shown: 1 }), "One draft.");
 });

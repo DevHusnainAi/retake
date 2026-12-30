@@ -250,7 +250,7 @@ async function who() {
   await context.clearCookies();
   await signIn(context, user);
   await page.goto(BASE);
-  await page.getByRole("heading", { name: "All bugs" }).waitFor();
+  await page.getByRole("heading", { name: "Nothing needs you." }).waitFor();
   await page.waitForFunction(() => document.title === "Retake");
   assert.equal(await page.locator("video").count(), 0);
   console.log("OK a guest without bugs sees the home page, someone with a bug the library");
