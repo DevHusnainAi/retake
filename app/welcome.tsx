@@ -5,6 +5,7 @@ import { SIDES } from "@/lib/sync";
 import { Header } from "./header";
 import { ExampleStage, type Example } from "./home/example-stage";
 import styles from "./home/home.module.css";
+import { Sections } from "./home/sections";
 import { Unfinished } from "./home/unfinished";
 import { RecordLink } from "./record-link";
 
@@ -36,6 +37,7 @@ export function Welcome({ example }: { example: Example | null }) {
         <div className={styles.stage}>
           <ExampleStage example={example} />
         </div>
+        <Sections />
       </main>
     </div>
   );

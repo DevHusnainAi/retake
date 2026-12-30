@@ -12,10 +12,10 @@ const marks = [example.recordings[0], example.recordings.at(-1)].map((r) => r.st
 
 const { browser, open } = await launch();
 const videos = (page) => page.evaluate(() =>
-  [...document.querySelectorAll("video")].map((v) => ({ t: v.currentTime, muted: v.muted, paused: v.paused })));
+  [...document.querySelectorAll(".stage video")].map((v) => ({ t: v.currentTime, muted: v.muted, paused: v.paused })));
 const past = (page, t) => page.waitForFunction((t) =>
-  [...document.querySelectorAll("video")].every((v) => v.currentTime > t), t, { timeout: 20_000 });
-const record = (page) => page.getByRole("link", { name: "Record a bug" });
+  [...document.querySelectorAll(".stage video")].every((v) => v.currentTime > t), t, { timeout: 20_000 });
+const record = (page) => page.getByRole("link", { name: "Record a bug" }).first();
 /** Everything that matches is completely in the window. */
 const fits = async (page, selector) => {
   const { height } = page.viewportSize();
@@ -52,14 +52,14 @@ try {
     assert.ok((await videos(page)).every((v) => v.muted), "the videos are not muted");
     const box = await record(page).boundingBox();
     assert.ok(box.y >= 0 && box.y + box.height <= options.viewport.height, "the button needs scrolling");
-    assert.equal(await page.locator(".btn-primary:visible").count(), 1);
+    assert.equal(await page.locator(".btn-primary:visible").count(), 2); // and the same one at the end
     const top = await page.locator(".stage").boundingBox();
     assert.ok(top.y < options.viewport.height * 0.7, "the stage starts too low");
-    if (options.isMobile) await fits(page, "video");
+    if (options.isMobile) await fits(page, ".stage video");
     // Where both videos are on the first frame of each step. By name, because on a slow computer the
     // first step can be on its way already. Then it comes again in the next round.
     const starts = await page.evaluate((names) => new Promise((ok) => {
-      const [a, b] = document.querySelectorAll("video");
+      const [a, b] = document.querySelectorAll(".stage video");
       const now = () => names.findIndex((name) =>
         document.querySelector("li [aria-current=step]")?.textContent.includes(name));
       let step = now();
@@ -128,8 +128,8 @@ try {
     const context = await open({ ...(phone && PHONE), viewport: { width, height } });
     const page = await context.newPage();
     await page.goto(`${BASE}/r/${EXAMPLE}`);
-    await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
-    const sizes = () => page.locator("video").evaluateAll((all) => all.map((v) => v.getBoundingClientRect().toJSON()));
+    await page.waitForFunction(() => [...document.querySelectorAll(".stage video")].every((v) => v.readyState >= 2));
+    const sizes = () => page.locator(".stage video").evaluateAll((all) => all.map((v) => v.getBoundingClientRect().toJSON()));
     const small = await sizes();
     assert.equal(small[0].width, small[1].width);
     assert.ok(small[0].width >= least, `the videos are only ${small[0].width} px wide`);
@@ -139,7 +139,7 @@ try {
 
     await page.evaluate(() => {
       window.__loads = 0;
-      window.__same = [...document.querySelectorAll("video")];
+      window.__same = [...document.querySelectorAll(".stage video")];
       for (const v of window.__same) for (const e of ["loadstart", "seeking"]) v.addEventListener(e, () => window.__loads++);
     });
     await button(page, "Play").click();
@@ -152,8 +152,8 @@ try {
     const large = button(page, "After large");
     const isLarge = (is) => page.locator(".player[data-large]").waitFor({ state: is ? "visible" : "detached" });
     const scroll = await page.evaluate(() => document.documentElement.scrollHeight);
-    if (phone) await page.locator("video").last().tap();
-    else await page.locator("video").last().click();
+    if (phone) await page.locator(".stage video").last().tap();
+    else await page.locator(".stage video").last().click();
     await isLarge(true);
     const after = (await sizes())[1];
     assert.ok(Math.max(after.width, after.height) > small[1].width * 1.3, `large is only ${after.width} px`);
@@ -177,7 +177,7 @@ try {
     assert.equal(await button(page, "Play").count(), 0, "it stopped playing");
     const { loads, same } = await page.evaluate(() => ({
       loads: window.__loads,
-      same: [...document.querySelectorAll("video")].every((v, i) => v === window.__same[i]),
+      same: [...document.querySelectorAll(".stage video")].every((v, i) => v === window.__same[i]),
     }));
     assert.ok(same && loads === 0, `a video loaded or jumped: ${loads}`);
     console.log(`OK ${width}x${height} videos ${Math.round(small[0].width)} px, large ${Math.round(Math.max(after.width, after.height))} px, played on`);
@@ -185,7 +185,7 @@ try {
   }
   {
     const { context, page } = await home({ reducedMotion: "reduce" });
-    await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
+    await page.waitForFunction(() => [...document.querySelectorAll(".stage video")].every((v) => v.readyState >= 2));
     await sleep(1000);
     assert.ok((await videos(page)).every((v) => v.paused && v.t < 0.1), "it plays with reduced motion");
     await button(page, "Play").click();
@@ -216,11 +216,46 @@ try {
   {
     const { context, page } = await home({}, (page) => page.route("**/object/sign/**", (route) => route.abort()));
     await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor();
-    await page.locator("video").first().waitFor({ state: "detached" });
+    await page.locator(".stage video").first().waitFor({ state: "detached" });
     await page.screenshot({ path: `${SHOTS}/home-failed.png` });
     await record(page).click();
     await page.waitForURL("**/record");
     console.log("OK without the videos there is a picture and the same button");
+    await context.close();
+  }
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const { context, page } = await home({ reducedMotion });
+    const loaded = [];
+    page.on("request", (request) => request.url().endsWith(".mp4") && loaded.push(request.url()));
+    // The page that waits for the example has the same clips, and is gone when it is there.
+    await page.waitForFunction(() =>
+      document.querySelector(".stage video") && document.querySelectorAll("figure").length === 3);
+    assert.deepEqual(loaded, [], "a clip loads before it is near");
+    for (const name of ["record", "fix", "check"]) {
+      const clip = page.locator("figure").filter({ has: page.locator(`video[src="/home/${name}.mp4"]`) });
+      const video = clip.locator("video");
+      const paused = () => video.evaluate((v) => v.paused);
+      const box = () => video.evaluate((v) => v.getBoundingClientRect().height);
+      const height = await box();
+      await video.evaluate((v) => v.scrollIntoView({ block: "center" }));
+      if (reducedMotion === "reduce") {
+        await sleep(600);
+        assert.ok(await paused(), `${name} plays with reduced motion`);
+        await clip.getByRole("button", { name: "Play this clip" }).click();
+      }
+      await page.waitForFunction((v) => v.currentTime > 0.2, await video.elementHandle());
+      assert.ok(Math.abs((await box()) - height) < 1, `${name} changes its height`);
+      await clip.getByRole("button", { name: "Pause this clip" }).click();
+      assert.ok(await paused());
+      // Paused by someone: it stays so when it comes back into view.
+      await page.evaluate(() => scrollTo(0, 0));
+      await sleep(200);
+      await video.evaluate((v) => v.scrollIntoView({ block: "center" }));
+      await sleep(400);
+      assert.ok(await paused(), `${name} plays again by itself`);
+    }
+    assert.ok((await page.evaluate(() => window.__shift)) < 0.01);
+    console.log("OK the clips load when near, play in view, and can be paused, motion:", reducedMotion);
     await context.close();
   }
   {
@@ -249,7 +284,7 @@ try {
     const page = await context.newPage();
     await page.goto(BASE);
     await page.getByRole("heading", { name: "All bugs" }).waitFor();
-    assert.equal(await page.locator("video").count(), 0);
+    assert.equal(await page.locator(".stage video").count(), 0);
     console.log("OK someone with a report sees the library");
     await context.close();
   }

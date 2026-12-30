@@ -1,0 +1,128 @@
+/* The parts of the home page below the example. Each has its own shape. */
+
+.sections {
+  container-type: inline-size; /* 100cqw is the width of the page's column. */
+  display: grid;
+  gap: clamp(6rem, 13vw, 12rem);
+  padding-block: clamp(6rem, 13vw, 12rem) clamp(4rem, 8vw, 8rem);
+}
+
+.heading {
+  font-size: clamp(1.75rem, 3.2vw, 3.25rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.big {
+  font-size: clamp(2.25rem, 5.4vw, 5.5rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.text {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+.clip {
+  min-width: 0;
+}
+
+.clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-soft);
+}
+
+.record,
+.fix {
+  display: grid;
+  gap: 2rem;
+}
+
+.fix .clip {
+  width: min(100%, 22rem);
+  margin-inline: auto;
+}
+
+/* Cobalt means fixed, so only the clip that ends with Fixed has it. */
+.check .clip {
+  position: relative;
+  margin-top: 2rem;
+}
+
+.check .clip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 10% -10% -20% 35%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-accent) 55%, transparent),
+    color-mix(in srgb, var(--color-accent) 15%, transparent) 65%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.end {
+  display: grid;
+  justify-items: start;
+  gap: 2.5rem;
+}
+
+@media (width < 48rem) {
+  .end > a {
+    width: 100%;
+  }
+}
+
+@media (width >= 48rem) {
+  /* The clip runs to the edge of the window. */
+  .record {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .record .clip {
+    margin-right: calc((100cqw - 100vw) / 2);
+  }
+
+  .record .clip video {
+    border-right: 0;
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  }
+
+  .fix {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(3rem, 8vw, 8rem);
+  }
+
+  .fix .clip {
+    width: min(26rem, 34vw, calc((100svh - 6rem) * 0.5575));
+  }
+
+  /* Never so high that it no longer fits below its heading. */
+  .check .clip {
+    margin-inline: auto;
+    max-width: calc((100svh - 18rem) * 1.97);
+  }
+
+  .check .text {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .check .heading {
+    text-align: center;
+  }
+}
