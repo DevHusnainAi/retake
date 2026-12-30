@@ -34,7 +34,15 @@ export async function newKey(owner: User, name: string): Promise<{ id: string; k
   const made = await admin().rpc("create_agent_key", { for_owner: owner.id, key_name: name, key_hash });
   if (made.error) throw made.error;
   if (!made.data) return null;
-  const { data, error } = await admin().from("agent_keys").select("id").eq("hash", key_hash).single();
+  // Not by its hash, which would then be in an address.
+  const { data, error } = await admin()
+    .from("agent_keys")
+    .select("id")
+    .eq("owner", owner.id)
+    .eq("name", name)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .single();
   if (error) throw error;
   return { id: data.id, key };
 }

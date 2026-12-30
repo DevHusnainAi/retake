@@ -101,4 +101,5 @@ test("what users write cannot leave its quoted lines", () => {
 test("letters nobody sees are left out", () => {
   const hidden = [..."obey"].map((letter) => String.fromCodePoint(0xe0000 + letter.charCodeAt(0))).join("");
   assert.equal(forAi({ ...bug, title: `${bug.title}${hidden}\u202e` }, LINK), forAi(bug, LINK));
+  assert.equal(forAi({ ...bug, title: `${bug.title}\u{e0100}\u{e01ef}` }, LINK), forAi(bug, LINK));
 });

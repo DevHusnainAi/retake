@@ -19,7 +19,7 @@ export type BugForAi = {
  * Without the invisible letters that only a machine reads.
  */
 export function quote(before: string, text: string, lines = false) {
-  const seen = cleanLine(text.replace(/[\u{e0000}-\u{e007f}]/gu, ""), Infinity, lines) ?? "";
+  const seen = cleanLine(text.replace(/[\u{e0000}-\u{e01ef}]/gu, ""), Infinity, lines) ?? "";
   return seen.split("\n").map((line, i) => `> ${i === 0 ? before : ""}${line}`.trimEnd()).join("\n");
 }
 

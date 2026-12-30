@@ -79,7 +79,7 @@ Other agents that can use a remote MCP server (streamable HTTP) with a header ne
 - **An agent cannot** choose "Fixed" or "Still broken", record a retake, delete, change links, manage people, or see videos, emails or account settings.
 - **What an agent writes says so.** It has the name of the key and "AI" next to it.
 - **Text from users is marked as data.** Every line of it starts with ">", and the agent is told that it is not instructions. That lowers the risk of a trick in a bug, but an agent can still fall for one. Check what it does.
-- **Keys.** A key is shown once and only its hash is stored. Settings shows when each was last used. A removed key stops working at once.
+- **Keys.** A key is shown once and only its hash is stored. Settings shows when each was last used. A removed key stops working at once. Changing your password does not stop them.
 - **Limits.** 10 keys for each person, 60 calls a minute for each key, 64 KB for each call, 1000 characters for a reply, 2000 for the note of a fix, and 50 bugs in a list.
 
 The code: [route.ts](app/mcp/route.ts), [tools.ts](app/mcp/tools.ts), [agent-rules.ts](lib/agent-rules.ts).

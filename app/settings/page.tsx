@@ -55,7 +55,7 @@ export default async function SettingsPage() {
               </label>
             </SettingsForm>
           </Part>
-          <Part title="Password" about="Changing it signs you out on your other devices.">
+          <Part title="Password" about="Changing it signs you out on your other devices. Keys of your AI keep working.">
             <PasswordForm email={user.email} />
           </Part>
           <Part
