@@ -8,7 +8,7 @@ import type { LibraryRow } from "@/lib/reports";
 import { formatTime } from "@/lib/steps";
 import type { Draft } from "@/lib/types";
 import { LocalTime } from "./local-time";
-import { StatusWord } from "./marks";
+import { StatusPill } from "./marks";
 
 /** Recordings that were never saved, without the ones another tab is recording right now. */
 async function loadDrafts(): Promise<Draft[]> {
@@ -17,13 +17,13 @@ async function loadDrafts(): Promise<Draft[]> {
   return (await listDrafts()).filter((draft) => !live.has(draftLock(draft.id)));
 }
 
-const RecordLink = () => (
+export const RecordLink = () => (
   <Link href="/record" className="btn btn-primary btn-big">
     Record a bug
   </Link>
 );
 
-export function ReportList({ reports }: { reports: LibraryRow[] }) {
+export function UnfinishedList() {
   const [drafts, setDrafts] = useState<Draft[]>([]);
   // Private windows can block this storage. The saved reports still show.
   const load = () => loadDrafts().then(setDrafts, console.error);
@@ -32,7 +32,8 @@ export function ReportList({ reports }: { reports: LibraryRow[] }) {
     load();
   }, []);
 
-  const unfinished = drafts.length > 0 && (
+  if (drafts.length === 0) return null;
+  return (
     <section aria-label="Unfinished recordings" className="mb-12 flex flex-col gap-3">
       {drafts.map((draft) => (
         <Unfinished
@@ -43,38 +44,24 @@ export function ReportList({ reports }: { reports: LibraryRow[] }) {
       ))}
     </section>
   );
+}
 
-  if (reports.length === 0) {
-    return (
-      <>
-        {unfinished}
-        <div>
-          <h1 className="title">No bugs recorded yet</h1>
-          <p className="mt-4 mb-8 max-w-prose text-lg text-pretty text-muted">
-            Record one and mark each step. When it&apos;s fixed, record the same steps again and watch
-            both side by side.
-          </p>
-          <RecordLink />
-        </div>
-      </>
-    );
-  }
-
+export function ReportList({ reports }: { reports: LibraryRow[] }) {
   return (
     <>
-      {unfinished}
+      <UnfinishedList />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 md:mb-10">
         <h1 className="title">Reports</h1>
         <RecordLink />
       </div>
-      <ul className="divide-y-2 divide-line border-y-2 border-line">
+      <ul className="divide-y divide-line border-y border-line">
         {reports.map((report) => (
           <li key={report.id}>
             <Link
               href={`/report/${report.id}`}
               className="group grid items-start gap-x-6 gap-y-1.5 py-4 md:grid-cols-[11rem_minmax(0,1fr)_auto] md:py-5"
             >
-              <StatusWord status={report.status} />
+              <StatusPill status={report.status} />
               <span className="text-lg leading-6 font-bold text-pretty wrap-anywhere group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
                 {report.title}
               </span>
@@ -100,7 +87,7 @@ export function ReportList({ reports }: { reports: LibraryRow[] }) {
 function Unfinished({ draft, onDelete }: { draft: Draft; onDelete(): void }) {
   const [asking, setAsking] = useState(false);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-dashed border-muted px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-soft px-5 py-4">
       <div className="min-w-0">
         <p className="font-bold wrap-anywhere">
           {asking

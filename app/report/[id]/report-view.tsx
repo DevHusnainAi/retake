@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { setVerdict } from "@/app/actions";
-import { Header } from "@/app/header";
-import { LocalTime } from "@/app/local-time";
-import { StatusMark, StatusWord } from "@/app/marks";
 import { STATUS_TEXT, statusOf } from "@/lib/report-rules";
 import type { FullReport } from "@/lib/reports";
 import { BugVideo } from "./bug-video";
+import { ReportPage } from "./report-page";
 import { CopyLink, Manage } from "./share";
 import { goToEnd, SideBySide, type Player } from "./side-by-side";
+import { Story, storyOf } from "./story";
 
 type Judged = { id: string; verdict: "fixed" | "still_broken" };
 
@@ -61,98 +60,66 @@ export function ReportView({ children, ...saved }: FullReport & { children: Reac
   );
 
   return (
-    <>
-      <Header
-        title={report.title}
-        note={
-          report.fixClaimedAt !== null && (
-            <>
-              “I fixed it”, said the developer on <LocalTime ms={report.fixClaimedAt} />
-            </>
-          )
+    <ReportPage
+      title={report.title}
+      status={status}
+      filling={filling}
+      tools={!share && <CopyLink report={report} />}
+    >
+      {!open ? (
+        <BugVideo
+          recording={bug}
+          action={
+            share ? (
+              <div className="flex flex-wrap items-center gap-x-5 lg:block">
+                <CopyLink report={report} primary />
+                <p className="mt-2 text-muted max-lg:order-last max-lg:w-full">
+                  Send it to whoever can fix this. They don&apos;t need an account.
+                </p>
+                {recordRetake("link lg:mt-1")}
+              </div>
+            ) : (
+              recordRetake("btn btn-primary btn-big w-full")
+            )
+          }
+        />
+      ) : (
+        <SideBySide
+          key={open.id}
+          before={bug}
+          after={open}
+          fixed={open.verdict === "fixed"}
+          filling={filling}
+          onFilled={() => setFilling(false)}
+        >
+          {(player) => (
+            <Result
+              verdict={open.verdict}
+              saving={saving}
+              failed={failedId === open.id}
+              next={open.verdict === "still_broken" && open === newest && recordRetake("btn btn-primary")}
+              onJudge={(verdict) => judge(open.id, verdict, player)}
+            />
+          )}
+        </SideBySide>
+      )}
+      <Story
+        events={storyOf(report, retakes)}
+        open={open?.id}
+        onOpen={
+          retakes.length > 1
+            ? (id) => {
+                setFilling(false);
+                setOpenId(id);
+              }
+            : undefined
         }
-      >
-        <StatusWord status={status} fills={filling} />
-        {!share && <CopyLink report={report} />}
-      </Header>
-      <main className="px-4 pb-10 md:px-5">
-        {!open ? (
-          <BugVideo
-            recording={bug}
-            action={
-              share ? (
-                <div className="flex flex-wrap items-center gap-x-5 lg:block">
-                  <CopyLink report={report} primary />
-                  <p className="mt-2 text-muted max-lg:order-last max-lg:w-full">
-                    Send it to whoever can fix this. They don&apos;t need an account.
-                  </p>
-                  {recordRetake("link lg:mt-1")}
-                </div>
-              ) : (
-                recordRetake("btn btn-primary btn-big w-full")
-              )
-            }
-          />
-        ) : (
-          <SideBySide
-            key={open.id}
-            before={bug}
-            after={open}
-            fixed={open.verdict === "fixed"}
-            filling={filling}
-            onFilled={() => setFilling(false)}
-          >
-            {(player) => (
-              <Result
-                verdict={open.verdict}
-                saving={saving}
-                failed={failedId === open.id}
-                next={open.verdict === "still_broken" && open === newest && recordRetake("btn btn-primary")}
-                onJudge={(verdict) => judge(open.id, verdict, player)}
-              />
-            )}
-          </SideBySide>
-        )}
-
-        {open && (
-          <section aria-labelledby="history" className="mt-8 max-w-3xl md:mt-12">
-            <h2 id="history" className="wide mb-1 text-lg">
-              Retakes
-            </h2>
-            <ul className="-mx-3">
-              {retakes
-                .map((retake, i) => (
-                  <li key={retake.id}>
-                    <button
-                      type="button"
-                      aria-current={retake === open || undefined}
-                      onClick={() => {
-                        setFilling(false);
-                        setOpenId(retake.id);
-                      }}
-                      className="flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-x-3 rounded-xl px-3 py-2 text-left hover:bg-soft aria-[current]:font-bold"
-                    >
-                      <StatusMark status={retake.verdict ?? "open"} />
-                      <span>Retake {i + 1}</span>
-                      <span className="text-sm font-normal text-muted">
-                        <LocalTime ms={retake.createdAt} />
-                      </span>
-                      <span className="ml-auto">
-                        {retake.verdict ? STATUS_TEXT[retake.verdict] : "No result yet"}
-                      </span>
-                    </button>
-                  </li>
-                ))
-                .reverse()}
-            </ul>
-          </section>
-        )}
-        <footer className="mt-10 flex flex-wrap justify-between gap-x-10 border-t-2 border-line pt-3 text-sm text-muted">
-          <Manage report={report} />
-          {children}
-        </footer>
-      </main>
-    </>
+      />
+      <footer className="mt-8 flex flex-wrap justify-between gap-x-10 text-sm text-muted">
+        <Manage report={report} />
+        {children}
+      </footer>
+    </ReportPage>
   );
 }
 
@@ -172,18 +139,16 @@ function Result({
 }) {
   return (
     <section aria-label="Result">
-      <div
-        className={`flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:items-start md:gap-3 ${verdict ? "" : "ask"}`}
-      >
-        <h2 className={`mr-auto ${verdict ? "wide max-md:sr-only md:text-[1.75rem] md:leading-9" : ""}`}>
+      <div className="flex items-center gap-3">
+        <h2 className={verdict ? "sr-only" : "text-muted max-md:sr-only"}>
           {verdict ? STATUS_TEXT[verdict] : "Is it fixed?"}
         </h2>
-        <div className="flex flex-wrap items-center gap-x-3 max-md:[&_.btn]:px-3.5">
+        <div className="flex items-center gap-x-2.5 max-md:w-full max-md:[&_.btn]:flex-1 md:gap-x-3">
           {next}
           {verdict !== "fixed" && (
             <button
               type="button"
-              className={verdict ? "link" : "btn btn-accent"}
+              className={verdict ? "link text-muted" : "btn btn-secondary"}
               disabled={saving}
               onClick={() => onJudge("fixed")}
             >
@@ -193,7 +158,7 @@ function Result({
           {verdict !== "still_broken" && (
             <button
               type="button"
-              className={verdict ? "link" : "btn btn-secondary"}
+              className={verdict ? "link text-muted" : "btn btn-secondary"}
               disabled={saving}
               onClick={() => onJudge("still_broken")}
             >

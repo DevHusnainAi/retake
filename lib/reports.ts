@@ -1,6 +1,8 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { accessTo } from "./access-rules";
+import { EXAMPLE } from "./example";
 import { isId, isToken, statusOf, type Status } from "./report-rules";
 import { admin, getUser, userClient } from "./supabase/server";
 import type { Playable, Recording, Report, Step } from "./types";
@@ -117,10 +119,13 @@ export async function getReport(id: string): Promise<FullReport | null> {
 export type SharedReport = {
   title: string;
   status: Status;
+  createdAt: number;
   fixClaimedAt: number | null;
   bug: Playable;
   /** The newest one only. */
   retake?: Playable;
+  /** When each of them was made and what came out. No ids: those are only for the owner. */
+  retakes: Pick<Recording, "createdAt" | "verdict">[];
 };
 
 /** The report behind a share link, or null when the link is unknown or turned off. */
@@ -128,7 +133,7 @@ export const findShared = cache(async (token: string) => {
   if (!isToken(token)) return null;
   const { data, error } = await admin()
     .from("reports")
-    .select(`title, fix_claimed_at, recordings(${RECORDING})`)
+    .select(`title, created_at, fix_claimed_at, recordings(${RECORDING})`)
     .eq("share_token", token)
     .eq("link_on", true)
     .order("created_at", { referencedTable: "recordings" })
@@ -141,15 +146,45 @@ export const findShared = cache(async (token: string) => {
   const retake = retakes.at(-1);
   const fixClaimedAt = maybeTime(data.fix_claimed_at);
   const status = statusOf(fixClaimedAt, retake && { verdict: retake.verdict ?? undefined });
-  return { title: data.title as string, status, fixClaimedAt, bug, retake, retakeCount: retakes.length };
+  const createdAt = time(data.created_at);
+  return { title: data.title as string, status, createdAt, fixClaimedAt, bug, retake, retakes };
 });
 
 /** What a share link shows, or null when the link is unknown or turned off. */
 export async function getSharedReport(token: string): Promise<SharedReport | null> {
   const shared = await findShared(token);
   if (!shared) return null;
-  const { title, status, fixClaimedAt } = shared;
+  const { title, status, createdAt, fixClaimedAt } = shared;
   const [bug, retake] = await withVideos(shared.retake ? [shared.bug, shared.retake] : [shared.bug]);
   const playable = ({ steps, duration, video }: Recording): Playable => ({ steps, duration, video });
-  return { title, status, fixClaimedAt, bug: playable(bug), retake: retake && playable(retake) };
+  return {
+    title,
+    status,
+    createdAt,
+    fixClaimedAt,
+    bug: playable(bug),
+    retake: retake && playable(retake),
+    retakes: shared.retakes.map(({ created_at, verdict }) => ({
+      createdAt: time(created_at),
+      verdict: verdict ?? undefined,
+    })),
+  };
+}
+
+/** The finished report that the home page plays, or null when it does not come quickly. */
+export async function getExample() {
+  // The hour is part of the key, so the addresses inside always have hours left to play.
+  const hour = Math.floor(Date.now() / 3_600_000);
+  const read = unstable_cache(async () => {
+    const shared = await getSharedReport(EXAMPLE);
+    if (!shared?.retake) throw new Error("The example report has no retake"); // errors are not kept
+    return { ...shared, retake: shared.retake };
+  }, ["example", EXAMPLE, String(hour)]);
+  const late = new Promise<never>((_, reject) => setTimeout(reject, 3000, new Error("The example took too long")));
+  try {
+    return await Promise.race([read(), late]);
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
 }

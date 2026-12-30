@@ -7,7 +7,7 @@ import { formatTime } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
 import type { Playable } from "@/lib/types";
 import { usePlayerKeys } from "@/lib/use-player-keys";
-import { Bars, Controls, releaseFocus, SoundButton } from "./controls";
+import { Bars, Clock, Controls, releaseFocus, SoundButton, VideoFailed } from "./controls";
 
 /** iPhones can only show the video itself in full screen. */
 type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?(): void };
@@ -77,7 +77,7 @@ export function BugVideo({ recording, action }: { recording: Playable; action: R
 
   return (
     // The video is as wide as it can be while its controls still fit in the window.
-    <div className="mx-auto grid gap-x-10 gap-y-3 pt-1 lg:max-w-[max(56rem,calc((100svh-13rem)*1.7778+24.5rem))] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
+    <div className="grid gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,max(34rem,calc((100svh-13rem)*1.7778)))_minmax(20rem,1fr)] lg:grid-rows-[auto_1fr]">
       <section
         ref={box}
         aria-label="The bug"
@@ -107,37 +107,28 @@ export function BugVideo({ recording, action }: { recording: Playable; action: R
             onError={() => setFailed(true)}
             className={`block w-full cursor-pointer object-contain ${full ? "h-full" : "aspect-video"}`}
           />
-          {failed && (
-            <div
-              role="alert"
-              className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background p-4 text-center"
-            >
-              <p className="text-lg font-bold">This video did not load</p>
-              <button type="button" className="btn btn-secondary" onClick={() => retryVideo(ref.current!, video)}>
-                Try again
-              </button>
-            </div>
-          )}
+          {failed && <VideoFailed onRetry={() => retryVideo(ref.current!, video)} />}
         </div>
-        {/* One height for short and long names, so the list below does not jump while it plays. */}
-        <div className="mt-2 flex min-h-16 items-center gap-1 lg:min-h-22">
-          <div className="min-w-0 flex-1 [&_p]:line-clamp-2">
-            <Controls
-              segments={segments}
-              index={index}
-              playing={playing}
-              ended={ended}
-              toggle={toggle}
-              disabled={failed}
-            />
+        <div className="bar">
+          <Controls
+            segments={segments}
+            index={index}
+            playing={playing}
+            ended={ended}
+            toggle={toggle}
+            disabled={failed}
+          />
+          <div className="timeline">
+            <Bars segments={segments} index={index} time={time} seek={seek} />
           </div>
-          <SoundButton on={sound} label="Sound" onClick={() => setSound(!sound)} className="" />
+          <Clock segments={segments} time={time} />
+          <SoundButton on={sound} label="Sound" onClick={() => setSound(!sound)} />
           <button
             type="button"
             aria-pressed={full}
             aria-label="Full screen"
             onClick={toggleFull}
-            className="-mr-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl"
+            className="tap -ml-3 flex size-11 shrink-0 items-center justify-center rounded-xl"
           >
             <svg
               viewBox="0 0 24 24"
@@ -156,9 +147,6 @@ export function BugVideo({ recording, action }: { recording: Playable; action: R
             </svg>
           </button>
         </div>
-        <div className="pt-1">
-          <Bars segments={segments} index={index} time={time} seek={seek} />
-        </div>
       </section>
       {/* On a phone the one thing to do stays in sight, under the steps. */}
       <div className="max-lg:sticky max-lg:bottom-0 max-lg:order-last max-lg:-mx-4 max-lg:bg-background max-lg:px-4 max-lg:py-3 lg:pb-5">
@@ -166,7 +154,7 @@ export function BugVideo({ recording, action }: { recording: Playable; action: R
       </div>
       {steps.length > 0 && (
         <section aria-label="Steps" onClick={releaseFocus}>
-          <h2 className="wide mb-1 text-lg">Steps</h2>
+          <h2 className="mb-1 font-semibold">Steps</h2>
           <ol className="-mx-2">
             {steps.map((step, i) => (
               <li key={step.id}>
@@ -175,7 +163,7 @@ export function BugVideo({ recording, action }: { recording: Playable; action: R
                   disabled={failed}
                   aria-current={i === reached ? "step" : undefined}
                   onClick={() => seek(segments.findIndex((segment) => segment.step === i))}
-                  className="flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-soft aria-[current]:font-bold"
+                  className="tap flex min-h-11 w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left aria-[current]:bg-raised aria-[current]:font-semibold"
                 >
                   <StepMark number={i + 1} reached={i <= reached} />
                   <span className="min-w-0 wrap-anywhere">{step.label || `Step ${i + 1}`}</span>

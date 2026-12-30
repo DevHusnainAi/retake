@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import type { Access } from "@/lib/access-rules";
+import { EXAMPLE } from "@/lib/example";
 import { findReport } from "@/lib/report-access";
 import { checkRecording, isToken, type NewRecording } from "@/lib/report-rules";
 import { videos } from "@/lib/reports";
@@ -169,7 +170,8 @@ export async function deleteReport(reportId: string): Promise<void> {
 
 /** "I fixed it", from anyone with the link. The first press keeps its time. */
 export async function claimFix(token: string): Promise<void> {
-  if (!isToken(token)) return;
+  // The home page's example has a public token and has to stay fixed.
+  if (!isToken(token) || token === EXAMPLE) return;
   const { error } = await admin()
     .from("reports")
     .update({ fix_claimed_at: new Date().toISOString() })

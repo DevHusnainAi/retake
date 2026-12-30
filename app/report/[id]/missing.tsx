@@ -8,7 +8,7 @@ export function ReportMissing({ user }: { user: User | null }) {
   return (
     <>
       <Header />
-      <main className="page">
+      <main className="col page">
         <Message
           title="This report is not here"
           action={

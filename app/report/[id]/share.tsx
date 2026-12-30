@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { deleteReport, setLink } from "@/app/actions";
 import type { Report } from "@/lib/types";
 
-/** Big where it is the one thing to do. In the header it shrinks to an icon on a phone. */
+/** Big where it is the one thing to do. In the top bar only its icon shows on a phone. */
 export function CopyLink({ report, primary = false }: { report: Report; primary?: boolean }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const path = `/r/${report.shareToken}`;
@@ -41,11 +41,11 @@ export function CopyLink({ report, primary = false }: { report: Report; primary?
   return (
     <button
       type="button"
-      className={`btn ${primary ? "btn-primary btn-big max-lg:grow lg:w-full" : "btn-secondary max-md:-mr-2 max-md:border-transparent max-md:px-2 md:min-w-34"}`}
+      className={`btn ${primary ? "btn-primary btn-big max-lg:grow lg:w-full" : "btn-secondary max-md:-mr-3 max-md:bg-transparent max-md:px-2.5 md:min-w-38"}`}
       onClick={copy}
     >
       {!primary && (
-        <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2 md:hidden" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2 md:size-5" aria-hidden="true">
           {state === "copied" ? (
             <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
           ) : (

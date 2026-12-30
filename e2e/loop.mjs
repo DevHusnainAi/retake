@@ -126,7 +126,7 @@ try {
   await page.getByText("Fix is in").waitFor();
   await shot(page, "library");
   await page.getByRole("link", { name: /The save button/ }).click();
-  await page.getByText("said the developer on").waitFor();
+  await page.getByText("Marked as fixed").waitFor();
 
   const retake = async (n) => {
     await page.getByRole("link", { name: "Record a retake" }).click();
@@ -142,7 +142,7 @@ try {
     await button(page, "Save retake").click();
     await page.waitForURL(/\/report\/[^/]+$/, { timeout: 40_000 });
     await page.getByText("Is it fixed?").waitFor();
-    await page.getByText(`Retake ${n}`, { exact: true }).waitFor();
+    assert.equal(await page.getByText(/^Retake \d$/).count(), n);
   };
   // The first retake cannot upload its picture. It is saved all the same.
   const stills = /\/object\/upload\/sign\/.*\.jpg/;
@@ -162,14 +162,14 @@ try {
   await button(page, "Change to fixed").waitFor();
   assert.equal(await notSaved.count(), 0);
   await dev.reload();
-  await dev.getByText("Still broken").waitFor();
+  await dev.locator("header").getByText("Still broken").waitFor();
   assert.equal(await dev.locator("video").count(), 2);
   await saved(dev, claim);
   await dev.getByText("Thank you.").waitFor();
   console.log("OK still broken, and the developer tried again");
 
   await page.reload();
-  await page.getByText("said the developer on").waitFor();
+  await page.getByText("Marked as fixed").waitFor();
   await retake(2);
   await saved(page, () => press("Fixed"));
   await button(page, "Change to still broken").waitFor();
