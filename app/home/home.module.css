@@ -4,8 +4,9 @@
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
   position: relative;
   isolation: isolate;
-  /* The light is wider than the window. Unlike "hidden", this leaves sticky and scrolling alone. */
-  overflow-x: clip;
+  min-height: 100svh;
+  /* The light is wider than the window and must not add anything to scroll to. */
+  overflow: clip;
 }
 
 /* 100cqw is the width of the page's column. */
