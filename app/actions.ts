@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { EXAMPLE } from "@/lib/example";
+import { deleteFolder } from "@/lib/files";
 import { findReport, reportFor } from "@/lib/report-access";
 import { checkRecording, isToken, type NewRecording } from "@/lib/report-rules";
 import { videos } from "@/lib/reports";
@@ -148,13 +149,7 @@ export async function deleteReport(reportId: string): Promise<void> {
   const { report } = await reportFor("manage", reportId);
   // Files first: if this fails, the report is still there to try again.
   // The folder also holds uploads that were never finished.
-  const folder = folderOf(report.owner, reportId);
-  const files = await videos().list(folder, { limit: 1000 });
-  if (files.error) throw files.error;
-  if (files.data.length > 0) {
-    const { error } = await videos().remove(files.data.map((file) => `${folder}/${file.name}`));
-    if (error) throw error;
-  }
+  await deleteFolder(folderOf(report.owner, reportId));
   const { error } = await admin().from("reports").delete().eq("id", reportId);
   if (error) throw error;
 }
