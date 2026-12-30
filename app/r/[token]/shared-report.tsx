@@ -6,6 +6,7 @@ import { AccountButton } from "@/app/account-button";
 import { replyToLink } from "@/app/reply-actions";
 import { Activity, eventsOf } from "@/app/report/[id]/activity";
 import { BugVideo } from "@/app/report/[id]/bug-video";
+import { CopyForAi } from "@/app/report/[id]/copy-for-ai";
 import { ReplyBox } from "@/app/report/[id]/reply-box";
 import { ReportPage } from "@/app/report/[id]/report-page";
 import { SideBySide } from "@/app/report/[id]/side-by-side";
@@ -91,6 +92,9 @@ export function SharedReportView({
       )}
     </Activity>
   );
+  const copy = (
+    <CopyForAi bug={{ title, status, steps: bug.steps, retakes: story.retakes, replies }} token={token} />
+  );
 
   return (
     <ReportPage title={title} status={status} tools={<AccountButton user={user} name={name} />}>
@@ -104,9 +108,10 @@ export function SharedReportView({
             replies={replies}
             next={next}
             activity={activity}
+            copy={copy}
           />
       ) : (
-        <BugVideo recording={bug} handle={player} replies={replies} next={next} activity={activity} />
+        <BugVideo recording={bug} handle={player} replies={replies} next={next} activity={activity} copy={copy} />
       )}
     </ReportPage>
   );
