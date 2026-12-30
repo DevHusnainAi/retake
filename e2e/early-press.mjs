@@ -34,8 +34,8 @@ try {
   };
 
   const account = { Email: "early@example.com", Password: "early-secret-1" };
-  await press("/sign-in", account, "Sign in", "Sign in");
-  await press("/sign-in?new=1", account, "Create account", "Create an account");
+  await press("/sign-in", account, "Sign in", "Welcome back.");
+  await press("/sign-in?new=1", account, "Create account", "Keep every bug you record.");
   await press("/forgot-password", { Email: "early@example.com" }, "Send the link", "Forgot password");
   const { properties } = check(await admin.auth.admin.generateLink({ type: "recovery", email: ann.email }));
   const link = `/new-password#${properties.hashed_token}`;
@@ -55,7 +55,7 @@ try {
   arrive();
   await slow.waitForFunction(() => Object.keys(document.forms[0] ?? {}).some((key) => key.startsWith("__react")));
   assert.equal(await field.inputValue(), "typed-before-ready", "what was typed is gone");
-  await slow.getByLabel("Show password", { exact: true }).check();
+  await slow.getByRole("button", { name: "Show password" }).click();
   assert.equal(await field.getAttribute("type"), "text");
   await button(slow, "Save and sign in").click();
   await slow.waitForURL(`${BASE}/`);

@@ -43,7 +43,7 @@ async function check([width, height]) {
 
     // Back over the logo, so the library is asked for again.
     release = await hold(page, "/");
-    await page.locator("header a[href='/']").click();
+    await page.locator("header a[href='/']:has(svg)").click();
     await page.locator("[inert] nav").first().waitFor({ timeout: 1000 });
     const search = await box(page, "input[type=search]");
     const card = await box(page, "main li");
@@ -72,7 +72,7 @@ async function stranger() {
   await page.waitForURL("**/record");
   await page.waitForLoadState("networkidle");
   const release = await hold(page, "/");
-  await page.locator("header a[href='/']").click();
+  await page.locator("header a[href='/']:has(svg)").click();
   // Only the top of the home page is there at once. The rest rises in.
   await page.getByRole("navigation", { name: "Page" }).waitFor({ timeout: 1000 });
   await page.screenshot({ path: `${SHOTS}/loading-home.png` });

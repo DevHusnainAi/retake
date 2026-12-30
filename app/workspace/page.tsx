@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AccountButton } from "@/app/account-button";
 import { Header } from "@/app/header";
 import { Part } from "@/app/settings/part";
 import { Card } from "@/app/sign-in/card";
@@ -22,7 +23,9 @@ export default async function WorkspacePage() {
   if (!workspace) {
     return (
       <>
-        <Header />
+        <Header>
+          <AccountButton user={user} name={await accountName(user)} />
+        </Header>
         <main className="col middle">
           <Card title="Create a workspace" about="A shared list of bugs for your team. Next, you invite people with a link.">
             <NameForm yourName={await accountName(user)} />
@@ -39,6 +42,7 @@ export default async function WorkspacePage() {
         <Link href={`/?in=${id}`} className="link text-muted">
           See the bugs
         </Link>
+        <AccountButton user={user} name={members.find((member) => member.id === user.id)?.name} />
       </Header>
       <main className="col page">
         <div className="mx-auto max-w-3xl">

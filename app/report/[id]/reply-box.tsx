@@ -14,7 +14,7 @@ function everyMoment(changed: () => void) {
 }
 
 /** Writes a reply, to a moment when someone chose one in the player. Without an account, signing in comes first. */
-export function ReplyField({
+export function ReplyBox({
   player,
   retake,
   signedIn,
@@ -38,7 +38,7 @@ export function ReplyField({
   onSend(reply: NewReply): Promise<string | null>;
 }) {
   const router = useRouter();
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const clock = useSyncExternalStore(everyMoment, () => player.current?.clock() ?? "", () => "");
   const [typed, setTyped] = useState<string>();
   const [text, setText] = useState("");
@@ -48,8 +48,8 @@ export function ReplyField({
   useEffect(() => () => {
     if (draft.current?.text) keepReply(draft.current);
   }, []);
-  /** The name field stays until a reply is sent with it. */
-  const asks = signedIn && (known === undefined || typed !== undefined);
+  /** Asked only of someone who writes. Then it stays until a reply is sent with it. */
+  const asks = signedIn && (typed !== undefined || (known === undefined && text !== ""));
   const name = (typed ?? known ?? "").trim();
 
   const restore = useEffectEvent(() => {
@@ -68,6 +68,7 @@ export function ReplyField({
   async function send(event: React.SubmitEvent) {
     event.preventDefault();
     if (!player.current) return;
+    if (signedIn && !text.trim()) return field.current?.focus();
     const moment = player.current.moment();
     draft.current = null;
     if (!signedIn) {
@@ -83,14 +84,39 @@ export function ReplyField({
   }
 
   return (
-    <form onSubmit={send} aria-label="Reply" className="mt-4 flex flex-wrap items-end gap-3">
+    <form onSubmit={send} aria-label="Reply" className="reply">
+      <label className="sr-only" htmlFor="reply">
+        {clock ? `Reply at ${clock}` : "Reply"}
+      </label>
+      <textarea
+        id="reply"
+        ref={field}
+        rows={1}
+        placeholder="Write a reply"
+        value={text}
+        onFocus={() => player.current?.pause()}
+        onChange={(event) => {
+          setText(event.target.value);
+          if (player.current) draft.current = { text: event.target.value, retake, ...player.current.moment() };
+        }}
+        onKeyDown={(event) => {
+          // On a phone the key makes a line, as everywhere else there. So does the one that ends a word in Japanese.
+          if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+          if (matchMedia("(pointer: coarse)").matches) return;
+          event.preventDefault();
+          event.currentTarget.form?.requestSubmit();
+        }}
+        maxLength={MAX_REPLY}
+        autoComplete="off"
+      />
       {asks && (
-        <label className="flex w-full flex-col gap-1.5 text-sm text-muted">
+        <label className="flex items-center gap-3 border-t border-line text-sm text-muted">
           Your name
           <input
-            className="field text-ink"
+            className="h-11 min-w-0 flex-1 text-base text-ink"
             value={typed ?? known ?? ""}
             onChange={(event) => setTyped(event.target.value)}
+            autoFocus={known !== undefined}
             required
             pattern=".*\S.*"
             maxLength={MAX_NAME}
@@ -98,45 +124,32 @@ export function ReplyField({
           />
         </label>
       )}
-      <label className="flex min-w-0 flex-1 basis-40 flex-col gap-1.5 text-sm text-muted">
-        <span>
-          {clock ? (
-            <>
-              Reply at <span className="mono text-ink">{clock}</span>
-            </>
+      <div className="flex min-h-tap items-center gap-2">
+        {clock && (
+          <span aria-hidden="true" className="chip">
+            {clock}
+          </span>
+        )}
+        {signedIn && known !== undefined && !asks && (
+          canRename ? (
+            <button
+              type="button"
+              aria-label={`as ${known}, change name`}
+              className="tap -mx-1 min-h-tap min-w-0 truncate rounded-xl px-1 text-sm text-muted"
+              onClick={() => setTyped(known)}
+            >
+              as {known}
+            </button>
           ) : (
-            "Reply"
-          )}
-        </span>
-        <input
-          className="field w-full text-ink"
-          value={text}
-          ref={field}
-          onFocus={() => player.current?.pause()}
-          onChange={(event) => {
-            setText(event.target.value);
-            if (player.current) draft.current = { text: event.target.value, retake, ...player.current.moment() };
-          }}
-          required={signedIn}
-          pattern={signedIn ? ".*\\S.*" : undefined}
-          maxLength={MAX_REPLY}
-          autoComplete="off"
-          enterKeyHint="send"
-        />
-      </label>
-      <button type="submit" className="btn btn-secondary h-11 md:h-10">
-        {signedIn ? "Send" : "Sign in to reply"}
-      </button>
-      {signedIn && canRename && !asks && (
-        <p className="flex w-full items-center gap-2 text-sm text-muted">
-          <span className="min-w-0 truncate">As {known}</span>
-          <button type="button" className="link" onClick={() => setTyped(known)}>
-            Change name
-          </button>
-        </p>
-      )}
+            <span className="min-w-0 truncate text-sm text-muted">as {known}</span>
+          )
+        )}
+        <button type="submit" className="btn btn-secondary ml-auto shrink-0">
+          {signedIn ? "Send" : "Sign in to reply"}
+        </button>
+      </div>
       {problem && (
-        <p role="alert" className="w-full text-sm font-bold">
+        <p role="alert" className="text-sm font-semibold">
           Your reply was not sent. {problem}
         </p>
       )}

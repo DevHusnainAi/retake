@@ -54,6 +54,10 @@ const TwoVideos = ({ before, after }: { before?: string | null; after?: string |
       </StageSide>
     </Stage>
     <Bar />
+    <div className="two-cards">
+      <div className="panel h-64" />
+      <div className="panel h-64" />
+    </div>
   </div>
 );
 
@@ -69,6 +73,6 @@ const OneVideo = ({ still }: { still: string | null }) => (
       </div>
       <Bar />
     </div>
-    <div className="h-64 rounded-2xl border border-line bg-soft" />
+    <div className="panel h-64" />
   </div>
 );

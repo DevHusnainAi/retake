@@ -41,7 +41,7 @@ export function Header({
         {beside && (
           <div className="flex min-w-0 flex-1 items-center gap-3 md:border-l md:border-line md:pl-4">{beside}</div>
         )}
-        {children && <div className="ml-auto shrink-0">{children}</div>}
+        {children && <div className="ml-auto flex shrink-0 items-center max-md:-mr-1.5 md:gap-2">{children}</div>}
       </div>
     </header>
   );

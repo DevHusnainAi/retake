@@ -12,21 +12,28 @@ try {
   const password = randomUUID();
   const fill = async (page, { mail = email, word = password } = {}) => {
     await page.getByLabel("Email").fill(mail);
-    await page.getByLabel("Password").fill(word);
+    await page.getByRole("textbox", { name: "Password" }).fill(word);
   };
 
   const first = await open();
   await signIn(first, ann);
   const page = await first.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
-  await button(page, "Create an account").waitFor();
+  await button(page, "Account").click();
+  await page.getByText("Your bugs are only in this browser.").waitFor();
   assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
   await button(page, "Create an account").click();
   await fill(page);
-  await button(page, "Create an account").click();
-  await page.getByText(`Signed in as ${email}`).waitFor();
+  await button(page.getByRole("dialog"), "Create an account").click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await button(page, "Account").click();
+  await page.getByText(email).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
+  await first.setOffline(true);
+  await button(page, "Sign out").click();
+  await page.getByText("Check your connection and try again.").waitFor();
+  await first.setOffline(false);
   await button(page, "Sign out").click();
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(first), null);
@@ -59,13 +66,14 @@ try {
   await signIn(third, bob);
   const bobPage = await third.newPage();
   await bobPage.goto(`${BASE}/sign-in`);
-  await bobPage.getByText("Keep the bug you made here").waitFor();
+  await bobPage.getByText("keep the bug you made here").waitFor();
   await button(bobPage, "Sign in").click();
-  await bobPage.getByText("not kept under an email").waitFor();
+  await bobPage.getByText("The bug you made in this browser is not kept under an email.").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
+  await button(bobPage, "Account").click();
   await button(bobPage, "Create an account").click();
   await fill(bobPage);
-  await button(bobPage, "Create an account").click();
+  await button(bobPage.getByRole("dialog"), "Create an account").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 
@@ -79,6 +87,25 @@ try {
   await bobPage.waitForURL(`${BASE}/report/${bobs.id}`);
   await bobPage.getByRole("heading", { name: "Bob's bug" }).waitFor();
   console.log("OK an account from the sign-in page keeps the reports");
+
+  // A guest who signs in anyway hears how many bugs that costs, and gets the other account.
+  const cat = await makeAnonymous();
+  await addReport(cat, "Cat's bug");
+  await addReport(cat, "Cat's second bug");
+  const fourth = await open();
+  await signIn(fourth, cat);
+  const catPage = await fourth.newPage();
+  await catPage.goto(`${BASE}/sign-in`);
+  await catPage.getByText("keep the 2 bugs you made here").waitFor();
+  await button(catPage, "Sign in").click();
+  await catPage.getByText("The 2 bugs you made in this browser are not kept under an email.").waitFor();
+  await fill(catPage);
+  await button(catPage, "Sign in anyway").click();
+  await catPage.waitForURL(`${BASE}/`);
+  assert.equal((await userIn(fourth)).id, ann.id);
+  await catPage.getByText("Ann's second bug").first().waitFor();
+  assert.equal(await catPage.getByText("Cat's bug").count(), 0);
+  console.log("OK a guest who signs in anyway was told the number of bugs");
 } finally {
   await browser.close();
   await cleanUp();

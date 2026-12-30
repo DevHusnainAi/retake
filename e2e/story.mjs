@@ -48,7 +48,7 @@ await withServer("story", async (person) => {
   const { story, sharedStory } = await maker.see({ report: report.id, link: report.token });
   const ids = story.replies.map((r) => r.id);
   assert.deepEqual(without("createdAt", without("id", story.replies)), [
-    { name: "Sam", text: "Which browser?", fromLink: true, retake: null, step: 0, seconds: 0.5 },
+    { name: "Sam", text: "Which\nbrowser?", fromLink: true, retake: null, step: 0, seconds: 0.5 },
     { name: "Max", text: "Chrome", fromLink: false, retake: 1, step: 2, seconds: 1 },
     // Before the first step there are 1.5 s in the bug and 1 s in the retake.
     { name: "Olive", text: "Safari too", fromLink: false, retake: 1, step: null, seconds: 1.5 },

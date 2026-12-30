@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/app/icons";
-import { StepMark } from "@/app/marks";
 import type { Reply } from "@/lib/story";
 import { retryVideo, showVideo } from "@/lib/show-video";
-import { formatTime } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
 import type { Playable } from "@/lib/types";
 import { usePlayerHandle, type PlayerHandle } from "@/lib/use-player-handle";
 import { usePlayerKeys } from "@/lib/use-player-keys";
 import { Bars, Clock, Controls, releaseFocus, SoundButton, VideoFailed } from "./controls";
 import { ReplyMarks } from "./reply-marks";
+import { Steps } from "./steps";
 
 /** iPhones can only show the video itself in full screen. */
 type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?(): void };
@@ -20,20 +19,19 @@ type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?(): void };
 export function BugVideo({
   recording,
   next,
-  story,
+  activity,
   handle,
   replies,
 }: {
   recording: Playable;
   /** What to do next, below the video. */
   next: React.ReactNode;
-  /** Below that. */
-  story: React.ReactNode;
+  /** Below the steps, in the card beside it. */
+  activity: React.ReactNode;
   handle: React.Ref<PlayerHandle>;
   /** Marked on the timeline. */
   replies: Reply[];
 }) {
-  const { steps } = recording;
   // Kept, so a page refresh that brings a new address does not restart the video.
   const [{ video, segments }] = useState(() => ({
     video: recording.video,
@@ -77,7 +75,6 @@ export function BugVideo({
     0,
     segments.findLastIndex((segment) => segment.start <= time),
   );
-  const reached = segments[index].step ?? -1;
 
   function toggle() {
     const element = ref.current;
@@ -108,7 +105,7 @@ export function BugVideo({
 
   return (
     <div className="one-video">
-      <div className="contents lg:block">
+      <div className="min-w-0">
         <section
           ref={box}
           aria-label="The bug"
@@ -174,34 +171,11 @@ export function BugVideo({
             </button>
           </div>
         </section>
-        <div className="order-1">{next}</div>
-        <div className="order-3">{story}</div>
+        {next}
       </div>
-      <div className="contents lg:block">
-        {steps.length > 0 && (
-          <section aria-label="Steps" onClick={releaseFocus} className="order-2 mb-8">
-            <h2 className="mb-1 font-semibold">Steps</h2>
-            <ol className="-mx-2">
-              {steps.map((step, i) => (
-                <li key={step.id}>
-                  <button
-                    type="button"
-                    disabled={failed}
-                    aria-current={i === reached ? "step" : undefined}
-                    onClick={() => seek(segments.findIndex((segment) => segment.step === i))}
-                    className="tap flex min-h-tap w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left aria-[current]:bg-raised aria-[current]:font-semibold"
-                  >
-                    <StepMark number={i + 1} reached={i <= reached} />
-                    <span className="min-w-0 wrap-anywhere">{step.label || `Step ${i + 1}`}</span>
-                    <span className="mono ml-auto text-muted">
-                      {formatTime(step.t)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
+      <div className="panel">
+        <Steps segments={segments} index={index} seek={seek} disabled={failed} />
+        {activity}
       </div>
     </div>
   );

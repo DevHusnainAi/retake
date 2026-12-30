@@ -38,25 +38,25 @@ try {
   await button(dev, "Sign in to reply").tap();
   await dev.waitForURL(`${BASE}/sign-in?next=/r/${report.token}&new=1`);
   await dev.getByLabel("Email").fill(`retake-${randomUUID()}@example.com`);
-  await dev.getByLabel("Password").fill(randomUUID());
+  await dev.getByRole("textbox", { name: "Password" }).fill(randomUUID());
   await button(dev, "Create account").click();
   await dev.waitForURL(`${BASE}/r/${report.token}`);
   assert.ok((await userIn(phone)).email);
   await dev.getByText("Reply at 0:03.0").waitFor();
   assert.equal(await text.inputValue(), "The total is empty here");
   await at(dev, 0, 3);
-  await dev.getByLabel("Your name").fill("Sam");
+  await dev.getByLabel("Your name").fill("Sam"); // asked, because something is written
   await saved(dev, () => button(dev, "Send").click());
-  const first = dev.getByRole("listitem").getByRole("button", { name: /Sam, from the link.*The total is empty here/ });
+  const first = dev.getByRole("region", { name: "Activity" }).getByRole("button", { name: /Sam: The total is empty here/ });
   await first.waitFor();
   assert.equal(await dev.getByLabel("Your name").count(), 0, "asks for the name again");
-  await dev.getByText("As Sam").waitFor();
+  await dev.getByText("as Sam").waitFor();
   await fits(dev);
 
   // Without a chosen moment a reply is about the whole bug: no time, and nothing to press.
   await dev.reload();
   await ready(dev);
-  await dev.getByText("As Sam").waitFor(); // the account keeps the name
+  await dev.getByText("as Sam").waitFor(); // the account keeps the name
   await text.fill("Which browser?");
   await dev.getByText("Reply", { exact: true }).waitFor();
   await saved(dev, () => button(dev, "Send").click());
@@ -74,13 +74,15 @@ try {
     return route.abort("internetdisconnected");
   });
   await text.fill("Second try");
-  await text.press("Enter");
+  await text.press("Enter"); // on a phone it makes a line
+  assert.equal(await text.inputValue(), "Second try\n");
+  await button(dev, "Send").click();
   const second = dev.getByRole("listitem").getByText("Second try");
   await second.waitFor({ timeout: 500 });
   assert.equal(await text.inputValue(), "");
   await dev.getByText("Your reply was not sent. Check your connection and try again.").waitFor();
   await second.waitFor({ state: "detached" });
-  assert.equal(await text.inputValue(), "Second try");
+  assert.equal(await text.inputValue(), "Second try\n");
   await dev.unroute("**/*");
   console.log("OK a reply from the link on a phone, and one that failed");
 
@@ -93,7 +95,7 @@ try {
   const desk = await open({ viewport: { width: 1440, height: 900 } });
   await signIn(desk, maker);
   const page = await desk.newPage();
-  const row = (on, name) => on.getByRole("region", { name: "Story" }).getByRole("button", { name });
+  const row = (on, name) => on.getByRole("region", { name: "Activity" }).getByRole("button", { name });
   await page.goto(`${BASE}/report/${report.id}`);
   await ready(page);
   const marks = page.getByRole("list", { name: "Replies" }).getByRole("button");
@@ -102,7 +104,7 @@ try {
   await at(page, 0, 3); // the same step, in whichever pair
   await at(page, 1, 4);
   await row(page, /Only in the first retake/).click();
-  await page.waitForFunction(() => document.querySelector("[aria-current][class*=tap]")?.textContent.includes("Retake 1"));
+  await page.waitForFunction(() => document.querySelector(".activity [aria-current]")?.textContent.includes("Retake 1"));
   await at(page, 1, 5); // 3 s into the step that begins at 2 s
   assert.equal(await marks.count(), 2);
   assert.equal(await page.evaluate(() => scrollY), 0);
@@ -115,11 +117,15 @@ try {
   const field = page.getByRole("textbox", { name: /^Reply/ });
   await field.click();
   await button(page, "Play").waitFor();
+  assert.equal(await page.getByLabel("Your name").count(), 0, "asks for a name before anything is written");
+  await page.keyboard.type("Fixed on my side");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("Watch the total");
   await page.getByLabel("Your name").fill("Olive");
-  await field.fill("Fixed on my side, watch the total");
   await saved(page, () => field.press("Enter"));
   assert.equal(await marks.count(), 3);
   const rows = check(await admin.from("replies").select().eq("report_id", report.id).order("created_at"));
+  assert.equal(rows.at(-1).text, "Fixed on my side\nWatch the total");
   assert.deepEqual(rows.map((r) => [r.name, r.from_link, r.retake_id]), [
     ["Sam", true, null], ["Olive", false, one.id], ["Olive", false, one.id],
   ]);

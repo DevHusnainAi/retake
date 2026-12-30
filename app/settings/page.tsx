@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AccountButton } from "@/app/account-button";
 import { Header } from "@/app/header";
 import { accountName } from "@/lib/account-name";
 import { MAX_NAME } from "@/lib/report-rules";
@@ -24,9 +24,7 @@ export default async function SettingsPage() {
   return (
     <>
       <Header>
-        <Link href="/" className="link text-muted">
-          Your bugs
-        </Link>
+        <AccountButton user={user} name={membership?.name ?? name} />
       </Header>
       <main className="col page">
         <div className="mx-auto max-w-3xl">

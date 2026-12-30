@@ -129,9 +129,9 @@ try {
   }, bug.steps[1].t);
   await shot(dev, "dev-bug");
   const claim = () => button(dev, "I fixed it").click();
-  await failing(dev, claim, dev.getByText("Thank you."), dev.getByText("That was not sent."));
+  await failing(dev, claim, dev.getByText("Thank you", { exact: true }), dev.getByText("That was not sent."));
   await saved(dev, claim);
-  await dev.getByText("Thank you.").waitFor();
+  await dev.getByText("Thank you", { exact: true }).waitFor();
   await shot(dev, "dev-claimed");
   console.log("OK the developer watched on a phone and said it is fixed");
 
@@ -178,7 +178,7 @@ try {
   await dev.locator("header").getByText("Still broken").waitFor();
   assert.equal(await dev.locator("video").count(), 2);
   await saved(dev, claim);
-  await dev.getByText("Thank you.").waitFor();
+  await dev.getByText("Thank you", { exact: true }).waitFor();
   console.log("OK still broken, and the developer tried again");
 
   assert.equal(await page.getByText(/^Reply at/).count(), 0, "a result chose a moment for the reply");
