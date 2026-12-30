@@ -89,6 +89,12 @@
     color: var(--color-ink);
   }
 
+  /* A message has the top of the window, see live-updates.tsx. What gets the focus is not under it. */
+  html:has([data-room]) {
+    --room: 3.25rem;
+    scroll-padding-top: calc(var(--room) + 0.5rem);
+  }
+
   ::selection {
     background: var(--color-accent);
     color: var(--color-ink);
@@ -703,7 +709,7 @@
   @media (width >= 64rem) {
     .one-video > .panel {
       position: sticky;
-      top: 1rem;
+      top: calc(1rem + var(--room, 0rem));
       display: flex;
       height: calc(100svh - 5.5rem);
       min-height: 26rem;
