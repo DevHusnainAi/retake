@@ -35,7 +35,6 @@ export function SideBySide({
   fixed,
   filling = false,
   onFilled,
-  rest,
   handle,
   replies,
   next,
@@ -48,8 +47,6 @@ export function SideBySide({
   /** "Fixed" was just pressed: the last number fills up. */
   filling?: boolean;
   onFilled?(): void;
-  /** Plays by itself, without sound, and rests this many seconds before it starts again. */
-  rest?: number;
   handle?: React.Ref<PlayerHandle>;
   /** Marked on the timeline. */
   replies?: Reply[];
@@ -60,7 +57,7 @@ export function SideBySide({
   /** At the end of the row under the videos. */
   children?: (player: Player) => React.ReactNode;
 }) {
-  const player = useSideBySide({ before, after }, rest);
+  const player = useSideBySide({ before, after });
   usePlayerHandle(handle, player);
   const { large, toggle, place } = useLarge();
   const { segments, index } = player;

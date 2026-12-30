@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anybody, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-/** For the logo and the big words of the home page. See --font-wide. */
+/** For the logo. See --font-wide. */
 const anybody = Anybody({
   variable: "--font-anybody",
   subsets: ["latin"],
@@ -24,7 +24,12 @@ export const viewport: Viewport = { colorScheme: "dark", themeColor: "#070709" }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${anybody.variable} ${geist.variable} ${geistMono.variable} antialiased`}>
+    <html
+      lang="en"
+      // The home page scrolls smoothly to its sections. Going to another page does not.
+      data-scroll-behavior="smooth"
+      className={`${anybody.variable} ${geist.variable} ${geistMono.variable} antialiased`}
+    >
       <body className="font-sans">{children}</body>
     </html>
   );

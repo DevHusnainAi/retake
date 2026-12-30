@@ -3,13 +3,12 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { picture } from "../lib/example.ts";
 import { stillPath } from "../lib/still-rules.ts";
 import { addRecording, addReport, admin, BASE, button, check, cleanUp, clip, launch, makeAnonymous, makeUser, PHONE, savedBy, SHOTS, signIn } from "./cloud.mjs";
 import { begin, clockScreen, sleep } from "./helpers.mjs";
 
 const PICTURES = Object.fromEntries(["before", "after"].map((side) =>
-  [side, readFileSync(new URL(`../public${picture(side)}`, import.meta.url))]));
+  [side, readFileSync(new URL(`../public/landing/${side}.webp`, import.meta.url))]));
 /** A picture for a recording that this check added without the app. */
 const addStill = async ({ path }, side) =>
   check(await admin.storage.from("videos").upload(stillPath(path), PICTURES[side], { contentType: "image/jpeg" }));

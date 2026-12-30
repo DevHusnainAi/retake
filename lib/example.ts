@@ -1,13 +1,6 @@
-/** The share link of the report that the home page plays. To show another one, change this and run
- * e2e/example-pictures.mjs. Its owner is a user of its own, never deleted in clean-ups. */
+/** The share link of the bug that "Open an example" shows. Its owner is a user of its own, never deleted in
+ * clean-ups. */
 export const EXAMPLE = "qaQ6zLudxGoszi0aWfqHA3TTyLyKPhml";
 
-/** Seconds on the last frame before the example starts again. */
-export const REST = 2.5;
-
-/** Pictures of the last step, shown until it plays. The name changes with the report, so they never
- * show another one's. */
-export const picture = (side: "before" | "after") => `/example/${EXAMPLE.slice(0, 8)}-${side}.webp`;
-
-/** Next to it on the home page. */
-export const CAPTION = "A demo shop with a real bug.";
+/** What the person who opened it reads next to the videos. */
+export const CAPTION = "A demo booking page with a real bug.";
