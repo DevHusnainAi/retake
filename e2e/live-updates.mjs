@@ -1,0 +1,192 @@
+// Two people have the same bug open: what one side does appears on the other without a refresh, and never
+// stops a video, moves what someone reads or loses what they type.
+// Start the app first, then: node --env-file=.env.local e2e/live-updates.mjs
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeUser, PHONE, SHOTS, signIn } from "./cloud.mjs";
+
+const { browser, open: openPlain } = await launch();
+/** A slow answer can take one more round. */
+const open = async (options) => {
+  const context = await openPlain(options);
+  context.setDefaultTimeout(25_000);
+  return context;
+};
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const update = async (id, change) => check(await admin.from("reports").update(change).eq("id", id));
+const reply = async (id, text) =>
+  check(await admin.from("replies").insert({ report_id: id, name: "Sam", text, from_link: true }));
+/** As if someone comes back to the tab: it asks at once. */
+const comeBack = (page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+const play = async (page) => {
+  await page.waitForFunction(() => document.querySelector("video")?.readyState >= 3);
+  await page.evaluate(() => {
+    window.__video = document.querySelector("video");
+    window.__src = window.__video.src;
+    window.__video.loop = true;
+    window.__stops = 0;
+    for (const event of ["pause", "emptied"]) window.__video.addEventListener(event, () => window.__stops++);
+  });
+  await button(page, "Play").click();
+  await page.waitForFunction(() => window.__video.currentTime > 0.2);
+};
+const stillPlays = async (page) => assert.deepEqual(
+  await page.evaluate(() => [window.__video.isConnected, window.__video.paused, window.__video.src === window.__src, window.__stops]),
+  [true, false, true, 0]);
+const field = (page) => page.getByRole("textbox", { name: /^Reply/ });
+const topOf = async (page, locator) => (await locator.boundingBox()).y;
+
+async function people() {
+  const maker = await makeUser();
+  const bug = await addReport(maker, "The discount code breaks the total", 8);
+  const owner = await open({ viewport: { width: 1280, height: 700 } });
+  await signIn(owner, maker);
+  const developer = await open({ ...PHONE, viewport: { width: 390, height: 664 } });
+  return { maker, bug, owner: await owner.newPage(), developer: await developer.newPage(), phone: developer };
+}
+
+async function updates() {
+  const { maker, bug, owner, developer, phone } = await people();
+  await Promise.all([owner.goto(`${BASE}/report/${bug.id}`), developer.goto(`${BASE}/r/${bug.token}`)]);
+  await Promise.all([owner, developer].map(play));
+  // By itself.
+  await reply(bug.id, "Which browser?");
+  await Promise.all([owner, developer].map((page) => page.getByText("Which browser?").waitFor()));
+  await Promise.all([owner, developer].map(stillPlays));
+
+  await update(bug.id, { fix_claimed_at: new Date().toISOString() });
+  await Promise.all([owner, developer].map(comeBack));
+  await owner.getByText("The fix is in.").waitFor();
+  await developer.getByText("Thank you.").waitFor();
+  await Promise.all([owner, developer].map(stillPlays));
+  console.log("OK a reply and \"I fixed it\" appear on both sides, and the videos play on");
+
+  // While someone types: the field stays where it is, with its text.
+  const typing = await phone.newPage();
+  await signIn(phone, maker);
+  await typing.goto(`${BASE}/r/${bug.token}`);
+  await typing.waitForFunction(() => document.querySelector("video")?.readyState >= 3);
+  await typing.getByRole("button", { name: /Step number 2/ }).last().tap();
+  await field(typing).fill("Half a rep");
+  await field(typing).evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await sleep(300);
+  // Something new right above the field, and then far above it.
+  for (const [change, says] of [
+    [() => reply(bug.id, "It is Firefox."), "It is Firefox."],
+    [() => update(bug.id, { fix_claimed_at: null }), "Press the button when your fix is live."],
+  ]) {
+    const before = await topOf(typing, field(typing));
+    await change();
+    await reply(bug.id, `After: ${says}`); // clearing a claim alone is not part of the story
+    await comeBack(typing);
+    await typing.getByText(says, { exact: true }).waitFor();
+    await sleep(400);
+    const moved = (await topOf(typing, field(typing))) - before;
+    assert.ok(Math.abs(moved) < 2, `the field moved by ${moved} px`);
+  }
+  assert.equal(await field(typing).inputValue(), "Half a rep");
+  assert.ok(await field(typing).evaluate((element) => element === document.activeElement));
+
+  // A retake changes the player, so it waits until someone wants it.
+  const retake = await addRecording(maker, bug.id, "retake", 6, [1, 2, 4]);
+  await Promise.all([owner, developer, typing].map(comeBack));
+  await Promise.all([owner, developer, typing].map((page) => page.getByText("There is a new retake.").waitFor()));
+  await Promise.all([owner, developer].map(stillPlays));
+  await Promise.all([owner.screenshot({ path: `${SHOTS}/live-owner.png` }), typing.screenshot({ path: `${SHOTS}/live-phone.png` })]);
+  await Promise.all([owner, developer, typing].map((page) => button(page, "Show it").click()));
+  await Promise.all([owner, developer, typing].map((page) => page.locator("video").nth(1).waitFor()));
+  await owner.getByText("Is it fixed?").waitFor();
+  await typing.waitForFunction(() => document.activeElement?.value === "Half a rep");
+  await typing.getByText(/Reply at/).waitFor();
+  assert.equal(await owner.getByText("There is a new retake.").count(), 0);
+  console.log("OK a new retake waits for a press, and the text and its moment are still there");
+
+  check(await admin.from("recordings").update({ verdict: "fixed", verdict_at: new Date().toISOString() }).eq("id", retake.id));
+  await play(developer);
+  await comeBack(developer);
+  await developer.locator("[data-fixed]").first().waitFor();
+  assert.ok(await developer.evaluate(() => window.__video.isConnected && window.__video.src === window.__src));
+  console.log("OK the result appears");
+}
+
+async function endings() {
+  const { bug, owner, developer, phone } = await people();
+  await developer.goto(`${BASE}/r/${bug.token}`);
+  await play(developer);
+  await update(bug.id, { link_on: false });
+  await comeBack(developer);
+  await developer.getByText("This link was turned off, or the bug was deleted.").waitFor();
+  await stillPlays(developer);
+  await developer.screenshot({ path: `${SHOTS}/live-off.png` });
+  await update(bug.id, { link_on: true });
+  await comeBack(developer);
+  await developer.getByText("This link was turned off").waitFor({ state: "detached" });
+
+  // Without a connection nothing is said, and then it goes on.
+  await phone.setOffline(true);
+  await comeBack(developer);
+  await sleep(500);
+  await reply(bug.id, "Written while they were offline");
+  assert.equal(await developer.locator("[role=status].fixed").textContent(), "");
+  await stillPlays(developer);
+  await phone.setOffline(false);
+  await comeBack(developer);
+  await developer.getByText("Written while they were offline").waitFor();
+
+  // Not in a tab that nobody sees. And nothing new means nothing but the small question.
+  const asked = [];
+  developer.on("request", (request) => request.url().startsWith(BASE) && asked.push(new URL(request.url()).pathname));
+  await developer.evaluate(() => Object.defineProperty(document, "hidden", { configurable: true, value: true }));
+  await sleep(11_000);
+  assert.deepEqual(asked, []);
+  await developer.evaluate(() => delete document.hidden);
+  await sleep(11_000);
+  assert.deepEqual([...new Set(asked)], [`/r/${bug.token}/version`]);
+  assert.ok(asked.length <= 2);
+
+  await owner.goto(`${BASE}/report/${bug.id}`);
+  check(await admin.from("reports").delete().eq("id", bug.id));
+  await comeBack(owner);
+  await owner.getByText("This bug was deleted, or you can’t open it any more.").waitFor();
+  console.log("OK a link that is off says so, and a lost connection or a hidden tab stays quiet");
+}
+
+async function access() {
+  const [maker, member, stranger] = await Promise.all([makeUser(), makeUser(), makeUser()]);
+  const bug = await addReport(maker, "Private");
+  const invite = randomBytes(24).toString("base64url");
+  const workspace = check(await admin.rpc("create_workspace", { for_user: maker.id, workspace_name: "Team", member_name: "Ana", invite_token: invite }));
+  check(await admin.rpc("join_workspace", { for_user: member.id, member_name: "Ben", invite_token: invite }));
+  await update(bug.id, { workspace_id: workspace, maker_name: "Ana" });
+  const ask = async (user, path) => {
+    const context = await open();
+    if (user) await signIn(context, user);
+    const answer = await context.request.get(BASE + path);
+    const body = await answer.text();
+    await context.close();
+    return [answer.status(), body];
+  };
+  const mine = `/report/${bug.id}/version`;
+  const link = `/r/${bug.token}/version`;
+  for (const user of [maker, member]) {
+    const [status, body] = await ask(user, mine);
+    assert.equal(status, 200);
+    assert.deepEqual(Object.keys(JSON.parse(body)), ["version", "retakes"]);
+  }
+  assert.equal((await ask(null, link))[0], 200);
+  const nothing = [404, ""];
+  check(await admin.from("workspace_members").delete().eq("user_id", member.id));
+  await update(bug.id, { link_on: false });
+  for (const [who, path] of [[stranger, mine], [null, mine], [member, mine], [null, link], [maker, link], [maker, "/report/x/version"], [null, "/r/x/version"]])
+    assert.deepEqual(await ask(who, path), nothing, path);
+  console.log("OK a stranger, a removed member and a link that is off get nothing");
+}
+
+try {
+  const results = await Promise.allSettled([updates(), endings(), access()]);
+  for (const { reason } of results) if (reason) console.error(reason);
+  assert.ok(results.every((result) => result.status === "fulfilled"));
+} finally {
+  await browser.close();
+  await cleanUp();
+}

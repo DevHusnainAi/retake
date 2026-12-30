@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Account } from "@/app/account";
+import { LiveUpdates } from "@/app/live-updates";
 import { accountName } from "@/lib/account-name";
 import { getReport } from "@/lib/reports";
-import { getStory } from "@/lib/story";
+import { getStory, versionOf } from "@/lib/story";
 import { getUser } from "@/lib/supabase/server";
 import { membershipOf } from "@/lib/workspaces";
 import { ReportMissing } from "./missing";
@@ -19,8 +20,11 @@ export default async function ReportPage({ params }: PageProps<"/report/[id]">) 
 
   if (!user || !found || !story) return <ReportMissing user={user} />;
   return (
-    <ReportView key={id} {...found} story={story} signedIn={!!user.email} name={membership?.name ?? name} canRename={!membership}>
-      <Account user={user} hasReports />
-    </ReportView>
+    <>
+      <ReportView key={id} {...found} story={story} signedIn={!!user.email} name={membership?.name ?? name} canRename={!membership}>
+        <Account user={user} hasReports />
+      </ReportView>
+      <LiveUpdates path={`/report/${id}`} gone="This bug was deleted, or you can’t open it any more." {...versionOf(story)} />
+    </>
   );
 }
