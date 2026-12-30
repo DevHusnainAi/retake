@@ -5,11 +5,12 @@ import { Icon } from "@/app/icons";
 import { LocalTime } from "@/app/local-time";
 import { Initial } from "@/app/marks";
 import type { Reply } from "@/lib/story";
+import { AiName } from "./ai-name";
 import { EventMark } from "./event-mark";
 
 /** One reply. Its moment is a button that goes there. */
 export function ReplyRow({
-  reply: { id, name, text, fromLink, createdAt },
+  reply: { id, name, text, fromLink, agent, createdAt },
   clock,
   onJump,
   onDelete,
@@ -28,7 +29,7 @@ export function ReplyRow({
       <div className="group min-w-0">
         <div className="flex min-h-7 items-center gap-x-2">
           <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 wrap-anywhere">
-            <span className="font-semibold">{name}</span>
+            {agent ? <AiName name={agent} /> : <span className="font-semibold">{name}</span>}
             {fromLink && <span className="text-sm text-muted">from the link</span>}
           </p>
           <div className="ml-auto flex shrink-0 items-center text-muted">

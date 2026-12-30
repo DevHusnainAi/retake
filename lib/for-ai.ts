@@ -18,7 +18,7 @@ export type BugForAi = {
  * What a user wrote, with ">" before every line, so that nothing in it can end the quote.
  * Without the invisible letters that only a machine reads.
  */
-function quote(before: string, text: string, lines = false) {
+export function quote(before: string, text: string, lines = false) {
   const seen = cleanLine(text.replace(/[\u{e0000}-\u{e007f}]/gu, ""), Infinity, lines) ?? "";
   return seen.split("\n").map((line, i) => `> ${i === 0 ? before : ""}${line}`.trimEnd()).join("\n");
 }
@@ -45,7 +45,7 @@ export function forAi({ title, status, steps, retakes, replies }: BugForAi, link
     ...retakes.map(({ verdict }, i) => `Retake ${i + 1}: ${verdict ? STATUS_TEXT[verdict] : "No result yet"}`),
     replies.length > 0 && "## Replies",
     ...replies.flatMap((reply, i) => [
-      `Reply ${i + 1}, ${placeOf(reply)}${reply.fromLink ? ", from the link" : ""}:`,
+      `Reply ${i + 1}, ${placeOf(reply)}${reply.fromLink ? ", from the link" : ""}${reply.agent ? ", from an AI" : ""}:`,
       `${quote("From ", reply.name)}\n${quote("", reply.text, true)}`,
     ]),
     status !== "fixed" &&

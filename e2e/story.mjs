@@ -53,7 +53,7 @@ await withServer("story", async (person) => {
     // Before the first step there are 1.5 s in the bug and 1 s in the retake.
     { name: "Olive", text: "Safari too", fromLink: false, retake: 1, step: null, seconds: 1.5 },
   ]);
-  assert.deepEqual(story.claims, claims.map((claim) => new Date(claim).getTime()));
+  assert.deepEqual(story.claims, claims.map((claim) => ({ at: new Date(claim).getTime(), agent: null })));
   assert.deepEqual(story.retakes.map((r) => r.verdict), ["still_broken"]);
 
   // Without the ids, everybody else sees the same.

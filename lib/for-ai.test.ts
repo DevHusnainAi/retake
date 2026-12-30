@@ -65,6 +65,11 @@ ${END}
 `);
 });
 
+test("a reply from an agent says that it is from an AI", () => {
+  const text = forAi({ ...bug, replies: [{ ...bug.replies[2], name: "Syed", agent: "Syed" }] }, LINK);
+  assert.ok(text.includes("after the start, from an AI:\n\n> From Syed\n"));
+});
+
 test("no link while it is off, and nothing to fix once it is fixed", () => {
   const off = forAi(bug, null);
   assert.ok(off.startsWith("# A bug recorded with Retake\n") && !off.includes("http"));

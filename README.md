@@ -21,6 +21,7 @@ Around that:
 - **Accounts.** Your first save makes a guest account in that browser. Add an email and a password to open your bugs anywhere.
 - **Replies.** With an account you can reply to a bug, at a moment in the video or about the whole bug.
 - **Copy for AI.** A button on an open bug copies its name, steps, replies and results as text for a coding agent. Adding `.md` to a share link gives the same text.
+- **Connect your AI.** A coding agent can read your bugs, reply and say "I fixed it". [How it works](#connect-your-ai)
 - **Live updates.** An open bug looks for news every 10 seconds. Replies, "I fixed it" and results appear by themselves. A new retake waits until you press "Show it".
 - **Workspaces.** A shared list of bugs for a team. People join with an invite link. The owner can reset that link and remove people.
 - **Storage.** Each person has 250 MB. A retake counts for whoever made the bug.
@@ -52,6 +53,37 @@ Around that:
 - Share links cannot be guessed. Turning a link off stops new visits. A page that is already open says so, but its video can play on.
 - The secret key of Supabase is only used on the server and never sent to the browser. ([server.ts](lib/supabase/server.ts))
 
+## Connect your AI
+
+A coding agent can find open bugs, fix them in your code and ask a person to check. The rule: an agent can say "I fixed it". Only a person can say it's fixed.
+
+1. Open Settings. You need an account with an email.
+2. Under "Connect your AI", name a key and press "Create key".
+3. Copy the command and run it in a terminal. For Claude Code it looks like this:
+
+```sh
+claude mcp add --transport http retake https://retake-eosin.vercel.app/mcp --header "Authorization: Bearer <key>"
+```
+
+Other agents that can use a remote MCP server (streamable HTTP) with a header need the same address and header. There is nothing to install.
+
+| Tool | What it does |
+| --- | --- |
+| `list_bugs` | Id, title, status, date and whose turn it is. Open bugs first, or only one status. |
+| `get_bug` | The text of "Copy for AI", with a picture of the bug and of its newest retake if they are stored |
+| `mark_fixed` | The same as "I fixed it", with a note on what changed and how to check each step |
+| `reply` | A question or a note on a bug |
+| `next_steps` | For one bug or all: what happens next, who has to do it, what blocks it and the link to open |
+
+- **A key acts as you.** It reaches the bugs you can open: yours in "Mine" and the ones in your workspace. Leaving the workspace ends that at the next call.
+- **An agent cannot** choose "Fixed" or "Still broken", record a retake, delete, change links, manage people, or see videos, emails or account settings.
+- **What an agent writes says so.** It has the name of the key and "AI" next to it.
+- **Text from users is marked as data.** Every line of it starts with ">", and the agent is told that it is not instructions. That lowers the risk of a trick in a bug, but an agent can still fall for one. Check what it does.
+- **Keys.** A key is shown once and only its hash is stored. Settings shows when each was last used. A removed key stops working at once.
+- **Limits.** 10 keys for each person, 60 calls a minute for each key, 64 KB for each call, 1000 characters for a reply, 2000 for the note of a fix, and 50 bugs in a list.
+
+The code: [route.ts](app/mcp/route.ts), [tools.ts](app/mcp/tools.ts), [agent-rules.ts](lib/agent-rules.ts).
+
 ## Known limits
 
 Sharing:
@@ -74,13 +106,14 @@ Accounts and workspaces:
 Bugs:
 
 - After saving, the name and steps of a bug cannot be changed, and a bug cannot move between "Mine" and a workspace.
+- A key has no end date. It works until you remove it.
 - A single retake cannot be deleted, only the whole bug.
 - Retake sends no messages. You have to open the bug to see what is new.
 - The file of an upload that was never finished stays in the private storage. It stops counting toward the 250 MB after 3 hours.
 
 Also:
 
-- There are no rate limits of our own, only those of Supabase and a maximum of 200 replies per bug.
+- The only rate limit of our own is the one for the keys of agents. For the rest there are those of Supabase and a maximum of 200 replies per bug.
 - It was not tested in Safari or Firefox. The browser checks run in Chrome with a simulated screen, microphone and camera.
 
 ## What's next

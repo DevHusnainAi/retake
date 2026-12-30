@@ -39,7 +39,7 @@ export function SharedReportView({
   // "I fixed it" shows at once and is sent behind that. If sending fails, React goes back to what is saved.
   const [{ status, claims }, showClaim] = useOptimistic(
     { status: savedStatus, claims: story.claims },
-    ({ claims }, now: number) => ({ status: "fix_in" as const, claims: [...claims, now] }),
+    ({ claims }, now: number) => ({ status: "fix_in" as const, claims: [...claims, { at: now, agent: null }] }),
   );
   const [failed, setFailed] = useState(false);
   const player = useRef<PlayerHandle>(null);
