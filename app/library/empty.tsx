@@ -1,5 +1,5 @@
-import type { Filter } from "@/lib/library-rules";
-import { FILTER_TEXT, FilterLink } from "./nav";
+import type { Filter, View } from "@/lib/library-rules";
+import { VIEW_TEXT, ViewLink } from "./nav";
 
 function Empty({
   title,
@@ -59,9 +59,9 @@ export function EmptyFilter({ filter, workspaceId }: { filter: Filter; workspace
     <Empty
       title={title}
       action={
-        <FilterLink filter="all" workspaceId={workspaceId} className="btn btn-secondary">
+        <ViewLink view="all" workspaceId={workspaceId} className="btn btn-secondary">
           Show all bugs
-        </FilterLink>
+        </ViewLink>
       }
     >
       {text}
@@ -69,7 +69,7 @@ export function EmptyFilter({ filter, workspaceId }: { filter: Filter; workspace
   );
 }
 
-export function NoMatches({ search, filter, onClear }: { search: string; filter: Filter; onClear(): void }) {
+export function NoMatches({ search, view, onClear }: { search: string; view: View; onClear(): void }) {
   return (
     <Empty
       title={`No matches for “${search}”`}
@@ -80,7 +80,7 @@ export function NoMatches({ search, filter, onClear }: { search: string; filter:
       }
     >
       The search looks at the names of bugs and steps
-      {filter === "all" ? "." : ` in “${FILTER_TEXT[filter].label}”.`}
+      {view === "all" ? "." : ` in “${VIEW_TEXT[view].label}”.`}
     </Empty>
   );
 }

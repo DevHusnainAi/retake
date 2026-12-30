@@ -6,10 +6,11 @@ import { preload } from "react-dom";
 import { CAPTION, picture, REST } from "@/lib/example";
 import type { getExample } from "@/lib/reports";
 import { SIDES } from "@/lib/sync";
+import { DraftList, useDrafts } from "./drafts";
 import { Header } from "./header";
 import { SideBySide, type Player } from "./report/[id]/side-by-side";
 import { Stage, StageSide } from "./report/[id]/stage";
-import { RecordLink, UnfinishedList } from "./report-list";
+import { RecordLink } from "./record-link";
 
 type Example = NonNullable<Awaited<ReturnType<typeof getExample>>>;
 
@@ -19,6 +20,7 @@ const PICTURES = { before: picture("before"), after: picture("after") };
 export function Welcome({ example }: { example: Example | null }) {
   const [broken, setBroken] = useState(false);
   const plays = example && !broken;
+  const { drafts, remove } = useDrafts();
 
   if (plays) for (const side of SIDES) preload(PICTURES[side], { as: "image", fetchPriority: "high" });
   return (
@@ -30,7 +32,11 @@ export function Welcome({ example }: { example: Example | null }) {
       </Header>
       {/* On a phone the videos are as wide as the headline and the button. */}
       <main className="col pb-8 [--around:0rem]">
-        <UnfinishedList />
+        {drafts && drafts.length > 0 && (
+          <section aria-label="Unfinished recordings" className="mb-12">
+            <DraftList drafts={drafts} onDelete={remove} />
+          </section>
+        )}
         <div className="mb-1 grid items-end gap-3 md:mt-6 md:mb-5 md:grid-cols-[auto_minmax(0,22rem)] md:justify-between md:gap-8">
           <h1 className="wide text-[clamp(1.5rem,7.9vw,2.25rem)] leading-[1.1] md:text-[clamp(2.5rem,4.2vw,4rem)]">
             <span className="block text-muted">Show the bug.</span> Prove it’s fixed.

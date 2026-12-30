@@ -19,16 +19,22 @@ export type Bug = {
 };
 
 export type Filter = "needs-you" | "waiting" | "fixed" | "all";
+/** What the library can show: some of the bugs, or the recordings that are not saved yet. */
+export type View = Filter | "drafts";
 
 /** Every bug is in exactly one group, so these counts add up to "all". */
 export const groupOf = ({ need, status }: Pick<Bug, "need" | "status">): Exclude<Filter, "all"> =>
   need !== null ? "needs-you" : status === "fixed" ? "fixed" : "waiting";
 
 /** The one in the address. Anything unknown is "all". */
-export function filterOf(value: string | null): Filter {
+export function viewOf(value: string | null): View {
   if (value === "open") return "waiting"; // its old name
-  return value === "needs-you" || value === "waiting" || value === "fixed" ? value : "all";
+  return value === "needs-you" || value === "waiting" || value === "fixed" || value === "drafts" ? value : "all";
 }
+
+/** Whether every word of the search is in the text. */
+export const hasWords = (text: string, search: string) =>
+  search.toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));
 
 type Library = { counts: Record<Filter, number>; shown: Bug[] };
 
@@ -37,17 +43,12 @@ type Library = { counts: Record<Filter, number>; shown: Bug[] };
  * in the title or in a step. What needs you comes first, then the newest.
  */
 export function lookThrough(bugs: Bug[], filter: Filter, search: string): Library {
-  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = ({ title, steps }: Bug) => {
-    const text = [title, ...steps].join("\n").toLowerCase();
-    return words.every((word) => text.includes(word));
-  };
   const counts = { "needs-you": 0, waiting: 0, fixed: 0, all: bugs.length };
   for (const bug of bugs) counts[groupOf(bug)]++;
   return {
     counts,
     shown: bugs
-      .filter((bug) => (filter === "all" || groupOf(bug) === filter) && matches(bug))
+      .filter((bug) => (filter === "all" || groupOf(bug) === filter) && hasWords([bug.title, ...bug.steps].join("\n"), search))
       .sort((a, b) => Number(b.need !== null) - Number(a.need !== null) || b.createdAt - a.createdAt),
   };
 }

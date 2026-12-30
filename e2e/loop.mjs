@@ -202,7 +202,7 @@ try {
   const [first, , last] = rows.map((r) => stillPath(r.storage_path));
   assert.deepEqual(files.sort(), [...rows.map((r) => r.storage_path), first, last].sort());
   await page.goto(BASE);
-  await page.getByText("Fixed", { exact: true }).waitFor();
+  await page.locator("main li").getByText("Fixed", { exact: true }).waitFor();
   // To look at: the pictures in it were made by the browser.
   writeFileSync(`${SHOTS}/slack.png`, Buffer.from(await (await fetch(`${link}/preview`)).arrayBuffer()));
   console.log("OK fixed, and both sides see it");

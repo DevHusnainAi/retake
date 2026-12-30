@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRef } from "react";
-import { CreateAccount, useSignOut } from "@/app/account";
+import { CreateAccount } from "@/app/account";
 
 const ROW = "tap flex min-h-11 w-full items-center rounded-xl px-3 font-semibold";
 
@@ -10,27 +10,17 @@ export function AccountMenu({ email }: { email?: string }) {
       aria-label="Account"
       className="mt-8 max-md:order-3 w-full border-t border-line pt-4 text-sm md:mt-auto md:pt-3"
     >
-      {email ? <SignedIn email={email} /> : <Guest />}
-    </section>
-  );
-}
-
-function SignedIn({ email }: { email: string }) {
-  const { signOut, problem } = useSignOut();
-  return (
-    <>
-      <p className="truncate px-3 py-1 text-muted" title={email}>
-        {email}
-      </p>
-      <button type="button" className={ROW} onClick={signOut}>
-        Sign out
-      </button>
-      {problem && (
-        <p role="alert" className="px-3 py-1 font-bold">
-          {problem}
-        </p>
+      {email ? (
+        <Link href="/settings" className="tap flex min-h-14 flex-col justify-center rounded-xl px-3">
+          <span className="truncate text-muted" title={email}>
+            {email}
+          </span>
+          <span className="font-semibold">Settings</span>
+        </Link>
+      ) : (
+        <Guest />
       )}
-    </>
+    </section>
   );
 }
 

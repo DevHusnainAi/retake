@@ -48,6 +48,8 @@ try {
   await other.goto(BASE);
   await other.getByRole("link", { name: "Ann's second bug" }).waitFor();
   assert.equal(await other.getByRole("main").getByRole("listitem").getByRole("link").count(), 2, "not all bugs came along");
+  await other.getByRole("region", { name: "Account" }).getByRole("link", { name: email }).click();
+  await other.waitForURL("**/settings");
   console.log("OK signed in from a fresh browser context");
 
   // An anonymous user with a report is warned before switching accounts, and cannot take this email.

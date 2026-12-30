@@ -1,0 +1,102 @@
+// Recordings that are not saved: the sidebar shows them only when there are some, to continue or delete.
+// Start the app first, then: node --env-file=.env.local e2e/drafts.mjs
+import assert from "node:assert/strict";
+import { addReport, BASE, button, cleanUp, launch, makeUser, SHOTS, signIn } from "./cloud.mjs";
+import { begin, clockScreen, dbAll, sleep } from "./helpers.mjs";
+
+const { browser, open } = await launch();
+const nav = (page) => page.getByRole("navigation", { name: "Filters" });
+const entry = (page) => nav(page).getByRole("link", { name: "Drafts" });
+
+/** A retake that was left too, like the draft that is there. */
+const addRetake = (page) =>
+  page.evaluate(() => new Promise((ok, bad) => {
+    const db = indexedDB.open("retake");
+    db.onsuccess = () => {
+      const tx = db.result.transaction("drafts", "readwrite");
+      const store = tx.objectStore("drafts");
+      store.getAll().onsuccess = ({ target: { result: [draft] } }) =>
+        store.put({ ...draft, id: crypto.randomUUID(), kind: "retake", title: "Pay does nothing", createdAt: draft.createdAt - 86_400_000 });
+      tx.oncomplete = () => (db.result.close(), ok());
+      tx.onabort = () => bad(tx.error);
+    };
+  }));
+
+try {
+  const ann = await makeUser();
+  await addReport(ann, "Pay does nothing", 2, [0.2, 0.8]);
+  const context = await open({ viewport: { width: 1440, height: 900 } });
+  await signIn(context, ann);
+  await clockScreen(context);
+  const page = await context.newPage();
+  await page.goto(BASE);
+  await page.getByText("Pay does nothing").waitFor();
+  await sleep(500); // drafts are read after the page shows
+  assert.equal(await entry(page).count(), 0, "Drafts without a draft");
+
+  await begin(page);
+  await sleep(1200);
+  await button(page, "Stop").click();
+  await page.waitForURL("**/edit/**");
+  await addRetake(page);
+  await page.goto(BASE);
+  await entry(page).waitFor();
+  assert.match(await entry(page).innerText(), /Drafts\s*2/);
+  assert.equal(await page.getByRole("link", { name: "Continue" }).count(), 0, "drafts between the bugs");
+
+  await entry(page).click();
+  await page.waitForURL("**/?show=drafts");
+  await page.getByRole("heading", { name: "Drafts" }).waitFor();
+  assert.equal(await page.locator("main li").count(), 2);
+  assert.equal(await page.getByText("Only on this device").count(), 2);
+  for (const [name, width, height] of [["desktop", 1440, 900], ["tablet", 1024, 768], ["phone", 390, 664], ["small", 320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    await page.locator("main li").first().waitFor();
+    await page.screenshot({ path: `${SHOTS}/drafts-${name}.png` });
+    const { x, width: wide } = await entry(page).boundingBox();
+    assert.ok(x >= 0 && x + wide <= width, `${name}: Drafts is cut off`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`);
+    await nav(page).getByRole("link", { name: "All" }).click();
+    await page.getByText("Pay does nothing").waitFor();
+    const peek = await entry(page).boundingBox();
+    assert.ok(peek.x < width - 16, `${name}: nothing shows that there are drafts`);
+    await page.screenshot({ path: `${SHOTS}/drafts-all-${name}.png` });
+    await entry(page).click();
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  console.log("OK Drafts is only there with drafts, with a count, on every screen");
+
+  const search = page.getByRole("searchbox");
+  await search.fill("retake pay");
+  assert.equal(await page.locator("main li").count(), 1);
+  await search.fill("zzz");
+  await button(page, "Clear the search").click();
+  assert.equal(await page.locator("main li").count(), 2);
+
+  const retake = page.locator("main li").filter({ hasText: "Unfinished retake of Pay does nothing" });
+  await button(retake, "Delete").dblclick();
+  await sleep(300);
+  assert.equal(await page.locator("main li").count(), 2, "a double click deletes");
+  await button(retake, "Delete").click();
+  await page.getByText("Delete this recording for good?").waitFor();
+  await page.screenshot({ path: `${SHOTS}/drafts-asking.png` });
+  await button(page, "Keep it").click();
+  await button(retake, "Delete").click();
+  await button(page, "Yes, delete").click();
+  await entry(page).filter({ hasText: /Drafts\s*1$/ }).waitFor();
+  assert.equal(await page.locator("main li").count(), 1);
+
+  await page.getByRole("link", { name: "Continue" }).click();
+  await page.waitForURL("**/edit/**");
+  await page.goBack();
+  await button(page, "Delete").click();
+  await button(page, "Yes, delete").click();
+  await page.getByRole("heading", { name: "All bugs" }).waitFor();
+  assert.equal(await entry(page).count(), 0);
+  assert.equal((await dbAll(page, "drafts")).length + (await dbAll(page, "chunks")).length, 0);
+  console.log("OK search, continue, delete after a question, and then the bugs again");
+} finally {
+  await browser.close();
+  await cleanUp();
+}

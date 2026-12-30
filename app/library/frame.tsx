@@ -1,15 +1,16 @@
 import { HomeLink } from "@/app/header";
-import { RecordLink } from "@/app/report-list";
-import type { Filter } from "@/lib/library-rules";
+import { RecordLink } from "@/app/record-link";
+import type { Filter, View } from "@/lib/library-rules";
 import { AccountMenu } from "./account-menu";
-import { Filters, FILTER_TEXT, Places } from "./nav";
+import { Filters, Places, VIEW_TEXT } from "./nav";
 
 export type Place = { id: string; name: string };
 
 /** On a computer the sidebar stands on the left. On a phone its parts lie in the rows of the page. */
 export function Frame({
-  filter,
+  view,
   counts,
+  drafts,
   workspace,
   workspaceId,
   email,
@@ -17,9 +18,11 @@ export function Frame({
   onSearch,
   children,
 }: {
-  filter: Filter;
+  view: View;
   /** Missing while the bugs are on their way. */
   counts?: Record<Filter, number>;
+  /** How many recordings are not saved yet. */
+  drafts: number;
   workspace: Place | null;
   /** The open place. Null for "Mine". */
   workspaceId: string | null;
@@ -35,11 +38,11 @@ export function Frame({
         <div className="md:mb-4 md:px-2">
           <HomeLink />
         </div>
-        <Filters current={filter} counts={counts} workspaceId={workspaceId} />
+        <Filters current={view} counts={counts} drafts={drafts} workspaceId={workspaceId} />
         <Places workspace={workspace} workspaceId={workspaceId} />
         <AccountMenu email={email} />
       </aside>
-      <div className="contents md:block md:min-w-0 md:flex-1">
+      <div className="contents md:flex md:min-h-svh md:min-w-0 md:flex-1 md:flex-col">
         <div className="flex w-full gap-3 py-2 md:justify-between md:border-b md:border-line md:px-6 md:py-2.5">
           <input
             type="search"
@@ -51,8 +54,8 @@ export function Frame({
           />
           <RecordLink workspaceId={workspaceId} className="shrink-0" />
         </div>
-        <main className="w-full max-md:order-2 pt-3 md:p-6">
-          <h1 className="mb-5 text-2xl font-bold max-md:sr-only">{FILTER_TEXT[filter].title}</h1>
+        <main className="w-full max-md:order-2 pt-3 md:flex md:flex-1 md:flex-col md:p-6">
+          <h1 className="mb-5 text-2xl font-bold max-md:sr-only">{VIEW_TEXT[view].title}</h1>
           {children}
         </main>
       </div>

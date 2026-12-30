@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filterOf, groupOf, lookThrough, type Bug } from "./library-rules.ts";
+import { viewOf, groupOf, lookThrough, type Bug } from "./library-rules.ts";
 import { needOf, statusOf } from "./report-rules.ts";
 
 const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
@@ -57,7 +57,8 @@ test("every state a bug can be in belongs to one group", () => {
 });
 
 test("an unknown filter in the address shows everything", () => {
-  assert.equal(filterOf("fixed"), "fixed");
-  assert.equal(filterOf("open"), "waiting");
-  for (const value of [null, "", "toString", "nope"]) assert.equal(filterOf(value), "all");
+  assert.equal(viewOf("fixed"), "fixed");
+  assert.equal(viewOf("open"), "waiting");
+  assert.equal(viewOf("drafts"), "drafts");
+  for (const value of [null, "", "toString", "nope"]) assert.equal(viewOf(value), "all");
 });

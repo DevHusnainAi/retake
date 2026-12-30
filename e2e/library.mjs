@@ -37,6 +37,19 @@ const look = async (user, name) => {
     assert.ok(chosen.x >= 0 && chosen.x + chosen.width <= options.viewport.width, `${name} ${size}: the chosen filter is cut off`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(wide <= 0, `${name} ${size} scrolls sideways by ${wide} px`);
+    const guide = page.getByRole("region", { name: "How it works" });
+    if (options.viewport.width >= 768 && (await guide.count())) {
+      const { top, bottom, end, last } = await guide.evaluate((section) => ({
+        top: section.firstChild.getBoundingClientRect().top,
+        bottom: section.getBoundingClientRect().bottom,
+        end: document.documentElement.scrollHeight,
+        last: section.previousElementSibling.getBoundingClientRect().bottom,
+      }));
+      assert.equal(Math.round(bottom), end - 24, `${name} ${size}: the guide is not at the bottom`);
+      assert.ok(end >= options.viewport.height && top >= last + 48, `${name} ${size}: the guide covers a bug`);
+      await guide.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${SHOTS}/library-${name}-${size}-guide.png` });
+    }
     await context.close();
   }));
 };
@@ -87,6 +100,8 @@ async function few() {
   await addStill(await addRecording(user, id, "retake", 2, [0.2, 0.8, 1.4]), "after");
   await addBug(user, "Photos load sideways");
   await look(user, "3");
+  await Promise.all(["Email", "Search", "Menu", "Logo", "Total"].map((what) => addBug(user, `${what} is broken`)));
+  await look(user, "8-not-fixed");
 }
 
 async function filters() {
@@ -121,9 +136,10 @@ async function filters() {
   await filter(page, "Needs you").click();
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
   assert.deepEqual(await titles(page), all.slice(0, 2));
-  // Back before the page is ready is a full load: right too, but not what this is about.
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload();
   await page.getByRole("heading", { name: "Needs you" }).waitFor();
+  // Back before React has the list is a full load: right too, but not what this is about.
+  await page.waitForFunction(() => Object.keys(document.querySelector("main li") ?? {}).some((key) => key.startsWith("__react")));
   assert.deepEqual(await titles(page), all.slice(0, 2));
   await page.goBack();
   await page.getByRole("heading", { name: "Fixed" }).waitFor();
