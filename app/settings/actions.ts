@@ -1,7 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { saveAccountName } from "@/lib/account-name";
+import { deleteFilesAndSignIn, deleteRows } from "@/lib/delete-account";
 import { cleanLine } from "@/lib/reply-rules";
 import { MAX_NAME } from "@/lib/report-rules";
 import { admin, getUser, userClient } from "@/lib/supabase/server";
@@ -43,27 +45,61 @@ function explain(error: { code?: string }): Answer {
   }
 }
 
+type Auth = Awaited<ReturnType<typeof userClient>>["auth"];
+
+/**
+ * Returns what is wrong with the current password, or null. Signing in is the way to check it:
+ * updateUser() only does when a setting of the project is on. It also gives this browser a new session.
+ */
+async function checkCurrent(auth: Auth, email: string, current: unknown): Promise<Answer | null> {
+  if (typeof current !== "string" || !current) return { error: "Enter your current password." };
+  const { error } = await auth.signInWithPassword({ email, password: current });
+  return error && explain(error);
+}
+
 export async function changePassword(form: FormData): Promise<Answer> {
   const user = await getUser();
   if (!user?.email) return SIGNED_OUT;
-  const [current, password] = [form.get("current"), form.get("new")];
-  if (typeof current !== "string" || !current) return { error: "Enter your current password." };
+  const password = form.get("new");
   if (typeof password !== "string" || password.length < MIN_PASSWORD) {
     return { error: `Choose a new password of at least ${MIN_PASSWORD} characters.` };
   }
   if (Buffer.byteLength(password) > MAX_PASSWORD) return { error: "That new password is too long." };
 
   const { auth } = await userClient();
-  // updateUser() only looks at the current password when a setting of the project is on. Signing in
-  // always does, and it gives this browser a new session, which stays when all others end.
-  const signedIn = await auth.signInWithPassword({ email: user.email, password: current });
-  if (signedIn.error) return explain(signedIn.error);
-  const changed = await auth.updateUser({ password, current_password: current });
+  const wrong = await checkCurrent(auth, user.email, form.get("current"));
+  if (wrong) return wrong;
+  const changed = await auth.updateUser({ password });
   if (changed.error) return explain(changed.error);
+  // A new password leaves the sessions on other devices alone.
   const others = await auth.signOut({ scope: "others" });
   if (others.error) {
     console.error(others.error);
     return { error: "Your new password is saved, but your other devices may still be signed in." };
   }
   return { saved: true };
+}
+
+export async function deleteAccount(form: FormData): Promise<Answer> {
+  const user = await getUser();
+  if (!user?.email) return SIGNED_OUT;
+  const { auth } = await userClient();
+  const wrong = await checkCurrent(auth, user.email, form.get("current"));
+  if (wrong) return wrong;
+
+  const refused = await deleteRows(user);
+  if (refused === "example") return { error: "This account made the example on the home page, so it stays." };
+  if (refused) {
+    refresh(); // the page now explains it
+    return { error: "Somebody else is in your workspace. Remove them first." };
+  }
+  try {
+    await deleteFilesAndSignIn(user);
+  } catch (error) {
+    console.error(error);
+    refresh();
+    return { error: "Your bugs are deleted, but some files or your sign-in are not. Try again to finish." };
+  }
+  await auth.signOut({ scope: "local" });
+  redirect("/settings/deleted");
 }
