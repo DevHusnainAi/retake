@@ -11,11 +11,11 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
   const shared = await findShared(token);
   if (!shared) return { robots }; // the rest is Retake's own, from the layout
 
-  const { title, status, retake, retakeCount } = shared;
+  const { title, status, retake, retakes } = shared;
   const watch = retake ? "Watch before and after side by side." : "Watch the bug and jump to each step.";
   const description = `${STATUS_TEXT[status]}. ${watch}`;
   // Slack keeps a picture by its address, so a new status or retake needs a new one.
-  const url = `/r/${token}/preview?v=${status}-${retakeCount}`;
+  const url = `/r/${token}/preview?v=${status}-${retakes.length}`;
   return {
     title: `${title} · Retake`,
     description,
