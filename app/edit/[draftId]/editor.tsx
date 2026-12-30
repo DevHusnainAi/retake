@@ -244,7 +244,8 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         });
         setMade(blob);
       }
-      const uploading = (share: number) => setProgress({ doing: "Uploading", share });
+      const uploading = (share: number) => 
+        setProgress({ doing: share < 1 ? "Uploading" : "Finishing…", share });
       uploading(0);
       const reportId = draft.reportId ?? draft.id;
       await saveRecording(
@@ -509,9 +510,9 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
           <div role="status" className="py-1">
             <p className="mb-2 flex justify-between font-bold">
               <span>{progress.doing}</span>
-              <span className="tabular-nums">{Math.floor(progress.share * 100)}%</span>
+              {progress.share < 1 && <span className="tabular-nums">{Math.floor(progress.share * 100)}%</span>}
             </p>
-            <progress className="progress block w-full" value={progress.share} max={1} />
+            <progress className={`progress block w-full ${progress.share < 1 ? "" : "animate-pulse"}`} value={progress.share} max={1} />
             <p className="mt-2 text-sm text-muted">Keep this tab open.</p>
           </div>
         ) : (

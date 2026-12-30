@@ -7,13 +7,13 @@ import { NAME, StageSide } from "./stage";
 export function Panel({
   side,
   player,
-  picture,
+  still,
   large,
   onLarge,
 }: {
   side: Side;
   player: Player;
-  picture?: string;
+  still?: string;
   large: boolean;
   onLarge(): void;
 }) {
@@ -50,9 +50,12 @@ export function Panel({
         {...player.videoProps[side]}
         // The button above does the same for keyboards and screen readers.
         onClick={onLarge}
-        // Not a poster: that disappears at the first seek, before there is a frame.
-        style={picture ? { background: `url("${picture}") center / contain no-repeat` } : undefined}
       />
+      {/* Not a poster: that disappears at the first seek, before there is a frame. */}
+      {still && !player.started && (
+        // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
+        <img src={still} alt="" className="still" />
+      )}
       {failed && <VideoFailed onRetry={() => player.retry(side)} />}
     </StageSide>
   );

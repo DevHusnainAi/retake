@@ -1,19 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useOptimistic, useRef, useState } from "react";
 import { claimFix } from "@/app/actions";
 import { replyToLink } from "@/app/reply-actions";
 import { BugVideo } from "@/app/report/[id]/bug-video";
+import { Below, NextPanel } from "@/app/report/[id]/next-panel";
 import { ReplyField } from "@/app/report/[id]/reply-field";
 import { ReportPage } from "@/app/report/[id]/report-page";
 import { SideBySide } from "@/app/report/[id]/side-by-side";
 import { Story, storyOf } from "@/app/report/[id]/story";
 import { useReplies } from "@/app/report/[id]/use-replies";
-import { EXAMPLE } from "@/lib/example";
+import { CAPTION, EXAMPLE } from "@/lib/example";
 import type { SharedReport } from "@/lib/reports";
 import type { Reply, Story as SavedStory } from "@/lib/story";
 import type { PlayerHandle } from "@/lib/use-player-handle";
-import { FixButton } from "./fix-button";
+import { Fix } from "./fix";
 
 export function SharedReportView({
   token,
@@ -55,25 +57,26 @@ export function SharedReportView({
     });
   }
 
-  const note = {
-    open: retake
-      ? "The bug was recorded again. The result is not in yet."
-      : "Press the button when your fix is live. The same steps are then recorded again to check it.",
-    fix_in: (
-      <>
-        <strong className="text-ink">Thank you.</strong> The same steps are recorded again next, to check your fix.
-        The result will be on this same link.
-      </>
-    ),
-    fixed: "The same steps were recorded again and the bug is gone. There is nothing left to do.",
-    still_broken: "Compare both videos to see what is left. Press the button when your next fix is live.",
-  }[status];
-  const said = (
-    <p role="status" className="my-3 text-muted">
-      {note}
-    </p>
+  const next = (
+    <NextPanel>
+      {token === EXAMPLE ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-muted">{CAPTION} Now show one of yours.</p>
+          <Link href="/record" className="btn btn-primary w-full">
+            Record a bug
+          </Link>
+        </div>
+      ) : (
+        <>
+          {status !== "fixed" && <Fix status={status} again={!!retake} failed={failed} onFix={fix} />}
+          <ReplyField player={player} retake={newest || null} onSend={send} />
+        </>
+      )}
+    </NextPanel>
   );
-  const button = <FixButton status={status} failed={failed} onFix={fix} />;
+  const storyList = (
+    <Story events={storyOf({ ...story, claims, replies }, () => [bug, retake ?? bug])} onJump={jump} />
+  );
 
   return (
     <ReportPage title={title} status={status}>
@@ -87,29 +90,13 @@ export function SharedReportView({
             handle={player}
             replies={replies}
           >
-            {() => button}
+            {() => status === "fixed" && <p className="text-muted">The bug is gone.</p>}
           </SideBySide>
-          {said}
+          <Below next={next} story={storyList} />
         </>
       ) : (
-        <BugVideo
-          recording={bug}
-          handle={player}
-          replies={replies}
-          action={
-            <>
-              {button}
-              {said}
-            </>
-          }
-        />
+        <BugVideo recording={bug} handle={player} replies={replies} next={next} story={storyList} />
       )}
-      <Story
-        events={storyOf({ ...story, claims, replies }, () => [bug, retake ?? bug])}
-        onJump={jump}
-      >
-        {token !== EXAMPLE && <ReplyField player={player} retake={newest || null} onSend={send} />}
-      </Story>
     </ReportPage>
   );
 }

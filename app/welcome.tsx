@@ -31,21 +31,26 @@ export function Welcome({ example, children }: { example: Example | null; childr
           </Link>
         )}
       </Header>
-      <main className="col pb-6 [--around:18.5rem]">
+      {/* On a phone the videos are as wide as the headline and the button. */}
+      <main className="col pb-8 [--around:0rem]">
         <UnfinishedList />
-        <h1 className="wide pt-1.5 text-[clamp(1.5rem,7.9vw,2.25rem)] leading-[1.14] md:pt-6 md:text-[3.5rem]">
-          <span className="block text-muted">Show the bug.</span> Prove it’s fixed.
-        </h1>
-        <div className="mt-3.5 mb-3.5 grid md:mt-5.5 md:mb-8.5 md:justify-start">
-          <RecordLink />
+        <div className="mb-1 grid items-end gap-3 md:mt-6 md:mb-5 md:grid-cols-[auto_minmax(0,22rem)] md:justify-between md:gap-8">
+          <h1 className="wide text-[clamp(1.5rem,7.9vw,2.25rem)] leading-[1.1] md:text-[clamp(2.5rem,4.2vw,4rem)]">
+            <span className="block text-muted">Show the bug.</span> Prove it’s fixed.
+          </h1>
+          <div className="grid gap-3 md:pb-1.5">
+            <p className="text-pretty text-muted max-md:hidden">
+              Record a bug, then the same steps after the fix. Both play side by side.
+            </p>
+            <RecordLink />
+          </div>
         </div>
         {plays ? (
           <SideBySide
-            before={example.bug}
-            after={example.retake}
+            before={{ ...example.bug, still: PICTURES.before }}
+            after={{ ...example.retake, still: PICTURES.after }}
             fixed={example.status === "fixed"}
             rest={REST}
-            pictures={PICTURES}
           >
             {(player) => <Caption player={player} onBroken={() => setBroken(true)} />}
           </SideBySide>

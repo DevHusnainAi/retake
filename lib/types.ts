@@ -18,13 +18,15 @@ export type Recording = {
   createdAt: number;
   verdict?: "fixed" | "still_broken";
   video: Video;
+  /** The address of a picture of the last step, shown until it plays. */
+  still?: string;
 };
 
 /** The address of a video, or the video itself. */
 export type Video = string | Blob;
 
 /** All the player needs. */
-export type Playable = Pick<Recording, "steps" | "duration" | "video">;
+export type Playable = Pick<Recording, "steps" | "duration" | "video" | "still">;
 
 export type Report = {
   id: string;

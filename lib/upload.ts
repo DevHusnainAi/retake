@@ -18,6 +18,7 @@ async function ensureUser() {
 type Options = {
   /** Stops the upload. Nothing is saved then. */
   signal: AbortSignal;
+  /** 1 means that the browser has handed everything over. It still has to arrive and be saved. */
   onProgress(share: number): void;
 };
 
@@ -65,6 +66,7 @@ export async function saveRecording(
   if ("saved" in started) return;
   options.signal.throwIfAborted();
   await put(started.uploadUrl, video, options);
+  options.onProgress(1);
   const finished = await finishUpload(recording);
   if ("error" in finished) throw new SaveError(finished.error);
   // Saved. A missing still only makes the previews plainer.
