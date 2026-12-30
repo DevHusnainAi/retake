@@ -1,29 +1,31 @@
 import Link from "next/link";
-import type { Filter } from "@/lib/library-rules";
+import { useEffect, useRef } from "react";
+import type { Filter, View } from "@/lib/library-rules";
 import type { Place } from "./frame";
 import { goToFilter } from "./use-filter";
 
-export const FILTER_TEXT: Record<Filter, { label: string; title: string }> = {
+export const VIEW_TEXT: Record<View, { label: string; title: string }> = {
   "needs-you": { label: "Needs you", title: "Needs you" },
   waiting: { label: "Waiting", title: "Waiting" },
   fixed: { label: "Fixed", title: "Fixed" },
   all: { label: "All", title: "All bugs" },
+  drafts: { label: "Drafts", title: "Drafts" },
 };
 
-/** The address of a filter in "Mine", or in the workspace. */
-function addressOf(filter: Filter, workspaceId: string | null) {
+/** The address of a view in "Mine", or in the workspace. */
+function addressOf(view: View, workspaceId: string | null) {
   const query = new URLSearchParams();
   if (workspaceId) query.set("in", workspaceId);
-  if (filter !== "all") query.set("show", filter);
+  if (view !== "all") query.set("show", view);
   return query.size > 0 ? `/?${query}` : "/";
 }
 
-export function FilterLink({
-  filter,
+export function ViewLink({
+  view,
   workspaceId,
   ...rest
-}: { filter: Filter; workspaceId: string | null } & Omit<React.ComponentProps<typeof Link>, "href">) {
-  const href = addressOf(filter, workspaceId);
+}: { view: View; workspaceId: string | null } & Omit<React.ComponentProps<typeof Link>, "href">) {
+  const href = addressOf(view, workspaceId);
   return (
     <Link
       {...rest}
@@ -40,36 +42,48 @@ export function FilterLink({
 const ITEM =
   "tap flex min-h-11 min-w-0 items-center gap-2 px-3 text-muted aria-[current]:text-ink";
 
-/** On a small phone the row of filters is wider than the window. */
-const showLink = (link: HTMLAnchorElement | null) => link?.scrollIntoView({ block: "nearest", inline: "nearest" });
-
 export function Filters({
   current,
   counts,
+  drafts,
   workspaceId,
 }: {
-  current: Filter;
+  current: View;
   /** Missing while the bugs are on their way. */
   counts?: Record<Filter, number>;
+  /** How many recordings are not saved yet. */
+  drafts: number;
   workspaceId: string | null;
 }) {
+  const row = useRef<HTMLElement>(null);
+  const hasDrafts = drafts > 0;
+  const views = (Object.keys(VIEW_TEXT) as View[]).filter((view) => view !== "drafts" || hasDrafts);
+
+  // On a phone the row can be wider than the window: show the chosen one, and a bit of the next.
+  useEffect(() => {
+    const link = row.current!.querySelector("[aria-current]")?.getBoundingClientRect();
+    if (!link) return;
+    const { left, right } = row.current!.getBoundingClientRect();
+    row.current!.scrollLeft += Math.max(0, link.right + 48 - right) || Math.min(0, link.left - 48 - left);
+  }, [current, hasDrafts]);
+
   return (
     <nav
+      ref={row}
       aria-label="Filters"
-      className="-mx-4 max-md:order-1 flex w-screen gap-1 overflow-x-auto scroll-px-4 px-4 py-1 [scrollbar-width:none] md:mx-0 md:w-auto md:shrink-0 md:flex-col md:overflow-visible md:p-0"
+      className="-mx-4 max-md:order-1 flex w-screen gap-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:w-auto md:shrink-0 md:flex-col md:overflow-visible md:p-0"
     >
-      {(Object.keys(FILTER_TEXT) as Filter[]).map((filter) => (
-        <FilterLink
-          key={filter}
-          filter={filter}
+      {views.map((view) => (
+        <ViewLink
+          key={view}
+          view={view}
           workspaceId={workspaceId}
-          aria-current={filter === current ? "page" : undefined}
-          ref={filter === current ? showLink : undefined}
+          aria-current={view === current ? "page" : undefined}
           className={`${ITEM} shrink-0 rounded-xl max-md:px-2.5 font-semibold aria-[current]:bg-raised md:justify-between`}
         >
-          {FILTER_TEXT[filter].label}
-          <span className="min-w-[1ch] font-normal text-muted tabular-nums">{counts?.[filter]}</span>
-        </FilterLink>
+          {VIEW_TEXT[view].label}
+          <span className="min-w-[1ch] font-normal text-muted tabular-nums">{view === "drafts" ? drafts : counts?.[view]}</span>
+        </ViewLink>
       ))}
     </nav>
   );

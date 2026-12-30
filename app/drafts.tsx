@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { deleteDraft, listDrafts } from "@/lib/local";
+import { draftLock } from "@/lib/recorder";
+import { formatTime } from "@/lib/steps";
+import type { Draft } from "@/lib/types";
+import { LocalTime } from "./local-time";
+
+/** What the last page found, so the next one shows it at once. Never set on the server. */
+let known: Draft[] | undefined;
+
+/** Recordings that were never saved, without the ones another tab is recording right now. */
+async function loadDrafts(): Promise<Draft[]> {
+  try {
+    const locks = await navigator.locks?.query();
+    const live = new Set(locks?.held?.map((lock) => lock.name));
+    known = (await listDrafts()).filter((draft) => !live.has(draftLock(draft.id)));
+  } catch (error) {
+    // Private windows can block this storage. The saved bugs still show.
+    console.error(error);
+    known = [];
+  }
+  return known;
+}
+
+/** The recordings on this device that are not saved. Undefined until they are read. */
+export function useDrafts() {
+  const [drafts, setDrafts] = useState(known);
+  useEffect(() => {
+    void loadDrafts().then(setDrafts);
+  }, []);
+
+  return { drafts, remove: (id: string) => deleteDraft(id).then(loadDrafts).then(setDrafts) };
+}
+
+export const DraftList = ({ drafts, onDelete }: { drafts: Draft[]; onDelete(id: string): Promise<void> }) => (
+  <ul className="flex flex-col gap-3">
+    {drafts.map((draft) => (
+      <DraftRow key={draft.id} draft={draft} onDelete={() => onDelete(draft.id)} />
+    ))}
+  </ul>
+);
+
+export const draftTitle = ({ kind, title }: Pick<Draft, "kind" | "title">) =>
+  kind === "retake" ? `Unfinished retake of ${title}` : title || "Unfinished recording";
+
+function DraftRow({ draft, onDelete }: { draft: Draft; onDelete(): Promise<void> }) {
+  const [state, setState] = useState<"idle" | "asking" | "deleting" | "failed">("idle");
+  const asking = state === "asking" || state === "deleting";
+
+  function remove() {
+    setState("deleting");
+    onDelete().catch((error) => {
+      console.error(error);
+      setState("failed");
+    });
+  }
+
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-soft px-5 py-4">
+      <div className="min-w-0">
+        <p className="font-bold wrap-anywhere">
+          {asking ? "Delete this recording for good?" : draftTitle(draft)}
+        </p>
+        <p role={state === "failed" ? "alert" : undefined} className="mt-0.5 text-sm text-muted">
+          {state === "failed" ? (
+            "This recording was not deleted. Try again."
+          ) : (
+            <>
+              {formatTime(draft.duration)} · <LocalTime ms={draft.createdAt} /> · Only on this device
+            </>
+          )}
+        </p>
+      </div>
+      <div className="flex gap-3">
+        {asking ? (
+          <>
+            <button type="button" className="btn btn-secondary" disabled={state === "deleting"} onClick={remove}>
+              {state === "deleting" ? "Deleting…" : "Yes, delete"}
+            </button>
+            <button type="button" className="btn btn-secondary" disabled={state === "deleting"} onClick={() => setState("idle")}>
+              Keep it
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setState("asking")}>
+              Delete
+            </button>
+            <Link href={`/edit/${draft.id}`} className="btn btn-secondary">
+              Continue
+            </Link>
+          </>
+        )}
+      </div>
+    </li>
+  );
+}

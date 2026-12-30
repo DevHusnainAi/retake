@@ -1,13 +1,15 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { filterOf } from "@/lib/library-rules";
+import { useDrafts } from "@/app/drafts";
+import { viewOf } from "@/lib/library-rules";
 import { GhostGrid } from "./bug-grid";
 import { Frame } from "./frame";
 
 /** The library before its bugs are there. Nothing in it can be pressed yet. */
 export function LibraryLoading({ email }: { email?: string }) {
   const address = useSearchParams();
+  const { drafts = [] } = useDrafts();
   return (
     <>
       <p role="status" className="sr-only">
@@ -15,7 +17,8 @@ export function LibraryLoading({ email }: { email?: string }) {
       </p>
       <div inert>
         <Frame
-          filter={filterOf(address.get("show"))}
+          view={viewOf(address.get("show"))}
+          drafts={drafts.length}
           workspace={null}
           workspaceId={address.get("in")}
           email={email}
