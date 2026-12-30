@@ -4,42 +4,18 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { deleteReport } from "@/app/actions";
 import { Icon } from "@/app/icons";
+import { Menu, ROW } from "@/app/menu";
 import type { Report } from "@/lib/types";
 import { LinkSwitch } from "./link-switch";
 
-const ROW = "tap flex min-h-tap w-full items-center gap-2.5 rounded-xl px-3 text-sm text-left whitespace-nowrap";
-
-/** What is rarely needed: the link, and deleting. The browser closes it on Escape and on a press beside it. */
+/** What is rarely needed: the link, and deleting. */
 export function MoreMenu({ report }: { report: Report }) {
   const menu = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  /** Under the button, because it lies above the whole page. */
-  function place(event: React.MouseEvent<HTMLButtonElement>) {
-    const { bottom, right } = event.currentTarget.getBoundingClientRect();
-    Object.assign(menu.current!.style, {
-      top: `${bottom + 4}px`,
-      right: `${document.documentElement.clientWidth - right}px`,
-    });
-  }
-
   return (
     <>
-      <button
-        type="button"
-        aria-label="More"
-        popoverTarget="more"
-        onClick={place}
-        className="tap grid size-tap place-items-center rounded-xl max-md:-mr-2.5"
-      >
-        <Icon name="more" />
-      </button>
-      <div
-        ref={menu}
-        id="more"
-        popover="auto"
-        className="pop fixed inset-auto min-w-40 p-1"
-      >
+      <Menu ref={menu} id="more" label="More" picture={<Icon name="more" />}>
         <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />
         <button
           type="button"
@@ -52,7 +28,7 @@ export function MoreMenu({ report }: { report: Report }) {
           <Icon name="delete" className="size-4.5" />
           Delete
         </button>
-      </div>
+      </Menu>
       <DeleteDialog ref={dialog} reportId={report.id} />
     </>
   );

@@ -31,6 +31,9 @@ export function StatusPill({ status, fills = false }: { status: Status; fills?: 
   );
 }
 
+/** The first letter of someone's name, for a round mark. */
+export const Initial = ({ name }: { name: string }) => <span aria-hidden="true">{[...name][0].toUpperCase()}</span>;
+
 /** A big grey number with `fill` of it (0 to 1) in the accent color. `from` plays the fill up to full instead. */
 export function Numeral({
   number,

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/app/icons";
 import { LocalTime } from "@/app/local-time";
+import { Initial } from "@/app/marks";
 import type { Reply } from "@/lib/story";
+import { EventMark } from "./event-mark";
 
-/** One reply in the story. With a time, press it to see that moment. */
+/** One reply. Its moment is a button that goes there. */
 export function ReplyRow({
   reply: { id, name, text, fromLink, createdAt },
   clock,
@@ -17,32 +20,40 @@ export function ReplyRow({
   onJump(): void;
   onDelete?(id: string): void;
 }) {
-  const content = (
-    <>
-      <span className="flex flex-wrap gap-x-3">
-        <span className="min-w-0 wrap-anywhere">
-          {name}
-          {fromLink && <span className="text-muted">, from the link</span>}
-        </span>
-        {clock && <span className="mono leading-6 text-muted">{clock}</span>}
-        <span className="ml-auto text-sm text-muted">
-          <LocalTime ms={createdAt} />
-        </span>
-      </span>
-      <span className={`mt-0.5 block wrap-anywhere ${id && onDelete ? "pr-24" : ""}`}>{text}</span>
-    </>
-  );
   return (
-    <div className="relative">
-      {clock ? (
-        <button type="button" onClick={onJump} className="tap block w-full py-2.5 text-left">
-          {content}
-        </button>
-      ) : (
-        <div className="py-2.5">{content}</div>
-      )}
-      {id && onDelete && <DeleteButton name={name} onDelete={() => onDelete(id)} />}
-    </div>
+    <>
+      <EventMark>
+        <Initial name={name} />
+      </EventMark>
+      <div className="group min-w-0">
+        <div className="flex min-h-7 items-center gap-x-2">
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 wrap-anywhere">
+            <span className="font-semibold">{name}</span>
+            {fromLink && <span className="text-sm text-muted">from the link</span>}
+          </p>
+          {id && onDelete && <DeleteButton name={name} onDelete={() => onDelete(id)} />}
+          <span className="ml-auto shrink-0 text-muted">
+            <LocalTime ms={createdAt} />
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <p className="whitespace-pre-line wrap-anywhere">{text}</p>
+          {clock && (
+            <button
+              type="button"
+              aria-label={`Go to ${clock}, ${name}: ${text}`}
+              onClick={onJump}
+              className="-my-1.5 flex min-h-tap cursor-pointer items-center rounded-xl"
+            >
+              <span className="chip tap">
+                <Icon name="play" className="size-2.5" />
+                {clock}
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -53,11 +64,13 @@ function DeleteButton({ name, onDelete }: { name: string; onDelete(): void }) {
     <button
       type="button"
       aria-label={sure ? `Yes, delete the reply from ${name}` : `Delete the reply from ${name}`}
-      className={`link absolute right-0 bottom-0 text-sm ${sure ? "font-semibold" : "text-muted"}`}
+      className={`tap -my-2 grid min-h-tap min-w-tap shrink-0 place-items-center rounded-xl text-sm whitespace-nowrap ${
+        sure ? "px-2 font-semibold" : "text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+      }`}
       onClick={() => (sure ? onDelete() : setSure(true))}
       onBlur={() => setSure(false)}
     >
-      {sure ? "Yes, delete" : "Delete"}
+      {sure ? "Yes, delete" : <Icon name="delete" className="size-4" />}
     </button>
   );
 }

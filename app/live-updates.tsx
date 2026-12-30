@@ -13,9 +13,9 @@ type Held = { element: Element; top: number } | null;
 class HoldStill extends Component<Version> {
   getSnapshotBeforeUpdate(): Held {
     const active = document.activeElement;
-    const element = active?.matches("input, textarea")
-      ? active
-      : document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    const middle = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    // A list that scrolls by itself shows its newest row by itself, and the page stays.
+    const element = active?.matches("input, textarea") ? active : (middle?.closest(".newest") ?? middle);
     return element && { element, top: element.getBoundingClientRect().top };
   }
   componentDidUpdate(before: Version, _: unknown, held: Held) {

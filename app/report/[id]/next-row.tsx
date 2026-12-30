@@ -1,27 +1,40 @@
-/** What to do now, in a row of its own under the player. One height, so an answer moves nothing. */
+import { LocalTime } from "@/app/local-time";
+
+/** What to do now. Beside each other below one video, and below each other in a card. The same parts
+ * every time, so an answer moves nothing. */
 export function NextRow({
   label,
-  text,
+  title,
+  at,
+  about,
   problem,
   children,
 }: {
   label: string;
-  text: React.ReactNode;
+  title: string;
+  /** When that happened. */
+  at?: number;
+  about: string;
   problem?: string | false;
+  /** The buttons, the main one first. */
   children?: React.ReactNode;
 }) {
   return (
-    <section aria-label={label} className="py-4 md:py-5">
-      <div className="flex flex-col gap-3 md:min-h-11 md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-x-6">
-        <div role="status" className="flex min-h-7 items-center text-pretty">
-          {text}
-        </div>
-        {children && (
-          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 max-md:[&>.btn]:flex-1">{children}</div>
-        )}
+    <section aria-label={label} className="next">
+      <div role="status" className="min-w-0">
+        <h2 className="flex flex-wrap items-baseline gap-x-3">
+          <span className="words">{title}</span>
+          {at !== undefined && (
+            <span className="text-muted">
+              <LocalTime ms={at} />
+            </span>
+          )}
+        </h2>
+        <p className="text-pretty text-muted">{about}</p>
       </div>
+      {children && <div className="flex flex-wrap items-center gap-3 max-md:[&>.btn]:flex-1">{children}</div>}
       {problem && (
-        <p role="alert" className="mt-2 text-sm font-semibold md:text-center">
+        <p role="alert" className="w-full text-sm font-semibold">
           {problem}
         </p>
       )}

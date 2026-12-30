@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Account } from "@/app/account";
+import { AccountButton } from "@/app/account-button";
 import { Header, Message } from "@/app/header";
 import type { User } from "@/lib/supabase/server";
 
@@ -7,22 +7,28 @@ import type { User } from "@/lib/supabase/server";
 export function ReportMissing({ user }: { user: User | null }) {
   return (
     <>
-      <Header />
+      <Header>
+        <AccountButton user={user} />
+      </Header>
       <main className="col middle">
         <Message
           title="This bug is not here"
           action={
-            <Link href="/" className="btn btn-primary">
-              See your bugs
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              {!user?.email && (
+                <Link href="/sign-in" className="btn btn-secondary">
+                  Sign in
+                </Link>
+              )}
+              <Link href="/" className="btn btn-primary">
+                {user ? "See your bugs" : "Go to Retake"}
+              </Link>
+            </div>
           }
         >
           It was deleted, or it belongs to another account. If someone sent you this page, ask them
           for the link from “Copy link”.
         </Message>
-        <footer className="mx-auto">
-          <Account user={user} />
-        </footer>
       </main>
     </>
   );

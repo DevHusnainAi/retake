@@ -38,7 +38,8 @@ test("the text and the name are cleaned, and a member's name cannot be replaced"
     assert.ok(typeof row !== "string", String(row));
     return [row.name, row.text];
   };
-  assert.deepEqual(clean({ name: " Dev\n", text: "a\u0000b\r\n\tc \u202egnp.exe" }), ["Dev", "a b c gnp.exe"]);
+  assert.deepEqual(clean({ name: " Dev\n", text: "a\u0000b\r\n\tc \u202egnp.exe" }), ["Dev", "a b\nc gnp.exe"]);
+  assert.deepEqual(clean({ text: "\n one \n\n\r\n\n two  \t x\n" }), ["Dev", "one\n\ntwo x"]);
   assert.deepEqual(clean({ text: "<b>x</b> 👩‍💻 سلام" }), ["Dev", "<b>x</b> 👩‍💻 سلام"]);
   assert.deepEqual(clean({ name: "Olive" }, "Max"), ["Max", "Look here"]);
   assert.deepEqual(clean({ name: undefined }, "Max"), ["Max", "Look here"]);

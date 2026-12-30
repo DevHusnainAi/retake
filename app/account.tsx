@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { User } from "@/lib/supabase/server";
 
 /** What went wrong, in words. The codes are Supabase's. */
 export function explainAuth(error: unknown): string {
@@ -84,7 +82,7 @@ export function EmailForm({
 }
 
 /** Adds an email to a guest, so their bugs are not only in this browser. */
-export function CreateAccount({ onClose }: { onClose(): void }) {
+function CreateAccount({ onClose }: { onClose(): void }) {
   const router = useRouter();
 
   async function save(email: string, password: string) {
@@ -112,6 +110,16 @@ export function CreateAccount({ onClose }: { onClose(): void }) {
   );
 }
 
+export const CreateAccountDialog = ({ ref }: { ref: React.RefObject<HTMLDialogElement | null> }) => (
+  <dialog
+    ref={ref}
+    aria-label="Create an account"
+    className="pop m-auto w-[min(28rem,calc(100vw-2rem))] p-6 text-base"
+  >
+    <CreateAccount onClose={() => ref.current?.close()} />
+  </dialog>
+);
+
 export function useSignOut() {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
@@ -124,47 +132,4 @@ export function useSignOut() {
     router.refresh();
   }
   return { signOut, problem };
-}
-
-/** The quiet line at the bottom of a page: who is signed in, and what they can do about it. */
-export function Account({ user, hasReports = false }: { user: User | null; hasReports?: boolean }) {
-  const [creating, setCreating] = useState(false);
-  const { signOut, problem } = useSignOut();
-
-  return (
-    <section aria-label="Account" className="text-sm text-muted">
-      {creating ? (
-        <div className="py-6 text-base text-ink">
-          <CreateAccount onClose={() => setCreating(false)} />
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-6">
-          {user?.email ? (
-            <>
-              <p className="min-w-0 break-words">Signed in as {user.email}</p>
-              <button type="button" className="link" onClick={signOut}>
-                Sign out
-              </button>
-            </>
-          ) : (
-            <>
-              {hasReports && (
-                <button type="button" className="link" onClick={() => setCreating(true)}>
-                  Create an account
-                </button>
-              )}
-              <Link href="/sign-in" className="link">
-                Sign in
-              </Link>
-            </>
-          )}
-        </div>
-      )}
-      {problem && (
-        <p role="alert" className="mt-2 font-bold text-ink">
-          {problem}
-        </p>
-      )}
-    </section>
-  );
 }

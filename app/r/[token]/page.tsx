@@ -41,7 +41,7 @@ export default async function SharePage({ params }: PageProps<"/r/[token]">) {
   if (!shared || !story) notFound();
   return (
     <>
-      <SharedReportView token={token} story={story} signedIn={!!user?.email} name={name} {...shared} />
+      <SharedReportView token={token} story={story} user={user} name={name} {...shared} />
       {token !== EXAMPLE && (
         <LiveUpdates path={`/r/${token}`} gone="This link was turned off, or the bug was deleted." {...versionOf(story)} />
       )}

@@ -9,10 +9,21 @@ export const MAX_REPLY = 300;
 export type Pin = (Moment | NoMoment) & { /** Null when there was only the bug. */ retake: number | null };
 export type NewReply = Pin & { text: string; /** Empty when the server knows it. */ name: string };
 
-/** One line without characters that hide or turn around the text next to them. */
-export function cleanLine(value: unknown, max: number) {
+/** Without characters that hide or turn around the text next to them. Line breaks stay, but at most one empty line. */
+function cleanLines(value: string) {
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[^\S\n]+|(?!\n)\p{Cc}/gu, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/ {2,}/g, " ");
+}
+
+/** Text of one line, or of several with `lines`. Null when nothing is left to see, or it is too long. */
+export function cleanLine(value: unknown, max: number, lines = false) {
   if (typeof value !== "string") return null;
-  const line = value.toWellFormed().replace(/[\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\s\p{Cc}]+/gu, " ");
+  const plain = value.toWellFormed().replace(/[\u202a-\u202e\u2066-\u2069]/g, "");
+  const line = lines ? cleanLines(plain) : plain.replace(/[\s\p{Cc}]+/gu, " ");
   return /[\p{L}\p{N}\p{P}\p{S}]/u.test(line) ? cleanText(line, max) : null;
 }
 
@@ -30,7 +41,7 @@ export function checkReply(
   const { name, text, retake, step, seconds } = (input ?? {}) as Record<string, unknown>;
   const cleanName = knownName ?? cleanLine(name, MAX_NAME);
   if (!cleanName) return `Enter a name of up to ${MAX_NAME} characters.`;
-  const reply = cleanLine(text, MAX_REPLY);
+  const reply = cleanLine(text, MAX_REPLY, true);
   if (!reply) return `Write a reply of up to ${MAX_REPLY} characters.`;
 
   const bug = recordings.find((r) => r.kind === "bug");

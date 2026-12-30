@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRef } from "react";
-import { CreateAccount } from "@/app/account";
+import { CreateAccountDialog } from "@/app/account";
 
 const ROW = "tap flex min-h-tap w-full items-center gap-2.5 rounded-xl px-3 font-medium";
 
@@ -34,13 +34,7 @@ function Guest() {
       <Link href="/sign-in" className={`${ROW} text-muted`}>
         Sign in
       </Link>
-      <dialog
-        ref={dialog}
-        aria-label="Create an account"
-        className="pop m-auto w-[min(28rem,calc(100vw-2rem))] p-6 text-base"
-      >
-        <CreateAccount onClose={() => dialog.current?.close()} />
-      </dialog>
+      <CreateAccountDialog ref={dialog} />
     </>
   );
 }
