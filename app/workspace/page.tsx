@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Header } from "@/app/header";
+import { Part } from "@/app/settings/part";
+import { accountName } from "@/lib/account-name";
+import { getUser } from "@/lib/supabase/server";
+import { getWorkspace } from "@/lib/workspaces";
+import { Card } from "./card";
+import { Invite } from "./invite";
+import { Members } from "./members";
+import { NameForm } from "./name-form";
+
+export const metadata: Metadata = { title: "Workspace · Retake" };
+
+/** Who is in the workspace, or a form to create one. */
+export default async function WorkspacePage() {
+  const user = await getUser();
+  if (!user?.email) redirect("/sign-in?next=/workspace&new=1");
+  const workspace = await getWorkspace();
+
+  if (!workspace) {
+    return (
+      <>
+        <Header />
+        <main className="col middle">
+          <Card title="Create a workspace" about="A shared list of bugs for your team. Next, you invite people with a link.">
+            <NameForm yourName={await accountName(user)} />
+          </Card>
+        </main>
+      </>
+    );
+  }
+
+  const { id, name, members, isOwner, inviteToken } = workspace;
+  return (
+    <>
+      <Header>
+        <Link href={`/?in=${id}`} className="link text-muted">
+          See the bugs
+        </Link>
+      </Header>
+      <main className="col page">
+        <div className="mx-auto max-w-3xl">
+          <h1 className="text-2xl font-bold wrap-anywhere">{name}</h1>
+          <p className="mt-1 max-w-prose text-pretty text-muted">
+            Everyone here can watch its bugs, reply and record retakes. Only the person who made a bug can delete it or
+            turn its link off.
+          </p>
+          {inviteToken && (
+            <Part title="Invite people" about="Anyone with this link can join and see every bug in this workspace.">
+              <Invite token={inviteToken} />
+            </Part>
+          )}
+          <Part title="Members" about={members.length === 1 ? "Only you so far." : `${members.length} people.`}>
+            <Members members={members} you={user.id} canRemove={isOwner} />
+          </Part>
+        </div>
+      </main>
+    </>
+  );
+}

@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { EXAMPLE } from "@/lib/example";
 import { findReport, reportFor } from "@/lib/report-access";
-import { checkRecording, isToken, type NewRecording } from "@/lib/report-rules";
+import { checkRecording, isToken, LEFT_WORKSPACE, type NewRecording } from "@/lib/report-rules";
 import { videos } from "@/lib/reports";
 import { stillPath } from "@/lib/still-rules";
 import { admin, getUser, type User } from "@/lib/supabase/server";
@@ -43,7 +43,7 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   if (!found && recording.workspaceId) {
     const membership = await membershipOf(user);
     if (membership?.workspaceId !== recording.workspaceId) {
-      return { error: "You are not in this workspace any more. Save it in Mine instead." };
+      return { error: LEFT_WORKSPACE };
     }
     home = { workspace_id: membership.workspaceId, maker_name: membership.name };
   }

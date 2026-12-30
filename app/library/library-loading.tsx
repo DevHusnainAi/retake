@@ -19,7 +19,6 @@ export function LibraryLoading({ email }: { email?: string }) {
         <Frame
           view={viewOf(address.get("show"))}
           drafts={drafts.length}
-          workspace={null}
           workspaceId={address.get("in")}
           email={email}
           search=""

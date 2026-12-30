@@ -1,8 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { saveAccountName } from "@/lib/account-name";
 import { cleanText, isId, isToken, MAX_NAME } from "@/lib/report-rules";
-import { admin, getUser } from "@/lib/supabase/server";
+import { admin, getUser, type User } from "@/lib/supabase/server";
 import { newToken } from "@/lib/token";
 
 // Every change to a workspace. As in actions.ts, anyone can call these with anything.
@@ -24,6 +25,9 @@ function failed(error: { code?: string }): Failed {
   throw error;
 }
 
+/** Also under their replies. A leftover old name there is no reason to say that this failed. */
+const keepName = (user: User, name: string) => saveAccountName(user, name).catch(console.error);
+
 export async function createWorkspace(name: string, yourName: string): Promise<Done | Failed> {
   const user = await accountHolder();
   if (!user) return { error: "Add an email or sign in first." };
@@ -37,6 +41,7 @@ export async function createWorkspace(name: string, yourName: string): Promise<D
     invite_token: newToken(),
   });
   if (error) return failed(error);
+  await keepName(user, member_name);
   refresh();
   return { workspaceId: data };
 }
@@ -56,7 +61,7 @@ export async function joinWorkspace(token: string, yourName: string): Promise<Do
   });
   if (error) return failed(error);
   if (!data) return old;
-  refresh();
+  await keepName(user, member_name);
   return { workspaceId: data };
 }
 

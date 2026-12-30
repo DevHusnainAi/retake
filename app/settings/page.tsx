@@ -8,6 +8,7 @@ import { getUser } from "@/lib/supabase/server";
 import { membershipOf } from "@/lib/workspaces";
 import { changeName } from "./actions";
 import { SettingsForm } from "./form";
+import { Part } from "./part";
 import { PasswordForm } from "./password";
 import { SignOut } from "./sign-out";
 
@@ -56,21 +57,5 @@ export default async function SettingsPage() {
         </div>
       </main>
     </>
-  );
-}
-
-/** One thing to change. On a computer what it is stands beside it. */
-function Part({ title, about, children }: { title: string; about: string; children: React.ReactNode }) {
-  return (
-    <section
-      aria-label={title}
-      className="mt-6 grid gap-4 border-t border-line pt-6 md:grid-cols-[1fr_24rem] md:gap-8"
-    >
-      <div className="min-w-0">
-        <h2 className="text-lg font-bold">{title}</h2>
-        <p className="mt-1 text-pretty wrap-anywhere text-muted">{about}</p>
-      </div>
-      <div>{children}</div>
-    </section>
   );
 }

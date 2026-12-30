@@ -1,0 +1,21 @@
+import { useState, useTransition } from "react";
+
+/** Runs a server function, and says in words what went wrong. */
+export function useAction() {
+  const [busy, start] = useTransition();
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const run = (work: () => Promise<object | void>) =>
+    start(async () => {
+      setProblem(null);
+      try {
+        const answer = await work();
+        if (answer && "error" in answer) setProblem(String(answer.error));
+      } catch (error) {
+        console.error(error);
+        setProblem("That did not work. Check your connection and try again.");
+      }
+    });
+
+  return { busy, problem, run };
+}
