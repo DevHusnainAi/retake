@@ -120,7 +120,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
               setNotice(null);
               setDraft((d) => ({ ...d, title: e.target.value }));
             }}
-            className="title w-full border-b border-track bg-transparent pb-2 transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:outline-none"
+            className="title w-full border-b border-edge bg-transparent pb-2 transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:outline-none"
           />
         )}
         {isRetake && <p className="mt-1 wrap-anywhere text-muted">{draft.title}</p>}
@@ -172,7 +172,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         </div>
       </div>
 
-      <section aria-label="Steps" className="flex flex-col gap-4 rounded-xl border border-line bg-soft p-4 md:p-5">
+      <section aria-label="Steps" className="flex flex-col gap-4 rounded-2xl border border-line bg-soft p-4 md:p-5">
         <h2 className="font-semibold">Steps</h2>
         {steps.length === 0 ? (
           <p className="text-muted">

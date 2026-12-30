@@ -28,7 +28,7 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
             title="Recording needs a computer"
             action={
               <Link href="/" className="btn btn-primary">
-                See your reports
+                See your bugs
               </Link>
             }
           >

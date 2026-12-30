@@ -181,6 +181,7 @@ try {
   await dev.getByText("Thank you.").waitFor();
   console.log("OK still broken, and the developer tried again");
 
+  assert.equal(await page.getByText(/^Reply at/).count(), 0, "a result chose a moment for the reply");
   await page.reload();
   await page.getByText("Marked as fixed").nth(1).waitFor(); // the first one stays
   await retake(2);
@@ -188,9 +189,10 @@ try {
   await button(page, "Change to still broken").waitFor();
   await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
   await page.screenshot({ path: `${SHOTS}/fixed.png`, fullPage: true });
+  assert.equal(await page.getByText(/^Reply at/).count(), 0, "\"Fixed\" chose a moment for the reply");
   assert.equal(await page.getByText(/^Retake \d$/).count(), 2);
   await dev.reload();
-  await dev.getByText("The bug is gone.").waitFor();
+  await dev.getByRole("region", { name: "Result" }).getByText("Fixed").waitFor();
   assert.equal(await button(dev, "I fixed it").count(), 0);
   await dev.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
   await shot(dev, "dev-fixed");

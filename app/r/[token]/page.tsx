@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { size } from "@/app/preview/frame";
+import { accountName } from "@/lib/account-name";
 import { STATUS_TEXT } from "@/lib/report-rules";
 import { findShared, getSharedReport } from "@/lib/reports";
 import { getSharedStory } from "@/lib/story";
@@ -29,7 +30,12 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
 /** What the developer sees. No account, only the link. A reply needs one. */
 export default async function SharePage({ params }: PageProps<"/r/[token]">) {
   const { token } = await params;
-  const [shared, story, user] = await Promise.all([getSharedReport(token), getSharedStory(token), getUser()]);
+  const user = await getUser();
+  const [shared, story, name] = await Promise.all([
+    getSharedReport(token),
+    getSharedStory(token),
+    user?.email ? accountName(user) : undefined,
+  ]);
   if (!shared || !story) notFound();
-  return <SharedReportView token={token} story={story} signedIn={!!user?.email} {...shared} />;
+  return <SharedReportView token={token} story={story} signedIn={!!user?.email} name={name} {...shared} />;
 }

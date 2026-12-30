@@ -24,26 +24,27 @@ try {
   await dev.goto(`${BASE}/r/${report.token}`);
   await ready(dev);
 
-  // On the bug alone: a second after step 2.
-  const text = dev.getByRole("textbox", { name: /^Reply at/ });
-  await dev.locator("video").evaluate((v) => (v.currentTime = 4));
-  await dev.getByText("Reply at 0:04.0").waitFor();
+  await dev.getByText("Reply", { exact: true }).waitFor(); // no time before anyone chose one
+  // On the bug alone: step 2.
+  const text = dev.getByRole("textbox", { name: /^Reply/ });
+  await dev.getByRole("button", { name: /Step number 2/ }).last().tap();
+  await at(dev, 0, 3);
+  await dev.getByText("Reply at 0:03.0").waitFor();
   await text.fill("The total is empty here");
   await dev.screenshot({ path: `${SHOTS}/reply-signed-out.png`, fullPage: true });
   assert.equal(await button(dev, "Send").count(), 0);
 
   // Without an account, signing in comes first. The text and the moment are still there after it.
   await button(dev, "Sign in to reply").tap();
-  await dev.waitForURL(`${BASE}/sign-in?next=/r/${report.token}`);
-  await button(dev, "Create an account").click();
+  await dev.waitForURL(`${BASE}/sign-in?next=/r/${report.token}&new=1`);
   await dev.getByLabel("Email").fill(`retake-${randomUUID()}@example.com`);
   await dev.getByLabel("Password").fill(randomUUID());
   await button(dev, "Create account").click();
   await dev.waitForURL(`${BASE}/r/${report.token}`);
   assert.ok((await userIn(phone)).email);
-  await dev.getByText("Reply at 0:04.0").waitFor();
+  await dev.getByText("Reply at 0:03.0").waitFor();
   assert.equal(await text.inputValue(), "The total is empty here");
-  await at(dev, 0, 4);
+  await at(dev, 0, 3);
   await dev.getByLabel("Your name").fill("Sam");
   await saved(dev, () => button(dev, "Send").click());
   const first = dev.getByRole("listitem").getByRole("button", { name: /Sam, from the link.*The total is empty here/ });
@@ -51,6 +52,20 @@ try {
   assert.equal(await dev.getByLabel("Your name").count(), 0, "asks for the name again");
   await dev.getByText("As Sam").waitFor();
   await fits(dev);
+
+  // Without a chosen moment a reply is about the whole bug: no time, and nothing to press.
+  await dev.reload();
+  await ready(dev);
+  await dev.getByText("As Sam").waitFor(); // the account keeps the name
+  await text.fill("Which browser?");
+  await dev.getByText("Reply", { exact: true }).waitFor();
+  await saved(dev, () => button(dev, "Send").click());
+  const whole = dev.getByRole("listitem").filter({ hasText: "Which browser?" });
+  await whole.waitFor();
+  assert.equal(await whole.getByRole("button").count(), 0);
+  check(await admin.from("replies").delete().eq("report_id", report.id).is("seconds", null));
+  await dev.reload();
+  await ready(dev);
 
   // The connection breaks: the reply is there at once, goes away, and the text comes back.
   await dev.route("**/*", async (route) => {
@@ -84,8 +99,8 @@ try {
   const marks = page.getByRole("list", { name: "Replies" }).getByRole("button");
   assert.equal(await marks.count(), 1, "a mark of another retake shows");
   await row(page, /The total is empty here/).click();
-  await at(page, 0, 4); // the bug's own second 4, in whichever pair
-  await at(page, 1, 5);
+  await at(page, 0, 3); // the same step, in whichever pair
+  await at(page, 1, 4);
   await row(page, /Only in the first retake/).click();
   await page.waitForFunction(() => document.querySelector("[aria-current][class*=tap]")?.textContent.includes("Retake 1"));
   await at(page, 1, 5); // 3 s into the step that begins at 2 s
@@ -95,9 +110,9 @@ try {
   // With the keyboard, and playing stops for writing.
   await marks.first().focus();
   await page.keyboard.press("Enter");
-  await at(page, 1, 3);
+  await at(page, 1, 2);
   await button(page, "Play").click();
-  const field = page.getByRole("textbox", { name: /^Reply at/ });
+  const field = page.getByRole("textbox", { name: /^Reply/ });
   await field.click();
   await button(page, "Play").waitFor();
   await page.getByLabel("Your name").fill("Olive");

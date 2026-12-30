@@ -36,11 +36,13 @@ await withServer("story", async (person) => {
   assert.equal(claims[1], fix_claimed_at);
   console.log("OK every claim is kept, and the old column works as before");
 
+  // The name is asked for once, and then it is in the account.
+  assert.match((await outsider.call("replyToLink", report.token, reply("x", { name: "" }))).error, /Enter a name/);
   // Replies from the link, a member and the maker.
   assert.deepEqual(await outsider.call("replyToLink", report.token, reply(" Which\nbrowser? ")), saved);
   assert.deepEqual(await member.call("replyToReport", report.id, reply("Chrome", { name: "Olive", retake: 1, step: 2, seconds: 1 })), saved);
   assert.deepEqual(await maker.call("replyToReport", report.id, reply("Safari too", { retake: 1, step: null, seconds: 99 })), saved);
-  for (const bad of [null, reply(""), reply("x".repeat(301)), reply("x", { name: "" }), reply("x", { retake: 2 }), reply("x", { step: 9 })]) {
+  for (const bad of [null, reply(""), reply("x".repeat(301)), reply("x", { name: " " }), reply("x", { retake: 2 }), reply("x", { step: 9 })]) {
     assert.ok((await outsider.call("replyToLink", report.token, bad)).error);
   }
   const { story, sharedStory } = await maker.see({ report: report.id, link: report.token });
@@ -119,10 +121,10 @@ await withServer("story", async (person) => {
   await getsNothing(member);
   console.log("OK the outsider and the removed member get nothing");
 
-  // Without a workspace, a signed-in person types a name too.
+  // Without a workspace, a signed-in person types a name too, or has it in the account already.
   assert.ok((await outsider.call("replyToReport", own.id, reply("Hello", { name: " " }))).error);
-  assert.deepEqual(await outsider.call("replyToReport", own.id, reply("Hello")), saved);
-  assert.deepEqual((await rows("replies", own.id)).map((r) => [r.name, r.from_link]), [["Sam", false]]);
+  assert.deepEqual(await outsider.call("replyToReport", own.id, reply("Hello", { name: "", step: null, seconds: null })), saved);
+  assert.deepEqual((await rows("replies", own.id)).map((r) => [r.name, r.from_link, r.seconds]), [["Sam", false, null]]);
 
   // The link off, and on again.
   await maker.call("setLink", report.id, false);

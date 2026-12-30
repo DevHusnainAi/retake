@@ -17,6 +17,8 @@ export type Recording = {
   /** Milliseconds since the epoch. */
   createdAt: number;
   verdict?: "fixed" | "still_broken";
+  /** Missing for results from before this was kept. */
+  verdictAt?: number;
   video: Video;
   /** The address of a picture of the last step, shown until it plays. */
   still?: string;

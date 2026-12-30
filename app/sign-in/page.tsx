@@ -9,7 +9,8 @@ import { SignIn } from "./sign-in";
 export const metadata: Metadata = { title: "Sign in · Retake" };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
-  const next = nextPath((await searchParams).next);
+  const params = await searchParams;
+  const next = nextPath(params.next);
   const user = await getUser();
   if (user?.email) redirect(next);
   const atRisk = user ? (await listReports()).length : 0;
@@ -17,7 +18,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
     <>
       <Header />
       <main className="col middle">
-        <SignIn next={next} atRisk={atRisk} />
+        <SignIn next={next} startNew={params.new === "1"} atRisk={atRisk} />
       </main>
     </>
   );

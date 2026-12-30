@@ -1,3 +1,3 @@
-/** Where to go after signing in: only a report or a shared link, never another site. */
+/** Where to go after signing in: only a page of this site. */
 export const nextPath = (value: unknown): string =>
-  typeof value === "string" && /^\/(r|report)\/[\w-]+$/.test(value) ? value : "/";
+  typeof value === "string" && /^(\/[\w-]+)+$/.test(value) ? value : "/";

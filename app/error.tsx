@@ -17,7 +17,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
             </button>
           }
         >
-          Your reports are safe. Check your connection and try again.
+          Your bugs are safe. Check your connection and try again.
         </Message>
       </main>
     </>

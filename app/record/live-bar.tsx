@@ -11,14 +11,14 @@ export function LiveBar(live: LiveProps) {
         <Dot paused={paused} />
         {paused ? "Paused" : "Recording"}
       </p>
-      <div aria-hidden="true" className="timeline relative h-1.5 rounded-full bg-track max-lg:my-2">
+      <div aria-hidden="true" className="timeline track relative max-lg:my-2">
         <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: along(elapsed) }} />
         {draft.steps.map(
           (step) =>
             step.t !== null && (
               <span
                 key={step.id}
-                className="absolute -inset-y-1 w-0.5 rounded-full bg-ink"
+                className="absolute -inset-y-0.5 w-0.5 rounded-full bg-ink"
                 style={{ left: along(step.t) }}
               />
             ),

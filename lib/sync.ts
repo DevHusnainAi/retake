@@ -80,8 +80,12 @@ export type Moment = {
   seconds: number;
 };
 
-/** Where a moment is in these segments, or null when they have no such step. */
-export function findMoment(segments: Segment[], { step, seconds }: Moment) {
+/** For what is about the whole video. */
+export type NoMoment = { step: null; seconds: null };
+
+/** Where a moment is in these segments, or null when they have no such step or it is not one. */
+export function findMoment(segments: Segment[], { step, seconds }: Moment | NoMoment) {
+  if (seconds === null) return null;
   const index = segments.findIndex((segment) => segment.step === step);
   if (index < 0) return null;
   const { start, length } = segments[index];

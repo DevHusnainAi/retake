@@ -1,8 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
-import { deleteReport, setLink } from "@/app/actions";
+import { useEffect, useState } from "react";
 import type { Report } from "@/lib/types";
 
 /** Big where it is the one thing to do. In the top bar only its icon shows on a phone. */
@@ -34,14 +32,14 @@ export function CopyLink({ report, primary = false }: { report: Report; primary?
         aria-label="Link to share"
         value={location.origin + path}
         ref={(input) => input?.select()}
-        className={`field ${primary ? "w-full" : "w-40 md:w-64"}`}
+        className={`field ${primary ? "w-72 max-md:w-full" : "w-40 md:w-64"}`}
       />
     );
   }
   return (
     <button
       type="button"
-      className={`btn ${primary ? "btn-primary w-full" : "btn-secondary max-md:-mr-3 max-md:bg-transparent max-md:px-2.5 md:min-w-38"}`}
+      className={`btn ${primary ? "btn-primary btn-big md:min-w-40" : "btn-secondary max-md:bg-transparent max-md:px-2.5 md:min-w-38"}`}
       onClick={copy}
     >
       {!primary && (
@@ -61,81 +59,5 @@ export function CopyLink({ report, primary = false }: { report: Report; primary?
         {state === "copied" ? "Link copied" : "Copy link"}
       </span>
     </button>
-  );
-}
-
-/** The quiet part at the bottom: turn the link off or on, and delete. */
-export function Manage({ report }: { report: Report }) {
-  const router = useRouter();
-  const [asking, setAsking] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [busy, startTransition] = useTransition();
-
-  const run = (work: () => Promise<void>) =>
-    startTransition(async () => {
-      setFailed(false);
-      try {
-        await work();
-      } catch (error) {
-        console.error(error);
-        setFailed(true);
-      }
-    });
-
-  return (
-    <section aria-label="Link and report">
-      {asking ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="mr-2 text-base font-bold text-ink">
-            Delete this report, its videos and its link for good?
-          </p>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                await deleteReport(report.id);
-                router.replace("/");
-              })
-            }
-          >
-            {busy ? "Deleting…" : "Yes, delete"}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={busy}
-            onClick={() => setAsking(false)}
-          >
-            Keep it
-          </button>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-6">
-          <p>
-            {report.linkOn
-              ? "Anyone with the link can watch this report."
-              : "The link is off, so nobody new can open it."}
-          </p>
-          <button
-            type="button"
-            className="link"
-            disabled={busy}
-            onClick={() => run(() => setLink(report.id, !report.linkOn))}
-          >
-            {report.linkOn ? "Turn link off" : "Turn link on"}
-          </button>
-          <button type="button" className="link" disabled={busy} onClick={() => setAsking(true)}>
-            Delete report
-          </button>
-        </div>
-      )}
-      {failed && (
-        <p role="alert" className="mt-2 font-bold text-ink">
-          That did not work. Check your connection and try again.
-        </p>
-      )}
-    </section>
   );
 }

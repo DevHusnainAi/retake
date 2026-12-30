@@ -194,6 +194,8 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   const [sound, setSound] = useState<Side | null>(rest === undefined ? "after" : null);
   /** Until then each side can show its still. */
   const [started, setStarted] = useState(false);
+  /** Someone went to this moment or paused there. Playing on lets go of it. */
+  const [chosen, setChosen] = useState(false);
   const [repeating, setRepeating] = useState(rest !== undefined);
   const [state, setState] = useState<State>({
     index: 0,
@@ -233,6 +235,7 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   }, [repeating, ended, rest]);
 
   const toggle = () => {
+    setChosen(state.playing);
     setRepeating(false);
     engine.current?.toggle();
   };
@@ -241,6 +244,7 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
     if (!segments[index]) return;
     setRepeating(false);
     setStarted(true);
+    setChosen(true);
     engine.current?.seek(index, time);
   };
 
@@ -249,6 +253,8 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   return {
     ...state,
     started,
+    // Pressing "Fixed" goes to the end too, and that is not about a moment.
+    chosen: chosen && !ended,
     segments,
     sound,
     /** Turns sound on for one side and off for the other, or off if it was on. */

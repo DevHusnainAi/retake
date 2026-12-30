@@ -32,7 +32,7 @@ try {
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(first), null);
   await page.goto(`${BASE}/report/${report.id}`);
-  await page.getByText("This report is not here").waitFor();
+  await page.getByText("This bug is not here").waitFor();
   console.log("OK email added, signed out");
 
   const second = await open();
@@ -55,7 +55,7 @@ try {
   await signIn(third, bob);
   const bobPage = await third.newPage();
   await bobPage.goto(`${BASE}/sign-in`);
-  await bobPage.getByText("Keep the report you made here").waitFor();
+  await bobPage.getByText("Keep the bug you made here").waitFor();
   await button(bobPage, "Sign in").click();
   await bobPage.getByText("not kept under an email").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);

@@ -46,7 +46,7 @@ try {
   await signIn(bobContext, bob);
   const bobPage = await bobContext.newPage();
   const seen = await bobPage.goto(`${BASE}/report/${report.id}`);
-  await bobPage.getByText("This report is not here").waitFor();
+  await bobPage.getByText("This bug is not here").waitFor();
   assert.ok(!(await seen.text()).includes("secret bug"));
 
   // Bob sends exactly what Ann's page sends. Every action must refuse him.
@@ -65,9 +65,14 @@ try {
   };
   await annPage.goto(`${BASE}/report/${report.id}`);
   await annPage.getByText("Ann's secret bug").waitFor();
+  await button(annPage, "More").click();
   await replay(() => button(annPage, "Turn link off").click());
+  await annPage.getByText("That did not work.").waitFor();
+  await annPage.keyboard.press("Escape");
   await replay(() => button(annPage, "Fixed").click());
-  await button(annPage, "Delete report").click();
+  await button(annPage, "More").focus();
+  await annPage.keyboard.press("Enter");
+  await button(annPage, "Delete").click();
   await replay(() => button(annPage, "Yes, delete").click());
   assert.equal((await filesOf(ann.id)).length, 2);
   assert.equal(check(await admin.from("recordings").select().eq("id", retake.id).single()).verdict, null);
@@ -86,8 +91,9 @@ try {
     // The ids are part of the storage path inside the signed addresses, and nowhere else.
     assert.ok(!html.replaceAll(/https?:[^"\\]+/g, "").includes(hidden), "an id leaks");
   }
+  await button(annPage, "More").click();
   await button(annPage, "Turn link off").click();
-  await annPage.getByText("The link is off").waitFor();
+  await button(annPage, "Copy link").waitFor({ state: "detached" });
   await annPage.screenshot({ path: `${SHOTS}/link-off.png` });
   const off = await visitor.goto(link);
   const offText = await visitor.locator("body").innerText();
@@ -95,13 +101,15 @@ try {
   const unknown = await visitor.goto(`${BASE}/r/${"a".repeat(32)}`);
   assert.deepEqual([off.status(), unknown.status()], [404, 404]);
   assert.equal(await visitor.locator("body").innerText(), offText);
+  await button(annPage, "More").click();
   await button(annPage, "Turn link on").click();
   await button(annPage, "Copy link").waitFor();
   assert.equal((await visitor.goto(link)).status(), 200);
   console.log("OK link off, unknown and on");
 
   // Delete, with its files.
-  await button(annPage, "Delete report").click();
+  await button(annPage, "More").click();
+  await button(annPage, "Delete").click();
   await annPage.screenshot({ path: `${SHOTS}/delete.png` });
   await button(annPage, "Yes, delete").click();
   await annPage.waitForURL(`${BASE}/`);

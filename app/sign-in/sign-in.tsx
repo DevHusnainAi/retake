@@ -5,9 +5,18 @@ import { useState } from "react";
 import { EmailForm } from "@/app/account";
 
 /** `atRisk` counts the reports of an anonymous user, who cannot come back to them. */
-export function SignIn({ next, atRisk }: { next: string; atRisk: number }) {
+export function SignIn({
+  next,
+  startNew,
+  atRisk,
+}: {
+  next: string;
+  /** Opens on creating an account. */
+  startNew: boolean;
+  atRisk: number;
+}) {
   const router = useRouter();
-  const [isNew, setIsNew] = useState(atRisk > 0);
+  const [isNew, setIsNew] = useState(startNew || atRisk > 0);
   const them = atRisk === 1 ? "it" : "them";
 
   async function submit(email: string, password: string) {
@@ -32,20 +41,20 @@ export function SignIn({ next, atRisk }: { next: string; atRisk: number }) {
   }
 
   return (
-    <section aria-labelledby="sign-in" className="w-full max-w-100 md:rounded-xl md:border md:border-line md:bg-soft md:p-6">
+    <section aria-labelledby="sign-in" className="w-full max-w-100 md:rounded-2xl md:border md:border-line md:bg-soft md:p-6">
       <h1 id="sign-in" className="text-2xl font-bold">
         {isNew ? "Create an account" : "Sign in"}
       </h1>
       <p className="mt-1 mb-6 text-pretty text-muted">
-        {next !== "/"
+        {/^\/(r|report)\//.test(next)
           ? "Then send your reply. You come back to the same moment."
           : isNew && atRisk > 0
-            ? `Keep the ${atRisk === 1 ? "report" : `${atRisk} reports`} you made here, on any device.`
-            : "Your reports on any device."}
+            ? `Keep the ${atRisk === 1 ? "bug" : `${atRisk} bugs`} you made here, on any device.`
+            : "Your bugs on any device."}
       </p>
       {!isNew && atRisk > 0 && (
         <p role="alert" className="mb-6 text-sm text-pretty">
-          The {atRisk === 1 ? "report" : `${atRisk} reports`} you made in this browser{" "}
+          The {atRisk === 1 ? "bug" : `${atRisk} bugs`} you made in this browser{" "}
           {atRisk === 1 ? "is" : "are"} not kept under an email. If you sign in to another account here, you lose{" "}
           {them}. Create an account to keep {them}.
         </p>

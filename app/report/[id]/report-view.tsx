@@ -1,46 +1,48 @@
 "use client";
 
-import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { setVerdict } from "@/app/actions";
 import { deleteReply, replyToReport } from "@/app/reply-actions";
-import { STATUS_TEXT, statusOf } from "@/lib/report-rules";
+import { statusOf } from "@/lib/report-rules";
 import type { Pin } from "@/lib/reply-rules";
 import type { FullReport } from "@/lib/reports";
 import type { Story as SavedStory } from "@/lib/story";
 import type { PlayerHandle } from "@/lib/use-player-handle";
 import { BugVideo } from "./bug-video";
 import { ReplyField } from "./reply-field";
-import { Below, NextPanel } from "./next-panel";
+import { MoreMenu } from "./more-menu";
+import { OwnerNext, type Verdict } from "./owner-next";
 import { ReportPage } from "./report-page";
-import { CopyLink, Manage } from "./share";
-import { goToEnd, SideBySide, type Player } from "./side-by-side";
+import { CopyLink } from "./share";
+import { SideBySide } from "./side-by-side";
 import { Story, storyOf } from "./story";
 import { useReplies } from "./use-replies";
 
-type Judged = { id: string; verdict: "fixed" | "still_broken" };
+type Judged = { id: string; verdict: Verdict; verdictAt: number };
 
 /** The report as it will be once this result is saved. */
-function withResult({ report, bug, retakes }: FullReport, { id, verdict }: Judged): FullReport {
+function withResult({ report, bug, retakes }: FullReport, { id, ...result }: Judged): FullReport {
   return {
     report: id === retakes.at(-1)?.id ? { ...report, fixClaimedAt: null } : report,
     bug,
-    retakes: retakes.map((r) => (r.id === id ? { ...r, verdict } : r)),
+    retakes: retakes.map((r) => (r.id === id ? { ...r, ...result } : r)),
   };
 }
 
 export function ReportView({
   story,
   signedIn,
-  memberName,
+  name,
+  canRename,
   children,
   ...saved
 }: FullReport & {
   story: SavedStory;
   signedIn: boolean;
-  /** Their name in the workspace, for replies. */
-  memberName?: string;
+  /** Under their replies, once it is known. */
+  name?: string;
+  canRename: boolean;
   children: React.ReactNode;
 }) {
   // A result shows at once and is saved behind that. If saving fails, React goes back to `saved`.
@@ -65,14 +67,14 @@ export function ReportView({
   const retakeOf = ({ retake }: Pin) => (retake === null ? open : retakes[retake - 1]);
   const marked = replies.filter((reply) => retakeOf(reply) === open);
   const status = statusOf(report.fixClaimedAt, newest);
-  const share = status === "open" && !newest && report.linkOn;
 
-  function judge(id: string, verdict: Judged["verdict"], player: Player) {
+  function judge(verdict: Verdict) {
+    const { id } = open!;
     setFailedId(undefined);
     setFilling(verdict === "fixed");
-    if (verdict === "fixed") goToEnd(player);
+    if (verdict === "fixed") player.current?.toEnd();
     startSaving(async () => {
-      showResult({ id, verdict });
+      showResult({ id, verdict, verdictAt: Date.now() });
       try {
         await setVerdict(report.id, id, verdict);
       } catch (error) {
@@ -92,32 +94,20 @@ export function ReportView({
     // The player of another retake has to be there before it can jump.
     flushSync(() => show(retakeOf(reply)?.id));
     player.current?.show(reply);
-    scrollTo(0, 0);
+    if (reply.seconds !== null) scrollTo(0, 0);
   }
 
-  const recordRetake = (
-    <Link
-      href={`/report/${report.id}/retake`}
-      className={`btn w-full ${share || status === "fixed" || (status === "open" && newest) ? "btn-secondary" : "btn-primary"}`}
-    >
-      Record a retake
-    </Link>
-  );
   const next = (
-    <NextPanel>
-      <div className="flex flex-col gap-3">
-        {share && (
-          <>
-            <p className="text-muted">Send the link to whoever can fix this. They don&apos;t need an account.</p>
-            <CopyLink report={report} primary />
-          </>
-        )}
-        {status === "fix_in" && <p className="text-muted">The fix is in. Record the same steps to check it.</p>}
-        {recordRetake}
-      </div>
-      <ReplyField player={player} retake={openNumber} signedIn={signedIn} memberName={memberName} onJump={jump} onSend={send} />
-      {report.canManage && <Manage report={report} />}
-    </NextPanel>
+    <OwnerNext
+      report={report}
+      status={status}
+      open={open}
+      isNewest={open === newest}
+      saving={saving}
+      failed={open !== undefined && failedId === open.id}
+      onJudge={judge}
+      onNewest={() => show(undefined)}
+    />
   );
   const storyList = (
     <Story
@@ -126,90 +116,52 @@ export function ReportView({
       onOpen={retakes.length > 1 ? show : undefined}
       onJump={jump}
       onDelete={remove}
-    />
+    >
+      <ReplyField
+        player={player}
+        retake={openNumber}
+        signedIn={signedIn}
+        name={name}
+        canRename={canRename}
+        onJump={jump}
+        onSend={send}
+      />
+    </Story>
   );
+  /** Not twice: in these states it is the one thing to do. */
+  const isShared = open === newest && status !== "fix_in" && !(open && !open.verdict);
 
   return (
     <ReportPage
       title={report.title}
       status={status}
       filling={filling}
-      tools={!share && <CopyLink report={report} />}
+      tools={
+        <div className="flex items-center gap-1 md:gap-2">
+          {!isShared && <CopyLink report={report} />}
+          {report.canManage && <MoreMenu report={report} />}
+        </div>
+      }
     >
       {!open ? (
         <BugVideo recording={bug} handle={player} replies={marked} next={next} story={storyList} />
       ) : (
-        <SideBySide
-          key={open.id}
-          before={bug}
-          after={open}
-          fixed={open.verdict === "fixed"}
-          filling={filling}
-          onFilled={() => setFilling(false)}
-          handle={player}
-          replies={marked}
-        >
-          {(player) => (
-            <Result
-              verdict={open.verdict}
-              saving={saving}
-              failed={failedId === open.id}
-              onJudge={(verdict) => judge(open.id, verdict, player)}
-            />
-          )}
-        </SideBySide>
+        <>
+          <SideBySide
+            key={open.id}
+            before={bug}
+            after={open}
+            fixed={open.verdict === "fixed"}
+            filling={filling}
+            onFilled={() => setFilling(false)}
+            handle={player}
+            replies={marked}
+          />
+          {next}
+          <div className="mx-auto max-w-3xl">{storyList}</div>
+        </>
       )}
-      {open && <Below next={next} story={storyList} />}
       <footer className="mt-8">{children}</footer>
     </ReportPage>
-  );
-}
-
-function Result({
-  verdict,
-  saving,
-  failed,
-  onJudge,
-}: {
-  verdict: Judged["verdict"] | undefined;
-  saving: boolean;
-  failed: boolean;
-  onJudge(verdict: Judged["verdict"]): void;
-}) {
-  return (
-    <section aria-label="Result">
-      <div className="flex items-center gap-3">
-        <h2 className={verdict ? "sr-only" : "text-muted max-md:sr-only"}>
-          {verdict ? STATUS_TEXT[verdict] : "Is it fixed?"}
-        </h2>
-        <div className="flex items-center gap-x-2.5 max-md:w-full max-md:[&_.btn]:flex-1 md:gap-x-3">
-          {verdict !== "fixed" && (
-            <button
-              type="button"
-              className={verdict ? "link text-muted" : "btn btn-secondary"}
-              disabled={saving}
-              onClick={() => onJudge("fixed")}
-            >
-              {verdict ? "Change to fixed" : "Fixed"}
-            </button>
-          )}
-          {verdict !== "still_broken" && (
-            <button
-              type="button"
-              className={verdict ? "link text-muted" : "btn btn-secondary"}
-              disabled={saving}
-              onClick={() => onJudge("still_broken")}
-            >
-              {verdict ? "Change to still broken" : "Still broken"}
-            </button>
-          )}
-        </div>
-      </div>
-      {failed && (
-        <p role="alert" className="mt-2 text-sm font-bold">
-          The result was not saved. Try again.
-        </p>
-      )}
-    </section>
   );
 }
