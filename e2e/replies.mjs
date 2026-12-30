@@ -38,7 +38,7 @@ try {
   await button(dev, "Sign in to reply").tap();
   await dev.waitForURL(`${BASE}/sign-in?next=/r/${report.token}&new=1`);
   await dev.getByLabel("Email").fill(`retake-${randomUUID()}@example.com`);
-  await dev.getByLabel("Password").fill(randomUUID());
+  await dev.getByRole("textbox", { name: "Password" }).fill(randomUUID());
   await button(dev, "Create account").click();
   await dev.waitForURL(`${BASE}/r/${report.token}`);
   assert.ok((await userIn(phone)).email);
