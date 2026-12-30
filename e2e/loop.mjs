@@ -1,6 +1,8 @@
 // The whole product: record, share, "I fixed it", still broken, fixed. Two people, two browsers.
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
 import { cleanUp, filesOf, launch, PHONE, savedBy, SHOTS, userIn } from "./cloud.mjs";
+import { stillPath } from "../lib/still-rules.ts";
 import { BASE, begin, button, clockScreen, dbAll, sleep } from "./helpers.mjs";
 
 const { browser, open } = await launch();
@@ -142,7 +144,13 @@ try {
     await page.getByText("Is it fixed?").waitFor();
     await page.getByText(`Retake ${n}`, { exact: true }).waitFor();
   };
+  // The first retake cannot upload its picture. It is saved all the same.
+  const stills = /\/object\/upload\/sign\/.*\.jpg/;
+  let refused = 0;
+  await page.route(stills, (route) => (refused++, route.abort("internetdisconnected")));
   await retake(1);
+  await page.unroute(stills);
+  assert.ok(refused > 0, "no picture was sent");
   const notSaved = page.getByText("The result was not saved. Try again.");
   const press = (name) => page.getByRole("button", { name, exact: true }).click();
   await failing(page, async () => {
@@ -175,9 +183,13 @@ try {
   await shot(dev, "dev-fixed");
   const rows = await savedBy(owner);
   assert.deepEqual(rows.map((r) => r.verdict), [null, "still_broken", "fixed"]);
-  assert.equal((await filesOf(rows[0].reports.owner)).length, 3);
+  const files = await filesOf(rows[0].reports.owner);
+  const [first, , last] = rows.map((r) => stillPath(r.storage_path));
+  assert.deepEqual(files.sort(), [...rows.map((r) => r.storage_path), first, last].sort());
   await page.goto(BASE);
   await page.getByText("Fixed", { exact: true }).waitFor();
+  // To look at: the pictures in it were made by the browser.
+  writeFileSync(`${SHOTS}/slack.png`, Buffer.from(await (await fetch(`${link}/preview`)).arrayBuffer()));
   console.log("OK fixed, and both sides see it");
 } finally {
   await userIn(owner);

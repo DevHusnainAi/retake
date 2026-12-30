@@ -51,6 +51,8 @@ done
 npm run dev
 ```
 
+Reports from before link previews have no pictures. `node --env-file=.env.local scripts/add-stills.mjs` adds them (needs `ffmpeg`).
+
 Checks: `npm run typecheck`, `npm run lint`, `npm test` (needs Chrome) and `npm run build`. The browser checks are in [e2e](e2e).
 
 ## Left out on purpose
@@ -67,7 +69,7 @@ The goal was one complete flow that feels good, not scale or security features. 
 - Recordings stop at 5 minutes.
 - There is no password reset, and email addresses are not checked.
 - If an upload stops halfway, a private file can stay in storage.
-- If you turn a link off, a page that is already open can keep playing.
+- If you turn a link off, a page that is already open can keep playing, and Slack can keep a preview it already showed.
 
 ## Not tested
 

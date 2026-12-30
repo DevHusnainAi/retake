@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { accessTo } from "./access-rules";
 import { isId, isToken, statusOf, type Status } from "./report-rules";
 import { admin, getUser, userClient } from "./supabase/server";
@@ -122,8 +123,8 @@ export type SharedReport = {
   retake?: Playable;
 };
 
-/** What a share link shows, or null when the link is unknown or turned off. */
-export async function getSharedReport(token: string): Promise<SharedReport | null> {
+/** The report behind a share link, or null when the link is unknown or turned off. */
+export const findShared = cache(async (token: string) => {
   if (!isToken(token)) return null;
   const { data, error } = await admin()
     .from("reports")
@@ -133,18 +134,22 @@ export async function getSharedReport(token: string): Promise<SharedReport | nul
     .order("created_at", { referencedTable: "recordings" })
     .maybeSingle();
   if (error) throw error;
-  const bugRow = data?.recordings.find((r) => r.kind === "bug");
-  if (!data || !bugRow) return null;
-  const retakeRow = data.recordings.filter((r) => r.kind === "retake").at(-1);
-
-  const [bug, retake] = await withVideos(retakeRow ? [bugRow, retakeRow] : [bugRow]);
-  const playable = ({ steps, duration, video }: Recording): Playable => ({ steps, duration, video });
+  const rows: RecordingRow[] = data?.recordings ?? [];
+  const bug = rows.find((r) => r.kind === "bug");
+  if (!data || !bug) return null;
+  const retakes = rows.filter((r) => r.kind === "retake");
+  const retake = retakes.at(-1);
   const fixClaimedAt = maybeTime(data.fix_claimed_at);
-  return {
-    title: data.title,
-    status: statusOf(fixClaimedAt, retake),
-    fixClaimedAt,
-    bug: playable(bug),
-    retake: retake && playable(retake),
-  };
+  const status = statusOf(fixClaimedAt, retake && { verdict: retake.verdict ?? undefined });
+  return { title: data.title as string, status, fixClaimedAt, bug, retake, retakeCount: retakes.length };
+});
+
+/** What a share link shows, or null when the link is unknown or turned off. */
+export async function getSharedReport(token: string): Promise<SharedReport | null> {
+  const shared = await findShared(token);
+  if (!shared) return null;
+  const { title, status, fixClaimedAt } = shared;
+  const [bug, retake] = await withVideos(shared.retake ? [shared.bug, shared.retake] : [shared.bug]);
+  const playable = ({ steps, duration, video }: Recording): Playable => ({ steps, duration, video });
+  return { title, status, fixClaimedAt, bug: playable(bug), retake: retake && playable(retake) };
 }

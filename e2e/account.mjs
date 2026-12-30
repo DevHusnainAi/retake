@@ -1,11 +1,11 @@
 // Adding an email keeps the reports, and they are there after signing in somewhere else.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { addReport, BASE, button, cleanUp, launch, makeUser, SHOTS, signIn, userIn } from "./cloud.mjs";
+import { addReport, BASE, button, cleanUp, launch, makeAnonymous, SHOTS, signIn, userIn } from "./cloud.mjs";
 
 const { browser, open } = await launch();
 try {
-  const ann = await makeUser();
+  const ann = await makeAnonymous();
   const report = await addReport(ann, "Ann's bug");
   const email = `retake-${randomUUID()}@example.com`;
   const password = randomUUID();
@@ -49,7 +49,7 @@ try {
   console.log("OK signed in from a fresh browser context");
 
   // An anonymous user with a report is warned before switching accounts, and cannot take this email.
-  const bob = await makeUser();
+  const bob = await makeAnonymous();
   const bobs = await addReport(bob, "Bob's bug");
   const third = await open();
   await signIn(third, bob);

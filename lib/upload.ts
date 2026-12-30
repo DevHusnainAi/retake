@@ -1,5 +1,6 @@
 import { finishUpload, startUpload } from "@/app/actions";
 import type { NewRecording } from "./report-rules";
+import { stillTime } from "./still-rules";
 
 /** An error whose message is meant for the person using Retake. */
 export class SaveError extends Error {}
@@ -36,6 +37,22 @@ function put(url: string, video: Blob, { signal, onProgress }: Options): Promise
   });
 }
 
+const STILL_MS = 10_000;
+
+/** A small picture of the recording, for previews. */
+async function uploadStill(url: string, { steps, duration }: NewRecording, video: Blob) {
+  const signal = AbortSignal.timeout(STILL_MS);
+  const { makeStill } = await import("./make-still");
+  const still = await makeStill(video, stillTime(steps, duration));
+  const { ok, status } = await fetch(url, {
+    method: "PUT",
+    headers: { "content-type": still.type },
+    body: still,
+    signal,
+  });
+  if (!ok) throw new Error(`Still not uploaded: ${status}`);
+}
+
 /** Safe to call again after any failure: it never saves the same recording twice. */
 export async function saveRecording(
   recording: NewRecording,
@@ -50,4 +67,6 @@ export async function saveRecording(
   await put(started.uploadUrl, video, options);
   const finished = await finishUpload(recording);
   if ("error" in finished) throw new SaveError(finished.error);
+  // Saved. A missing still only makes the previews plainer.
+  if (started.stillUrl) await uploadStill(started.stillUrl, recording, video).catch(console.error);
 }

@@ -5,6 +5,7 @@ import type { Access } from "@/lib/access-rules";
 import { findReport } from "@/lib/report-access";
 import { checkRecording, isToken, type NewRecording } from "@/lib/report-rules";
 import { videos } from "@/lib/reports";
+import { stillPath } from "@/lib/still-rules";
 import { admin, getUser, type User } from "@/lib/supabase/server";
 import { newToken } from "@/lib/token";
 import { membershipOf } from "@/lib/workspaces";
@@ -65,17 +66,22 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   return { user, recording, path, isSaved, home };
 }
 
-/** Step 1 of saving: an address the browser can upload this one video to. */
+/** Step 1 of saving: addresses the browser can upload this one video and its still to. */
 export async function startUpload(
   input: NewRecording,
-): Promise<{ uploadUrl: string } | { saved: true } | Failed> {
+): Promise<{ uploadUrl: string; stillUrl?: string } | { saved: true } | Failed> {
   const checked = await checkSave(input);
   if ("error" in checked) return checked;
   // An earlier try got through and only its answer was lost.
   if (checked.isSaved) return { saved: true };
-  const { data, error } = await videos().createSignedUploadUrl(checked.path, { upsert: true });
-  if (error) throw error;
-  return { uploadUrl: data.signedUrl };
+  const [video, still] = await Promise.all(
+    [checked.path, stillPath(checked.path)].map((path) =>
+      videos().createSignedUploadUrl(path, { upsert: true }),
+    ),
+  );
+  if (video.error) throw video.error;
+  // Without a still the recording can be saved all the same.
+  return { uploadUrl: video.data.signedUrl, stillUrl: still.data?.signedUrl };
 }
 
 /** Step 2: saves the recording, once its video is really in storage. */
