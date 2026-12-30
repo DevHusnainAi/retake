@@ -20,6 +20,7 @@ Around that:
 
 - **Accounts.** Your first save makes a guest account in that browser. Add an email and a password to open your bugs anywhere.
 - **Replies.** With an account you can reply to a bug, at a moment in the video or about the whole bug.
+- **Copy for AI.** A button on an open bug copies its name, steps, replies and results as text for a coding agent. Adding `.md` to a share link gives the same text.
 - **Live updates.** An open bug looks for news every 10 seconds. Replies, "I fixed it" and results appear by themselves. A new retake waits until you press "Show it".
 - **Workspaces.** A shared list of bugs for a team. People join with an invite link. The owner can reset that link and remove people.
 - **Storage.** Each person has 250 MB. A retake counts for whoever made the bug.
@@ -85,7 +86,6 @@ Also:
 ## What's next
 
 - **Shared with me:** a list of the bugs that others sent you.
-- **Copy for AI:** the steps and pictures of a bug as text for a coding agent.
 - **AI agents that record the retake** after a fix.
 
 ## Run it yourself

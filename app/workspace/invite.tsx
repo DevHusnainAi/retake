@@ -1,30 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { Icon } from "@/app/icons";
 import { resetInvite } from "@/app/workspace-actions";
+import { useCopy } from "@/lib/use-copy";
 import { Ask } from "./ask";
 
 export function Invite({ token }: { token: string }) {
   const field = useRef<HTMLInputElement>(null);
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const { state, copy } = useCopy();
   const site = useSyncExternalStore(() => () => {}, () => location.origin, () => "");
   const link = `${site}/join/${token}`;
 
-  useEffect(() => {
-    if (state !== "copied") return;
-    const timer = setTimeout(() => setState("idle"), 2500);
-    return () => clearTimeout(timer);
-  }, [state]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setState("copied");
-    } catch {
-      setState("failed");
-      field.current?.select();
-    }
+  async function copyLink() {
+    if (!(await copy(link))) field.current?.select();
   }
 
   return (
@@ -43,7 +32,7 @@ export function Invite({ token }: { token: string }) {
         </p>
       )}
       <div className="flex flex-wrap gap-3">
-        <button type="button" className="btn btn-primary min-w-44" onClick={copy}>
+        <button type="button" className="btn btn-primary min-w-44" onClick={copyLink}>
           <Icon name={state === "copied" ? "check" : "link"} className="size-4.5" />
           <span aria-live="polite">{state === "copied" ? "Link copied" : "Copy invite link"}</span>
         </button>

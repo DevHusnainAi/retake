@@ -39,6 +39,7 @@ export function SideBySide({
   replies,
   next,
   activity,
+  copy,
   children,
 }: {
   before: Playable;
@@ -54,6 +55,8 @@ export function SideBySide({
   next?: React.ReactNode;
   /** In a card under After. */
   activity?: React.ReactNode;
+  /** Beside the heading of the steps. */
+  copy?: React.ReactNode;
   /** At the end of the row under the videos. */
   children?: (player: Player) => React.ReactNode;
 }) {
@@ -103,7 +106,7 @@ export function SideBySide({
         <div className="two-cards">
           <div className="panel">
             {next}
-            <Steps segments={segments} index={index} seek={player.seek} disabled={failed} />
+            <Steps segments={segments} index={index} seek={player.seek} disabled={failed} copy={copy} />
           </div>
           <div className="panel">{activity}</div>
         </div>
