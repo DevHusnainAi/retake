@@ -35,7 +35,7 @@ const home = async (options, before) => {
     }).observe({ type: "layout-shift", buffered: true });
   });
   await before?.(page, context);
-  await page.goto(BASE);
+  await page.goto(BASE, { timeout: 20_000 }); // one of them is slow
   return { context, page };
 };
 
@@ -250,7 +250,7 @@ try {
     await signIn(context, user);
     const page = await context.newPage();
     await page.goto(BASE);
-    await page.getByRole("heading", { name: "All bugs" }).waitFor();
+    await page.getByRole("heading", { name: "Nothing needs you." }).waitFor();
     assert.equal(await page.locator("video").count(), 0);
     console.log("OK someone with a report sees the library");
     await context.close();

@@ -29,11 +29,11 @@
 
 .show {
   color: color-mix(in srgb, var(--color-muted) 68%, var(--color-background));
-  font-stretch: 150%;
+  font-variation-settings: "wdth" 150;
 }
 
 .prove {
-  font-stretch: 136%;
+  font-variation-settings: "wdth" 136;
 }
 
 /* Never so high that the player and its bar no longer fit below it. */
