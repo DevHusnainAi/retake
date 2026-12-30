@@ -1,3 +1,4 @@
+import { Icon } from "@/app/icons";
 import { PlayButton } from "@/app/play-button";
 import { formatTime } from "@/lib/steps";
 import type { Segment, Side } from "@/lib/sync";
@@ -87,15 +88,9 @@ export function SoundButton({
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}
-      className="tap flex size-11 shrink-0 items-center justify-center rounded-xl"
+      className="tap flex size-tap shrink-0 items-center justify-center rounded-xl"
     >
-      <svg viewBox="0 0 24 24" className="size-5.5 fill-none stroke-current stroke-2" aria-hidden="true">
-        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" className="fill-current" strokeLinejoin="round" />
-        <path
-          d={on ? "M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" : "m16 9.5 5 5m0-5-5 5"}
-          strokeLinecap="round"
-        />
-      </svg>
+      <Icon name={on ? "sound" : "soundOff"} />
     </button>
   );
 }

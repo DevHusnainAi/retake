@@ -12,12 +12,12 @@ export function NextRow({
 }) {
   return (
     <section aria-label={label} className="py-4 md:py-5">
-      <div className="flex flex-col gap-3 md:min-h-13 md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-x-6">
-        <div role="status" className="flex min-h-9 items-center text-pretty">
+      <div className="flex flex-col gap-3 md:min-h-11 md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-x-6">
+        <div role="status" className="flex min-h-7 items-center text-pretty">
           {text}
         </div>
         {children && (
-          <div className="flex min-h-13 flex-wrap items-center gap-x-4 gap-y-1 max-md:[&>.btn]:flex-1">{children}</div>
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 max-md:[&>.btn]:flex-1">{children}</div>
         )}
       </div>
       {problem && (

@@ -21,9 +21,9 @@ export function Timeline({
   onSeek(time: number): void;
 }) {
   return (
-    <div className="timeline relative pt-8 pb-2">
+    <div className="timeline relative pt-7 pb-1.5">
       {/* Inset by half the thumb, so each number sits right above its moment. */}
-      <div className="absolute inset-x-2 top-0 h-6">
+      <div className="absolute inset-x-1.5 top-0 h-5">
         {steps.map(
           (step, i) =>
             step.t !== null && (
@@ -34,7 +34,7 @@ export function Timeline({
                 aria-label={`Go to ${stepName(step, i)}`}
                 onClick={() => onGoTo(step)}
                 style={{ left: `${(step.t / duration) * 100}%` }}
-                className={`absolute -translate-x-1/2 cursor-pointer rounded-lg ${
+                className={`absolute -translate-x-1/2 cursor-pointer rounded-md ${
                   selected === step.id ? "z-10 outline-2 outline-offset-2 outline-ink" : ""
                 }`}
               >

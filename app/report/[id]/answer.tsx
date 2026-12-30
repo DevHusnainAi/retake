@@ -4,7 +4,7 @@ import { LocalTime } from "@/app/local-time";
 export function FixedAnswer({ at }: { at?: number }) {
   return (
     <p className="flex items-baseline gap-3">
-      <span className="text-3xl leading-9 font-semibold">Fixed</span>
+      <span className="text-2xl font-semibold">Fixed</span>
       {at !== undefined && (
         <span className="text-muted">
           <LocalTime ms={at} />

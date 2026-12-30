@@ -11,22 +11,23 @@ export const size = { width: 1200, height: 630 };
 /** The same values as in globals.css. */
 export const COLOR = {
   background: "#111112",
-  soft: "#1c1c1e",
-  ink: "#f2f1ef",
-  muted: "#a8a7a5",
+  soft: "#1c1b1c",
+  raised: "#242426",
+  ink: "#f3f0f1",
+  muted: "#9e9d9f",
   track: "#48484c",
   accent: "#2b5bff",
+  open: "#e5a00d",
 };
 
-const [text, wide, icon] = await Promise.all([
+const [text, icon] = await Promise.all([
   readFile(join(process.cwd(), "assets/atkinson-semibold.ttf")),
-  readFile(join(process.cwd(), "assets/anybody-logo.ttf")),
   readFile(join(process.cwd(), "app/icon.svg"), "base64"),
 ]);
 
 export function Logo({ height }: { height: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: height * 0.3, fontFamily: "Wide", fontSize: height * 0.75 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: height * 0.2, fontSize: height * 0.75 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- there is no browser here */}
       <img src={`data:image/svg+xml;base64,${icon}`} width={height} height={height} alt="" />
       Retake
@@ -54,10 +55,7 @@ export async function drawPreview(children: ReactNode, headers?: Record<string, 
     {
       ...size,
       headers,
-      fonts: [
-        { name: "Text", data: text, weight: 600 },
-        { name: "Wide", data: wide, weight: 800 },
-      ],
+      fonts: [{ name: "Text", data: text, weight: 600 }],
     },
   );
   return new Response(await image.arrayBuffer(), { headers: image.headers });

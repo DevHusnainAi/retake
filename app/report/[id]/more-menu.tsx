@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { deleteReport } from "@/app/actions";
+import { Icon } from "@/app/icons";
 import type { Report } from "@/lib/types";
 import { LinkSwitch } from "./link-switch";
 
-const ROW = "tap flex min-h-11 w-full items-center rounded-xl px-3 text-left whitespace-nowrap";
+const ROW = "tap flex min-h-tap w-full items-center rounded-xl px-3 text-left whitespace-nowrap";
 
 /** What is rarely needed: the link, and deleting. The browser closes it on Escape and on a press beside it. */
 export function MoreMenu({ report }: { report: Report }) {
@@ -29,19 +30,15 @@ export function MoreMenu({ report }: { report: Report }) {
         aria-label="More"
         popoverTarget="more"
         onClick={place}
-        className="tap grid size-11 place-items-center rounded-xl max-md:-mr-2.5"
+        className="tap grid size-tap place-items-center rounded-xl max-md:-mr-2.5"
       >
-        <svg viewBox="0 0 24 24" className="size-6 fill-current" aria-hidden="true">
-          <circle cx="5" cy="12" r="1.75" />
-          <circle cx="12" cy="12" r="1.75" />
-          <circle cx="19" cy="12" r="1.75" />
-        </svg>
+        <Icon name="more" />
       </button>
       <div
         ref={menu}
         id="more"
         popover="auto"
-        className="fixed inset-auto min-w-44 rounded-xl border border-line bg-soft p-1.5 text-ink"
+        className="fixed inset-auto min-w-40 rounded-xl border border-line bg-soft p-1 text-ink"
       >
         <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />
         <button
@@ -81,7 +78,7 @@ function DeleteDialog({ ref, reportId }: { ref: React.RefObject<HTMLDialogElemen
     <dialog
       ref={ref}
       aria-labelledby="delete"
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-line bg-soft p-5 text-ink backdrop:bg-background/80"
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-line bg-soft p-5 text-ink backdrop:bg-background/80"
     >
       <h2 id="delete" className="text-lg font-semibold">
         Delete this bug for good?

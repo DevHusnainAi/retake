@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./marks";
 
-const LOGO = "wide flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg text-lg";
+const LOGO = "flex min-h-tap shrink-0 items-center gap-2 rounded-xl text-lg font-semibold";
 
 /** The logo and the name, which go home. */
 export function HomeLink({ children = "Retake" }: { children?: React.ReactNode }) {
@@ -28,19 +28,21 @@ export function Header({
 }) {
   const name = <span className={beside ? "max-md:sr-only" : ""}>Retake</span>;
   return (
-    <header className="col flex min-h-11.5 items-center gap-3 md:min-h-16 md:gap-4">
-      {locked ? (
-        <span className={LOGO}>
-          <Logo />
-          {name}
-        </span>
-      ) : (
-        <HomeLink>{name}</HomeLink>
-      )}
-      {beside && (
-        <div className="flex min-w-0 flex-1 items-center gap-3 md:border-l md:border-line md:pl-4">{beside}</div>
-      )}
-      {children && <div className="ml-auto shrink-0">{children}</div>}
+    <header className="md:border-b md:border-line">
+      <div className="col flex min-h-12 items-center gap-3 md:min-h-14 md:gap-4">
+        {locked ? (
+          <span className={LOGO}>
+            <Logo />
+            {name}
+          </span>
+        ) : (
+          <HomeLink>{name}</HomeLink>
+        )}
+        {beside && (
+          <div className="flex min-w-0 flex-1 items-center gap-3 md:border-l md:border-line md:pl-4">{beside}</div>
+        )}
+        {children && <div className="ml-auto shrink-0">{children}</div>}
+      </div>
     </header>
   );
 }
@@ -58,8 +60,8 @@ export function Message({
   return (
     <div role="alert" className="max-w-md text-center">
       <h1 className="title">{title}</h1>
-      <p className="mt-3 text-pretty text-muted">{children}</p>
-      {action && <div className="mt-6">{action}</div>}
+      <p className="mt-2 text-pretty text-muted">{children}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

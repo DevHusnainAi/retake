@@ -25,7 +25,7 @@ export function ReportPage({
           <>
             <h1
               title={title}
-              className="min-w-0 leading-tight font-semibold wrap-anywhere max-md:line-clamp-2 max-md:text-[0.9375rem] md:truncate"
+              className="min-w-0 leading-tight font-semibold wrap-anywhere max-md:line-clamp-2 md:truncate"
             >
               {title}
             </h1>
