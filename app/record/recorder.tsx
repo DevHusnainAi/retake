@@ -49,9 +49,10 @@ function explainScreen(error: unknown): string {
   return "The screen could not be shared. Try again, or pick another window.";
 }
 
-const newDraft = (original?: Original): Draft => ({
+const newDraft = (original?: Original, workspaceId?: string): Draft => ({
   id: crypto.randomUUID(),
   reportId: original?.reportId,
+  workspaceId,
   kind: original ? "retake" : "bug",
   title: original?.title ?? "",
   steps: original?.steps.map((s) => ({ id: crypto.randomUUID(), label: s.label, t: null })) ?? [],
@@ -60,7 +61,7 @@ const newDraft = (original?: Original): Draft => ({
 });
 
 /** Records a bug, or a retake when it gets the original to repeat. */
-export function Recorder({ original }: { original?: Original }) {
+export function Recorder({ original, workspaceId }: { original?: Original; workspaceId?: string }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ name: "setup" });
   const [notice, setNotice] = useState<string | null>(null);
@@ -136,7 +137,7 @@ export function Recorder({ original }: { original?: Original }) {
       return;
     }
 
-    const draft = newDraft(original);
+    const draft = newDraft(original, workspaceId);
     setPhase({ name: "recording", draft, elapsed: 0, paused: false });
     try {
       session.current = startRecording({
