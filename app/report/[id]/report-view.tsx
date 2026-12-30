@@ -11,6 +11,7 @@ import type { Story } from "@/lib/story";
 import type { PlayerHandle } from "@/lib/use-player-handle";
 import { Activity, eventsOf } from "./activity";
 import { BugVideo } from "./bug-video";
+import { CopyForAi } from "./copy-for-ai";
 import { ReplyBox } from "./reply-box";
 import { MoreMenu } from "./more-menu";
 import { OwnerNext, type Verdict } from "./owner-next";
@@ -129,6 +130,12 @@ export function ReportView({
       />
     </Activity>
   );
+  const copy = (
+    <CopyForAi
+      bug={{ title: report.title, status, steps: bug.steps, retakes, replies }}
+      token={report.linkOn ? report.shareToken : null}
+    />
+  );
   /** Not twice: in these states it is the one thing to do. */
   const isShared = open === newest && status !== "fix_in" && !(open && !open.verdict);
 
@@ -146,7 +153,7 @@ export function ReportView({
       }
     >
       {!open ? (
-        <BugVideo recording={bug} handle={player} replies={marked} next={next} activity={activity} />
+        <BugVideo recording={bug} handle={player} replies={marked} next={next} activity={activity} copy={copy} />
       ) : (
         <SideBySide
             key={open.id}
@@ -159,6 +166,7 @@ export function ReportView({
             replies={marked}
             next={next}
             activity={activity}
+            copy={copy}
           />
       )}
     </ReportPage>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Icon } from "@/app/icons";
+import { useCopy } from "@/lib/use-copy";
 
 const LOOK = {
   /** On a phone only its icon shows. */
@@ -14,23 +14,8 @@ const LOOK = {
 
 /** Copies the share link with this token. Only for a link that is on. */
 export function CopyLink({ token, look = "bar" }: { token: string; look?: keyof typeof LOOK }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const { state, copy } = useCopy();
   const path = `/r/${token}`;
-
-  useEffect(() => {
-    if (state !== "copied") return;
-    const timer = setTimeout(() => setState("idle"), 2500);
-    return () => clearTimeout(timer);
-  }, [state]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(location.origin + path);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
-  }
 
   // The browser can refuse to copy. Then the link itself is there to copy by hand.
   if (state === "failed") {
@@ -48,7 +33,7 @@ export function CopyLink({ token, look = "bar" }: { token: string; look?: keyof 
     <button
       type="button"
       className={`btn ${LOOK[look]}`}
-      onClick={copy}
+      onClick={() => copy(location.origin + path)}
     >
       {look === "bar" && (
         <Icon name={state === "copied" ? "check" : "link"} className="size-5 md:size-4" />

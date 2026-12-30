@@ -20,6 +20,7 @@ export function BugVideo({
   recording,
   next,
   activity,
+  copy,
   handle,
   replies,
 }: {
@@ -28,6 +29,8 @@ export function BugVideo({
   next: React.ReactNode;
   /** Below the steps, in the card beside it. */
   activity: React.ReactNode;
+  /** Beside the heading of the steps. */
+  copy: React.ReactNode;
   handle: React.Ref<PlayerHandle>;
   /** Marked on the timeline. */
   replies: Reply[];
@@ -174,7 +177,7 @@ export function BugVideo({
         {next}
       </div>
       <div className="panel">
-        <Steps segments={segments} index={index} seek={seek} disabled={failed} />
+        <Steps segments={segments} index={index} seek={seek} disabled={failed} copy={copy} />
         {activity}
       </div>
     </div>
