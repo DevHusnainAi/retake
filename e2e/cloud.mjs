@@ -33,6 +33,16 @@ export async function makeUser() {
   return { id: user.id, client, session };
 }
 
+/** A user with an email, who may create and join a workspace. */
+export async function makeAccount() {
+  const { id, client } = await makeUser();
+  const email = `retake-${randomUUID()}@example.com`;
+  check(await client.auth.updateUser({ email, password: randomUUID() }));
+  // The old token still says that this user is anonymous.
+  const { session } = check(await client.auth.refreshSession());
+  return { id, client, session, email };
+}
+
 /** Signs a browser context in as this user, with the same cookies the app writes. */
 export async function signIn(context, { session }) {
   let jar = [];
@@ -107,12 +117,24 @@ export async function filesOf(userId) {
 }
 
 export async function cleanUp() {
-  for (const id of users) {
-    const files = await filesOf(id);
-    if (files.length) check(await admin.storage.from("videos").remove(files));
-    check(await admin.auth.admin.deleteUser(id)); // its rows go with it
+  const count = users.size;
+  for (let tries = 1; users.size; tries++) {
+    try {
+      // Newest first: a workspace's owner can only go after the members' reports.
+      for (const id of [...users].reverse()) {
+        const files = await filesOf(id);
+        if (files.length) check(await admin.storage.from("videos").remove(files));
+        const { error } = await admin.auth.admin.deleteUser(id); // its rows go with it
+        if (error && error.status !== 404) throw error; // 404: an earlier try got through
+        users.delete(id);
+      }
+    } catch (error) {
+      console.log("clean-up failed, test users left:", [...users].join(" "));
+      if (tries === 5) throw error;
+      await new Promise((done) => setTimeout(done, 3000));
+    }
   }
-  console.log("cleaned up", users.size, "test users");
+  console.log("cleaned up", count, "test users");
 }
 
 export async function launch() {

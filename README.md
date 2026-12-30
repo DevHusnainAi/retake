@@ -45,7 +45,9 @@ Fill in `.env.local`:
 Create the tables and the video storage once, then start the app:
 
 ```sh
-psql "$(grep '^DATABASE_URL=' .env.local | cut -d= -f2-)" -f supabase/migrations/20261230000000_reports.sql
+for file in supabase/migrations/*.sql; do
+  psql "$(grep '^DATABASE_URL=' .env.local | cut -d= -f2-)" -v ON_ERROR_STOP=1 -f "$file"
+done
 npm run dev
 ```
 
