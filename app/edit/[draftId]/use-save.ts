@@ -35,7 +35,7 @@ export function useSave(clip: Clip, setNotice: (notice: string | null) => void) 
         });
         setMade(blob);
       }
-      const uploading = (share: number) => 
+      const uploading = (share: number) =>
         setProgress({ doing: share < 1 ? "Uploading" : "Finishing…", share });
       uploading(0);
       const reportId = draft.reportId ?? draft.id;

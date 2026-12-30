@@ -8,7 +8,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   return (
     <>
       <Header />
-      <main className="col page">
+      <main className="col middle">
         <Message
           title="This page did not load"
           action={

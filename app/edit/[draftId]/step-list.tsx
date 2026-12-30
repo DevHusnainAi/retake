@@ -39,7 +39,7 @@ export function StepList({
       {steps.map((step, i) => (
         <li
           key={step.id}
-          className={`rounded-xl px-2 py-1.5 ${selected === step.id ? "bg-soft" : ""}`}
+          className={`rounded-xl px-2 py-1.5 ${selected === step.id ? "bg-background" : ""}`}
         >
           <div className="flex items-center gap-3">
             <StepMark number={i + 1} reached={step.t !== null && step.t <= time} />

@@ -30,7 +30,7 @@ export function ClipVideo({
 
   return (
     <div className={`frame flex justify-center ${isRetake ? "after" : ""}`}>
-      <div className="relative w-full" style={{ aspectRatio: ratio, maxWidth: `calc(62vh * ${ratio})` }}>
+      <div className="relative w-full" style={{ aspectRatio: ratio, maxWidth: `calc(64vh * ${ratio})` }}>
         <video
           ref={video}
           src={clip.screenUrl}

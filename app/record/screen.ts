@@ -19,6 +19,21 @@ export function pickScreen(): Promise<MediaStream> {
   });
 }
 
+/**
+ * This page is most likely in the picture, and a preview would show itself again and again.
+ * The browser does not tell which screen or window it is, so this goes by the shape.
+ */
+export function showsThisPage(screen: MediaStream): boolean {
+  const { displaySurface, width, height } = screen.getVideoTracks()[0].getSettings();
+  if (displaySurface !== "monitor" && displaySurface !== "window") return false;
+  if (!width || !height) return true;
+  const own =
+    displaySurface === "monitor"
+      ? window.screen.width / window.screen.height
+      : window.outerWidth / window.outerHeight;
+  return Math.abs(width / height - own) < 0.03;
+}
+
 export function explainScreen(error: unknown): string {
   if (error instanceof DOMException && error.name === "NotAllowedError") {
     return /system/i.test(error.message)

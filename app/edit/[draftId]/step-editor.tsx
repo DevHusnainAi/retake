@@ -104,7 +104,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
 
   const busy = progress !== null;
   return (
-    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid items-start gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="lg:col-span-2">
         {isRetake ? (
           <h1 className="title">Mark the steps of your retake</h1>
@@ -120,10 +120,10 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
               setNotice(null);
               setDraft((d) => ({ ...d, title: e.target.value }));
             }}
-            className="w-full border-b-2 border-muted bg-transparent py-2 text-2xl font-bold transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:outline-none md:text-3xl"
+            className="title w-full border-b border-track bg-transparent pb-2 transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:outline-none"
           />
         )}
-        {isRetake && <p className="mt-2 text-lg wrap-anywhere text-muted">{draft.title}</p>}
+        {isRetake && <p className="mt-1 wrap-anywhere text-muted">{draft.title}</p>}
       </div>
 
       <div className="min-w-0">
@@ -140,7 +140,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
           }}
         />
 
-        <div className="mt-4 flex items-end gap-4">
+        <div className="bar">
           <PlayButton ref={playButton} playing={playing} onClick={togglePlay} disabled={busy} />
           <Timeline
             steps={steps}
@@ -151,29 +151,31 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
             onGoTo={goTo}
             onSeek={seek}
           />
-          <p className="pb-1.5 text-sm text-muted tabular-nums">
-            <span className="font-bold text-ink">{formatTime(time, true)}</span> /{" "}
+          <p className="text-sm text-muted tabular-nums max-lg:ml-auto">
+            <span className="font-semibold text-ink">{formatTime(time, true)}</span> /{" "}
             {formatTime(clip.duration)}
           </p>
+          {(needsMark || !isRetake) && (
+            <div className="actions">
+              <button
+                type="button"
+                className={`btn max-w-full max-lg:w-full lg:max-w-56 ${needsMark ? "btn-primary" : "btn-secondary"}`}
+                onClick={mark}
+                disabled={busy}
+              >
+                <span className="truncate">
+                  {isRetake ? `Mark: ${stepName(steps[unmarked], unmarked)}` : "Mark step here"}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
-
-        {(needsMark || !isRetake) && (
-          <button
-            type="button"
-            className={`btn btn-big mt-5 max-w-full ${needsMark ? "btn-primary" : "btn-secondary"}`}
-            onClick={mark}
-            disabled={busy}
-          >
-            <span className="truncate">
-              {isRetake ? `Mark: ${stepName(steps[unmarked], unmarked)}` : "Mark step here"}
-            </span>
-          </button>
-        )}
       </div>
 
-      <section aria-label="Steps" className="flex flex-col gap-4">
+      <section aria-label="Steps" className="flex flex-col gap-4 rounded-xl border border-line bg-soft p-4 md:p-5">
+        <h2 className="font-semibold">Steps</h2>
         {steps.length === 0 ? (
-          <p className="rounded-2xl bg-soft px-5 py-6 text-muted">
+          <p className="text-muted">
             No steps yet. Play the video and mark each thing you did.
           </p>
         ) : (
@@ -211,7 +213,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
         ) : (
           <button
             type="button"
-            className={`btn btn-big w-full ${needsMark ? "btn-secondary" : "btn-primary"}`}
+            className={`btn w-full ${needsMark ? "btn-secondary" : "btn-primary"}`}
             onClick={check}
           >
             {made ? "Try again" : isRetake ? "Save retake" : "Save bug"}

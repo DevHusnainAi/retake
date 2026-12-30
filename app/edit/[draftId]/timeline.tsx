@@ -21,7 +21,7 @@ export function Timeline({
   onSeek(time: number): void;
 }) {
   return (
-    <div className="relative min-w-0 flex-1 pt-8 pb-2">
+    <div className="timeline relative pt-8 pb-2">
       {/* Inset by half the thumb, so each number sits right above its moment. */}
       <div className="absolute inset-x-2 top-0 h-6">
         {steps.map(

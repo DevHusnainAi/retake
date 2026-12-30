@@ -4,11 +4,11 @@ import { startRecording, type EndReason, type RecorderState, type Session } from
 import type { Draft, Step } from "@/lib/types";
 import { closeFloating, openFloating } from "./floating";
 import { useMediaInput } from "./inputs";
-import { explainScreen, pickScreen } from "./screen";
+import { explainScreen, pickScreen, showsThisPage } from "./screen";
 
 export type Original = { reportId: string; title: string; steps: Step[] };
 
-type Phase =
+export type Phase =
   | { name: "setup" | "picking" | "finishing" }
   | { name: "countdown"; left: number }
   | ({ name: "recording" } & RecorderState);
@@ -35,6 +35,8 @@ export function useRecorder(original?: Original, workspaceId?: string) {
   const cam = useMediaInput("cam", false);
   const session = useRef<Session>(null);
   const screen = useRef<MediaStream>(null);
+  /** What the page shows of the screen. Null when that would be the page itself. */
+  const [preview, setPreview] = useState<MediaStream | null>(null);
   const mounted = useRef(false);
   const [floating, setFloating] = useState<Window | null>(null);
 
@@ -85,6 +87,7 @@ export function useRecorder(original?: Original, workspaceId?: string) {
       return;
     }
     screen.current = picked;
+    setPreview(showsThisPage(picked) ? null : picked);
     const [track] = picked.getVideoTracks();
     // Ask the browser not to clear recordings when space runs low.
     void navigator.storage?.persist?.();
@@ -134,6 +137,7 @@ export function useRecorder(original?: Original, workspaceId?: string) {
     mic,
     cam,
     session,
+    preview,
     floating,
     float: () => openFloating(setFloating, true),
     start,
