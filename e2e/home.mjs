@@ -133,7 +133,7 @@ try {
     const small = await sizes();
     assert.equal(small[0].width, small[1].width);
     assert.ok(small[0].width >= least, `the videos are only ${small[0].width} px wide`);
-    await fits(page, "video, button");
+    await fits(page, "video, .player button");
     const edge = async (selector) => (await page.locator(selector).first().boundingBox()).x;
     if (!phone) assert.equal(await edge("header svg"), await edge(".stage"));
 

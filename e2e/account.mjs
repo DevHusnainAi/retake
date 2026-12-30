@@ -19,14 +19,21 @@ try {
   await signIn(first, ann);
   const page = await first.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
-  await button(page, "Create an account").waitFor();
+  await button(page, "Account").click();
+  await page.getByText("Your bugs are only in this browser.").waitFor();
   assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
   await button(page, "Create an account").click();
   await fill(page);
-  await button(page, "Create an account").click();
-  await page.getByText(`Signed in as ${email}`).waitFor();
+  await button(page.getByRole("dialog"), "Create an account").click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await button(page, "Account").click();
+  await page.getByText(email).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
+  await first.setOffline(true);
+  await button(page, "Sign out").click();
+  await page.getByText("Check your connection and try again.").waitFor();
+  await first.setOffline(false);
   await button(page, "Sign out").click();
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(first), null);
@@ -63,9 +70,10 @@ try {
   await button(bobPage, "Sign in").click();
   await bobPage.getByText("The bug you made in this browser is not kept under an email.").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
+  await button(bobPage, "Account").click();
   await button(bobPage, "Create an account").click();
   await fill(bobPage);
-  await button(bobPage, "Create an account").click();
+  await button(bobPage.getByRole("dialog"), "Create an account").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 

@@ -2,17 +2,19 @@
 
 import { startTransition, useOptimistic, useRef, useState } from "react";
 import { claimFix } from "@/app/actions";
+import { AccountButton } from "@/app/account-button";
 import { replyToLink } from "@/app/reply-actions";
+import { Activity, eventsOf } from "@/app/report/[id]/activity";
 import { BugVideo } from "@/app/report/[id]/bug-video";
-import { ReplyField } from "@/app/report/[id]/reply-field";
+import { ReplyBox } from "@/app/report/[id]/reply-box";
 import { ReportPage } from "@/app/report/[id]/report-page";
 import { SideBySide } from "@/app/report/[id]/side-by-side";
-import { Story, storyOf } from "@/app/report/[id]/story";
 import { useReplies } from "@/app/report/[id]/use-replies";
 import { EXAMPLE } from "@/lib/example";
 import type { SharedReport } from "@/lib/reports";
 import type { Pin } from "@/lib/reply-rules";
-import type { Story as SavedStory } from "@/lib/story";
+import type { Story } from "@/lib/story";
+import type { User } from "@/lib/supabase/server";
 import type { PlayerHandle } from "@/lib/use-player-handle";
 import { DevNext } from "./dev-next";
 
@@ -23,12 +25,13 @@ export function SharedReportView({
   retake,
   status: savedStatus,
   story,
-  signedIn,
+  user,
   name,
 }: SharedReport & {
   token: string;
-  story: SavedStory;
-  signedIn: boolean;
+  story: Story;
+  /** Null for someone who only has the link. */
+  user: User | null;
   /** Under their replies, once it is known. */
   name?: string;
 }) {
@@ -73,39 +76,37 @@ export function SharedReportView({
       onFix={fix}
     />
   );
-  const storyList = (
-    <Story events={storyOf({ ...story, claims, replies }, () => [bug, retake ?? bug])} onJump={jump}>
+  const activity = (
+    <Activity events={eventsOf({ ...story, claims, replies }, () => [bug, retake ?? bug])} onJump={jump}>
       {token !== EXAMPLE && (
-        <ReplyField
+        <ReplyBox
           player={player}
           retake={newest || null}
-          signedIn={signedIn}
+          signedIn={!!user?.email}
           name={name}
           canRename
           onJump={jump}
           onSend={send}
         />
       )}
-    </Story>
+    </Activity>
   );
 
   return (
-    <ReportPage title={title} status={status}>
+    <ReportPage title={title} status={status} tools={<AccountButton user={user} name={name} />}>
       {retake ? (
-        <>
-          <SideBySide
+        <SideBySide
             key={newest}
             before={bug}
             after={retake}
             fixed={status === "fixed"}
             handle={player}
             replies={replies}
+            next={next}
+            activity={activity}
           />
-          {next}
-          <div className="mx-auto max-w-3xl">{storyList}</div>
-        </>
       ) : (
-        <BugVideo recording={bug} handle={player} replies={replies} next={next} story={storyList} />
+        <BugVideo recording={bug} handle={player} replies={replies} next={next} activity={activity} />
       )}
     </ReportPage>
   );

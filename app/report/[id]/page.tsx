@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Account } from "@/app/account";
+import { AccountButton } from "@/app/account-button";
 import { LiveUpdates } from "@/app/live-updates";
 import { accountName } from "@/lib/account-name";
 import { getReport } from "@/lib/reports";
@@ -22,7 +22,7 @@ export default async function ReportPage({ params }: PageProps<"/report/[id]">) 
   return (
     <>
       <ReportView key={id} {...found} story={story} signedIn={!!user.email} name={membership?.name ?? name} canRename={!membership}>
-        <Account user={user} hasReports />
+        <AccountButton user={user} name={membership?.name ?? name} />
       </ReportView>
       <LiveUpdates path={`/report/${id}`} gone="This bug was deleted, or you can’t open it any more." {...versionOf(story)} />
     </>

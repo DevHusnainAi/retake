@@ -22,15 +22,15 @@ export function ReportPage({
     <>
       <Header
         beside={
-          <>
+          <div className="flex min-w-0 gap-x-3 gap-y-0.5 max-md:flex-col md:items-center">
             <h1
               title={title}
-              className="min-w-0 leading-tight font-semibold wrap-anywhere max-md:line-clamp-2 md:truncate"
+              className="min-w-0 truncate leading-tight font-semibold max-md:text-sm"
             >
               {title}
             </h1>
             <StatusPill status={status} fills={filling} />
-          </>
+          </div>
         }
       >
         {tools}

@@ -56,8 +56,8 @@ async function updates() {
 
   await update(bug.id, { fix_claimed_at: new Date().toISOString() });
   await Promise.all([owner, developer].map(comeBack));
-  await owner.getByText("The fix is in.").waitFor();
-  await developer.getByText("Thank you.").waitFor();
+  await owner.getByText("The fix is in", { exact: true }).waitFor();
+  await developer.getByText("Thank you", { exact: true }).waitFor();
   await Promise.all([owner, developer].map(stillPlays));
   console.log("OK a reply and \"I fixed it\" appear on both sides, and the videos play on");
 

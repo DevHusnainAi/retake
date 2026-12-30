@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { STATUS_TEXT, type Status } from "@/lib/report-rules";
 import type { Recording, Report } from "@/lib/types";
-import { FixedAnswer } from "./answer";
 import { LinkSwitch } from "./link-switch";
 import { NextRow } from "./next-row";
 import { CopyLink } from "./share";
@@ -32,12 +31,12 @@ export function OwnerNext({
 }) {
   const problem = failed && "The result was not saved. Try again.";
   const change = (to: Verdict) => (
-    <button type="button" className="link text-sm text-muted" disabled={saving} onClick={() => onJudge(to)}>
+    <button type="button" className="btn btn-secondary btn-big" disabled={saving} onClick={() => onJudge(to)}>
       Change to {STATUS_TEXT[to].toLowerCase()}
     </button>
   );
   const recordRetake = (
-    <Link href={`/report/${report.id}/retake`} className="link text-sm text-muted">
+    <Link href={`/report/${report.id}/retake`} className="btn btn-secondary btn-big">
       Record a retake
     </Link>
   );
@@ -49,12 +48,12 @@ export function OwnerNext({
 
   if (open && !open.verdict) {
     return (
-      <NextRow label="Result" text={<h2 className="text-lg font-semibold">Is it fixed?</h2>} problem={problem}>
+      <NextRow label="Result" title="Is it fixed?" about="Watch both, then choose." problem={problem}>
         {(["fixed", "still_broken"] as const).map((verdict) => (
           <button
             key={verdict}
             type="button"
-            className={`btn btn-big md:min-w-40 ${verdict === "fixed" ? "btn-primary" : "btn-secondary"}`}
+            className={`btn btn-big ${verdict === "fixed" ? "btn-primary" : "btn-secondary"}`}
             disabled={saving}
             onClick={() => onJudge(verdict)}
           >
@@ -66,7 +65,13 @@ export function OwnerNext({
   }
   if (open && !isNewest) {
     return (
-      <NextRow label="Result" text={`An older retake: ${STATUS_TEXT[open.verdict!].toLowerCase()}.`} problem={problem}>
+      <NextRow
+        label="Result"
+        title={STATUS_TEXT[open.verdict!]}
+        at={open.verdictAt}
+        about="This is an older retake."
+        problem={problem}
+      >
         <button type="button" className="btn btn-primary btn-big" onClick={onNewest}>
           See the newest retake
         </button>
@@ -76,16 +81,23 @@ export function OwnerNext({
   }
   if (status === "fix_in") {
     return (
-      <NextRow label="Next step" text="The fix is in. Record the same steps to check it.">
+      <NextRow label="Next step" title="The fix is in" about="Record the same steps to check it.">
         <Link href={`/report/${report.id}/retake`} className="btn btn-primary btn-big">
           Record a retake
         </Link>
       </NextRow>
     );
   }
+  const linkIsOff = `The link is off. Only ${report.workspaceId ? "your workspace" : "you"} can open this bug.`;
   if (status === "fixed") {
     return (
-      <NextRow label="Result" text={<FixedAnswer at={open?.verdictAt} />} problem={problem}>
+      <NextRow
+        label="Result"
+        title="Fixed"
+        at={open?.verdictAt}
+        about={report.linkOn ? "The retake shows it. Send the proof." : linkIsOff}
+        problem={problem}
+      >
         {share}
         {change("still_broken")}
       </NextRow>
@@ -94,14 +106,10 @@ export function OwnerNext({
   return (
     <NextRow
       label={open ? "Result" : "Next step"}
+      title={open ? "Still broken" : "Send it to whoever can fix this"}
+      at={open?.verdictAt}
+      about={!report.linkOn ? linkIsOff : open ? "Send the link to whoever can fix it." : "They can watch without an account."}
       problem={problem}
-      text={
-        !report.linkOn
-          ? "The link is off, so nobody else can open this bug."
-          : open
-            ? "Still broken. Send the link to whoever can fix it."
-            : "Send the link to whoever can fix this."
-      }
     >
       {share}
       {recordRetake}
