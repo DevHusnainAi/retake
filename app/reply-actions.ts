@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { accountName, saveAccountName } from "@/lib/account-name";
 import { EXAMPLE } from "@/lib/example";
 import { findByLink, reportFor, type Found } from "@/lib/report-access";
 import { checkReply, type NewReply } from "@/lib/reply-rules";
@@ -17,15 +18,22 @@ async function save(
   from: { link: boolean; memberName?: string },
 ): Promise<Sent> {
   // An anonymous user has no email.
-  if (!(await getUser())?.email) return { error: "Sign in to reply." };
-  const reply = checkReply(input, report.recordings, from.memberName);
+  const user = await getUser();
+  if (!user?.email) return { error: "Sign in to reply." };
+  const typed = (input as Partial<NewReply> | null)?.name;
+  const name = from.memberName ?? (typed ? undefined : await accountName(user));
+  const reply = checkReply(input, report.recordings, name);
   if (typeof reply === "string") return { error: reply };
   const { error } = await admin()
     .from("replies")
     .insert({ ...reply, report_id: report.id, from_link: from.link });
   // The limit is in the database, where many replies at once cannot get past it.
-  if (error?.code === "54000") return { error: "This report is full. It cannot take more replies." };
+  if (error?.code === "54000") return { error: "This bug is full. It cannot take more replies." };
   if (error) throw error;
+  if (name === undefined) {
+    // The reply is saved. At worst the name is asked once more.
+    await saveAccountName(user, reply.name).catch(console.error);
+  }
   refresh();
   return { saved: true };
 }
@@ -36,7 +44,7 @@ export async function replyToReport(reportId: string, reply: NewReply): Promise<
   return save(report, reply, { link: false, memberName: name });
 }
 
-/** From anyone who is signed in and has the link, under the name they typed. */
+/** From anyone who is signed in and has the link. */
 export async function replyToLink(token: string, reply: NewReply): Promise<Sent> {
   // The home page's example has a public token.
   const report = token === EXAMPLE ? null : await findByLink(token);

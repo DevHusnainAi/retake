@@ -28,12 +28,6 @@ function filled({ segments, index, time }: Player, fixed: boolean): number {
   return index === segments.length - 1 && !fixed ? done * UNDECIDED : done;
 }
 
-export function goToEnd(player: Player) {
-  const last = player.segments.length - 1;
-  const { start, length } = player.segments[last];
-  player.seek(last, start + length);
-}
-
 export function SideBySide({
   before,
   after,
@@ -57,15 +51,14 @@ export function SideBySide({
   /** Marked on the timeline. */
   replies?: Reply[];
   /** At the end of the row under the videos. */
-  children: (player: Player) => React.ReactNode;
+  children?: (player: Player) => React.ReactNode;
 }) {
   const player = useSideBySide({ before, after }, rest);
   usePlayerHandle(handle, player);
   const { large, toggle, place } = useLarge();
   const { segments, index } = player;
   const moment = fixed && filling;
-  // Before the first step its number is already there, still grey.
-  const number = (segments[moment ? segments.length - 1 : index].step ?? 0) + 1;
+  const { step } = segments[moment ? segments.length - 1 : index];
 
   return (
     <div {...place}>
@@ -84,17 +77,19 @@ export function SideBySide({
         </Stage>
         <div className="bar">
           <Controls {...player} disabled={player.before.failed && player.after.failed}>
-            <div aria-hidden="true" onAnimationEnd={onFilled} className="text-[2rem] leading-none">
-              {moment ? (
-                <Numeral number={number} from={UNDECIDED} />
-              ) : (
-                <Numeral number={number} fill={filled(player, fixed)} />
-              )}
-            </div>
+            {step !== null && (
+              <div aria-hidden="true" onAnimationEnd={onFilled} className="text-[2rem] leading-none">
+                {moment ? (
+                  <Numeral number={step + 1} from={UNDECIDED} />
+                ) : (
+                  <Numeral number={step + 1} fill={filled(player, fixed)} />
+                )}
+              </div>
+            )}
           </Controls>
           <Strip player={player} replies={replies} />
           <Clock {...player} />
-          <div className="actions empty:hidden">{children(player)}</div>
+          <div className="actions empty:hidden">{children?.(player)}</div>
         </div>
       </div>
     </div>

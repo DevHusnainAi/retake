@@ -19,7 +19,7 @@ type StoryEvent = {
       /** The retake that this event opens. */
       opens?: string;
     }
-  | { reply: Reply; /** Its time in the player. */ clock: string }
+  | { reply: Reply; /** Its time in the player, if it has one. */ clock?: string }
 );
 
 /** Everything that happened, the oldest first. `playedIn` is what plays when a reply is pressed. */
@@ -38,11 +38,10 @@ export function storyOf(
       result: verdict ? STATUS_TEXT[verdict] : "No result yet",
       opens: id,
     })),
-    ...replies.map((reply) => ({
-      at: reply.createdAt,
-      reply,
-      clock: formatTime(findMoment(pairSteps(...playedIn(reply)), reply)?.time ?? 0, true),
-    })),
+    ...replies.map((reply) => {
+      const moment = findMoment(pairSteps(...playedIn(reply)), reply);
+      return { at: reply.createdAt, reply, clock: moment ? formatTime(moment.time, true) : undefined };
+    }),
   ].sort((a, b) => a.at - b.at);
 }
 
@@ -53,6 +52,7 @@ export function Story({
   onOpen,
   onJump,
   onDelete,
+  children,
 }: {
   events: StoryEvent[];
   open?: string;
@@ -60,6 +60,8 @@ export function Story({
   onJump(reply: Reply): void;
   /** Resolves to what went wrong, or null. */
   onDelete?(replyId: string): Promise<string | null>;
+  /** At the end: where a reply is written. */
+  children: React.ReactNode;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -91,6 +93,7 @@ export function Story({
           The reply was not deleted. {problem}
         </p>
       )}
+      {children}
     </section>
   );
 }

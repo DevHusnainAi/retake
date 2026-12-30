@@ -24,14 +24,14 @@ export type Story = {
   /** Each time "I fixed it" was pressed. */
   claims: number[];
   /** The number of a retake is its place here plus one. */
-  retakes: Pick<Recording, "createdAt" | "verdict">[];
+  retakes: Pick<Recording, "createdAt" | "verdict" | "verdictAt">[];
   replies: Reply[];
 };
 
 type Row = {
   created_at: string;
   fix_claims: { claimed_at: string }[];
-  recordings: { id: string; kind: Recording["kind"]; verdict: Recording["verdict"] | null; created_at: string }[];
+  recordings: { id: string; kind: Recording["kind"]; verdict: Recording["verdict"] | null; verdict_at: string | null; created_at: string }[];
   replies: (Omit<Pin, "retake"> & {
     id: string;
     name: string;
@@ -41,7 +41,7 @@ type Row = {
     created_at: string;
   })[];
 };
-const STORY = `created_at, fix_claims(claimed_at), recordings(id, kind, verdict, created_at),
+const STORY = `created_at, fix_claims(claimed_at), recordings(id, kind, verdict, verdict_at, created_at),
   replies(id, name, text, from_link, retake_id, step, seconds, created_at)`;
 
 const time = (value: string) => new Date(value).getTime();
@@ -51,9 +51,10 @@ function toStory(row: Row, canDelete: boolean): Story {
   return {
     createdAt: time(row.created_at),
     claims: row.fix_claims.map((claim) => time(claim.claimed_at)),
-    retakes: retakes.map(({ created_at, verdict }) => ({
+    retakes: retakes.map(({ created_at, verdict, verdict_at }) => ({
       createdAt: time(created_at),
       verdict: verdict ?? undefined,
+      verdictAt: verdict_at ? time(verdict_at) : undefined,
     })),
     replies: row.replies.map(({ id, from_link, retake_id, created_at, ...reply }) => ({
       ...reply,
@@ -61,7 +62,7 @@ function toStory(row: Row, canDelete: boolean): Story {
       fromLink: from_link,
       retake: retake_id === null ? null : retakes.findIndex((r) => r.id === retake_id) + 1,
       createdAt: time(created_at),
-    })),
+    }) as Reply),
   };
 }
 

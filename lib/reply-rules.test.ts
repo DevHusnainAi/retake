@@ -22,6 +22,16 @@ test("a reply is pinned to the retake that was open", () => {
   });
 });
 
+test("a reply can be about the whole video", () => {
+  const whole = { ...good, step: null, seconds: null };
+  const saved = { name: "Dev", text: "Look here", step: null, seconds: null };
+  assert.deepEqual(checkReply(whole, recordings), { ...saved, retake_id: "second" });
+  assert.deepEqual(checkReply({ ...whole, retake: null }, recordings), { ...saved, retake_id: null });
+  for (const more of [{ step: 1 }, { retake: 3 }, { retake: undefined }, { step: undefined }]) {
+    assert.equal(typeof checkReply({ ...whole, ...more }, recordings), "string", JSON.stringify(more));
+  }
+});
+
 test("the text and the name are cleaned, and a member's name cannot be replaced", () => {
   const clean = (more: object, member?: string) => {
     const row = checkReply({ ...good, ...more }, recordings, member);

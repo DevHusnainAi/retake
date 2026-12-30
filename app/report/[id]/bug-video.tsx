@@ -24,9 +24,9 @@ export function BugVideo({
   replies,
 }: {
   recording: Playable;
-  /** What to do next, beside the video. */
+  /** What to do next, below the video. */
   next: React.ReactNode;
-  /** Below the video. */
+  /** Below that. */
   story: React.ReactNode;
   handle: React.Ref<PlayerHandle>;
   /** Marked on the timeline. */
@@ -46,6 +46,8 @@ export function BugVideo({
   const [sound, setSound] = useState(true);
   const [full, setFull] = useState(false);
   const [failed, setFailed] = useState(false);
+  /** Someone went to this moment or paused there. Playing on lets go of it. */
+  const [chosen, setChosen] = useState(false);
   /** Until then the still shows. */
   const [started, setStarted] = useState(false);
   if (!started && time > 0.01) setStarted(true);
@@ -79,6 +81,7 @@ export function BugVideo({
   function toggle() {
     const element = ref.current;
     if (!element || failed) return;
+    setChosen(!element.paused);
     if (element.paused)
       element.play().catch(() => {}); // pausing again before it got going
     else element.pause();
@@ -87,6 +90,7 @@ export function BugVideo({
   function seek(i: number, t = segments[i].start) {
     ref.current!.currentTime = t + 0.001; // never the frame before it
     setTime(t);
+    setChosen(true);
   }
 
   function toggleFull() {
@@ -95,7 +99,7 @@ export function BugVideo({
     else (ref.current as AppleVideo).webkitEnterFullscreen?.();
   }
 
-  usePlayerHandle(handle, { segments, index, time, playing, toggle, seek });
+  usePlayerHandle(handle, { segments, index, time, chosen, playing, toggle, seek });
   usePlayerKeys(toggle, (by) => {
     const next = Math.max(0, index + by);
     if (segments[next]) seek(next);
@@ -104,8 +108,8 @@ export function BugVideo({
   return (
     // The video is as wide as it can be while its controls still fit in the window. The two columns
     // are one on a phone: the video, what to do next, the steps, the story.
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,max(34rem,calc((100svh-13rem)*1.7778)))_minmax(20rem,1fr)] lg:gap-8">
-      <div className="contents lg:block lg:space-y-8">
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,max(34rem,calc((100svh-13rem)*1.7778)))_minmax(20rem,1fr)] lg:gap-8">
+      <div className="contents lg:block">
         <section
           ref={box}
           aria-label="The bug"
@@ -185,12 +189,12 @@ export function BugVideo({
             </button>
           </div>
         </section>
+        <div className="order-1">{next}</div>
         <div className="order-3">{story}</div>
       </div>
-      <div className="contents lg:block lg:space-y-6">
-        <div className="order-1">{next}</div>
+      <div className="contents lg:block">
         {steps.length > 0 && (
-          <section aria-label="Steps" onClick={releaseFocus} className="order-2">
+          <section aria-label="Steps" onClick={releaseFocus} className="order-2 mb-8">
             <h2 className="mb-1 font-semibold">Steps</h2>
             <ol className="-mx-2">
               {steps.map((step, i) => (

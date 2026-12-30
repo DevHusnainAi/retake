@@ -35,7 +35,7 @@ export function Controls({
   ended: boolean;
   toggle(): void;
   disabled: boolean;
-  /** Between the button and the name. */
+  /** Before the name. */
   children?: React.ReactNode;
 }) {
   const segment = segments[index];
@@ -43,9 +43,9 @@ export function Controls({
   return (
     <>
       <PlayButton playing={playing} ended={ended} onClick={toggle} disabled={disabled} />
-      {children}
       {/* One width and room for two lines, so nothing moves from step to step. */}
-      <div className="min-w-0 max-lg:flex-1 lg:w-40">
+      <div className="flex min-w-0 items-center gap-3 max-lg:flex-1 lg:w-48">
+        {children}
         <p
           title={segment.label}
           className="line-clamp-2 leading-tight font-semibold wrap-anywhere"
@@ -105,7 +105,7 @@ export function VideoFailed({ onRetry }: { onRetry(): void }) {
   return (
     <div
       role="alert"
-      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-soft p-4 text-center"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-soft p-4 text-center"
     >
       <p className="text-lg font-bold">This video did not load</p>
       <button type="button" className="btn btn-secondary" onClick={onRetry}>
@@ -162,10 +162,10 @@ export function Bars({
           <div
             key={i}
             {...hover?.(i)}
-            className={`py-3 ${barWidth(segment)}`}
+            className={barWidth(segment)}
           >
-            <div className="h-1 overflow-hidden rounded-full bg-track">
-              <div className="h-full bg-accent" style={{ width: `${done * 100}%` }} />
+            <div className="track">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${done * 100}%` }} />
             </div>
           </div>
         );

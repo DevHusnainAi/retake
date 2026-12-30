@@ -46,7 +46,7 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
 
   const home = (
     <Link href="/" className="btn btn-primary">
-      See your reports
+      See your bugs
     </Link>
   );
   return (
@@ -63,7 +63,7 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
           </Message>
         ) : loaded === "broken" ? (
           <Message title="This recording did not open" action={home}>
-            It may have stopped before any video was stored. You can delete it from your reports page
+            It may have stopped before any video was stored. You can delete it from your bugs page
             and record again.
           </Message>
         ) : (

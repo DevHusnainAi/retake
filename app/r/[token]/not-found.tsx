@@ -8,7 +8,7 @@ export default function LinkNotFound() {
       <Header />
       <main className="col middle">
         <Message
-          title="This link does not open a report"
+          title="This link does not open a bug"
           action={
             <Link href="/" className="btn btn-secondary">
               What is Retake?

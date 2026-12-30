@@ -7,37 +7,19 @@ import { MAX_NAME } from "@/lib/report-rules";
 import type { PlayerHandle } from "@/lib/use-player-handle";
 import { keepReply, takeReply } from "./waiting-reply";
 
-const NAME = "retake-name";
-
-/** The name typed last time. A browser can refuse to remember it. */
-function savedName() {
-  try {
-    return localStorage.getItem(NAME) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function saveName(name: string) {
-  try {
-    localStorage.setItem(NAME, name);
-  } catch {
-    // Then it is asked again next time.
-  }
-}
-
 /** Follows the player without drawing the whole page again for every frame. */
 function everyMoment(changed: () => void) {
   const timer = setInterval(changed, 100);
   return () => clearInterval(timer);
 }
 
-/** Writes a reply to the moment that the player shows. Without an account, signing in comes first. */
+/** Writes a reply, to a moment when someone chose one in the player. Without an account, signing in comes first. */
 export function ReplyField({
   player,
   retake,
   signedIn,
-  memberName,
+  name: known,
+  canRename,
   onJump,
   onSend,
 }: {
@@ -46,8 +28,10 @@ export function ReplyField({
   retake: number | null;
   /** With an email. */
   signedIn: boolean;
-  /** Set when there is no need to ask for a name. */
-  memberName?: string;
+  /** Asked for when it is missing. */
+  name?: string;
+  /** A name in a workspace is not changed here. */
+  canRename: boolean;
   /** Shows the moment of a reply that waited for signing in. */
   onJump(pin: Pin): void;
   /** Resolves to what went wrong, or null. */
@@ -55,14 +39,13 @@ export function ReplyField({
 }) {
   const router = useRouter();
   const field = useRef<HTMLInputElement>(null);
-  const clock = useSyncExternalStore(everyMoment, () => player.current?.clock() ?? "0:00.0", () => "0:00.0");
-  const known = useSyncExternalStore(() => () => {}, savedName, () => "");
+  const clock = useSyncExternalStore(everyMoment, () => player.current?.clock() ?? "", () => "");
   const [typed, setTyped] = useState<string>();
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   /** The name field stays until a reply is sent with it. */
-  const asks = signedIn && memberName === undefined && (known === "" || typed !== undefined);
-  const name = memberName ?? typed ?? known;
+  const asks = signedIn && (known === undefined || typed !== undefined);
+  const name = (typed ?? known ?? "").trim();
 
   const restore = useEffectEvent(() => {
     const waiting = takeReply();
@@ -83,28 +66,24 @@ export function ReplyField({
     const moment = player.current.moment();
     if (!signedIn) {
       keepReply({ text, retake, ...moment });
-      return router.push(`/sign-in?next=${location.pathname}`);
+      return router.push(`/sign-in?next=${location.pathname}&new=1`);
     }
     setText("");
     setProblem(null);
-    if (asks) {
-      saveName(name.trim());
-      setTyped(undefined);
-    }
-    const failed = await onSend({ name: name.trim(), text: text.trim(), retake, ...moment });
-    if (!failed) return;
+    const failed = await onSend({ name, text: text.trim(), retake, ...moment });
+    if (!failed) return setTyped(undefined); // it is in the account now
     setProblem(failed);
     setText((now) => now || text); // unless the next one is already being written
   }
 
   return (
-    <form onSubmit={send} aria-label="Reply" className="flex flex-wrap items-end gap-3">
+    <form onSubmit={send} aria-label="Reply" className="mt-4 flex flex-wrap items-end gap-3">
       {asks && (
         <label className="flex w-full flex-col gap-1.5 text-sm text-muted">
           Your name
           <input
             className="field text-base text-ink"
-            value={name}
+            value={typed ?? known ?? ""}
             onChange={(event) => setTyped(event.target.value)}
             required
             pattern=".*\S.*"
@@ -115,7 +94,13 @@ export function ReplyField({
       )}
       <label className="flex min-w-0 flex-1 basis-52 flex-col gap-1.5 text-sm text-muted">
         <span>
-          Reply at <span className="text-ink tabular-nums">{clock}</span>
+          {clock ? (
+            <>
+              Reply at <span className="text-ink tabular-nums">{clock}</span>
+            </>
+          ) : (
+            "Reply"
+          )}
         </span>
         <input
           className="field w-full text-base text-ink"
@@ -130,10 +115,10 @@ export function ReplyField({
           enterKeyHint="send"
         />
       </label>
-      <button type="submit" className={`btn btn-secondary min-h-12 ${signedIn ? "" : "w-full"}`}>
+      <button type="submit" className="btn btn-secondary min-h-12">
         {signedIn ? "Send" : "Sign in to reply"}
       </button>
-      {signedIn && memberName === undefined && !asks && (
+      {signedIn && canRename && !asks && (
         <p className="flex w-full items-center gap-2 text-sm text-muted">
           <span className="min-w-0 truncate">As {known}</span>
           <button type="button" className="link" onClick={() => setTyped(known)}>

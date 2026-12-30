@@ -20,9 +20,10 @@ type RecordingRow = {
   duration: number;
   storage_path: string;
   verdict: Recording["verdict"] | null;
+  verdict_at: string | null;
   created_at: string;
 };
-const RECORDING = "id, kind, steps, duration, storage_path, verdict, created_at";
+const RECORDING = "id, kind, steps, duration, storage_path, verdict, verdict_at, created_at";
 
 const time = (value: string) => new Date(value).getTime();
 const maybeTime = (value: string | null) => (value === null ? null : time(value));
@@ -34,13 +35,14 @@ async function withVideos(rows: RecordingRow[]): Promise<Recording[]> {
     WATCH_SECONDS,
   );
   if (error) throw error;
-  return rows.map(({ id, kind, steps, duration, verdict, created_at }, i) => ({
+  return rows.map(({ id, kind, steps, duration, verdict, verdict_at, created_at }, i) => ({
     id,
     kind,
     steps,
     duration,
     createdAt: time(created_at),
     verdict: verdict ?? undefined,
+    verdictAt: maybeTime(verdict_at) ?? undefined,
     // A missing file has no address. The player then says that the video did not load.
     video: data[2 * i].signedUrl ?? "",
     // Recordings from before there were stills have none.

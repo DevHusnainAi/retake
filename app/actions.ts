@@ -37,7 +37,7 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   const found = await findReport(user, recording.reportId);
   // A bug that already has a report is an earlier try to save it.
   const allowed = found ? found.access[isBug ? "manage" : "see"] : isBug;
-  if (!allowed) return { error: "This report was deleted, or it belongs to another account." };
+  if (!allowed) return { error: "This bug was deleted, or it belongs to another account." };
 
   let home: Checked["home"] = null;
   if (!found && recording.workspaceId) {
@@ -125,7 +125,7 @@ export async function setVerdict(
   if (!retakes.some((r) => r.id === recordingId)) throw new Error("No such retake");
 
   const db = admin();
-  const { error } = await db.from("recordings").update({ verdict }).eq("id", recordingId);
+  const { error } = await db.from("recordings").update({ verdict, verdict_at: new Date().toISOString() }).eq("id", recordingId);
   if (error) throw error;
   if (retakes.at(-1)?.id === recordingId) {
     const cleared = await db.from("reports").update({ fix_claimed_at: null }).eq("id", reportId);

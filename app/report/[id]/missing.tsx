@@ -10,10 +10,10 @@ export function ReportMissing({ user }: { user: User | null }) {
       <Header />
       <main className="col middle">
         <Message
-          title="This report is not here"
+          title="This bug is not here"
           action={
             <Link href="/" className="btn btn-primary">
-              See your reports
+              See your bugs
             </Link>
           }
         >
