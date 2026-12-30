@@ -6,6 +6,8 @@ import { findReport, reportFor } from "@/lib/report-access";
 import { checkRecording, isToken, LEFT_WORKSPACE, type NewRecording } from "@/lib/report-rules";
 import { videos } from "@/lib/reports";
 import { stillPath } from "@/lib/still-rules";
+import { noRoom } from "@/lib/storage-rules";
+import { arrived, usedBy } from "@/lib/storage-use";
 import { admin, getUser, type User } from "@/lib/supabase/server";
 import { newToken } from "@/lib/token";
 import { membershipOf } from "@/lib/workspaces";
@@ -22,6 +24,8 @@ type Checked = {
   user: User;
   recording: NewRecording;
   path: string;
+  /** Whose room it takes: the maker of the bug, whoever records. */
+  owner: string;
   isSaved: boolean;
   /** Where a new bug goes. */
   home: { workspace_id: string; maker_name: string } | null;
@@ -54,18 +58,26 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   if (!isBug && bug?.steps.length !== recording.steps.length) {
     return { error: "A retake needs the same number of steps as the bug." };
   }
-  const path = `${folderOf(report?.owner ?? user.id, recording.reportId)}/${recording.id}`;
-  return { user, recording, path, isSaved, home };
+  const owner = report?.owner ?? user.id;
+  const path = `${folderOf(owner, recording.reportId)}/${recording.id}`;
+  return { user, recording, path, owner, isSaved, home };
 }
 
 /** Step 1 of saving: addresses the browser can upload this one video and its still to. */
 export async function startUpload(
   input: NewRecording,
+  /** What the browser says. finishUpload looks at the real size. */
+  bytes: number,
 ): Promise<{ uploadUrl: string; stillUrl?: string } | { saved: true } | Failed> {
   const checked = await checkSave(input);
   if ("error" in checked) return checked;
   // An earlier try got through and only its answer was lost.
   if (checked.isSaved) return { saved: true };
+  const { owner, user } = checked;
+  const [used, earlier] = await Promise.all([usedBy(owner), arrived(checked.path)]);
+  // An earlier try that got this far is replaced.
+  const full = noRoom(used - earlier, Number(bytes) || 0, owner === user.id);
+  if (full) return { error: full };
   const [video, still] = await Promise.all(
     [checked.path, stillPath(checked.path)].map((path) =>
       videos().createSignedUploadUrl(path, { upsert: true }),
@@ -81,10 +93,13 @@ export async function finishUpload(input: NewRecording): Promise<{ saved: true }
   const checked = await checkSave(input);
   if ("error" in checked) return checked;
   if (checked.isSaved) return { saved: true };
-  const { user, recording, path, home } = checked;
+  const { user, recording, path, owner, home } = checked;
 
-  const file = await videos().info(path);
-  if (!file.data?.size) return { error: "The video did not arrive." };
+  const size = await arrived(path);
+  if (!size) return { error: "The video did not arrive. Try again." };
+  // Again, now that it is there: many addresses can be asked for at once, with any size.
+  const full = noRoom((await usedBy(owner)) - size, size, owner === user.id);
+  if (full) return { error: full };
 
   const db = admin();
   if (recording.kind === "bug") {

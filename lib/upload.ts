@@ -61,7 +61,7 @@ export async function saveRecording(
   options: Options,
 ): Promise<void> {
   await ensureUser();
-  const started = await startUpload(recording);
+  const started = await startUpload(recording, video.size);
   if ("error" in started) throw new SaveError(started.error);
   if ("saved" in started) return;
   options.signal.throwIfAborted();

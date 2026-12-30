@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { Header } from "@/app/header";
 import { accountName } from "@/lib/account-name";
 import { MAX_NAME } from "@/lib/report-rules";
+import { usedBy } from "@/lib/storage-use";
+import { usedText } from "@/lib/storage-rules";
 import { getUser } from "@/lib/supabase/server";
 import { membershipOf } from "@/lib/workspaces";
 import { changeName } from "./actions";
@@ -17,7 +19,7 @@ export const metadata: Metadata = { title: "Settings · Retake" };
 export default async function SettingsPage() {
   const user = await getUser();
   if (!user?.email) redirect("/sign-in?next=/settings&new=1");
-  const [membership, name] = await Promise.all([membershipOf(user), accountName(user)]);
+  const [membership, name, used] = await Promise.all([membershipOf(user), accountName(user), usedBy(user.id)]);
 
   return (
     <>
@@ -50,6 +52,9 @@ export default async function SettingsPage() {
           </Part>
           <Part title="Password" about="Changing it signs you out on your other devices.">
             <PasswordForm email={user.email} />
+          </Part>
+          <Part title="Storage" about="Deleting a bug makes room. In a workspace, a retake counts for whoever made the bug.">
+            <p>{usedText(used)}</p>
           </Part>
           <Part title="Sign out" about={`You are signed in as ${user.email}.`}>
             <SignOut />
