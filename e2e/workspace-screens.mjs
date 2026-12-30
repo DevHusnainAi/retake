@@ -204,10 +204,13 @@ try {
   console.log("OK a removed member saves an unsaved bug in Mine, when they ask for it");
 
   // Outsider and removed member: no list, no bug, no way back in with the old link.
-  for (const [who, page] of [["removed member", member], ["outsider", other]]) {
+  for (const [who, page, headline] of [
+    ["removed member", member, "Nothing needs you."],
+    ["outsider", other, "Your bugs will show up here."],
+  ]) {
     await page.goto(`${BASE}/?in=${workspace}`);
     await page.waitForURL(`${BASE}/`);
-    await page.getByText("Only you can see this list.").first().waitFor();
+    await title(page, headline);
     assert.equal(await page.getByText("Total shows $NaN").count(), 0, `${who} sees the bug`);
     await page.goto(`${BASE}/report/${bug.id}`);
     await page.getByText("This bug is not here").waitFor();

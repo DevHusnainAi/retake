@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { Logo } from "@/app/marks";
-import { siteFonts } from "@/app/site-fonts";
 import styles from "./account-pages.module.css";
 import { Proof } from "./proof";
 
 /** The layout of the account pages: the words and the form on the left, the proof beside them. */
 export function Frame({ children, below }: { children: React.ReactNode; /** At the bottom. */ below?: React.ReactNode }) {
   return (
-    <div className={`${styles.page} ${siteFonts}`}>
+    <div className={styles.page}>
       <div className={styles.left}>
         <Link href="/" className={styles.logo}>
           <Logo />

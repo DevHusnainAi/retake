@@ -12,12 +12,11 @@ import { TopBar } from "./home/top-bar";
 import { Unfinished } from "./home/unfinished";
 import { Views } from "./home/views";
 import { Window } from "./home/window";
-import { siteFonts } from "./site-fonts";
 
 /** The home page of someone without bugs: what Retake does. Its look is its own, not the one of the app. */
 export function Welcome() {
   return (
-    <div className={`${siteFonts} ${styles.page}`}>
+    <div className={styles.page}>
       <TopBar />
       <main id="top">
         <Unfinished />
@@ -93,7 +92,7 @@ export function Welcome() {
 
 /** What comes before it: the top. The rest rises in from nothing anyway, so it is not there twice. */
 export const WelcomeLoading = () => (
-  <div className={`${siteFonts} ${styles.page}`}>
+  <div className={styles.page}>
     <TopBar />
   </div>
 );
