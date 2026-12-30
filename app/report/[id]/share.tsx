@@ -2,12 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/app/icons";
-import type { Report } from "@/lib/types";
 
-/** Big where it is the one thing to do. In the top bar only its icon shows on a phone. */
-export function CopyLink({ report, primary = false }: { report: Report; primary?: boolean }) {
+const LOOK = {
+  /** On a phone only its icon shows. */
+  bar: "btn-secondary max-md:bg-transparent max-md:px-2.5 md:min-w-30",
+  /** The one thing to do. */
+  primary: "btn-primary btn-big md:min-w-40",
+  /** Beside the one thing to do. As wide with "Copied" in it. */
+  second: "btn-secondary btn-big min-w-27",
+};
+
+/** Copies the share link with this token. Only for a link that is on. */
+export function CopyLink({ token, look = "bar" }: { token: string; look?: keyof typeof LOOK }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const path = `/r/${report.shareToken}`;
+  const path = `/r/${token}`;
 
   useEffect(() => {
     if (state !== "copied") return;
@@ -24,7 +32,6 @@ export function CopyLink({ report, primary = false }: { report: Report; primary?
     }
   }
 
-  if (!report.linkOn) return null;
   // The browser can refuse to copy. Then the link itself is there to copy by hand.
   if (state === "failed") {
     return (
@@ -33,21 +40,21 @@ export function CopyLink({ report, primary = false }: { report: Report; primary?
         aria-label="Link to share"
         value={location.origin + path}
         ref={(input) => input?.select()}
-        className={`field ${primary ? "w-72 max-md:w-full" : "w-40 md:w-64"}`}
+        className={`field ${look === "primary" ? "w-72 max-md:w-full" : "w-40 md:w-64"}`}
       />
     );
   }
   return (
     <button
       type="button"
-      className={`btn ${primary ? "btn-primary btn-big md:min-w-40" : "btn-secondary max-md:bg-transparent max-md:px-2.5 max-md:border-transparent md:min-w-30"}`}
+      className={`btn ${LOOK[look]}`}
       onClick={copy}
     >
-      {!primary && (
+      {look === "bar" && (
         <Icon name={state === "copied" ? "check" : "link"} className="size-5 md:size-4" />
       )}
-      <span aria-live="polite" className={primary ? "" : "max-md:sr-only"}>
-        {state === "copied" ? "Link copied" : "Copy link"}
+      <span aria-live="polite" className={look === "bar" ? "max-md:sr-only" : ""}>
+        {state !== "copied" ? "Copy link" : look === "second" ? "Copied" : "Link copied"}
       </span>
     </button>
   );

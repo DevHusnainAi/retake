@@ -37,25 +37,15 @@ const look = async (user, name) => {
     assert.ok(chosen.x >= 0 && chosen.x + chosen.width <= options.viewport.width, `${name} ${size}: the chosen filter is cut off`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(wide <= 0, `${name} ${size} scrolls sideways by ${wide} px`);
-    const guide = page.getByRole("region", { name: "How it works" });
-    if (options.viewport.width >= 768 && (await guide.count())) {
-      const { top, bottom, end, last } = await guide.evaluate((section) => ({
-        top: section.firstChild.getBoundingClientRect().top,
-        bottom: section.getBoundingClientRect().bottom,
-        end: document.documentElement.scrollHeight,
-        last: section.previousElementSibling.getBoundingClientRect().bottom,
-      }));
-      assert.equal(Math.round(bottom), end - 24, `${name} ${size}: the guide is not at the bottom`);
-      assert.ok(end >= options.viewport.height && top >= last + 48, `${name} ${size}: the guide covers a bug`);
-      await guide.scrollIntoViewIfNeeded();
-      await page.screenshot({ path: `${SHOTS}/library-${name}-${size}-guide.png` });
-    }
     await context.close();
   }));
 };
-const titles = (page) => page.locator("main li .line-clamp-2").allTextContents();
+const titles = (page) => page.locator("main article h2, main section h3").allTextContents();
+const headline = (page, words) => page.getByRole("heading", { name: words, exact: true, level: 1 }).waitFor();
 const filter = (page, name) => page.getByRole("navigation", { name: "Filters" }).getByRole("link", { name });
-const counts = async (page) => (await page.getByRole("navigation", { name: "Filters" }).innerText()).match(/\d+/g).map(Number);
+/** All, needs you, waiting, fixed. No number is a zero. */
+const counts = async (page) => (await page.getByRole("navigation", { name: "Filters" }).getByRole("link").allInnerTexts())
+  .map((words) => Number(words.match(/\d+/) ?? 0));
 
 /** Short, because their videos are not played here. */
 const addBug = async (user, title) => {
@@ -112,43 +102,57 @@ async function filters() {
   await signIn(context, ann);
   const page = await context.newPage();
   await page.goto(BASE);
-  await page.locator("main li a").first().waitFor(); // the loading page has the heading too
-  assert.deepEqual(await counts(page), [2, 4, 2, 8]);
+  await headline(page, "Two bugs need you.");
+  assert.deepEqual(await counts(page), [8, 2, 4, 2]);
   const all = await titles(page);
   assert.deepEqual(all.slice(0, 4), ["Photos load sideways", BUGS[1][0], "Pay does nothing", "Email is sent twice"]);
-  const boxes = await Promise.all((await page.locator("main li").all()).map((card) => card.boundingBox()));
-  for (const row of Map.groupBy(boxes, (b) => b.y).values()) {
-    assert.equal(new Set(row.map((b) => Math.round(b.height))).size, 1, "the cards in a row are not the same height");
+  const boxes = await Promise.all((await page.locator("main section li").all()).map((card) => card.boundingBox()));
+  // The first one that needs you is large, with what to do about it.
+  const big = page.locator("main article");
+  await big.getByText("Check the retake", { exact: true }).waitFor();
+  assert.ok((await big.getByRole("link", { name: "Is it fixed?" }).getAttribute("href")).startsWith("/report/"));
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await button(page, "Copy link").click();
+  await button(page, "Copied").waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/r\/[\w-]{32}$/);
+  for (const [word, times] of [["Record a retake", 1], ["Still broken", 1], ["Waiting for a fix", 3], ["Fixed", 2]]) {
+    assert.equal(await page.locator("main section li").getByText(word, { exact: true }).count(), times, word);
   }
-  for (const reason of ["Check the retake", "Record a retake"]) {
-    assert.equal(await page.locator("main li").getByText(reason, { exact: true }).count(), 1);
-  }
+  // The line follows the mouse and goes back. The bug without a retake has none.
+  const middle = () => big.locator("[data-held]").count();
+  const picture = await big.getByRole("link").first().boundingBox();
+  await page.mouse.move(picture.x + picture.width / 4, picture.y + 50);
+  assert.equal(await middle(), 1);
+  const cut = await big.locator("[data-held] > span").nth(1).boundingBox();
+  assert.ok(Math.abs(cut.x - picture.x - picture.width / 4) < 3, "the line is not under the mouse");
+  await page.mouse.move(2, 2);
+  assert.equal(await middle(), 0);
   assert.equal(new Set(boxes.map((b) => b.x)).size, 3, "not 3 cards across");
-  assert.equal(await page.getByText("No retake yet").count(), 4);
+  assert.equal(await page.locator("main section li").getByText("After", { exact: true }).count(), 3);
 
   let asked = 0;
   page.on("request", (request) => request.url().startsWith(`${BASE}/?show`) && asked++);
   await filter(page, "Fixed").click();
   await page.waitForURL("**/?show=fixed");
-  await page.getByRole("heading", { name: "Fixed" }).waitFor();
+  await headline(page, "Two bugs fixed.");
   assert.deepEqual(await titles(page), ["Search finds nothing", "Total shows $NaN in the cart"]);
   assert.equal(asked, 0, "a filter asked the server");
   await filter(page, "Needs you").click();
-  await page.getByRole("heading", { name: "Needs you" }).waitFor();
+  await headline(page, "Two bugs need you.");
   assert.deepEqual(await titles(page), all.slice(0, 2));
   await page.reload();
-  await page.getByRole("heading", { name: "Needs you" }).waitFor();
+  await headline(page, "Two bugs need you.");
   // Before the list is there (not its loading shapes), Back goes to Next. That is right too.
-  await page.waitForFunction(() => Object.keys(document.querySelector("main li a") ?? {}).some((key) => key.startsWith("__react")));
+  await page.waitForFunction(() => Object.keys(document.querySelector("main article a") ?? {}).some((key) => key.startsWith("__react")));
   assert.deepEqual(await titles(page), all.slice(0, 2));
   asked = 0;
   page.on("request", (request) => (request.isNavigationRequest() || request.url().includes("show=")) && asked++);
   await page.goBack();
-  await page.getByRole("heading", { name: "Fixed" }).waitFor();
+  await headline(page, "Two bugs fixed.");
   assert.equal((await titles(page)).length, 2);
 
   // At once after Back. Next's router must not take part, or it can wait for ever.
-  for (const [name, title] of [["All", "All bugs"], ["Waiting", "Waiting"], ["Fixed", "Fixed"]]) {
+  for (const [name, title] of [["All", "Two bugs need you."], ["Waiting", "Four bugs waiting."], ["Fixed", "Two bugs fixed."]]) {
     await filter(page, name).click();
     await page.locator("h1", { hasText: title }).waitFor({ timeout: 5000 });
   }
@@ -159,26 +163,26 @@ async function filters() {
 
   const search = page.getByRole("searchbox");
   await search.fill("burger");
-  await page.getByText("No matches for “burger”").waitFor();
+  await page.getByText("names of bugs and steps in “Fixed”").waitFor();
   await page.screenshot({ path: `${SHOTS}/library-no-matches.png` });
-  assert.deepEqual(await counts(page), [2, 4, 2, 8]);
+  assert.deepEqual(await counts(page), [8, 2, 4, 2]);
   await filter(page, "All").click();
   await page.getByText("Menu covers the logo").waitFor();
   assert.deepEqual(await titles(page), ["Menu covers the logo"]);
   await search.fill("nan cart");
   assert.deepEqual(await titles(page), ["Total shows $NaN in the cart"]);
   await search.fill("zzz");
-  await button(page, "Clear the search").click();
+  await headline(page, "No bugs found.");
+  await search.fill("");
   assert.equal((await titles(page)).length, 8);
-  assert.equal(await page.getByRole("region", { name: "How it works" }).count(), 0, "a guide after the first fix");
   await page.goto(`${BASE}/?show=open`);
-  await page.getByRole("heading", { name: "Waiting" }).waitFor();
+  await headline(page, "Four bugs waiting.");
   await filter(page, "All").click();
-  await page.getByRole("heading", { name: "All bugs" }).waitFor();
-  await page.locator("main li").first().click();
+  await headline(page, "Two bugs need you.");
+  await page.locator("main section li").first().click();
   await page.waitForURL("**/report/**");
   await page.goBack();
-  await page.getByRole("heading", { name: "All bugs" }).waitFor();
+  await headline(page, "Two bugs need you.");
   console.log("OK counts, filters, search, reload and back");
 }
 
@@ -190,15 +194,27 @@ async function workspaces() {
   await signIn(context, ann);
   const page = await context.newPage();
   await page.goto(BASE);
-  const places = page.getByRole("navigation", { name: "Places" });
-  assert.equal(await places.getByRole("link").count(), 2); // Mine, and creating a workspace
-  assert.ok((await filter(page, "Fixed").boundingBox()).y < (await places.boundingBox()).y, "the filters come first");
+  /** Opens the menu with the keyboard and goes there. */
+  const goTo = async (now, name) => {
+    await button(page, `Workspace: ${now}. Switch or create`).press("Enter");
+    await page.locator("#space").getByRole("link", { name }).press("Enter");
+  };
+  await page.locator("[inert] nav").waitFor({ state: "detached" });
+  await button(page, "Workspace: Mine. Switch or create").click();
+  assert.deepEqual(await page.locator("#space").getByRole("link").allInnerTexts().then((all) => all.map((t) => t.trim().split("\n").at(-1))),
+    ["Mine", "Create a workspace"]);
+  await page.keyboard.press("Escape");
+  await page.locator("#space").waitFor({ state: "hidden" });
   const workspace = check(await admin.rpc("create_workspace", {
     for_user: ann.id, workspace_name: "Mug shop", member_name: "Ann", invite_token: randomBytes(24).toString("base64url"),
   }));
   await page.goto(BASE);
-  await places.getByRole("link", { name: "Mug shop" }).click();
-  await page.getByText("No bugs in Mug shop yet").waitFor();
+  await goTo("Mine", "Mug shop");
+  await page.waitForURL(`**/?in=${workspace}`);
+  await headline(page, "Your bugs will show up here.");
+  await page.getByRole("link", { name: "1 person in Mug shop. Members and invite" }).waitFor();
+  await page.getByRole("link", { name: "Open the example" }).waitFor();
+  assert.equal(await page.locator("#space").isVisible(), false, "the menu stays open");
   assert.deepEqual(await counts(page), [0, 0, 0, 0]);
   await page.screenshot({ path: `${SHOTS}/library-empty-workspace.png` });
   await page.reload();
@@ -220,15 +236,15 @@ async function workspaces() {
   assert.equal(workspace_id, workspace);
   await page.goto(`${BASE}/?in=${workspace}`);
   await page.getByText("Recorded for everyone").waitFor();
-  await page.locator("main li").getByText("Ann", { exact: true }).waitFor();
-  assert.deepEqual(await counts(page), [0, 1, 0, 1]);
+  await page.locator("main article").getByText("Ann", { exact: true }).waitFor();
+  assert.deepEqual(await counts(page), [1, 0, 1, 0]);
   await filter(page, "Fixed").click();
-  await page.getByText("Nothing is fixed yet").waitFor();
+  await headline(page, "No bugs fixed.");
   await page.screenshot({ path: `${SHOTS}/library-empty-filter.png` });
-  await places.getByRole("link", { name: "Mine" }).click();
+  await goTo("Mug shop", "Mine");
   await page.waitForURL(`${BASE}/`);
   await page.getByText("Pay does nothing").waitFor();
-  assert.deepEqual(await counts(page), [0, 1, 0, 1]);
+  assert.deepEqual(await counts(page), [1, 0, 1, 0]);
   await look(ann, "workspace");
   await page.goto(`${BASE}/?in=${ann.id}`);
   await page.waitForURL(`${BASE}/`);

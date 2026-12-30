@@ -16,6 +16,8 @@ export type Bug = {
   before: string | null;
   /** The newest retake, or null when there is none yet. */
   after: { still: string | null } | null;
+  /** The token of its share link. Null while the link is off. */
+  link: string | null;
 };
 
 export type Filter = "needs-you" | "waiting" | "fixed" | "all";
@@ -35,6 +37,32 @@ export function viewOf(value: string | null): View {
 /** Whether every word of the search is in the text. */
 export const hasWords = (text: string, search: string) =>
   search.toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));
+
+const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+const count = (n: number, what: string) => `${WORDS[n] ?? n} ${what}${n === 1 ? "" : "s"}`;
+
+/** The headline: what is on the screen, in one sentence. */
+export function headline({
+  view,
+  searching,
+  shown,
+  needs,
+  total,
+}: {
+  view: View;
+  searching: boolean;
+  /** How many the page shows. */
+  shown: number;
+  /** How many need you, and how many there are, whatever the search. */
+  needs: number;
+  total: number;
+}): string {
+  if (view === "drafts") return searching ? `${count(shown, "draft")} found.` : `${count(shown, "draft")}.`;
+  if (searching) return `${count(shown, "bug")} found.`;
+  if (view === "waiting" || view === "fixed") return `${count(shown, "bug")} ${view}.`;
+  if (total === 0 && view === "all") return "Your bugs will show up here.";
+  return needs === 0 ? "Nothing needs you." : `${count(needs, "bug")} ${needs === 1 ? "needs" : "need"} you.`;
+}
 
 type Library = { counts: Record<Filter, number>; shown: Bug[] };
 

@@ -3,12 +3,13 @@
 /** One row of a menu: a button or a link. */
 export const ROW = "tap flex min-h-tap w-full items-center gap-2.5 rounded-xl px-3 text-sm text-left whitespace-nowrap";
 
-/** A button in the top bar and the menu under it. The browser closes it on Escape and on a press beside it. */
+/** A button and the menu under it. The browser closes it on Escape and on a press beside it. */
 export function Menu({
   ref,
   id,
   label,
   picture,
+  button = "grid size-tap place-items-center rounded-xl",
   className = "",
   children,
 }: {
@@ -18,15 +19,20 @@ export function Menu({
   label: string;
   /** In the button. */
   picture: React.ReactNode;
+  /** The look of the button. */
+  button?: string;
   className?: string;
   children: React.ReactNode;
 }) {
-  /** Under the button, because it lies above the whole page. */
+  /** Under the button, because it lies above the whole page. On its side of the window, so it fits. */
   function place(event: React.MouseEvent<HTMLButtonElement>) {
-    const { bottom, right } = event.currentTarget.getBoundingClientRect();
+    const { bottom, left, right } = event.currentTarget.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const onLeft = left + right < width;
     Object.assign(ref.current!.style, {
       top: `${bottom + 4}px`,
-      right: `${document.documentElement.clientWidth - right}px`,
+      left: onLeft ? `${left}px` : "auto",
+      right: onLeft ? "auto" : `${width - right}px`,
     });
   }
 
@@ -37,7 +43,7 @@ export function Menu({
         aria-label={label}
         popoverTarget={id}
         onClick={place}
-        className="tap grid size-tap place-items-center rounded-xl"
+        className={`tap ${button}`}
       >
         {picture}
       </button>

@@ -10,7 +10,7 @@ import { Initial } from "./marks";
 import { Menu, ROW } from "./menu";
 
 /** The end of the top bar: who is here, and what they can do about it. */
-export function AccountButton({ user, name }: { user: User | null; name?: string }) {
+export function AccountButton({ user, name }: { user: Pick<User, "email"> | null; name?: string }) {
   const menu = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const path = usePathname();

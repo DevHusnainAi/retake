@@ -46,7 +46,7 @@ try {
 
   await entry(page).click();
   await page.waitForURL("**/?show=drafts");
-  await page.getByRole("heading", { name: "Drafts" }).waitFor();
+  await page.getByRole("heading", { name: "Two drafts." }).waitFor();
   assert.equal(await page.locator("main li").count(), 2);
   assert.equal(await page.getByText("Only on this device").count(), 2);
   for (const [name, width, height] of [["desktop", 1440, 900], ["tablet", 1024, 768], ["phone", 390, 664], ["small", 320, 568]]) {
@@ -71,7 +71,8 @@ try {
   await search.fill("retake pay");
   assert.equal(await page.locator("main li").count(), 1);
   await search.fill("zzz");
-  await button(page, "Clear the search").click();
+  await page.getByRole("heading", { name: "No drafts found." }).waitFor();
+  await search.fill("");
   assert.equal(await page.locator("main li").count(), 2);
 
   const retake = page.locator("main li").filter({ hasText: "Unfinished retake of Pay does nothing" });
@@ -92,7 +93,7 @@ try {
   await page.goBack();
   await button(page, "Delete").click();
   await button(page, "Yes, delete").click();
-  await page.getByRole("heading", { name: "All bugs" }).waitFor();
+  await page.getByRole("heading", { name: "Nothing needs you." }).waitFor();
   assert.equal(await entry(page).count(), 0);
   assert.equal((await dbAll(page, "drafts")).length + (await dbAll(page, "chunks")).length, 0);
   console.log("OK search, continue, delete after a question, and then the bugs again");

@@ -32,7 +32,7 @@ async function check([width, height]) {
 
   for (const [id, title, video] of [[one.id, "One video", "section[aria-label='The bug'] .frame"], [two.id, "Two videos", ".view"]]) {
     let release = await hold(page, `/report/${id}`);
-    await page.getByRole("link", { name: title }).click();
+    await page.getByRole("link", { name: title }).first().click();
     await page.locator("[aria-busy]").waitFor({ timeout: 1000 });
     await page.getByRole("heading", { name: title }).waitFor();
     const before = await box(page, id === one.id ? "[aria-busy] .frame" : ".view");
@@ -46,12 +46,13 @@ async function check([width, height]) {
     await page.locator("header a[href='/']:has(svg)").click();
     await page.locator("[inert] nav").first().waitFor({ timeout: 1000 });
     const search = await box(page, "input[type=search]");
-    const card = await box(page, "main li");
+    const card = await box(page, "main [class*=take]");
     await shot("library");
     release();
     await page.locator("[inert] nav").first().waitFor({ state: "detached" });
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished))); // the cards come in
     near(search, await box(page, "input[type=search]"), "the search");
-    near(card, await box(page, "main li"), "the first card");
+    near(card, await box(page, "main [class*=take]"), "the first picture");
     await page.waitForLoadState("networkidle");
   }
   console.log(`OK ${name} nothing jumps`);

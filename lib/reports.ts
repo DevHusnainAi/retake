@@ -58,6 +58,8 @@ export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & 
   /** Storage paths of the bug and of its newest retake. */
   bugPath: string;
   retakePath: string | null;
+  /** The token of its share link. Null while the link is off. */
+  link: string | null;
 };
 
 /** The signed-in user's own reports, or the ones in their workspace. Newest first. */
@@ -65,7 +67,7 @@ export async function listReports(workspaceId: string | null = null): Promise<Re
   const reports = (await userClient())
     .from("reports")
     .select(
-      "id, title, created_at, fix_claimed_at, maker_name, recordings(kind, verdict, steps, storage_path, created_at)",
+      "id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, storage_path, created_at)",
     );
   const { data, error } = await (
     workspaceId === null ? reports.is("workspace_id", null) : reports.eq("workspace_id", workspaceId)
@@ -88,6 +90,7 @@ export async function listReports(workspaceId: string | null = null): Promise<Re
       steps: (bug.steps as Step[]).map((step) => step.label),
       bugPath: bug.storage_path,
       retakePath: newest?.storage_path ?? null,
+      link: row.link_on ? row.share_token : null,
     };
   });
 }

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { DraftList, draftTitle, useDrafts } from "@/app/drafts";
-import { hasWords, lookThrough, type Bug } from "@/lib/library-rules";
-import { BugGrid } from "./bug-grid";
-import { EmptyFilter, EmptyLibrary, NoMatches } from "./empty";
+import { hasWords, headline, lookThrough, type Bug } from "@/lib/library-rules";
+import { BigCard, ExampleCard } from "./big-card";
+import { BugCard } from "./bug-card";
+import { Empty } from "./empty";
 import { Frame, type Place } from "./frame";
-import { HowItWorks } from "./how-it-works";
+import styles from "./library.module.css";
 import { useView } from "./use-filter";
 
 export function Library({
@@ -27,16 +28,21 @@ export function Library({
   const asked = useView(workspaceId);
   // Also after the last draft was saved or deleted.
   const view = asked === "drafts" && drafts?.length === 0 ? "all" : asked;
-  const filter = view === "drafts" ? "all" : view;
   const [search, setSearch] = useState("");
-  const { counts, shown } = lookThrough(bugs, filter, search);
-  const isNew = counts.fixed === 0 && view === "all" && search === "";
+  const searching = search.trim() !== "";
+  const { counts, shown } = lookThrough(bugs, view === "drafts" ? "all" : view, search);
   const shownDrafts = drafts?.filter((draft) => hasWords(draftTitle(draft), search));
-  const noMatches = <NoMatches search={search.trim()} view={view} onClear={() => setSearch("")} />;
+  /** Missing until the drafts are read. */
+  const amount = view === "drafts" ? shownDrafts?.length : shown.length;
 
   return (
     <Frame
       view={view}
+      title={
+        amount === undefined
+          ? undefined
+          : headline({ view, searching, shown: amount, needs: counts["needs-you"], total: bugs.length })
+      }
       counts={counts}
       drafts={drafts?.length ?? 0}
       workspace={workspace}
@@ -45,20 +51,45 @@ export function Library({
       search={search}
       onSearch={setSearch}
     >
-      {view === "drafts" && shownDrafts?.length !== 0 ? (
-        shownDrafts && <DraftList drafts={shownDrafts} onDelete={remove} />
+      {view === "all" && bugs.length === 0 && !searching ? (
+        <ExampleCard />
+      ) : amount === 0 ? (
+        <Empty view={view} searching={searching} isNew={bugs.length === 0} />
       ) : view === "drafts" ? (
-        noMatches
-      ) : shown.length > 0 ? (
-        <BugGrid bugs={shown} grouped={filter === "all"} />
-      ) : bugs.length === 0 ? (
-        <EmptyLibrary workspaceName={inWorkspace ? workspace?.name : undefined} />
-      ) : counts[filter] === 0 ? (
-        <EmptyFilter filter={filter} workspaceId={workspaceId} />
+        shownDrafts && (
+          <div className={styles.drafts}>
+            <p>Not saved yet, so nobody else can see these.</p>
+            <DraftList drafts={shownDrafts} onDelete={remove} />
+          </div>
+        )
       ) : (
-        noMatches
+        // They come with what needs you first, and then the newest.
+        <Bugs bugs={shown} big={!searching && (view === "all" || view === "needs-you" || shown.length === 1)} />
       )}
-      {isNew && <HowItWorks />}
     </Frame>
+  );
+}
+
+/** The cards come in one after the other, but nobody waits for the last one. */
+const MOST_WAITING = 9;
+
+function Bugs({ bugs, big }: { bugs: Bug[]; big: boolean }) {
+  const rest = big ? bugs.slice(1) : bugs;
+  return (
+    <>
+      {big && <BigCard key={bugs[0].id} bug={bugs[0]} />}
+      {rest.length > 0 && (
+        <section className={styles.rest}>
+          {big && <h2>Everything else</h2>}
+          <ul className={styles.grid}>
+            {rest.map((bug, i) => (
+              <li key={bug.id} className={styles.in} style={{ "--i": Math.min(i, MOST_WAITING) } as React.CSSProperties}>
+                <BugCard bug={bug} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }

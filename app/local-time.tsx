@@ -2,10 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 
-/** The time for today, the day for this year, and the year too before that. */
-function short(date: Date) {
+/** The time for today (or that word), the day for this year, and the year too before that. */
+function short(date: Date, dateOnly: boolean) {
   const now = new Date();
-  if (date.toDateString() === now.toDateString()) return date.toLocaleTimeString(undefined, { timeStyle: "short" });
+  if (date.toDateString() === now.toDateString())
+    return dateOnly ? "Today" : date.toLocaleTimeString(undefined, { timeStyle: "short" });
   const year = date.getFullYear() === now.getFullYear() ? undefined : "numeric";
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year });
 }
@@ -14,7 +15,7 @@ function short(date: Date) {
 export function LocalTime({ ms, dateOnly = false }: { ms: number; dateOnly?: boolean }) {
   const text = useSyncExternalStore(
     () => () => {},
-    () => (dateOnly ? new Date(ms).toLocaleDateString(undefined, { dateStyle: "medium" }) : short(new Date(ms))),
+    () => short(new Date(ms), dateOnly),
     () => "",
   );
   const full = text && new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
