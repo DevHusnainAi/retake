@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { SIDES } from "@/lib/sync";
 import { Bars, barWidth, gaps, lengthOf } from "./controls";
+import type { Reply } from "@/lib/story";
+import { ReplyMarks } from "./reply-marks";
 import type { Player } from "./side-by-side";
 import { NAME } from "./stage";
 
@@ -8,7 +10,7 @@ const seconds = (t: number) => `${t.toFixed(1)} s`;
 
 /** One bar for each step, to press or drag along. For keyboards and screen readers there is a button
  * on each. The name of a step shows above it. */
-export function Strip({ player }: { player: Player }) {
+export function Strip({ player, replies }: { player: Player; replies?: Reply[] }) {
   const { segments, index } = player;
   const [over, setOver] = useState<number | null>(null);
   const hover = (i: number) => ({
@@ -50,6 +52,7 @@ export function Strip({ player }: { player: Player }) {
           </li>
         ))}
       </ol>
+      <ReplyMarks {...player} replies={replies} />
     </section>
   );
 }

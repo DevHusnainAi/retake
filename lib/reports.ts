@@ -119,13 +119,9 @@ export async function getReport(id: string): Promise<FullReport | null> {
 export type SharedReport = {
   title: string;
   status: Status;
-  createdAt: number;
-  fixClaimedAt: number | null;
   bug: Playable;
   /** The newest one only. */
   retake?: Playable;
-  /** When each of them was made and what came out. No ids: those are only for the owner. */
-  retakes: Pick<Recording, "createdAt" | "verdict">[];
 };
 
 /** The report behind a share link, or null when the link is unknown or turned off. */
@@ -133,7 +129,7 @@ export const findShared = cache(async (token: string) => {
   if (!isToken(token)) return null;
   const { data, error } = await admin()
     .from("reports")
-    .select(`title, created_at, fix_claimed_at, recordings(${RECORDING})`)
+    .select(`title, fix_claimed_at, recordings(${RECORDING})`)
     .eq("share_token", token)
     .eq("link_on", true)
     .order("created_at", { referencedTable: "recordings" })
@@ -144,30 +140,22 @@ export const findShared = cache(async (token: string) => {
   if (!data || !bug) return null;
   const retakes = rows.filter((r) => r.kind === "retake");
   const retake = retakes.at(-1);
-  const fixClaimedAt = maybeTime(data.fix_claimed_at);
-  const status = statusOf(fixClaimedAt, retake && { verdict: retake.verdict ?? undefined });
-  const createdAt = time(data.created_at);
-  return { title: data.title as string, status, createdAt, fixClaimedAt, bug, retake, retakes };
+  const status = statusOf(maybeTime(data.fix_claimed_at), retake && { verdict: retake.verdict ?? undefined });
+  return { title: data.title as string, status, bug, retake, retakes };
 });
 
 /** What a share link shows, or null when the link is unknown or turned off. */
 export async function getSharedReport(token: string): Promise<SharedReport | null> {
   const shared = await findShared(token);
   if (!shared) return null;
-  const { title, status, createdAt, fixClaimedAt } = shared;
+  const { title, status } = shared;
   const [bug, retake] = await withVideos(shared.retake ? [shared.bug, shared.retake] : [shared.bug]);
   const playable = ({ steps, duration, video }: Recording): Playable => ({ steps, duration, video });
   return {
     title,
     status,
-    createdAt,
-    fixClaimedAt,
     bug: playable(bug),
     retake: retake && playable(retake),
-    retakes: shared.retakes.map(({ created_at, verdict }) => ({
-      createdAt: time(created_at),
-      verdict: verdict ?? undefined,
-    })),
   };
 }
 

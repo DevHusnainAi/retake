@@ -2,18 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import { StepMark } from "@/app/marks";
+import type { Reply } from "@/lib/story";
 import { retryVideo, showVideo } from "@/lib/show-video";
 import { formatTime } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
 import type { Playable } from "@/lib/types";
+import { usePlayerHandle, type PlayerHandle } from "@/lib/use-player-handle";
 import { usePlayerKeys } from "@/lib/use-player-keys";
 import { Bars, Clock, Controls, releaseFocus, SoundButton, VideoFailed } from "./controls";
+import { ReplyMarks } from "./reply-marks";
 
 /** iPhones can only show the video itself in full screen. */
 type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?(): void };
 
 /** The bug on its own, before there is a retake to compare it with. */
-export function BugVideo({ recording, action }: { recording: Playable; action: React.ReactNode }) {
+export function BugVideo({
+  recording,
+  action,
+  handle,
+  replies,
+}: {
+  recording: Playable;
+  action: React.ReactNode;
+  handle: React.Ref<PlayerHandle>;
+  /** Marked on the timeline. */
+  replies: Reply[];
+}) {
   const { steps } = recording;
   // Kept, so a page refresh that brings a new address does not restart the video.
   const [{ video, segments }] = useState(() => ({
@@ -70,6 +84,7 @@ export function BugVideo({ recording, action }: { recording: Playable; action: R
     else (ref.current as AppleVideo).webkitEnterFullscreen?.();
   }
 
+  usePlayerHandle(handle, { segments, index, time, playing, toggle, seek });
   usePlayerKeys(toggle, (by) => {
     const next = Math.max(0, index + by);
     if (segments[next]) seek(next);
@@ -118,8 +133,9 @@ export function BugVideo({ recording, action }: { recording: Playable; action: R
             toggle={toggle}
             disabled={failed}
           />
-          <div className="timeline">
+          <div className="timeline relative">
             <Bars segments={segments} index={index} time={time} seek={seek} />
+            <ReplyMarks segments={segments} seek={seek} replies={replies} />
           </div>
           <Clock segments={segments} time={time} />
           <SoundButton on={sound} label="Sound" onClick={() => setSound(!sound)} />

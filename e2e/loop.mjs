@@ -169,7 +169,7 @@ try {
   console.log("OK still broken, and the developer tried again");
 
   await page.reload();
-  await page.getByText("Marked as fixed").waitFor();
+  await page.getByText("Marked as fixed").nth(1).waitFor(); // the first one stays
   await retake(2);
   await saved(page, () => press("Fixed"));
   await button(page, "Change to still broken").waitFor();

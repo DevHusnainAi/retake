@@ -1,7 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { findShared, reportFor, type Found } from "@/lib/report-access";
+import { EXAMPLE } from "@/lib/example";
+import { findByLink, reportFor, type Found } from "@/lib/report-access";
 import { checkReply, type NewReply } from "@/lib/reply-rules";
 import { isId } from "@/lib/report-rules";
 import { admin } from "@/lib/supabase/server";
@@ -35,7 +36,8 @@ export async function replyToReport(reportId: string, reply: NewReply): Promise<
 
 /** From anyone with the link, under the name they typed. */
 export async function replyToLink(token: string, reply: NewReply): Promise<Sent> {
-  const report = await findShared(token);
+  // The home page's example has a public token.
+  const report = token === EXAMPLE ? null : await findByLink(token);
   return report
     ? save(report, reply, { link: true })
     : { error: "This link does not work any more." };

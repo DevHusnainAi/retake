@@ -1,12 +1,18 @@
 "use client";
 
-import { startTransition, useOptimistic, useState } from "react";
+import { startTransition, useOptimistic, useRef, useState } from "react";
 import { claimFix } from "@/app/actions";
+import { replyToLink } from "@/app/reply-actions";
 import { BugVideo } from "@/app/report/[id]/bug-video";
+import { ReplyField } from "@/app/report/[id]/reply-field";
 import { ReportPage } from "@/app/report/[id]/report-page";
 import { SideBySide } from "@/app/report/[id]/side-by-side";
 import { Story, storyOf } from "@/app/report/[id]/story";
+import { useReplies } from "@/app/report/[id]/use-replies";
+import { EXAMPLE } from "@/lib/example";
 import type { SharedReport } from "@/lib/reports";
+import type { Reply, Story as SavedStory } from "@/lib/story";
+import type { PlayerHandle } from "@/lib/use-player-handle";
 import { FixButton } from "./fix-button";
 
 export function SharedReportView({
@@ -14,16 +20,27 @@ export function SharedReportView({
   title,
   bug,
   retake,
-  createdAt,
-  retakes,
-  ...saved
-}: SharedReport & { token: string }) {
-  // "I fixed it" shows at once and is sent behind that. If sending fails, React goes back to `saved`.
-  const [{ status, fixClaimedAt }, showClaim] = useOptimistic(
-    saved,
-    (_, fixClaimedAt: number): typeof saved => ({ status: "fix_in", fixClaimedAt }),
+  status: savedStatus,
+  story,
+}: SharedReport & { token: string; story: SavedStory }) {
+  // "I fixed it" shows at once and is sent behind that. If sending fails, React goes back to what is saved.
+  const [{ status, claims }, showClaim] = useOptimistic(
+    { status: savedStatus, claims: story.claims },
+    ({ claims }, now: number) => ({ status: "fix_in" as const, claims: [...claims, now] }),
   );
   const [failed, setFailed] = useState(false);
+  const player = useRef<PlayerHandle>(null);
+  const { replies, send } = useReplies(story.replies, {
+    fromLink: true,
+    send: (reply) => replyToLink(token, reply),
+  });
+  const newest = story.retakes.length;
+
+  // Only the newest retake can be watched here, so replies to an older one show the same step in it.
+  function jump(reply: Reply) {
+    player.current?.show(reply);
+    scrollTo(0, 0);
+  }
 
   function fix() {
     setFailed(false);
@@ -62,7 +79,14 @@ export function SharedReportView({
     <ReportPage title={title} status={status}>
       {retake ? (
         <>
-          <SideBySide before={bug} after={retake} fixed={status === "fixed"}>
+          <SideBySide
+            key={newest}
+            before={bug}
+            after={retake}
+            fixed={status === "fixed"}
+            handle={player}
+            replies={replies}
+          >
             {() => button}
           </SideBySide>
           {said}
@@ -70,6 +94,8 @@ export function SharedReportView({
       ) : (
         <BugVideo
           recording={bug}
+          handle={player}
+          replies={replies}
           action={
             <>
               {button}
@@ -78,7 +104,12 @@ export function SharedReportView({
           }
         />
       )}
-      <Story events={storyOf({ createdAt, fixClaimedAt }, retakes)} />
+      <Story
+        events={storyOf({ ...story, claims, replies }, () => [bug, retake ?? bug])}
+        onJump={jump}
+      >
+        {token !== EXAMPLE && <ReplyField player={player} retake={newest || null} onSend={send} />}
+      </Story>
     </ReportPage>
   );
 }

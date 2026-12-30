@@ -42,7 +42,7 @@ export async function reportFor(may: keyof Access, reportId: unknown) {
 }
 
 /** The report behind a share link, or null when the link is unknown or turned off. */
-export async function findShared(token: unknown): Promise<Found | null> {
+export async function findByLink(token: unknown): Promise<Found | null> {
   if (!isToken(token)) return null;
   const { data, error } = await admin()
     .from("reports")
