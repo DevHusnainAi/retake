@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LiveUpdates } from "@/app/live-updates";
 import { size } from "@/app/preview/frame";
 import { accountName } from "@/lib/account-name";
+import { EXAMPLE } from "@/lib/example";
 import { STATUS_TEXT } from "@/lib/report-rules";
 import { findShared, getSharedReport } from "@/lib/reports";
-import { getSharedStory } from "@/lib/story";
+import { getSharedStory, versionOf } from "@/lib/story";
 import { getUser } from "@/lib/supabase/server";
 import { SharedReportView } from "./shared-report";
 
@@ -37,5 +39,12 @@ export default async function SharePage({ params }: PageProps<"/r/[token]">) {
     user?.email ? accountName(user) : undefined,
   ]);
   if (!shared || !story) notFound();
-  return <SharedReportView token={token} story={story} signedIn={!!user?.email} name={name} {...shared} />;
+  return (
+    <>
+      <SharedReportView token={token} story={story} signedIn={!!user?.email} name={name} {...shared} />
+      {token !== EXAMPLE && (
+        <LiveUpdates path={`/r/${token}`} gone="This link was turned off, or the bug was deleted." {...versionOf(story)} />
+      )}
+    </>
+  );
 }

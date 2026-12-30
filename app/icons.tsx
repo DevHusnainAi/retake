@@ -12,6 +12,7 @@ import { LinkIcon } from "@phosphor-icons/react/dist/ssr/Link";
 import { LinkBreakIcon } from "@phosphor-icons/react/dist/ssr/LinkBreak";
 import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
 import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { SpeakerHighIcon } from "@phosphor-icons/react/dist/ssr/SpeakerHigh";
 import { SpeakerSlashIcon } from "@phosphor-icons/react/dist/ssr/SpeakerSlash";
 import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
@@ -21,6 +22,7 @@ import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle"
 // Every icon of the app, by what it means here. All are from Phosphor.
 
 const ICONS = {
+  add: PlusIcon,
   again: ArrowCounterClockwiseIcon,
   all: SquaresFourIcon,
   check: CheckIcon,

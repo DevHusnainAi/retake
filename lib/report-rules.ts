@@ -38,6 +38,8 @@ export function needOf(
 export const MAX_TEXT = 120;
 /** For people and workspaces. */
 export const MAX_NAME = 60;
+/** The answer to saving a bug into a workspace that its maker has left. */
+export const LEFT_WORKSPACE = "You are not in this workspace any more. Save it in Mine instead.";
 const MAX_STEPS = 200;
 /** The recorder stops at 5 minutes. The last moments of video can run a little past that. */
 const MAX_SECONDS = 5 * 60 + 15;

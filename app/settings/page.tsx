@@ -4,10 +4,13 @@ import { redirect } from "next/navigation";
 import { Header } from "@/app/header";
 import { accountName } from "@/lib/account-name";
 import { MAX_NAME } from "@/lib/report-rules";
+import { usedBy } from "@/lib/storage-use";
+import { usedText } from "@/lib/storage-rules";
 import { getUser } from "@/lib/supabase/server";
 import { membershipOf } from "@/lib/workspaces";
 import { changeName } from "./actions";
 import { SettingsForm } from "./form";
+import { Part } from "./part";
 import { PasswordForm } from "./password";
 import { SignOut } from "./sign-out";
 
@@ -16,7 +19,7 @@ export const metadata: Metadata = { title: "Settings · Retake" };
 export default async function SettingsPage() {
   const user = await getUser();
   if (!user?.email) redirect("/sign-in?next=/settings&new=1");
-  const [membership, name] = await Promise.all([membershipOf(user), accountName(user)]);
+  const [membership, name, used] = await Promise.all([membershipOf(user), accountName(user), usedBy(user.id)]);
 
   return (
     <>
@@ -50,27 +53,14 @@ export default async function SettingsPage() {
           <Part title="Password" about="Changing it signs you out on your other devices.">
             <PasswordForm email={user.email} />
           </Part>
+          <Part title="Storage" about="Deleting a bug makes room. In a workspace, a retake counts for whoever made the bug.">
+            <p>{usedText(used)}</p>
+          </Part>
           <Part title="Sign out" about={`You are signed in as ${user.email}.`}>
             <SignOut />
           </Part>
         </div>
       </main>
     </>
-  );
-}
-
-/** One thing to change. On a computer what it is stands beside it. */
-function Part({ title, about, children }: { title: string; about: string; children: React.ReactNode }) {
-  return (
-    <section
-      aria-label={title}
-      className="mt-6 grid gap-4 border-t border-line pt-6 md:grid-cols-[1fr_24rem] md:gap-8"
-    >
-      <div className="min-w-0">
-        <h2 className="text-lg font-bold">{title}</h2>
-        <p className="mt-1 text-pretty wrap-anywhere text-muted">{about}</p>
-      </div>
-      <div>{children}</div>
-    </section>
   );
 }

@@ -51,15 +51,15 @@ export async function getWorkspace(): Promise<Workspace | null> {
 }
 
 /** What an invite link opens, before joining. Null for an old or unknown link. */
-export async function getInvite(token: string): Promise<{ workspaceName: string } | null> {
+export async function getInvite(token: string): Promise<{ workspaceId: string; workspaceName: string } | null> {
   if (!isToken(token)) return null;
   const { data, error } = await admin()
     .from("workspace_invites")
-    .select("workspaces(name)")
+    .select("workspace_id, workspaces(name)")
     .eq("token", token)
-    .maybeSingle<{ workspaces: { name: string } }>();
+    .maybeSingle<{ workspace_id: string; workspaces: { name: string } }>();
   if (error) throw error;
-  return data && { workspaceName: data.workspaces.name };
+  return data && { workspaceId: data.workspace_id, workspaceName: data.workspaces.name };
 }
 
 /** Where someone is a member right now, and under which name. */

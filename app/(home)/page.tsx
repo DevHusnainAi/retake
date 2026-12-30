@@ -20,7 +20,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <Library
       bugs={bugs}
       email={user.email}
-      workspace={workspace && { id: workspace.id, name: workspace.name }}
+      workspace={workspace && { id: workspace.id, name: workspace.name, members: workspace.members.length }}
       inWorkspace={workspaceId !== null}
     />
   );

@@ -33,8 +33,7 @@ const saves = async (context, page, press) => {
   assert.equal((await savedBy(context)).length, 1);
 };
 
-async function closed() {
-  const { context, page } = await ready("Closed in the middle");
+async function closed({ context, page }) {
   let started;
   const uploading = new Promise((done) => (started = done));
   await context.route(UPLOAD, () => (started(), never()));
@@ -55,8 +54,7 @@ async function closed() {
   console.log("OK the tab was closed in the middle, and the recording is saved later, once");
 }
 
-async function silent() {
-  const { context, page } = await ready("A dead connection");
+async function silent({ context, page }) {
   await page.clock.install();
   const quiet = async (press, pattern, matches) => {
     let started;
@@ -80,8 +78,7 @@ async function silent() {
   console.log("OK the next try saves it, once");
 }
 
-async function noAnswer() {
-  const { page } = await ready("No answer");
+async function noAnswer({ page }) {
   await page.clock.install();
   let started;
   const waiting = new Promise((done) => (started = done));
@@ -112,7 +109,10 @@ async function signOut() {
 }
 
 try {
-  const results = await Promise.allSettled([closed(), silent(), noAnswer(), signOut()]);
+  // One after the other: a browser has only one floating window for the recorder.
+  const recorded = [];
+  for (const name of ["Closed in the middle", "A dead connection", "No answer"]) recorded.push(await ready(name));
+  const results = await Promise.allSettled([closed(recorded[0]), silent(recorded[1]), noAnswer(recorded[2]), signOut()]);
   for (const { reason } of results) if (reason) console.error(reason);
   assert.ok(results.every((result) => result.status === "fulfilled"));
 } finally {

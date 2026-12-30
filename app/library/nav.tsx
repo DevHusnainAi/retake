@@ -92,12 +92,12 @@ export function Filters({
 }
 
 /** "Mine" and the workspace. Quieter than the filters. */
-export function Places({ workspace, workspaceId }: { workspace: Place | null; workspaceId: string | null }) {
+export function Places({ workspace, workspaceId }: { workspace?: Place | null; workspaceId: string | null }) {
   const places = [{ id: null, name: "Mine" }, ...(workspace ? [workspace] : [])];
   return (
     <nav
       aria-label="Places"
-      className="ml-auto flex min-w-0 flex-1 justify-end gap-1 md:mt-4 md:ml-0 md:flex-none md:flex-col md:border-t md:border-line md:pt-4"
+      className={`ml-auto flex min-w-0 flex-1 justify-end gap-1 ${workspace === undefined ? "max-md:invisible" : ""} md:mt-4 md:ml-0 md:flex-none md:flex-col md:border-t md:border-line md:pt-4`}
     >
       {places.map(({ id, name }) => (
         <Link
@@ -109,6 +109,13 @@ export function Places({ workspace, workspaceId }: { workspace: Place | null; wo
           <span className="truncate">{name}</span>
         </Link>
       ))}
+      {workspace === null && (
+        <Link href="/workspace" className={`${ITEM} min-w-11 shrink-0 max-md:justify-center max-md:px-2`}>
+          <Icon name="add" className="size-4.5" />
+          <span className="md:hidden max-[22rem]:sr-only">Workspace</span>
+          <span className="max-md:hidden">Create a workspace</span>
+        </Link>
+      )}
     </nav>
   );
 }

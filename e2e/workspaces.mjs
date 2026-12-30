@@ -33,7 +33,7 @@ await withServer("workspaces", async (person) => {
   const first = (await owner.see()).workspace.inviteToken;
   assert.match(first, /^[\w-]{32}$/);
   for (const who of [anonymous, nobody]) await who.refused("joinWorkspace", first, "Ann");
-  assert.deepEqual((await nobody.see({ invite: first })).invite, { workspaceName: "Team" });
+  assert.deepEqual((await nobody.see({ invite: first })).invite, { workspaceId, workspaceName: "Team" });
 
   await owner.call("resetInvite");
   const invite = (await owner.see()).workspace.inviteToken;

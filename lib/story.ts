@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { accessTo } from "./access-rules";
 import type { Pin } from "./reply-rules";
 import { isId, isToken } from "./report-rules";
@@ -98,3 +99,17 @@ export async function getSharedStory(token: string): Promise<Story | null> {
   if (error) throw error;
   return data && toStory(data, false);
 }
+
+/** Changes with every reply, claim, retake and result, and says nothing about them. */
+export const versionOf = (story: Story) => ({
+  version: createHash("sha256").update(JSON.stringify(story)).digest("base64url").slice(0, 16),
+  retakes: story.retakes.length,
+});
+export type Version = ReturnType<typeof versionOf>;
+
+/** What an open page asks for again and again. Someone who may not see the story gets nothing. */
+export const answerVersion = (story: Story | null) =>
+  new Response(story && JSON.stringify(versionOf(story)), {
+    status: story ? 200 : 404,
+    headers: { "cache-control": "private, no-store" },
+  });
