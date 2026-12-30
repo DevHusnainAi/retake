@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { addReport, admin, BASE, check, cleanUp, clip, filesOf, launch, makeAccount, makeUser, signIn, stranger } from "./cloud.mjs";
+import { addReport, admin, BASE, check, cleanUp, clip, filesOf, launch, makeAnonymous, makeUser, signIn, stranger } from "./cloud.mjs";
 
 const folder = new URL("../app/e2e-workspaces/", import.meta.url);
 mkdirSync(folder, { recursive: true });
@@ -81,9 +81,9 @@ try {
   };
   const saved = async (id) => check(await admin.from("reports").select("*, recordings(*)").eq("id", id).maybeSingle());
 
-  const owner = await person(await makeAccount()); // first, so that cleanUp() takes it last
+  const owner = await person(await makeUser()); // first, so that cleanUp() takes it last
   const [member, outsider, anonymous, nobody] = await Promise.all([
-    makeAccount().then(person), makeAccount().then(person), makeUser().then(person), person(null),
+    makeUser().then(person), makeUser().then(person), makeAnonymous().then(person), person(null),
   ]);
 
   // Everyone has something private first.

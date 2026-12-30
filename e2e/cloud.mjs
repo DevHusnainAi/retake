@@ -26,21 +26,23 @@ const users = new Set();
 /** Everything this run made is deleted by cleanUp(), also what the app made for this user. */
 export const remember = (userId) => users.add(userId);
 
+/** A user with an email. Made with the secret key, because Supabase allows few anonymous sign-ins an hour. */
 export async function makeUser() {
+  const email = `retake-${randomUUID()}@example.com`;
+  const password = randomUUID();
+  const { user } = check(await admin.auth.admin.createUser({ email, password, email_confirm: true }));
+  remember(user.id);
+  const client = stranger();
+  const { session } = check(await client.auth.signInWithPassword({ email, password }));
+  return { id: user.id, client, session, email };
+}
+
+/** Only for checks about anonymous users: this computer can make 30 an hour. */
+export async function makeAnonymous() {
   const client = stranger();
   const { user, session } = check(await client.auth.signInAnonymously());
   remember(user.id);
   return { id: user.id, client, session };
-}
-
-/** A user with an email, who may create and join a workspace. */
-export async function makeAccount() {
-  const { id, client } = await makeUser();
-  const email = `retake-${randomUUID()}@example.com`;
-  check(await client.auth.updateUser({ email, password: randomUUID() }));
-  // The old token still says that this user is anonymous.
-  const { session } = check(await client.auth.refreshSession());
-  return { id, client, session, email };
 }
 
 /** Signs a browser context in as this user, with the same cookies the app writes. */
