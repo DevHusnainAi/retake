@@ -43,6 +43,11 @@ export function ReplyField({
   const [typed, setTyped] = useState<string>();
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  /** What is typed, with its moment, for when a new retake puts another field in this one's place. */
+  const draft = useRef<Parameters<typeof keepReply>[0]>(null);
+  useEffect(() => () => {
+    if (draft.current?.text) keepReply(draft.current);
+  }, []);
   /** The name field stays until a reply is sent with it. */
   const asks = signedIn && (known === undefined || typed !== undefined);
   const name = (typed ?? known ?? "").trim();
@@ -64,6 +69,7 @@ export function ReplyField({
     event.preventDefault();
     if (!player.current) return;
     const moment = player.current.moment();
+    draft.current = null;
     if (!signedIn) {
       keepReply({ text, retake, ...moment });
       return router.push(`/sign-in?next=${location.pathname}&new=1`);
@@ -107,7 +113,10 @@ export function ReplyField({
           value={text}
           ref={field}
           onFocus={() => player.current?.pause()}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            if (player.current) draft.current = { text: event.target.value, retake, ...player.current.moment() };
+          }}
           required={signedIn}
           pattern={signedIn ? ".*\\S.*" : undefined}
           maxLength={MAX_REPLY}
