@@ -102,7 +102,7 @@ try {
   assert.equal(await userIn(context), null);
   await page.goto(`${BASE}/settings`);
   await page.waitForURL(`${BASE}/sign-in?next=/settings&new=1`);
-  await page.getByRole("heading", { name: "Create an account" }).waitFor();
+  await page.getByRole("heading", { name: "Keep every bug you record." }).waitFor();
   // The phone's page is still open, without a session behind it.
   await phone.clearCookies();
   await small.getByLabel("Your name").fill("Somebody");
