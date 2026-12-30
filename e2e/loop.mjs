@@ -78,23 +78,36 @@ try {
   await page.getByText("Uploading").waitFor();
   await failed.waitFor({ timeout: 30_000 });
 
-  // The last try is slow, to see the progress move.
+  // The last try is slow and as heavy as a real recording, to see the progress move: the browser
+  // takes a small file in one piece and says 100% at once. An empty box in an mp4 changes nothing.
+  await page.evaluate(() => {
+    const { send } = XMLHttpRequest.prototype;
+    XMLHttpRequest.prototype.send = function (video) {
+      const box = new Uint8Array(6_000_000);
+      new DataView(box.buffer).setUint32(0, box.length);
+      box.set(new TextEncoder().encode("free"), 4);
+      send.call(this, new Blob([video, box], { type: video.type }));
+    };
+  });
   const cdp = await owner.newCDPSession(page);
   const slow = (up) => cdp.send("Network.emulateNetworkConditions",
     { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: up });
   await cdp.send("Network.enable");
-  await slow(150_000);
+  await slow(1_500_000);
   await button(page, "Try again").click();
   const seen = new Set();
+  let finishing = false;
   for (let i = 0; i < 100 && page.url().includes("/edit/"); i++) {
     const text = await page.getByText(/^\d+%$/).textContent({ timeout: 300 }).catch(() => null);
     if (text) seen.add(text);
+    if (await page.getByText("Finishing…").count().catch(() => 0)) finishing = true;
     if (seen.size === 3) await shot(page, "uploading");
     await sleep(100);
   }
   await page.waitForURL("**/report/**");
   await slow(-1);
-  assert.ok(seen.size > 2, `progress did not move: ${[...seen]}`);
+  assert.ok(seen.size > 4, `progress did not move: ${[...seen]}`);
+  assert.ok(finishing, "stood still at the end");
   assert.equal(await page.evaluate(() => window.__made), 1, "the video was made again");
   const [bug] = await savedBy(owner);
   assert.equal((await dbAll(page, "drafts")).length, 0);
@@ -177,7 +190,7 @@ try {
   await page.screenshot({ path: `${SHOTS}/fixed.png`, fullPage: true });
   assert.equal(await page.getByText(/^Retake \d$/).count(), 2);
   await dev.reload();
-  await dev.getByText("There is nothing left to do").waitFor();
+  await dev.getByText("The bug is gone.").waitFor();
   assert.equal(await button(dev, "I fixed it").count(), 0);
   await dev.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
   await shot(dev, "dev-fixed");
