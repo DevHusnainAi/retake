@@ -135,7 +135,7 @@ function RetakeRow({
             {name}
           </button>
         ) : (
-          name
+          <span>{name}</span>
         )}
         {verdict ? <StatusPill status={verdict} /> : <span className="text-muted">No result yet</span>}
       </EventLine>

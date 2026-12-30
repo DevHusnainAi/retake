@@ -25,7 +25,7 @@ export function ReportPage({
           <div className="flex min-w-0 gap-x-3 gap-y-0.5 max-md:flex-col md:items-center">
             <h1
               title={title}
-              className="min-w-0 truncate leading-tight font-semibold"
+              className="min-w-0 truncate leading-tight font-semibold max-md:text-sm"
             >
               {title}
             </h1>

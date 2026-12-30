@@ -31,10 +31,10 @@ export function ReplyRow({
             <span className="font-semibold">{name}</span>
             {fromLink && <span className="text-sm text-muted">from the link</span>}
           </p>
-          {id && onDelete && <DeleteButton name={name} onDelete={() => onDelete(id)} />}
-          <span className="ml-auto shrink-0 text-muted">
+          <div className="ml-auto flex shrink-0 items-center text-muted">
+            {id && onDelete && <DeleteButton name={name} onDelete={() => onDelete(id)} />}
             <LocalTime ms={createdAt} />
-          </span>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-2">
           <p className="whitespace-pre-line wrap-anywhere">{text}</p>
@@ -65,7 +65,7 @@ function DeleteButton({ name, onDelete }: { name: string; onDelete(): void }) {
       type="button"
       aria-label={sure ? `Yes, delete the reply from ${name}` : `Delete the reply from ${name}`}
       className={`tap -my-2 grid min-h-tap min-w-tap shrink-0 place-items-center rounded-xl text-sm whitespace-nowrap ${
-        sure ? "px-2 font-semibold" : "text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        sure ? "px-2 font-semibold text-ink" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
       }`}
       onClick={() => (sure ? onDelete() : setSure(true))}
       onBlur={() => setSure(false)}
