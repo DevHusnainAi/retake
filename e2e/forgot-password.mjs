@@ -1,10 +1,10 @@
 // A forgotten password: asking for the link, and choosing a new password with it. No email is ever sent:
 // links come from the admin API, and this file answers the requests that would send one.
 // Needs an app of its own that talks to Supabase through this file:
-//   export NEXT_PUBLIC_SUPABASE_URL=http://localhost:3199 BASE_URL=http://localhost:3103
-//   npx next dev -p 3103, and: SUPABASE=<the real address> node --env-file=.env.local e2e/forgot-password.mjs
+//   export NEXT_PUBLIC_SUPABASE_URL=http://localhost:3199 BASE_URL=http://localhost:3130
+//   npx next dev -p 3130, and: SUPABASE=<the real address> node --env-file=.env.local e2e/forgot-password.mjs
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { addReport, admin, BASE, button, check, cleanUp, launch, makeAnonymous, makeUser, PHONE, SHOTS, signIn, stranger, userIn } from "./cloud.mjs";
 
@@ -13,7 +13,10 @@ let recover = [200, {}];
 /** Whether saving a new password fails. */
 let broken = false;
 const asked = [];
+/** Every address the app asked for through this file. */
+const passed = [];
 const proxy = createServer(async (request, response) => {
+  passed.push(request.url);
   const body = Buffer.concat(await Array.fromAsync(request));
   const say = (status, answer) => response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(answer));
   if (request.url.startsWith("/auth/v1/recover")) {
@@ -28,6 +31,14 @@ const proxy = createServer(async (request, response) => {
   for (const name of ["content-encoding", "content-length", "transfer-encoding", "connection"]) delete back[name];
   response.writeHead(answer.status, back).end(Buffer.from(await answer.arrayBuffer()));
 }).listen(3199);
+
+// Before anything can send an email: the app has to look for an unknown link through this file.
+const unknown = randomBytes(24).toString("base64url");
+await fetch(`${BASE}/r/${unknown}`);
+if (!passed.some((url) => url.includes(unknown))) {
+  console.error("STOPPED: this app talks to the real Supabase and would send real emails. See the top of this file.");
+  process.exit(1);
+}
 
 const { browser, open } = await launch();
 try {
