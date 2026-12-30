@@ -481,9 +481,9 @@
     color: var(--color-muted);
   }
 
-  /* The one light: from behind After, and only when it is fixed. A gradient and no blur, so there is
+  /* The one light: from behind After, and only when it is fixed. The home page has its own. A gradient and no blur, so there is
      nothing to calculate while a video plays. */
-  .side.after::before {
+  .room .after::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -501,7 +501,7 @@
     transition: opacity 900ms var(--ease);
   }
 
-  .player[data-fixed] .after::before {
+  .room .player[data-fixed] .after::before {
     opacity: 1;
   }
 
@@ -639,7 +639,7 @@
     background: var(--color-background);
     padding: 0 1rem 0.75rem;
 
-    .after::before {
+    .side.after::before {
       display: none;
     }
 
