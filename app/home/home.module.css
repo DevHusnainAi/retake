@@ -1181,10 +1181,22 @@ body:has(.page) {
 .split {
   display: grid;
   grid-template: 500px / 1fr 1fr;
-  background:
-    radial-gradient(70% 90% at 78% 100%, rgb(43 91 255 / 0.3), transparent),
-    var(--grain),
-    var(--panel);
+  position: relative;
+  isolation: isolate;
+  /* Not hidden: that could still be scrolled, by the focus for example. */
+  overflow: clip;
+  border-radius: inherit;
+}
+
+/* The blue glow. It is a tenth larger than the card on every side, so its edge never shows when it moves. */
+.split::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10%;
+  background: radial-gradient(58.33% 75% at 73.33% 91.67%, rgb(43 91 255 / 0.3), transparent);
+  transform: translate(calc(var(--turn-x, 0) * 5%), calc(var(--turn-y, 0) * 5%));
+  transition: transform 1s var(--out);
 }
 
 .split .text {
@@ -1207,45 +1219,70 @@ body:has(.page) {
   margin-top: auto;
 }
 
-.flow li {
+.flow button {
+  position: relative;
+  width: 100%;
+  max-width: 310px;
+  padding: 9px 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.flow button::before {
+  content: "";
+  position: absolute;
+  inset: 0 -14px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.flow span {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 0;
-  color: var(--dim);
-  font-size: 14.5px;
-  font-weight: 500;
-  transition: color 0.4s;
 }
 
-.flow li::before {
+/* A grey dot, and the bright one over it. */
+.flow span::before,
+.flow span::after {
   content: "";
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--off);
-  transition:
-    background 0.4s,
-    box-shadow 0.4s;
 }
 
-.flow .on {
-  color: var(--ink);
-}
-
-.flow .on::before {
+.flow span::after {
+  position: absolute;
   background: var(--amber);
   box-shadow: 0 0 0 4px rgb(245 165 36 / 0.16);
 }
 
-.flow .on:nth-child(2)::before {
+.flow li:nth-child(2) span::after {
   background: var(--sky);
   box-shadow: 0 0 0 4px rgb(143 171 255 / 0.16);
 }
 
-.flow .on:nth-child(3)::before {
+.flow li:nth-child(3) span::after {
   background: #f0f0f0;
   box-shadow: 0 0 0 4px rgb(255 255 255 / 0.12);
+}
+
+.flow button::before,
+.flow span,
+.flow span::after {
+  transition: opacity 0.3s;
+}
+
+.flow [aria-pressed="false"] span {
+  opacity: 0.62;
+}
+
+.flow [aria-pressed="false"]::before,
+.flow [aria-pressed="false"] span::after {
+  opacity: 0;
 }
 
 .split .phone {
@@ -1258,6 +1295,8 @@ body:has(.page) {
     0 0 0 1px rgb(255 255 255 / 0.14),
     0 30px 70px -20px #000;
   padding: 8px;
+  transform: perspective(1000px) rotateX(calc(var(--turn-y, 0) * -4deg)) rotateY(calc(var(--turn-x, 0) * 4deg));
+  transition: transform 0.6s var(--out);
 }
 
 .phone div {
@@ -1299,6 +1338,26 @@ body:has(.page) {
 .pressing .finger {
   opacity: 1;
   transform: none;
+}
+
+/* Exactly over the video in the two pictures of the phone: 713.5 of their 780 wide, 33 from the left, 97 from the
+   top, with corners of 26 above and 24 below. */
+.proof {
+  --label: 10.5px;
+  position: absolute;
+  top: calc(20px + (100% - 20px) * 97 / 1688);
+  left: calc(100% * 33 / 780);
+  width: calc(100% * 713.5 / 780);
+  overflow: hidden;
+  border-radius: 3.64% 3.64% 3.36% 3.36% / 6.48% 6.48% 5.98% 5.98%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.retaken .proof {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Four small ones. */
@@ -2097,5 +2156,10 @@ body:has(.page) {
   .page .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  /* The line of the picture stays in the middle. */
+  .page .proof {
+    pointer-events: none;
   }
 }
