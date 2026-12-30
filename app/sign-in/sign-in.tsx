@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { EmailForm } from "@/app/account";
-import { Card, LoseBugs } from "./card";
+import { useEffect, useState } from "react";
+import { explainAuth } from "@/app/account";
+import styles from "@/app/account-pages/account-pages.module.css";
+import { EmailField, PasswordField } from "@/app/account-pages/fields";
+import { LoseBugs, Top } from "@/app/account-pages/frame";
+import { MIN_PASSWORD } from "@/app/settings/password-rules";
 
 /** `atRisk` counts the reports of an anonymous user, who cannot come back to them. */
 export function SignIn({
@@ -19,8 +22,14 @@ export function SignIn({
 }) {
   const router = useRouter();
   const [isNew, setIsNew] = useState(startNew || atRisk > 0);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
-  async function submit(email: string, password: string) {
+  useEffect(() => {
+    document.title = `${isNew ? "Create an account" : "Sign in"} · Retake`;
+  }, [isNew]);
+
+  async function enter(email: string, password: string) {
     const { browserClient } = await import("@/lib/supabase/browser");
     const { auth } = browserClient();
     if (!isNew) {
@@ -41,37 +50,78 @@ export function SignIn({
     router.refresh();
   }
 
+  async function submit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const { email, password } = event.currentTarget.elements as unknown as Record<string, HTMLInputElement>;
+    const [wrong, says] = !email.validity.valid
+      ? [email, "That email address does not look right."]
+      : !password.value
+        ? [password, "Type your password."]
+        : isNew && password.value.length < MIN_PASSWORD
+          ? [password, "Choose a longer password."]
+          : [null, null];
+    setProblem(says);
+    if (wrong) return wrong.focus();
+    setBusy(true);
+    try {
+      await enter(email.value, password.value);
+    } catch (error) {
+      setProblem(explainAuth(error));
+      setBusy(false);
+    }
+  }
+
+  const bugs = atRisk === 1 ? "bug" : `${atRisk} bugs`;
+  const about = /^\/(r|report)\//.test(next)
+    ? "Then send your reply. You come back to the same moment."
+    : !isNew
+      ? "Sign in to see your bugs on any device."
+      : atRisk > 0
+        ? `Create an account to keep the ${bugs} you made here, on any device.`
+        : "Create an account and open them on any device.";
+
   return (
-    <Card
-      title={isNew ? "Create an account" : "Sign in"}
-      about={
-        /^\/(r|report)\//.test(next)
-          ? "Then send your reply. You come back to the same moment."
-          : isNew && atRisk > 0
-            ? `Keep the ${atRisk === 1 ? "bug" : `${atRisk} bugs`} you made here, on any device.`
-            : "Your bugs on any device."
-      }
-    >
+    <>
+      <Top key={String(isNew)} title={isNew ? "Keep every bug you record." : "Welcome back."} about={about} />
       {!isNew && <LoseBugs count={atRisk} />}
-      <EmailForm
-        key={String(isNew)}
-        label={isNew ? "Create account" : atRisk > 0 ? "Sign in anyway" : "Sign in"}
-        isNew={isNew}
-        onSubmit={submit}
-      />
-      {!isNew && (
-        <p className="mt-2 -mb-2 text-center">
-          <Link href="/forgot-password" className="link text-muted">
-            Forgot password?
-          </Link>
-        </p>
-      )}
-      <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 border-t border-line pt-3 text-muted">
-        {isNew ? "Have an account?" : "New here?"}
-        <button type="button" className="link text-ink" onClick={() => setIsNew(!isNew)}>
+      {/* Pressed before React is there, the browser sends the form itself. Never in the address. */}
+      <form method="post" noValidate className={styles.form} onSubmit={submit}>
+        <EmailField />
+        <PasswordField
+          name="password"
+          label="Password"
+          autoComplete={isNew ? "new-password" : "current-password"}
+          hint={isNew ? `At least ${MIN_PASSWORD} characters` : undefined}
+          beside={
+            !isNew && (
+              <Link href="/forgot-password" className={styles.link}>
+                Forgot password?
+              </Link>
+            )
+          }
+        />
+        {problem && (
+          <p role="alert" className={styles.bad}>
+            {problem}
+          </p>
+        )}
+        <button type="submit" className={styles.go} disabled={busy}>
+          {busy ? "One moment…" : isNew ? "Create account" : atRisk > 0 ? "Sign in anyway" : "Sign in"}
+        </button>
+      </form>
+      <p className={styles.swap}>
+        {isNew ? "Have an account?" : "New here?"}{" "}
+        <button
+          type="button"
+          className={styles.link}
+          onClick={() => {
+            setIsNew(!isNew);
+            setProblem(null);
+          }}
+        >
           {isNew ? "Sign in" : "Create an account"}
         </button>
       </p>
-    </Card>
+    </>
   );
 }

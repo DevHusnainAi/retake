@@ -1,0 +1,191 @@
+/* The same page before and after a fix. The line crosses the price once by itself, then it is yours. */
+
+/* Registered, so that it can move. The name is global, so nothing else may use it. */
+@property --proof-cut {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 28%;
+}
+
+.proof {
+  --proof-cut: 28%;
+  position: relative;
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #f4f3ea;
+  cursor: ew-resize;
+  /* A finger that goes up or down scrolls the page. */
+  touch-action: pan-y;
+  animation: cross 4.7s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+/* It ends where the rule above puts it. */
+@keyframes cross {
+  0%,
+  19.15% {
+    --proof-cut: 96%;
+  }
+  55.32%,
+  74.47% {
+    --proof-cut: 20%;
+  }
+}
+
+.proof picture,
+.proof img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.proof img {
+  object-fit: cover;
+  object-position: 50% 100%;
+  user-select: none;
+}
+
+.proof .after {
+  clip-path: inset(0 0 0 var(--proof-cut));
+}
+
+.cut {
+  position: absolute;
+  inset: 0 auto 0 var(--proof-cut);
+  width: 2px;
+  margin-left: -1px;
+  background: #2b5bff;
+  pointer-events: none;
+}
+
+.cut::after {
+  content: "";
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border-radius: 50%;
+  background: #2b5bff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+    center / 22px no-repeat;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+/* For the arrow keys and screen readers. A finger and a mouse use the whole picture. */
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.proof:has(.range:focus-visible) {
+  outline: 2px solid #8fabff;
+  outline-offset: 3px;
+}
+
+.tag {
+  position: absolute;
+  top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: #111112;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.tag::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5a524;
+}
+
+.tagBefore {
+  left: 18px;
+}
+
+.tagAfter {
+  right: 18px;
+  /* When the line has gone past it. */
+  animation: appear 0.25s 1.44s backwards;
+}
+
+.tagAfter::before {
+  background: #2b5bff;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.proof[data-near="before"] .tagBefore,
+.proof[data-near="after"] .tagAfter {
+  opacity: 0;
+}
+
+.yours,
+.yours .tagAfter {
+  animation: none;
+}
+
+@media (max-width: 900px) {
+  .proof {
+    --proof-cut: 49%;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    margin: 0 14px 14px;
+    border-radius: 18px;
+  }
+
+  .tag {
+    top: auto;
+    bottom: 12px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .tagBefore {
+    left: 12px;
+  }
+
+  .tagAfter {
+    right: 12px;
+  }
+
+  .cut::after {
+    width: 36px;
+    height: 36px;
+    margin: -18px;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 901px) {
+  .proof {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof,
+  .proof * {
+    animation: none;
+    transition: none;
+  }
+}

@@ -28,7 +28,7 @@ const shot = async (page, name) => {
 };
 const signUp = async (page) => {
   await page.getByLabel("Email").fill(`retake-${randomUUID()}@example.com`);
-  await page.getByLabel("Password").fill(randomUUID());
+  await page.getByRole("textbox", { name: "Password" }).fill(randomUUID());
   await button(page, "Create account").click();
 };
 /** The page shows an answer at once. This waits until it is saved. */
