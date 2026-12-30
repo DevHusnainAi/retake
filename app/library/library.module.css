@@ -554,7 +554,7 @@ a:focus-visible .label,
 
   .space {
     width: auto;
-    gap: 6px;
+    gap: 12px;
     margin: 0;
     padding: 0 6px;
   }

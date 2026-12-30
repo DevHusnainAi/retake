@@ -21,7 +21,7 @@ export const Me = ({ email }: { email?: string }) => (
             <wbr />
             {email.slice(email.lastIndexOf("@"))}
           </span>
-          <span className="block text-xs text-muted">Settings</span>
+          <span className="block text-[13px] text-muted">Settings</span>
         </span>
         <Icon name="settings" className={styles.gear} />
       </Link>
