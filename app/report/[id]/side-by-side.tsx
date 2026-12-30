@@ -1,7 +1,7 @@
 "use client";
 
 import { Numeral } from "@/app/marks";
-import { SIDES, type Side } from "@/lib/sync";
+import { SIDES } from "@/lib/sync";
 import type { Reply } from "@/lib/story";
 import type { Playable } from "@/lib/types";
 import { useLarge } from "@/lib/use-large";
@@ -41,7 +41,6 @@ export function SideBySide({
   filling = false,
   onFilled,
   rest,
-  pictures,
   handle,
   replies,
   children,
@@ -54,8 +53,6 @@ export function SideBySide({
   onFilled?(): void;
   /** Plays by itself, without sound, and rests this many seconds before it starts again. */
   rest?: number;
-  /** Shown until the videos load. */
-  pictures?: Record<Side, string>;
   handle?: React.Ref<PlayerHandle>;
   /** Marked on the timeline. */
   replies?: Reply[];
@@ -79,7 +76,7 @@ export function SideBySide({
               key={side}
               side={side}
               player={player}
-              picture={pictures?.[side]}
+              still={(side === "before" ? before : after).still}
               large={large === side}
               onLarge={() => toggle(side)}
             />

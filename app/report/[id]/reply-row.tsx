@@ -26,7 +26,7 @@ export function ReplyRow({
             {fromLink && <span className="text-muted">, from the link</span>}
           </span>
           <span className="text-muted tabular-nums">{clock}</span>
-          <span className="ml-auto text-sm leading-6 text-muted">
+          <span className="text-sm leading-6 sm:ml-auto text-muted">
             <LocalTime ms={createdAt} />
           </span>
         </span>

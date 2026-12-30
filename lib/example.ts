@@ -5,7 +5,7 @@ export const EXAMPLE = "qaQ6zLudxGoszi0aWfqHA3TTyLyKPhml";
 /** Seconds on the last frame before the example starts again. */
 export const REST = 2.5;
 
-/** The first pictures, shown until the videos load. The name changes with the report, so they never
+/** Pictures of the last step, shown until it plays. The name changes with the report, so they never
  * show another one's. */
 export const picture = (side: "before" | "after") => `/example/${EXAMPLE.slice(0, 8)}-${side}.webp`;
 

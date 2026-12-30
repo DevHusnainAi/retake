@@ -4,6 +4,7 @@ import { cache } from "react";
 import { accessTo } from "./access-rules";
 import { EXAMPLE } from "./example";
 import { isId, isToken, statusOf, type Status } from "./report-rules";
+import { stillPath } from "./still-rules";
 import { admin, getUser, userClient } from "./supabase/server";
 import type { Playable, Recording, Report, Step } from "./types";
 
@@ -26,10 +27,10 @@ const RECORDING = "id, kind, steps, duration, storage_path, verdict, created_at"
 const time = (value: string) => new Date(value).getTime();
 const maybeTime = (value: string | null) => (value === null ? null : time(value));
 
-/** Swaps storage paths for addresses that play for a few hours. */
+/** Swaps storage paths for addresses that work for a few hours. */
 async function withVideos(rows: RecordingRow[]): Promise<Recording[]> {
   const { data, error } = await videos().createSignedUrls(
-    rows.map((row) => row.storage_path),
+    rows.flatMap((row) => [row.storage_path, stillPath(row.storage_path)]),
     WATCH_SECONDS,
   );
   if (error) throw error;
@@ -41,7 +42,9 @@ async function withVideos(rows: RecordingRow[]): Promise<Recording[]> {
     createdAt: time(created_at),
     verdict: verdict ?? undefined,
     // A missing file has no address. The player then says that the video did not load.
-    video: data[i].signedUrl ?? "",
+    video: data[2 * i].signedUrl ?? "",
+    // Recordings from before there were stills have none.
+    still: data[2 * i + 1].signedUrl || undefined,
   }));
 }
 
@@ -150,7 +153,7 @@ export async function getSharedReport(token: string): Promise<SharedReport | nul
   if (!shared) return null;
   const { title, status } = shared;
   const [bug, retake] = await withVideos(shared.retake ? [shared.bug, shared.retake] : [shared.bug]);
-  const playable = ({ steps, duration, video }: Recording): Playable => ({ steps, duration, video });
+  const playable = ({ steps, duration, video, still }: Recording): Playable => ({ steps, duration, video, still });
   return {
     title,
     status,

@@ -71,9 +71,9 @@ export function ReplyField({
   }
 
   return (
-    <form onSubmit={send} aria-label="Reply" className="mt-4 flex flex-wrap items-end gap-3">
+    <form onSubmit={send} aria-label="Reply" className="flex flex-wrap items-end gap-3">
       {asks && (
-        <label className="flex w-full flex-col gap-1 text-sm text-muted sm:w-44">
+        <label className="flex w-full flex-col gap-1.5 text-sm text-muted">
           Your name
           <input
             className="field text-base text-ink"
@@ -86,7 +86,7 @@ export function ReplyField({
           />
         </label>
       )}
-      <label className="flex min-w-0 flex-1 basis-52 flex-col gap-1 text-sm text-muted">
+      <label className="flex min-w-0 flex-1 basis-52 flex-col gap-1.5 text-sm text-muted">
         <span>
           Reply at <span className="text-ink tabular-nums">{clock}</span>
         </span>

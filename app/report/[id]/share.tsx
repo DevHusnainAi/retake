@@ -41,7 +41,7 @@ export function CopyLink({ report, primary = false }: { report: Report; primary?
   return (
     <button
       type="button"
-      className={`btn ${primary ? "btn-primary btn-big max-lg:grow lg:w-full" : "btn-secondary max-md:-mr-3 max-md:bg-transparent max-md:px-2.5 md:min-w-38"}`}
+      className={`btn ${primary ? "btn-primary w-full" : "btn-secondary max-md:-mr-3 max-md:bg-transparent max-md:px-2.5 md:min-w-38"}`}
       onClick={copy}
     >
       {!primary && (

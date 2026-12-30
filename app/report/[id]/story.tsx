@@ -53,7 +53,6 @@ export function Story({
   onOpen,
   onJump,
   onDelete,
-  children,
 }: {
   events: StoryEvent[];
   open?: string;
@@ -61,8 +60,6 @@ export function Story({
   onJump(reply: Reply): void;
   /** Resolves to what went wrong, or null. */
   onDelete?(replyId: string): Promise<string | null>;
-  /** The field for the next reply. */
-  children: React.ReactNode;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -72,7 +69,7 @@ export function Story({
   }
 
   return (
-    <section aria-labelledby="story" className="mt-8 max-w-3xl">
+    <section aria-labelledby="story">
       <h2 id="story" className="mb-2 font-semibold">
         Story
       </h2>
@@ -94,7 +91,6 @@ export function Story({
           The reply was not deleted. {problem}
         </p>
       )}
-      {children}
     </section>
   );
 }

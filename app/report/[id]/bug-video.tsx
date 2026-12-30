@@ -18,12 +18,16 @@ type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?(): void };
 /** The bug on its own, before there is a retake to compare it with. */
 export function BugVideo({
   recording,
-  action,
+  next,
+  story,
   handle,
   replies,
 }: {
   recording: Playable;
-  action: React.ReactNode;
+  /** What to do next, beside the video. */
+  next: React.ReactNode;
+  /** Below the video. */
+  story: React.ReactNode;
   handle: React.Ref<PlayerHandle>;
   /** Marked on the timeline. */
   replies: Reply[];
@@ -42,6 +46,9 @@ export function BugVideo({
   const [sound, setSound] = useState(true);
   const [full, setFull] = useState(false);
   const [failed, setFailed] = useState(false);
+  /** Until then the still shows. */
+  const [started, setStarted] = useState(false);
+  if (!started && time > 0.01) setStarted(true);
 
   useEffect(() => showVideo(ref.current!, video), [video]);
 
@@ -63,13 +70,17 @@ export function BugVideo({
     return () => cancelAnimationFrame(frame);
   }, [playing]);
 
-  const index = Math.max(0, segments.findLastIndex((segment) => segment.start <= time));
+  const index = Math.max(
+    0,
+    segments.findLastIndex((segment) => segment.start <= time),
+  );
   const reached = segments[index].step ?? -1;
 
   function toggle() {
     const element = ref.current;
     if (!element || failed) return;
-    if (element.paused) element.play().catch(() => {}); // pausing again before it got going
+    if (element.paused)
+      element.play().catch(() => {}); // pausing again before it got going
     else element.pause();
   }
 
@@ -91,105 +102,118 @@ export function BugVideo({
   });
 
   return (
-    // The video is as wide as it can be while its controls still fit in the window.
-    <div className="grid gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,max(34rem,calc((100svh-13rem)*1.7778)))_minmax(20rem,1fr)] lg:grid-rows-[auto_1fr]">
-      <section
-        ref={box}
-        aria-label="The bug"
-        onClick={releaseFocus}
-        className="flex min-w-0 flex-col bg-background lg:row-span-2 [&:fullscreen]:p-4"
-      >
-        <div className={`frame relative ${full ? "min-h-0 flex-1" : ""}`}>
-          <video
-            ref={ref}
-            muted={!sound}
-            playsInline
-            preload="auto"
-            onClick={toggle}
-            onPlay={() => {
-              setPlaying(true);
-              setEnded(false);
-            }}
-            onPause={() => setPlaying(false)}
-            onEnded={() => setEnded(true)}
-            onSeeking={() => setEnded(false)}
-            onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
-            onLoadedMetadata={(event) => {
-              setFailed(false);
-              // An iPhone shows nothing before a seek.
-              if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = 0.001;
-            }}
-            onError={() => setFailed(true)}
-            className={`block w-full cursor-pointer object-contain ${full ? "h-full" : "aspect-video"}`}
-          />
-          {failed && <VideoFailed onRetry={() => retryVideo(ref.current!, video)} />}
-        </div>
-        <div className="bar">
-          <Controls
-            segments={segments}
-            index={index}
-            playing={playing}
-            ended={ended}
-            toggle={toggle}
-            disabled={failed}
-          />
-          <div className="timeline relative">
-            <Bars segments={segments} index={index} time={time} seek={seek} />
-            <ReplyMarks segments={segments} seek={seek} replies={replies} />
-          </div>
-          <Clock segments={segments} time={time} />
-          <SoundButton on={sound} label="Sound" onClick={() => setSound(!sound)} />
-          <button
-            type="button"
-            aria-pressed={full}
-            aria-label="Full screen"
-            onClick={toggleFull}
-            className="tap -ml-3 flex size-11 shrink-0 items-center justify-center rounded-xl"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5.5 fill-none stroke-current stroke-2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d={
-                  full
-                    ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
-                    : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
-                }
+    // The video is as wide as it can be while its controls still fit in the window. The two columns
+    // are one on a phone: the video, what to do next, the steps, the story.
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,max(34rem,calc((100svh-13rem)*1.7778)))_minmax(20rem,1fr)] lg:gap-8">
+      <div className="contents lg:block lg:space-y-8">
+        <section
+          ref={box}
+          aria-label="The bug"
+          onClick={releaseFocus}
+          className="flex min-w-0 flex-col bg-background [&:fullscreen]:p-4"
+        >
+          <div className={`frame relative ${full ? "min-h-0 flex-1" : ""}`}>
+            <video
+              ref={ref}
+              muted={!sound}
+              playsInline
+              preload="auto"
+              onClick={toggle}
+              onPlay={() => {
+                setPlaying(true);
+                setEnded(false);
+              }}
+              onPause={() => setPlaying(false)}
+              onEnded={() => setEnded(true)}
+              onSeeking={() => setEnded(false)}
+              onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+              onLoadedMetadata={(event) => {
+                setFailed(false);
+                // An iPhone shows nothing before a seek.
+                if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = 0.001;
+              }}
+              onError={() => setFailed(true)}
+              className={`block w-full cursor-pointer object-contain ${full ? "h-full" : "aspect-video"}`}
+            />
+            {recording.still && !started && !failed && (
+              // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
+              <img
+                src={recording.still}
+                alt=""
+                className="still absolute inset-0 size-full object-contain"
               />
-            </svg>
-          </button>
-        </div>
-      </section>
-      {/* On a phone the one thing to do stays in sight, under the steps. */}
-      <div className="max-lg:sticky max-lg:bottom-0 max-lg:order-last max-lg:-mx-4 max-lg:bg-background max-lg:px-4 max-lg:py-3 lg:pb-5">
-        {action}
-      </div>
-      {steps.length > 0 && (
-        <section aria-label="Steps" onClick={releaseFocus}>
-          <h2 className="mb-1 font-semibold">Steps</h2>
-          <ol className="-mx-2">
-            {steps.map((step, i) => (
-              <li key={step.id}>
-                <button
-                  type="button"
-                  disabled={failed}
-                  aria-current={i === reached ? "step" : undefined}
-                  onClick={() => seek(segments.findIndex((segment) => segment.step === i))}
-                  className="tap flex min-h-11 w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left aria-[current]:bg-raised aria-[current]:font-semibold"
-                >
-                  <StepMark number={i + 1} reached={i <= reached} />
-                  <span className="min-w-0 wrap-anywhere">{step.label || `Step ${i + 1}`}</span>
-                  <span className="ml-auto text-sm leading-6 font-normal text-muted">{formatTime(step.t)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+            )}
+            {failed && <VideoFailed onRetry={() => retryVideo(ref.current!, video)} />}
+          </div>
+          <div className="bar">
+            <Controls
+              segments={segments}
+              index={index}
+              playing={playing}
+              ended={ended}
+              toggle={toggle}
+              disabled={failed}
+            />
+            <div className="timeline relative">
+              <Bars segments={segments} index={index} time={time} seek={seek} />
+              <ReplyMarks segments={segments} seek={seek} replies={replies} />
+            </div>
+            <Clock segments={segments} time={time} />
+            <SoundButton on={sound} label="Sound" onClick={() => setSound(!sound)} />
+            <button
+              type="button"
+              aria-pressed={full}
+              aria-label="Full screen"
+              onClick={toggleFull}
+              className="tap -ml-3 flex size-11 shrink-0 items-center justify-center rounded-xl"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5.5 fill-none stroke-current stroke-2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d={
+                    full
+                      ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+                      : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                  }
+                />
+              </svg>
+            </button>
+          </div>
         </section>
-      )}
+        <div className="order-3">{story}</div>
+      </div>
+      <div className="contents lg:block lg:space-y-6">
+        <div className="order-1">{next}</div>
+        {steps.length > 0 && (
+          <section aria-label="Steps" onClick={releaseFocus} className="order-2">
+            <h2 className="mb-1 font-semibold">Steps</h2>
+            <ol className="-mx-2">
+              {steps.map((step, i) => (
+                <li key={step.id}>
+                  <button
+                    type="button"
+                    disabled={failed}
+                    aria-current={i === reached ? "step" : undefined}
+                    onClick={() => seek(segments.findIndex((segment) => segment.step === i))}
+                    className="tap flex min-h-11 w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left aria-[current]:bg-raised aria-[current]:font-semibold"
+                  >
+                    <StepMark number={i + 1} reached={i <= reached} />
+                    <span className="min-w-0 wrap-anywhere">{step.label || `Step ${i + 1}`}</span>
+                    <span className="ml-auto text-sm leading-6 font-normal text-muted">
+                      {formatTime(step.t)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

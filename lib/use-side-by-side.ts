@@ -192,6 +192,8 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   const afterRef = useRef<HTMLVideoElement>(null);
   const engine = useRef<ReturnType<typeof createEngine>>(null);
   const [sound, setSound] = useState<Side | null>(rest === undefined ? "after" : null);
+  /** Until then each side can show its still. */
+  const [started, setStarted] = useState(false);
   const [repeating, setRepeating] = useState(rest !== undefined);
   const [state, setState] = useState<State>({
     index: 0,
@@ -214,6 +216,8 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   }, [sources, segments]);
 
   const { ended } = state;
+  // Loading already seeks a hair past the first frame.
+  if (!started && (state.index > 0 || state.time > 0.05)) setStarted(true);
   useEffect(() => {
     if (!repeating || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // The engine pauses in a hidden tab, so coming back starts it again.
@@ -236,6 +240,7 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   const seek = (index: number, time?: number) => {
     if (!segments[index]) return;
     setRepeating(false);
+    setStarted(true);
     engine.current?.seek(index, time);
   };
 
@@ -243,6 +248,7 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
 
   return {
     ...state,
+    started,
     segments,
     sound,
     /** Turns sound on for one side and off for the other, or off if it was on. */

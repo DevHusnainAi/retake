@@ -11,6 +11,7 @@ import type { Reply, Story as SavedStory } from "@/lib/story";
 import type { PlayerHandle } from "@/lib/use-player-handle";
 import { BugVideo } from "./bug-video";
 import { ReplyField } from "./reply-field";
+import { Below, NextPanel } from "./next-panel";
 import { ReportPage } from "./report-page";
 import { CopyLink, Manage } from "./share";
 import { goToEnd, SideBySide, type Player } from "./side-by-side";
@@ -91,10 +92,38 @@ export function ReportView({
     scrollTo(0, 0);
   }
 
-  const recordRetake = (look: string) => (
-    <Link href={`/report/${report.id}/retake`} className={look}>
+  const recordRetake = (
+    <Link
+      href={`/report/${report.id}/retake`}
+      className={`btn w-full ${share || status === "fixed" || (status === "open" && newest) ? "btn-secondary" : "btn-primary"}`}
+    >
       Record a retake
     </Link>
+  );
+  const next = (
+    <NextPanel>
+      <div className="flex flex-col gap-3">
+        {share && (
+          <>
+            <p className="text-muted">Send the link to whoever can fix this. They don&apos;t need an account.</p>
+            <CopyLink report={report} primary />
+          </>
+        )}
+        {status === "fix_in" && <p className="text-muted">The fix is in. Record the same steps to check it.</p>}
+        {recordRetake}
+      </div>
+      <ReplyField player={player} retake={openNumber} memberName={memberName} onSend={send} />
+      {report.canManage && <Manage report={report} />}
+    </NextPanel>
+  );
+  const storyList = (
+    <Story
+      events={storyOf({ ...story, retakes, replies }, (reply) => [bug, retakeOf(reply) ?? bug])}
+      open={open?.id}
+      onOpen={retakes.length > 1 ? show : undefined}
+      onJump={jump}
+      onDelete={remove}
+    />
   );
 
   return (
@@ -105,24 +134,7 @@ export function ReportView({
       tools={!share && <CopyLink report={report} />}
     >
       {!open ? (
-        <BugVideo
-          recording={bug}
-          handle={player}
-          replies={marked}
-          action={
-            share ? (
-              <div className="flex flex-wrap items-center gap-x-5 lg:block">
-                <CopyLink report={report} primary />
-                <p className="mt-2 text-muted max-lg:order-last max-lg:w-full">
-                  Send it to whoever can fix this. They don&apos;t need an account.
-                </p>
-                {recordRetake("link lg:mt-1")}
-              </div>
-            ) : (
-              recordRetake("btn btn-primary btn-big w-full")
-            )
-          }
-        />
+        <BugVideo recording={bug} handle={player} replies={marked} next={next} story={storyList} />
       ) : (
         <SideBySide
           key={open.id}
@@ -139,25 +151,13 @@ export function ReportView({
               verdict={open.verdict}
               saving={saving}
               failed={failedId === open.id}
-              next={open.verdict === "still_broken" && open === newest && recordRetake("btn btn-primary")}
               onJudge={(verdict) => judge(open.id, verdict, player)}
             />
           )}
         </SideBySide>
       )}
-      <Story
-        events={storyOf({ ...story, retakes, replies }, (reply) => [bug, retakeOf(reply) ?? bug])}
-        open={open?.id}
-        onOpen={retakes.length > 1 ? show : undefined}
-        onJump={jump}
-        onDelete={remove}
-      >
-        <ReplyField player={player} retake={openNumber} memberName={memberName} onSend={send} />
-      </Story>
-      <footer className="mt-8 flex flex-wrap justify-between gap-x-10 text-sm text-muted">
-        <Manage report={report} />
-        {children}
-      </footer>
+      {open && <Below next={next} story={storyList} />}
+      <footer className="mt-8">{children}</footer>
     </ReportPage>
   );
 }
@@ -166,14 +166,11 @@ function Result({
   verdict,
   saving,
   failed,
-  next,
   onJudge,
 }: {
   verdict: Judged["verdict"] | undefined;
   saving: boolean;
   failed: boolean;
-  /** What to do about it, when there is something. */
-  next: React.ReactNode;
   onJudge(verdict: Judged["verdict"]): void;
 }) {
   return (
@@ -183,7 +180,6 @@ function Result({
           {verdict ? STATUS_TEXT[verdict] : "Is it fixed?"}
         </h2>
         <div className="flex items-center gap-x-2.5 max-md:w-full max-md:[&_.btn]:flex-1 md:gap-x-3">
-          {next}
           {verdict !== "fixed" && (
             <button
               type="button"
