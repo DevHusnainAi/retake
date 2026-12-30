@@ -1,8 +1,6 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { accessTo } from "./access-rules";
-import { EXAMPLE } from "./example";
 import { isId, isToken, needOf, statusOf, type Need, type Status } from "./report-rules";
 import { stillPath } from "./still-rules";
 import { admin, getUser, userClient } from "./supabase/server";
@@ -173,22 +171,4 @@ export async function getSharedReport(token: string): Promise<SharedReport | nul
     bug: playable(bug),
     retake: retake && playable(retake),
   };
-}
-
-/** The finished report that the home page plays, or null when it does not come quickly. */
-export async function getExample() {
-  // The hour is part of the key, so the addresses inside always have hours left to play.
-  const hour = Math.floor(Date.now() / 3_600_000);
-  const read = unstable_cache(async () => {
-    const shared = await getSharedReport(EXAMPLE);
-    if (!shared?.retake) throw new Error("The example report has no retake"); // errors are not kept
-    return { ...shared, retake: shared.retake };
-  }, ["example", EXAMPLE, String(hour)]);
-  const late = new Promise<never>((_, reject) => setTimeout(reject, 3000, new Error("The example took too long")));
-  try {
-    return await Promise.race([read(), late]);
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
 }

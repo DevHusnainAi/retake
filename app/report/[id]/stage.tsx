@@ -1,6 +1,6 @@
 import type { Side } from "@/lib/sync";
 
-// The one stage of the home page, the report and the share page. Its look is in app/globals.css.
+// The one stage of the report and the share page. Its look is in app/globals.css.
 
 export const NAME = { before: "Before", after: "After" };
 

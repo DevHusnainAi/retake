@@ -4,9 +4,9 @@ Loom shows the problem. Retake proves it's fixed.
 
 **Try it: https://retake-eosin.vercel.app** (no sign-up; to record, use Chrome on a computer)
 
-**See a fixed bug: [a discount code that turned the total into $NaN](https://retake-eosin.vercel.app/r/qaQ6zLudxGoszi0aWfqHA3TTyLyKPhml)**
+**See a fixed bug: [an extra guest that turned the total into $NaN](https://retake-eosin.vercel.app/r/qaQ6zLudxGoszi0aWfqHA3TTyLyKPhml)**
 
-![The same three steps before and after the fix. Before, the total is $NaN. After, it is $28.80, and the bug is marked Fixed.](docs/player.webp)
+![The same three steps before and after the fix. Before, the total is $NaN. After, it is $412, and the bug is marked Fixed.](docs/player.webp)
 
 ## What it does
 
@@ -131,7 +131,7 @@ done
 npm run dev
 ```
 
-Open http://localhost:3000. The example on the home page is in our database, so yours shows two empty frames in its place.
+Open http://localhost:3000. The bug behind "Open an example" on the home page is in our database, so in yours that link finds nothing.
 
 ### Checks
 
@@ -149,7 +149,7 @@ npm run dev -- -p 3101
 node --env-file=.env.local e2e/loop.mjs
 ```
 
-`loop.mjs` goes through the whole product with two people. Some files need more than this, such as `forgot-password.mjs` and `size.mjs`. Their first lines say what. `home.mjs` needs our example.
+`loop.mjs` goes through the whole product with two people. Some files need more than this, such as `forgot-password.mjs` and `size.mjs`. Their first lines say what. `player.mjs` and `home.mjs` need our example.
 
 ## How it was built
 

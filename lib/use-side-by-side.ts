@@ -167,9 +167,6 @@ function createEngine(video: Pair<HTMLVideoElement>, segments: Segment[], emit: 
 
   return {
     toggle,
-    play() {
-      if (!playing) toggle();
-    },
     seek,
     destroy() {
       listening.abort();
@@ -180,10 +177,8 @@ function createEngine(video: Pair<HTMLVideoElement>, segments: Segment[], emit: 
 }
 
 /** Remount (with a key) to play another pair: the recordings are read once, so a page
- * refresh that brings new addresses for the same videos does not restart them.
- * With `rest` it plays by itself without sound, rests that many seconds on the last frame and starts
- * again, until someone takes over. Not for people who asked for less motion. */
-export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
+ * refresh that brings new addresses for the same videos does not restart them. */
+export function useSideBySide(recordings: Pair<Playable>) {
   const [{ sources, segments }] = useState(() => ({
     sources: { before: recordings.before.video, after: recordings.after.video },
     segments: pairSteps(recordings.before, recordings.after),
@@ -191,12 +186,11 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   const beforeRef = useRef<HTMLVideoElement>(null);
   const afterRef = useRef<HTMLVideoElement>(null);
   const engine = useRef<ReturnType<typeof createEngine>>(null);
-  const [sound, setSound] = useState<Side | null>(rest === undefined ? "after" : null);
+  const [sound, setSound] = useState<Side | null>("after");
   /** Until then each side can show its still. */
   const [started, setStarted] = useState(false);
   /** Someone went to this moment or paused there. Playing on lets go of it. */
   const [chosen, setChosen] = useState(false);
-  const [repeating, setRepeating] = useState(rest !== undefined);
   const [state, setState] = useState<State>({
     index: 0,
     time: 0,
@@ -220,29 +214,14 @@ export function useSideBySide(recordings: Pair<Playable>, rest?: number) {
   const { ended } = state;
   // Loading already seeks a hair past the first frame.
   if (!started && (state.index > 0 || state.time > 0.05)) setStarted(true);
-  useEffect(() => {
-    if (!repeating || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // The engine pauses in a hidden tab, so coming back starts it again.
-    const play = () => {
-      if (!document.hidden) engine.current?.play();
-    };
-    const timer = setTimeout(play, ended ? rest! * 1000 : 0);
-    document.addEventListener("visibilitychange", play);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", play);
-    };
-  }, [repeating, ended, rest]);
 
   const toggle = () => {
     setChosen(state.playing);
-    setRepeating(false);
     engine.current?.toggle();
   };
   /** Jumps both sides to a segment, or to a shared time inside it. */
   const seek = (index: number, time?: number) => {
     if (!segments[index]) return;
-    setRepeating(false);
     setStarted(true);
     setChosen(true);
     engine.current?.seek(index, time);

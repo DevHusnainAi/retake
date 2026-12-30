@@ -69,15 +69,16 @@ async function stranger() {
     }).observe(document, { subtree: true, childList: true });
   });
   await page.goto(BASE);
-  await page.getByRole("link", { name: "Record a bug" }).click();
+  await page.getByRole("link", { name: "Record a bug" }).first().click();
   await page.waitForURL("**/record");
   await page.waitForLoadState("networkidle");
   const release = await hold(page, "/");
   await page.locator("header a[href='/']:has(svg)").click();
-  await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor({ timeout: 1000 });
+  // Only the top of the home page is there at once. The rest rises in.
+  await page.getByRole("navigation", { name: "Page" }).waitFor({ timeout: 1000 });
   await page.screenshot({ path: `${SHOTS}/loading-home.png` });
   release();
-  await page.locator("video").first().waitFor();
+  await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor();
   assert.equal(await page.evaluate(() => window.__library), undefined, "a stranger saw a library");
   console.log("OK a stranger only sees the home page");
 }

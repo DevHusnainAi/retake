@@ -33,7 +33,7 @@ try {
   await clockScreen(owner);
   const page = await owner.newPage();
   await page.goto(BASE);
-  await page.getByRole("link", { name: "Record a bug" }).click();
+  await page.getByRole("link", { name: "Record a bug" }).first().click();
   await page.waitForURL("**/record");
   await page.getByText("Uploaded only when you save it.").waitFor();
   assert.equal(await userIn(owner), null, "signed in before the first save");

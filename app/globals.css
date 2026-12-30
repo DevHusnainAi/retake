@@ -67,7 +67,7 @@
   --font-mono: var(--font-site-mono), ui-monospace, monospace;
   /* The big words of a page: see .title. */
   --font-title: var(--font-serif), ui-serif, serif;
-  /* Only for the logo and the headline of the home page. */
+  /* Only for the logo. */
   --font-wide: var(--font-site-wide), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -458,7 +458,7 @@
     color: var(--color-muted);
   }
 
-  /* The one light: from behind After, and only when it is fixed. The home page has its own. A gradient and no blur, so there is
+  /* The one light: from behind After, and only when it is fixed. A gradient and no blur, so there is
      nothing to calculate while a video plays. */
   .room .after::before {
     content: "";

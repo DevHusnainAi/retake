@@ -1,33 +1,18 @@
-// The example on the home page: plays by itself, repeats, stops when someone takes over, and what is
-// there without it. Start the app first, then: node --env-file=.env.local e2e/home.mjs
+// The home page of someone without bugs: its links, views, step player, questions, keyboard and sizes, and an
+// unfinished recording on it. Start the app first, then: node --env-file=.env.local e2e/home.mjs
 import assert from "node:assert/strict";
-import { EXAMPLE, REST } from "../lib/example.ts";
-import { addReport, admin, BASE, button, check, cleanUp, launch, makeUser, PHONE, SHOTS, signIn } from "./cloud.mjs";
+import { EXAMPLE } from "../lib/example.ts";
+import { addReport, BASE, button, cleanUp, launch, makeAnonymous, makeUser, PHONE, SHOTS, signIn } from "./cloud.mjs";
 import { begin, clockScreen, sleep } from "./helpers.mjs";
 
-const example = check(await admin.from("reports").select("recordings(steps)").eq("share_token", EXAMPLE)
-  .order("created_at", { referencedTable: "recordings" }).single());
-const names = example.recordings[0].steps.map((s) => s.label);
-const marks = [example.recordings[0], example.recordings.at(-1)].map((r) => r.steps.map((s) => s.t));
-
 const { browser, open } = await launch();
-const videos = (page) => page.evaluate(() =>
-  [...document.querySelectorAll("video")].map((v) => ({ t: v.currentTime, muted: v.muted, paused: v.paused })));
-const past = (page, t) => page.waitForFunction((t) =>
-  [...document.querySelectorAll("video")].every((v) => v.currentTime > t), t, { timeout: 20_000 });
-const record = (page) => page.getByRole("link", { name: "Record a bug" });
-/** Everything that matches is completely in the window. */
-const fits = async (page, selector) => {
-  const { height } = page.viewportSize();
-  for (const item of await page.locator(selector).all()) {
-    const box = await item.boundingBox();
-    assert.ok(box.y >= 0 && box.y + box.height <= height, `${selector} is cut off: ${JSON.stringify(box)}`);
-  }
-};
+/** The home page, with everything that goes wrong on it written down. */
 const home = async (options, before) => {
   const context = await open(options);
   const page = await context.newPage();
-  // How much the page moves while it loads.
+  const problems = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
   await page.addInitScript(() => {
     window.__shift = 0;
     new PerformanceObserver((list) => {
@@ -35,226 +20,251 @@ const home = async (options, before) => {
     }).observe({ type: "layout-shift", buffered: true });
   });
   await before?.(page, context);
-  await page.goto(BASE, { timeout: 20_000 }); // one of them is slow
-  return { context, page };
+  await page.goto(BASE);
+  await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor();
+  const close = async () => {
+    assert.deepEqual(problems, [], "the console has something to say");
+    await context.close();
+  };
+  return { context, page, close };
+};
+const main = (page) => page.locator("main");
+const clip = (page, name, nth = 0) => page.locator(`video[src="/landing/${name}.mp4"]`).nth(nth);
+const state = (video) => video.evaluate((v) => ({ t: v.currentTime, paused: v.paused, muted: v.muted }));
+const until = (video, what) => video.evaluate((v, what) => new Promise((ok, no) => {
+  const end = Date.now() + 15_000;
+  (function look() {
+    if (what === "playing" ? !v.paused && v.currentTime > 0.1 : v.paused) return ok();
+    if (Date.now() > end) return no(new Error(`${v.src} is not ${what}`));
+    requestAnimationFrame(look);
+  })();
+}), what);
+
+/** No sideways scroll, nothing jumps, and what is below the first screen loads when it is near. */
+const size = ([width, height]) => async () => {
+  const loaded = [];
+  const { page, close } = await home({ ...(width < 500 && PHONE), viewport: { width, height } }, (page) =>
+    page.on("request", (r) => r.url().includes("/landing/") && loaded.push(r.url().split("/").at(-1))));
+  await until(clip(page, "fixed"), "playing");
+  assert.ok((await state(clip(page, "fixed"))).muted, "it has sound");
+  for (const late of ["after.mp4", "said.webp", "replies.webp"]) assert.ok(!loaded.includes(late), `${late} came early`);
+  await page.screenshot({ path: `${SHOTS}/home-${width}.png` });
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < total; y += height / 2) {
+    await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
+    await sleep(80);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `it scrolls sideways at ${y}`);
+  }
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth));
+  assert.ok(loaded.includes("after.mp4") && loaded.includes("said.webp"));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), total, "late pictures moved the page");
+  const shift = await page.evaluate(() => window.__shift);
+  assert.ok(shift < 0.01, `the page moved: ${shift}`);
+  assert.deepEqual(await page.locator("[class*=reveal]").evaluateAll((all) =>
+    all.filter((e) => getComputedStyle(e).opacity === "0").map((e) => e.textContent)), [], "never shown");
+  console.log(`OK ${width} wide: no sideways scroll, nothing jumps, late things come late`);
+  await close();
 };
 
-try {
-  for (const [name, options] of [
-    ["1440x900", { viewport: { width: 1440, height: 900 } }],
-    ["1440x760", { viewport: { width: 1440, height: 760 } }],
-    ["390x664", { ...PHONE, viewport: { width: 390, height: 664 } }],
+async function links() {
+  const { page, close } = await home();
+  await page.waitForFunction(() => document.title === "Retake: show the bug, prove it's fixed");
+  const record = page.getByRole("link", { name: "Record a bug" });
+  assert.deepEqual(await record.evaluateAll((all) => all.map((a) => a.getAttribute("href"))), Array(4).fill("/record"));
+  for (const [link, path, there] of [
+    [page.locator("header").getByRole("link", { name: "Sign in" }), "/sign-in", page.getByLabel("Email")],
+    [main(page).getByRole("link", { name: "Record a bug" }).first(), "/record", button(page, "Choose a screen and record")],
+    [page.getByRole("link", { name: "Open an example" }), `/r/${EXAMPLE}`, page.locator("video").first()],
   ]) {
-    const { context, page } = await home(options, (page) =>
-      // Phones do not have this, and a small window on a computer does.
-      options.isMobile && page.addInitScript(() => delete MediaDevices.prototype.getDisplayMedia));
-    await past(page, 0.1);
-    assert.ok((await videos(page)).every((v) => v.muted), "the videos are not muted");
-    const box = await record(page).boundingBox();
-    assert.ok(box.y >= 0 && box.y + box.height <= options.viewport.height, "the button needs scrolling");
-    assert.equal(await page.locator(".btn-primary:visible").count(), 1);
-    const top = await page.locator(".stage").boundingBox();
-    assert.ok(top.y < options.viewport.height * 0.7, "the stage starts too low");
-    if (options.isMobile) await fits(page, "video");
-    // Where both videos are on the first frame of each step. By name, because on a slow computer the
-    // first step can be on its way already. Then it comes again in the next round.
-    const starts = await page.evaluate((names) => new Promise((ok) => {
-      const [a, b] = document.querySelectorAll("video");
-      const now = () => names.findIndex((name) =>
-        document.querySelector("li [aria-current=step]")?.textContent.includes(name));
-      let step = now();
-      const starts = [];
-      const look = () => {
-        if (now() !== step) {
-          step = now();
-          if (step >= 0) starts[step] = [a.currentTime, b.currentTime];
-        }
-        if (names.every((_, i) => starts[i])) return ok(starts);
-        requestAnimationFrame(look);
-      };
-      look();
-    }), names);
-    await page.screenshot({ path: `${SHOTS}/home-${name}.png` });
-    const shift = await page.evaluate(() => window.__shift);
-    assert.ok(shift < 0.01, `the page moved while loading: ${shift}`);
-    const gaps = starts.map(([a, b], i) => +(a - marks[0][i] - (b - marks[1][i])).toFixed(3));
-    assert.ok(gaps.every((gap) => Math.abs(gap) <= 0.1), `too far apart: ${gaps}`);
-    console.log(`OK ${name} plays by itself, muted. Seconds between both sides at each step:`, ...gaps);
-
-    if (name === "1440x760") {
-      await button(page, "Play again").waitFor({ timeout: 20_000 });
-      const ended = Date.now();
-      await page.screenshot({ path: `${SHOTS}/home-end.png` });
-      await button(page, "Pause").waitFor({ timeout: 8000 });
-      const rest = (Date.now() - ended) / 1000;
-      assert.ok(Math.abs(rest - REST) < 0.6, `rested ${rest} s`);
-      await past(page, 0.5);
-      // Someone takes over near the end: it plays out and stays there.
-      const bar = page.locator("[data-timeline] > div").last();
-      await bar.click({ position: { x: (await bar.boundingBox()).width * 0.8, y: 5 } });
-      await button(page, "Play again").waitFor({ timeout: 10_000 });
-      await sleep(REST * 1000 + 700);
-      assert.equal(await button(page, "Play again").count(), 1, "it started again after a jump");
-      console.log(`OK starts again after ${rest.toFixed(1)} s, and not after a jump`);
-    } else if (name === "1440x900") {
-      // A hidden tab pauses, and it goes on when the tab is back.
-      const hide = (hidden) => page.evaluate((hidden) => {
-        Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
-        document.dispatchEvent(new Event("visibilitychange"));
-      }, hidden);
-      await hide(true);
-      await button(page, "Play").waitFor();
-      await hide(false);
-      await button(page, "Pause").click();
-      await hide(true);
-      await hide(false);
-      await sleep(300);
-      assert.ok((await videos(page)).every((v) => v.paused), "it went on after being paused");
-      await record(page).click();
-      await page.waitForURL("**/record");
-      await button(page, "Choose a screen and record").waitFor();
-      console.log("OK pauses in a hidden tab, stays paused, and Record a bug opens the recorder");
-    } else {
-      await record(page).click();
-      await page.getByRole("heading", { name: "Recording needs a computer" }).waitFor();
-      console.log("OK a phone hears that recording needs a computer");
-    }
-    await context.close();
-  }
-
-  // The player itself: how large the videos are, and one of them large.
-  for (const [width, height, least] of [[1440, 900, 660], [1920, 1080, 895], [390, 664, 350]]) {
-    const phone = width < 500;
-    const context = await open({ ...(phone && PHONE), viewport: { width, height } });
-    const page = await context.newPage();
-    await page.goto(`${BASE}/r/${EXAMPLE}`);
-    await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
-    const sizes = () => page.locator("video").evaluateAll((all) => all.map((v) => v.getBoundingClientRect().toJSON()));
-    const small = await sizes();
-    assert.equal(small[0].width, small[1].width);
-    assert.ok(small[0].width >= least, `the videos are only ${small[0].width} px wide`);
-    await fits(page, "video, .player button");
-    const edge = async (selector) => (await page.locator(selector).first().boundingBox()).x;
-    if (!phone) assert.equal(await edge("header svg"), await edge(".stage"));
-
-    await page.evaluate(() => {
-      window.__loads = 0;
-      window.__same = [...document.querySelectorAll("video")];
-      for (const v of window.__same) for (const e of ["loadstart", "seeking"]) v.addEventListener(e, () => window.__loads++);
-    });
-    await button(page, "Play").click();
-    await past(page, 0.9);
-    const together = async () => {
-      const [a, b] = await videos(page);
-      // The side that is through a step first waits there, so then they are apart as they should be.
-      if (await page.locator("[data-waiting=true]").count()) return;
-      const inStep = [a.t - marks[0].findLast((t) => t <= a.t), b.t - marks[1].findLast((t) => t <= b.t)];
-      assert.ok(Math.abs(inStep[0] - inStep[1]) < 0.15, `the sides are apart: ${inStep}`);
-    };
-    const large = button(page, "After large");
-    const isLarge = (is) => page.locator(".player[data-large]").waitFor({ state: is ? "visible" : "detached" });
-    const scroll = await page.evaluate(() => document.documentElement.scrollHeight);
-    if (phone) await page.locator("video").last().tap();
-    else await page.locator("video").last().click();
-    await isLarge(true);
-    const after = (await sizes())[1];
-    assert.ok(Math.max(after.width, after.height) > small[1].width * 1.3, `large is only ${after.width} px`);
-    assert.ok(after.y >= 0 && after.x >= 0 && after.right <= width && after.bottom <= height, "large is cut off");
-    await together();
-    await page.screenshot({ path: `${SHOTS}/large-${width}.png` });
-    await fits(page, ".player button:text-is('Pause')");
-    await page.keyboard.press("Escape");
-    await isLarge(false);
-    assert.deepEqual(await sizes(), small, "the page moved");
-    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), scroll);
-    await large.focus();
-    await page.keyboard.press("Enter");
-    await isLarge(true);
-    // Only the player can be reached.
-    assert.equal(await page.locator("header").evaluate((e) => e.closest("[inert]") !== null), true);
-    await page.keyboard.press("Enter");
-    await isLarge(false);
-    await together();
-    // On a slow computer it may have played to its end by now, which says "Play again".
-    assert.equal(await button(page, "Play").count(), 0, "it stopped playing");
-    const { loads, same } = await page.evaluate(() => ({
-      loads: window.__loads,
-      same: [...document.querySelectorAll("video")].every((v, i) => v === window.__same[i]),
-    }));
-    assert.ok(same && loads === 0, `a video loaded or jumped: ${loads}`);
-    console.log(`OK ${width}x${height} videos ${Math.round(small[0].width)} px, large ${Math.round(Math.max(after.width, after.height))} px, played on`);
-    await context.close();
-  }
-  {
-    const { context, page } = await home({ reducedMotion: "reduce" });
-    await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
-    await sleep(1000);
-    assert.ok((await videos(page)).every((v) => v.paused && v.t < 0.1), "it plays with reduced motion");
-    await button(page, "Play").click();
-    await past(page, 0.5);
-    console.log("OK reduced motion waits for a press");
-    await context.close();
-  }
-  {
-    const { context, page } = await home({}, async (page, context) => {
-      const cdp = await context.newCDPSession(page);
-      await cdp.send("Network.enable");
-      await cdp.send("Network.emulateNetworkConditions",
-        { offline: false, latency: 400, downloadThroughput: 50_000, uploadThroughput: 50_000 });
-    });
-    const started = Date.now();
-    await record(page).waitFor();
-    await page.waitForFunction(() => performance.getEntriesByType("resource")
-      .filter((r) => r.name.includes("/example/") && r.responseEnd).length === 2);
-    await page.screenshot({ path: `${SHOTS}/home-slow.png` });
-    const pictures = Date.now() - started;
-    assert.ok((await videos(page)).every((v) => v.t < 0.1));
-    await past(page, 0.3);
-    const shift = await page.evaluate(() => window.__shift);
-    assert.ok(shift < 0.01, `the page moved while loading: ${shift}`);
-    console.log(`OK 400 kbit/s: pictures ${pictures} ms after the page, playing after ${Date.now() - started} ms, nothing moved`);
-    await context.close();
-  }
-  {
-    const { context, page } = await home({}, (page) => page.route("**/object/sign/**", (route) => route.abort()));
+    await link.click();
+    await page.waitForURL(`**${path}`);
+    await there.first().waitFor();
+    // Nothing of the home page stays behind.
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
+    await page.goBack();
     await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor();
-    await page.locator("video").first().waitFor({ state: "detached" });
-    await page.screenshot({ path: `${SHOTS}/home-failed.png` });
-    await record(page).click();
-    await page.waitForURL("**/record");
-    console.log("OK without the videos there is a picture and the same button");
-    await context.close();
   }
-  {
-    const context = await open();
-    await clockScreen(context);
-    const page = await context.newPage();
-    await begin(page);
-    await sleep(1200);
-    await button(page, "Stop").click();
-    await page.waitForURL("**/edit/**");
-    await page.goto(BASE);
-    await page.getByRole("link", { name: "Continue" }).waitFor();
-    await past(page, 0.1);
-    await page.screenshot({ path: `${SHOTS}/home-unfinished.png` });
-    await button(page, "Delete").click();
-    await button(page, "Yes, delete").click();
-    await page.getByRole("link", { name: "Continue" }).waitFor({ state: "detached" });
-    console.log("OK an unfinished recording is above the example, and can be deleted");
-    await context.close();
+  for (const [name, id] of [["How it works", "how"], ["Features", "features"], ["Compare", "compare"], ["Questions", "questions"]]) {
+    await page.locator("header").getByRole("link", { name }).click();
+    await page.locator("header a[aria-current]", { hasText: name }).waitFor();
+    await page.waitForFunction((id) => {
+      const { top } = document.getElementById(id).getBoundingClientRect();
+      return top > 0 && top < 120;
+    }, id);
   }
-  {
-    const user = await makeUser();
-    await addReport(user, "The save button does nothing");
-    const context = await open();
-    await signIn(context, user);
-    const page = await context.newPage();
-    await page.goto(BASE);
-    await page.getByRole("heading", { name: "Nothing needs you." }).waitFor();
-    assert.equal(await page.locator("video").count(), 0);
-    console.log("OK someone with a report sees the library");
-    await context.close();
+  console.log("OK links go inside the app, and the top follows the sections");
+  await close();
+}
+
+async function views() {
+  const { page, close } = await home();
+  const [proof, recording] = [clip(page, "fixed"), clip(page, "record")];
+  const on = (name) => page.locator("button[aria-pressed=true]", { has: page.getByText(name) }).waitFor();
+  await until(proof, "playing");
+  await button(page, "Pause").click();
+  await until(proof, "paused");
+  await button(page, "Play").click();
+  await until(proof, "playing");
+  await button(page, "Next view").click();
+  await on("Recording");
+  await page.getByText("Mark each step while it happens.").waitFor();
+  await until(recording, "playing");
+  await until(proof, "paused");
+  await button(page, "Library").click();
+  await page.getByRole("img", { name: "The library: six bugs" }).waitFor();
+  assert.equal(await button(page, "Pause").count(), 0, "a picture has a pause button");
+  await until(recording, "paused");
+  await button(page, "Previous view").click();
+  await on("Recording");
+  await button(page, "Pause").click();
+  await button(page, "The proof").click();
+  await button(page, "Previous view").click();
+  await on("On a phone");
+  await button(page, "Next view").click();
+  await sleep(300);
+  assert.ok((await state(proof)).paused, "it went on after being paused");
+  await button(page, "Play").click();
+  await until(proof, "playing");
+  await page.evaluate(() => scrollTo({ top: 4000, behavior: "instant" }));
+  await until(proof, "paused");
+  console.log("OK views: next, back, pictures, pause stays paused, and it stops out of sight");
+  await close();
+}
+
+async function steps() {
+  const { page, close } = await home();
+  const [before, after] = [clip(page, "before"), clip(page, "after")];
+  const step = (name) => page.locator("#how button", { hasText: name });
+  await page.locator("#how button").first().scrollIntoViewIfNeeded();
+  await until(before, "playing");
+  // Before is faster in the second step, so it waits there, and After never leaves it behind.
+  await page.getByText("Waiting for After").and(page.locator("[class*=on]")).waitFor();
+  const held = await state(before);
+  assert.ok(held.paused, "it says that it waits, and plays");
+  assert.ok([1.77, 3.967, 5.121, 8.15].some((end) => Math.abs(held.t - end) < 0.12), `it waits at ${held.t}`);
+  await step("Look at the total").click();
+  await page.waitForFunction(() => document.querySelector("#how [aria-current=step]")?.textContent.includes("Look"));
+  const [a, b] = [await state(before), await state(after)];
+  assert.ok(a.t >= 5.1 && b.t >= 5.7, `the step starts at ${a.t} and ${b.t}`);
+  assert.ok(!a.paused && !b.paused);
+  await page.locator("#how [class*=done]").waitFor(); // "Fixed", while it rests
+  await page.waitForFunction(() => document.querySelector('#how video').currentTime < 1);
+  await until(after, "playing");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await until(before, "paused");
+  await until(after, "paused");
+  // The three parts of recording follow their own video.
+  const parts = page.locator("#features button");
+  await parts.nth(2).click();
+  await page.locator("#features [aria-current=step]", { hasText: "Name them" }).waitFor();
+  assert.ok((await state(clip(page, "record", 1))).t >= 8);
+  console.log("OK steps: one side waits, a step can be picked, it rests, starts again and stops out of sight");
+  await close();
+}
+
+async function still() {
+  const { page, close } = await home({ reducedMotion: "reduce" });
+  await button(page, "Play").waitFor();
+  await page.locator("#how button").first().scrollIntoViewIfNeeded();
+  await sleep(800);
+  await page.locator("#features button").first().scrollIntoViewIfNeeded();
+  await sleep(800);
+  for (const video of await page.locator("video").all()) {
+    const { paused, t } = await state(video);
+    assert.ok(paused && t < 0.1, "it plays with reduced motion");
   }
+  assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length), 0);
+  await page.locator("#how button", { hasText: "Add a guest" }).click();
+  await until(clip(page, "after"), "playing");
+  console.log("OK reduced motion: nothing moves until a press");
+  await close();
+}
+
+async function keyboard() {
+  const { page, close } = await home();
+  const seen = [];
+  const total = await page.locator("a:visible, button:visible, summary:visible").count();
+  for (let i = 0; i < total; i++) {
+    await page.keyboard.press("Tab");
+    seen.push(await page.evaluate(() => {
+      const e = document.activeElement;
+      const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(e);
+      return { name: e.textContent || e.ariaLabel, ring: `${outlineStyle} ${outlineWidth} ${outlineColor}` };
+    }));
+  }
+  // The thumbnails fade their ring in, so the color can be on its way.
+  assert.deepEqual(seen.filter(({ ring }) => !ring.startsWith("solid 2px")), [], "no visible focus");
+  assert.equal(new Set(seen.map(({ name }) => name)).size >= 20, true, "Tab does not reach everything");
+  assert.equal(await page.evaluate(() => document.activeElement.closest("footer") !== null), true);
+  const question = page.locator("summary", { hasText: "Who records the retake?" });
+  const answer = page.getByText("Usually whoever reported the bug");
+  assert.equal(await answer.isVisible(), false);
+  await question.focus();
+  await page.keyboard.press("Enter");
+  await answer.waitFor();
+  await page.keyboard.press("Enter");
+  await answer.waitFor({ state: "hidden" });
+  await button(page, "Story").focus();
+  await page.keyboard.press("Space");
+  await page.getByText("Every try, reply and result.").waitFor();
+  console.log(`OK keyboard: ${total} things to press, all with a ring, and the questions open and close`);
+  await close();
+}
+
+async function unfinished() {
+  const { page, context, close } = await home({}, (_, context) => clockScreen(context));
+  const strip = page.getByRole("region", { name: "Unfinished recordings" });
+  assert.equal(await strip.count(), 0);
+  await begin(page);
+  await sleep(1200);
+  await button(page, "Stop").click();
+  await page.waitForURL("**/edit/**");
+  await page.goto(BASE);
+  await strip.waitFor();
+  const [box, title] = [await strip.boundingBox(), await page.getByRole("heading", { level: 1 }).boundingBox()];
+  assert.ok(box.y + box.height <= title.y, "it is not above the headline");
+  await sleep(1200);
+  await page.screenshot({ path: `${SHOTS}/home-unfinished.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await page.screenshot({ path: `${SHOTS}/home-unfinished-390.png` });
+  await page.getByRole("link", { name: "Continue" }).click();
+  await page.waitForURL("**/edit/**");
+  await page.goto(BASE);
+  await button(page, "Delete").click();
+  await button(page, "Yes, delete").click();
+  await strip.waitFor({ state: "detached" });
+  assert.ok(context);
+  console.log("OK an unfinished recording is above the headline, opens, and can be deleted");
+  await close();
+}
+
+async function who() {
+  const [guest, user] = [await makeAnonymous(), await makeUser()];
+  await addReport(user, "The save button does nothing");
+  const context = await open();
+  const page = await context.newPage();
+  await signIn(context, guest);
+  await page.goto(BASE);
+  await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor();
+  await context.clearCookies();
+  await signIn(context, user);
+  await page.goto(BASE);
+  await page.getByRole("heading", { name: "Nothing needs you." }).waitFor();
+  await page.waitForFunction(() => document.title === "Retake");
+  assert.equal(await page.locator("video").count(), 0);
+  console.log("OK a guest without bugs sees the home page, someone with a bug the library");
+  await context.close();
+}
+
+try {
+  // Two at a time: more would slow the videos down.
+  const checks = [steps, links, views, size([1440, 900]), size([800, 1000]), size([390, 844]), still, keyboard, unfinished, who];
+  const problems = [];
+  await Promise.all([1, 2].map(async () => {
+    for (let run; (run = checks.shift()); ) await run().catch((error) => problems.push(error));
+  }));
+  if (problems.length) throw new AggregateError(problems, "home");
 } finally {
   await browser.close();
   await cleanUp();
