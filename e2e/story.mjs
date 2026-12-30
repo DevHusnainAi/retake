@@ -1,0 +1,142 @@
+// Who may read, add and delete replies, and that every "I fixed it" is kept.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { addRecording, addReport, admin, BASE, check, makeUser, stranger } from "./cloud.mjs";
+import { withServer } from "./server.mjs";
+
+await withServer("story", async (person) => {
+  const maker = await person(await makeUser()); // first, so that cleanUp() takes them last
+  const [member, outsider, visitor] = await Promise.all([
+    makeUser().then(person), makeUser().then(person), person(null),
+  ]);
+  const { workspaceId } = await maker.call("createWorkspace", "Team", "Olive");
+  const { inviteToken } = (await maker.see()).workspace;
+  assert.deepEqual(await member.call("joinWorkspace", inviteToken, "Max"), { workspaceId });
+  const [report, members, own] = await Promise.all([
+    addReport(maker, "In the team"), addReport(member, "Max's, in the team"), addReport(outsider, "Somebody else's"),
+  ]);
+  for (const [{ id }, maker_name] of [[report, "Olive"], [members, "Max"]]) {
+    check(await admin.from("reports").update({ workspace_id: workspaceId, maker_name }).eq("id", id));
+  }
+  const rows = async (table = "replies", id = report.id) =>
+    check(await admin.from(table).select().eq("report_id", id).order("id"));
+  const reply = (text, more = {}) => ({ name: "Sam", text, retake: null, step: 0, seconds: 0.5, ...more });
+  const saved = { saved: true };
+  const without = (key, list) => list.map((item) => Object.fromEntries(Object.entries(item).filter(([k]) => k !== key)));
+
+  // "I fixed it", a result, and "I fixed it" again.
+  await visitor.call("claimFix", report.token);
+  await visitor.call("claimFix", report.token); // the first press keeps its time
+  const retake = await addRecording(maker, report.id, "retake", 8, [1, 2, 3]);
+  await maker.call("setVerdict", report.id, retake.id, "still_broken");
+  await visitor.call("claimFix", report.token);
+  const claims = (await rows("fix_claims")).map((claim) => claim.claimed_at);
+  assert.equal(claims.length, 2);
+  const { fix_claimed_at } = check(await admin.from("reports").select("fix_claimed_at").eq("id", report.id).single());
+  assert.equal(claims[1], fix_claimed_at);
+  console.log("OK every claim is kept, and the old column works as before");
+
+  // Replies from the link, a member and the maker.
+  assert.deepEqual(await visitor.call("replyToLink", report.token, reply(" Which\nbrowser? ")), saved);
+  assert.deepEqual(await member.call("replyToReport", report.id, reply("Chrome", { name: "Olive", retake: 1, step: 2, seconds: 1 })), saved);
+  assert.deepEqual(await maker.call("replyToReport", report.id, reply("Safari too", { retake: 1, step: null, seconds: 99 })), saved);
+  for (const bad of [null, reply(""), reply("x".repeat(301)), reply("x", { name: "" }), reply("x", { retake: 2 }), reply("x", { step: 9 })]) {
+    assert.ok((await visitor.call("replyToLink", report.token, bad)).error);
+  }
+  const { story, sharedStory } = await maker.see({ report: report.id, link: report.token });
+  const ids = story.replies.map((r) => r.id);
+  assert.deepEqual(without("createdAt", without("id", story.replies)), [
+    { name: "Sam", text: "Which browser?", fromLink: true, retake: null, step: 0, seconds: 0.5 },
+    { name: "Max", text: "Chrome", fromLink: false, retake: 1, step: 2, seconds: 1 },
+    // Before the first step there are 1.5 s in the bug and 1 s in the retake.
+    { name: "Olive", text: "Safari too", fromLink: false, retake: 1, step: null, seconds: 1.5 },
+  ]);
+  assert.deepEqual(story.claims, claims.map((claim) => new Date(claim).getTime()));
+  assert.deepEqual(story.retakes.map((r) => r.verdict), ["still_broken"]);
+
+  // Without the ids, everybody else sees the same.
+  const withoutIds = { ...story, replies: without("id", story.replies) };
+  assert.deepEqual(sharedStory, withoutIds);
+  assert.deepEqual((await member.see({ report: report.id })).story, withoutIds);
+  const seen = await visitor.see({ report: report.id, link: report.token });
+  assert.equal(seen.story, null);
+  assert.deepEqual(seen.sharedStory, withoutIds);
+  for (const hidden of [...ids, report.id, retake.id, maker.id, member.id, "@example.com"]) {
+    assert.ok(!JSON.stringify(seen).includes(hidden), "the link tells too much");
+  }
+  console.log("OK replies from the link, a member and the maker, and no ids on the link");
+
+  // Deleting is for the maker of this report only.
+  for (const who of [member, outsider, visitor]) await who.refused("deleteReply", report.id, ids[0]);
+  await outsider.call("deleteReply", own.id, ids[0]); // their own report, and a reply that is not in it
+  await maker.refused("deleteReply", members.id, ids[0]);
+  assert.equal((await rows()).length, 3);
+  await maker.call("deleteReply", report.id, ids[1]);
+  assert.deepEqual((await rows()).map((r) => r.id).sort(), [ids[0], ids[2]].sort());
+
+  // Nobody writes around the server.
+  for (const [name, client] of Object.entries({ maker: maker.client, member: member.client, visitor: stranger() })) {
+    const no = async (query) => assert.equal((await query).error?.code, "42501", `${name} writes directly`);
+    await no(client.from("replies").insert({ report_id: report.id, name: "x", text: "x", from_link: false, seconds: 0 }));
+    await no(client.from("replies").update({ text: "x" }).eq("report_id", report.id));
+    await no(client.from("replies").delete().eq("report_id", report.id));
+    await no(client.from("fix_claims").insert({ report_id: report.id, claimed_at: new Date() }));
+    await no(client.from("fix_claims").delete().eq("report_id", report.id));
+  }
+
+  /** What the data API gives someone, straight from Supabase. */
+  const direct = async (client) => {
+    const found = await Promise.all(["replies", "fix_claims"].map((table) => client.from(table).select()));
+    return found.map(({ data }) => data?.length ?? 0);
+  };
+  const getsNothing = async (who) => {
+    assert.deepEqual(await direct(who.client), [0, 0]);
+    for (const { id } of [report, members]) {
+      assert.equal((await who.see({ report: id })).story, null);
+      await who.refused("replyToReport", id, reply("Hello"));
+      await who.refused("deleteReply", id, ids[0]);
+    }
+  };
+  assert.deepEqual(await direct(maker.client), [2, 2]);
+  assert.deepEqual(await direct(member.client), [2, 2]);
+  await getsNothing(outsider);
+  await visitor.refused("replyToReport", report.id, reply("Hello"));
+  await maker.see();
+  await maker.call("removeMember", member.id); // also loses the report they made there
+  await getsNothing(member);
+  console.log("OK the outsider and the removed member get nothing");
+
+  // Without a workspace, a signed-in person types a name too.
+  assert.ok((await outsider.call("replyToReport", own.id, reply("Hello", { name: " " }))).error);
+  assert.deepEqual(await outsider.call("replyToReport", own.id, reply("Hello")), saved);
+  assert.deepEqual((await rows("replies", own.id)).map((r) => [r.name, r.from_link]), [["Sam", false]]);
+
+  // The link off, and on again.
+  await maker.call("setLink", report.id, false);
+  for (const link of [report.token, randomUUID(), null]) await visitor.refused("replyToLink", link, reply("Hello"));
+  assert.equal((await visitor.see({ link: report.token })).sharedStory, null);
+  assert.equal((await maker.see({ report: report.id })).story.replies.length, 2);
+  await maker.call("setLink", report.id, true);
+  assert.equal((await rows()).length, 2);
+
+  // The limit, with five people pressing at once.
+  check(await admin.from("replies").insert(Array.from({ length: 196 }, () =>
+    ({ report_id: report.id, name: "Sam", text: "x", from_link: true, seconds: 0 }))));
+  const pressed = await Promise.all(Array.from({ length: 5 }, async () => {
+    const page = await visitor.context.newPage();
+    await page.goto(`${BASE}/e2e-story`);
+    await page.waitForFunction(() => window.calls);
+    return page.evaluate(([token, reply]) => window.calls.replyToLink(token, reply), [report.token, reply("Me too")]);
+  }));
+  assert.equal(pressed.filter((r) => r.saved).length, 2);
+  assert.match(pressed.find((r) => r.error).error, /is full/);
+  assert.equal((await rows()).length, 200);
+  await maker.see();
+  await maker.call("deleteReply", report.id, ids[0]);
+  assert.deepEqual(await visitor.call("replyToLink", report.token, reply("Room again")), saved);
+  console.log("OK the link off, and the limit");
+
+  await maker.call("deleteReport", report.id);
+  assert.deepEqual([await rows(), await rows("fix_claims")], [[], []]);
+  console.log("OK the story goes with its report");
+});
