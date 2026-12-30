@@ -1,0 +1,87 @@
+/* Only for the home page. Everything shared is in app/globals.css. */
+
+.page {
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative;
+  isolation: isolate;
+  /* The light is wider than the window. Unlike "hidden", this leaves sticky and scrolling alone. */
+  overflow-x: clip;
+}
+
+/* 100cqw is the width of the page's column. */
+.top {
+  container-type: inline-size;
+}
+
+/* The two lines have one width, as Before and After do: the shorter one is set in wider letters.
+   That width is 11.95 times the size of the letters. */
+.headline {
+  font-size: calc(100cqw / 11.95);
+  line-height: 1.04;
+  white-space: nowrap;
+  animation: rise 600ms var(--out) both;
+}
+
+.headline span {
+  display: block;
+}
+
+.show {
+  color: color-mix(in srgb, var(--color-muted) 68%, var(--color-background));
+  font-stretch: 150%;
+}
+
+.prove {
+  font-stretch: 136%;
+}
+
+/* Never so high that the player and its bar no longer fit below it. */
+@media (width >= 48rem) {
+  .headline {
+    /* The window, without the top, the row with the button, the labels, the bar and the videos. */
+    --room: calc(100svh - 16.75rem - (100cqw - 1rem) * 0.28125);
+    font-size: clamp(5.5cqw, var(--room) / 2.08, 100cqw / 11.95);
+  }
+}
+
+/* The one light. It is cobalt, so it means fixed: it comes from behind After, and fades out on every
+   side before it ends. */
+.stage {
+  position: relative;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 8% -22rem -24rem 30%;
+  background: radial-gradient(
+    closest-side,
+    var(--color-accent),
+    color-mix(in srgb, var(--color-accent) 62%, transparent) 38%,
+    color-mix(in srgb, var(--color-accent) 20%, transparent) 70%,
+    transparent
+  );
+  pointer-events: none;
+  animation: light 900ms 450ms var(--out) both;
+}
+
+@media (width < 48rem) {
+  .stage::before {
+    inset: 38% -10rem -14rem 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
+@keyframes light {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+  }
+}
