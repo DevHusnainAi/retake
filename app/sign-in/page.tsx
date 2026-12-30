@@ -14,7 +14,7 @@ export default async function SignInPage() {
   return (
     <>
       <Header />
-      <main className="page">
+      <main className="col page">
         <h1 className="title mb-8">Sign in</h1>
         <SignIn atRisk={atRisk} />
       </main>

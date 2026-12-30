@@ -1,10 +1,14 @@
 import { PlayButton } from "@/app/play-button";
-import type { Segment } from "@/lib/sync";
+import { formatTime } from "@/lib/steps";
+import type { Segment, Side } from "@/lib/sync";
 
 // Under a video: the same for two of them side by side and for the bug on its own.
 
 export const share = (part: number, whole: number) =>
   whole ? Math.min(1, Math.max(0, part / whole)) : 1;
+
+/** How long one side takes for a step. */
+export const lengthOf = (segment: Segment, side: Side) => segment[side].end - segment[side].start;
 
 type Position = {
   segments: Segment[];
@@ -25,44 +29,56 @@ export function Controls({
   ended,
   toggle,
   disabled,
-}: Position & { playing: boolean; ended: boolean; toggle(): void; disabled: boolean }) {
+  children,
+}: Position & {
+  playing: boolean;
+  ended: boolean;
+  toggle(): void;
+  disabled: boolean;
+  /** Between the button and the name. */
+  children?: React.ReactNode;
+}) {
   const segment = segments[index];
   const steps = segments.filter((s) => s.step !== null).length;
   return (
-    <div className="flex items-center gap-3.5 md:gap-5">
-      <PlayButton
-        playing={playing}
-        ended={ended}
-        onClick={toggle}
-        disabled={disabled}
-        className="lg:size-18 lg:rounded-3xl"
-      />
-      <div className="min-w-0">
+    <>
+      <PlayButton playing={playing} ended={ended} onClick={toggle} disabled={disabled} />
+      {children}
+      {/* One width and room for two lines, so nothing moves from step to step. */}
+      <div className="min-w-0 max-lg:flex-1 lg:w-40">
         <p
           title={segment.label}
-          className="line-clamp-3 leading-tight font-bold text-pretty wrap-anywhere md:text-xl lg:text-2xl"
+          className="line-clamp-2 leading-tight font-semibold wrap-anywhere"
         >
           {segment.label}
         </p>
-        <p className="mt-0.5 text-sm text-muted md:mt-1 lg:text-base">
+        <p className="sr-only">
           {segment.step === null
             ? `${steps} ${steps === 1 ? "step" : "steps"}`
             : `Step ${segment.step + 1} of ${steps}`}
         </p>
       </div>
-    </div>
+    </>
+  );
+}
+
+/** Where it is, and how long all steps take. */
+export function Clock({ segments, time }: { segments: Segment[]; time: number }) {
+  const { start, length } = segments[segments.length - 1];
+  return (
+    <p className="shrink-0 text-sm whitespace-nowrap text-muted tabular-nums">
+      {formatTime(time, true)} / {formatTime(start + length, true)}
+    </p>
   );
 }
 
 export function SoundButton({
   on,
   label,
-  className,
   onClick,
 }: {
   on: boolean;
   label: string;
-  className: string;
   onClick(): void;
 }) {
   return (
@@ -71,7 +87,7 @@ export function SoundButton({
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}
-      className={`flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl ${on ? "" : "text-muted"} ${className}`}
+      className="tap flex size-11 shrink-0 items-center justify-center rounded-xl"
     >
       <svg viewBox="0 0 24 24" className="size-5.5 fill-none stroke-current stroke-2" aria-hidden="true">
         <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" className="fill-current" strokeLinejoin="round" />
@@ -81,6 +97,21 @@ export function SoundButton({
         />
       </svg>
     </button>
+  );
+}
+
+/** Covers the place of a video. */
+export function VideoFailed({ onRetry }: { onRetry(): void }) {
+  return (
+    <div
+      role="alert"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg bg-soft p-4 text-center"
+    >
+      <p className="text-lg font-bold">This video did not load</p>
+      <button type="button" className="btn btn-secondary" onClick={onRetry}>
+        Try again
+      </button>
+    </div>
   );
 }
 
@@ -115,7 +146,7 @@ export function Bars({
     <div
       aria-hidden="true"
       data-timeline
-      className={`${gaps(segments)} cursor-pointer touch-pan-y py-1.5 select-none`}
+      className={`${gaps(segments)} cursor-pointer touch-pan-y select-none`}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -131,11 +162,11 @@ export function Bars({
           <div
             key={i}
             {...hover?.(i)}
-            className={`h-3.5 overflow-hidden rounded-full border-2 md:h-4 ${barWidth(segment)} ${
-              done > 0 ? "border-accent" : "border-ink"
-            }`}
+            className={`py-3 ${barWidth(segment)}`}
           >
-            <div className="h-full bg-accent" style={{ width: `${done * 100}%` }} />
+            <div className="h-1 overflow-hidden rounded-full bg-track">
+              <div className="h-full bg-accent" style={{ width: `${done * 100}%` }} />
+            </div>
           </div>
         );
       })}

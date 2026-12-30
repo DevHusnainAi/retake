@@ -199,8 +199,8 @@ export function Recorder({ original }: { original?: Original }) {
           floating.document.body,
         )}
       <main
-        className={`mx-auto px-4 pt-2 pb-12 md:px-5 ${
-          original ? "grid max-w-7xl gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]" : "max-w-[62rem]"
+        className={`col pt-2 pb-12 ${
+          original ? "grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]" : ""
         }`}
       >
         {!supported ? (
@@ -220,7 +220,7 @@ export function Recorder({ original }: { original?: Original }) {
           <div>
             <section
               aria-label="Recorder"
-              className={`frame relative flex min-h-[min(34rem,62svh)] flex-col items-center justify-center gap-8 bg-background! px-5 py-10 text-center ${
+              className={`frame relative flex min-h-[min(34rem,62svh)] flex-col items-center justify-center gap-8 px-5 py-10 text-center ${
                 original ? "after" : ""
               }`}
             >
@@ -313,7 +313,7 @@ export function Recorder({ original }: { original?: Original }) {
 
         {supported && steps.length > 0 && (
           <section aria-label="Steps" className={original ? "" : "mt-8"}>
-            <h2 className="wide mb-2 text-lg">{original ? "Do these steps again" : "Steps"}</h2>
+            <h2 className="mb-2 text-lg font-bold">{original ? "Do these steps again" : "Steps"}</h2>
             <ol className="-mx-2">
               {steps.map((step, i) => (
                 <li
@@ -336,9 +336,9 @@ export function Recorder({ original }: { original?: Original }) {
   );
 }
 
-/** Each number starts hollow and is solid when its second is over. */
+/** Each number starts grey and is filled when its second is over. */
 const Count = ({ left }: { left: number }) => (
-  <span className="block text-[8rem] [&_.word]:[--outline:6px] md:text-[13rem] md:[&_.word]:[--outline:8px]">
+  <span className="block text-[8rem] md:text-[13rem]">
     <Numeral key={left} number={left} from={0} className="[animation-duration:1s] [animation-timing-function:linear]" />
   </span>
 );
@@ -366,14 +366,14 @@ function Live({
   return (
     <>
       <div>
-        <p role="status" className="wide flex items-center justify-center gap-2.5 text-lg">
+        <p role="status" className="flex items-center justify-center gap-2.5 text-lg font-bold">
           <span
             aria-hidden="true"
-            className={`size-3.5 rounded-full border-3 border-accent ${phase.paused ? "" : "bg-accent"}`}
+            className={`size-3.5 rounded-full border-3 border-ink ${phase.paused ? "" : "bg-ink"}`}
           />
           {phase.paused ? "Paused" : "Recording"}
         </p>
-        <p role="timer" className="mt-2 text-6xl leading-none font-black tabular-nums [font-stretch:130%] md:mt-3 md:text-[9rem]">
+        <p role="timer" className="mt-2 text-6xl leading-none font-bold tabular-nums md:mt-3 md:text-[9rem]">
           {formatTime(phase.elapsed)}
         </p>
         <p role="status" className="mt-2 min-h-6 text-muted md:mt-3">

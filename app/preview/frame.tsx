@@ -14,7 +14,7 @@ export const COLOR = {
   soft: "#1c1c1e",
   ink: "#f2f1ef",
   muted: "#a8a7a5",
-  line: "#4a4a4e",
+  track: "#48484c",
   accent: "#2b5bff",
 };
 

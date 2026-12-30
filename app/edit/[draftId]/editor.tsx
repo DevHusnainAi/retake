@@ -93,7 +93,7 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-7xl px-4 pt-2 pb-12 md:px-5">
+      <main className="col pt-2 pb-12">
         {loaded === "loading" ? (
           <p role="status" className="pt-[8svh] text-lg text-muted">
             Opening your recording…
@@ -295,7 +295,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
               setNotice(null);
               setDraft((d) => ({ ...d, title: e.target.value }));
             }}
-            className="w-full border-b-3 border-ink bg-transparent py-2 text-2xl font-bold placeholder:text-muted focus:border-accent focus:outline-none md:text-3xl"
+            className="w-full border-b-2 border-muted bg-transparent py-2 text-2xl font-bold transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:outline-none md:text-3xl"
           />
         )}
         {isRetake && <p className="mt-2 text-lg wrap-anywhere text-muted">{draft.title}</p>}
@@ -417,7 +417,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
 
       <section aria-label="Steps" className="flex flex-col gap-4">
         {steps.length === 0 ? (
-          <p className="rounded-3xl border-2 border-dashed border-muted px-5 py-6 text-muted">
+          <p className="rounded-2xl bg-soft px-5 py-6 text-muted">
             No steps yet. Play the video and mark each thing you did.
           </p>
         ) : (
@@ -456,7 +456,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                     <button
                       type="button"
                       aria-label={`Go to ${stepName(step, i)} at ${formatTime(step.t, true)}`}
-                      className="min-h-9 cursor-pointer rounded px-1 text-sm underline decoration-muted underline-offset-4 hover:decoration-ink"
+                      className="link px-1 text-sm"
                       onClick={() => {
                         setSelected(step.id);
                         seek(step.t ?? 0);
@@ -473,7 +473,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                     <button
                       type="button"
                       disabled={busy}
-                      className="min-h-9 cursor-pointer underline underline-offset-4"
+                      className="link"
                       onClick={() => move(step.id)}
                     >
                       Move to {formatTime(time, true)}
@@ -482,7 +482,7 @@ function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
                       <button
                         type="button"
                         disabled={busy}
-                        className="min-h-9 cursor-pointer underline underline-offset-4"
+                        className="link"
                         onClick={() => setSteps(steps.filter((s) => s !== step))}
                       >
                         Remove

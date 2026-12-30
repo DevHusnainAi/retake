@@ -1,23 +1,35 @@
 @import "tailwindcss";
 
+/* One dark theme. Text on every pair used here has a contrast of at least 4.5:1. Muted text only
+   goes on the first three; on the accent color it is ink. */
 @theme static {
-  --color-background: #ffffff;
-  /* Behind a video that is not 16:9, and under the row you point at. */
-  --color-soft: #eff2f9;
-  --color-ink: #0c1020;
-  --color-muted: #5a6072;
-  --color-line: #d5dae6;
+  --color-background: #111112;
+  /* Anything that lies on the page. */
+  --color-soft: #1c1c1e;
+  /* Second buttons, labels and the row you are on. */
+  --color-raised: #2a2a2d;
+  --color-ink: #f2f1ef;
+  --color-muted: #a8a7a5;
+  --color-line: #343437;
+  /* The part of a bar that is not filled yet. */
+  --color-track: #48484c;
 
-  /* The one accent, and it always means "after": solid, filled in, fixed.
+  /* The one accent, and it always means progress, After or fixed.
      To change it, edit this line and the same color in app/icon.svg. */
-  --color-accent: #0047ff;
+  --color-accent: #2b5bff;
 }
 
 @theme inline {
-  --font-sans: var(--font-anybody), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  /* Only for the logo and the headline of the home page. */
+  --font-wide: var(--font-anybody), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
     background: var(--color-background);
     color: var(--color-ink);
@@ -25,11 +37,11 @@
 
   ::selection {
     background: var(--color-accent);
-    color: var(--color-background);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-ink);
     outline-offset: 3px;
   }
 
@@ -46,9 +58,9 @@
   }
 }
 
-/* Type. The wide cut is for big words and short labels, never for what people wrote. */
 @layer components {
   .wide {
+    font-family: var(--font-wide);
     font-stretch: 130%;
     font-weight: 800;
   }
@@ -56,44 +68,19 @@
   /* The big words of a page. */
   .title {
     font-size: 1.75rem;
-    font-stretch: 130%;
-    font-weight: 800;
-    line-height: 1.15;
+    font-weight: 700;
+    line-height: 1.2;
     text-wrap: balance;
-  }
-
-  /* A word or number that is hollow or solid. The outline is drawn outside the
-     letter and the inside is filled over it, so the overlapping parts of a
-     variable font's shapes never show. */
-  .word {
-    --outline: 2px;
-    font-stretch: 150%;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    paint-order: stroke fill;
-    color: var(--color-background);
-    -webkit-text-stroke: var(--outline) var(--color-ink);
-  }
-
-  .word.solid,
-  .word .solid {
-    color: var(--color-accent);
-    -webkit-text-stroke-color: var(--color-accent);
   }
 
   @media (width >= 48rem) {
     .title {
-      font-size: 2.5rem;
-    }
-
-    .word {
-      --outline: 3px;
+      font-size: 2.25rem;
     }
   }
 
   /* Filling in, from left to right. The countdown, the last number and the
-     status frame all move with this. --from is how full it already was. */
+     status all move with this. --from is how full it already was. */
   .fills {
     animation: fill 700ms cubic-bezier(0.4, 0, 0.1, 1) both;
   }
@@ -101,25 +88,34 @@
 
 @keyframes fill {
   from {
-    clip-path: inset(-10% calc(100% - var(--from, 0) * 110%) -10% -10%);
+    clip-path: inset(0 calc(100% - var(--from, 0) * 100%) 0 0);
   }
   to {
-    clip-path: inset(-10%);
+    clip-path: inset(0);
   }
 }
 
-
-/* Every page that is not a report: one column with a lot of white above it. */
+/* The one column of every page, so the logo and what is below it share an edge. It grows with the
+   window, but two videos side by side, their labels, the top and the bar always fit in the window. */
 @layer components {
+  .col {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 1rem;
+  }
+
   .page {
-    margin: 0 auto;
-    max-width: 62rem;
-    padding: 1.5rem 1rem 3rem;
+    padding-block: 1.5rem 3rem;
   }
 
   @media (width >= 48rem) {
+    .col {
+      max-width: clamp(44rem, calc((100svh - 12.5rem) * 3.5556 + 4rem), 160rem);
+      padding-inline: 1.5rem;
+    }
+
     .page {
-      padding-top: clamp(1.5rem, 9svh, 6rem);
+      padding-top: 2.5rem;
     }
   }
 }
@@ -130,10 +126,10 @@
     min-height: 2.75rem;
     display: inline-flex;
     align-items: center;
+    border-radius: 0.25rem;
     cursor: pointer;
-    font-weight: 500;
     text-decoration: underline;
-    text-decoration-color: var(--color-muted);
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
     text-underline-offset: 4px;
   }
 
@@ -142,14 +138,20 @@
     opacity: 0.5;
   }
 
-  .link:hover:not(:disabled) {
-    color: var(--color-ink);
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .link:hover:not(:disabled) {
+      color: var(--color-ink);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .link:active:not(:disabled) {
+    color: var(--color-muted);
   }
 }
 
-/* Every button: "btn" plus one of "btn-primary", "btn-secondary" or "btn-accent".
-   The accent one is only for saying that something is fixed. */
+/* Hover styles are only for a mouse: on a phone a tap would leave them on.
+   Every button: "btn" plus "btn-primary" or "btn-secondary". "tap" is for icons and rows. */
 @layer components {
   .btn {
     display: inline-flex;
@@ -157,23 +159,27 @@
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    border: 2px solid transparent;
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     padding: 0 1.125rem;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 150ms, border-color 150ms, color 150ms;
   }
 
-  .btn:disabled {
+  .btn,
+  .tap {
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+
+  .btn:disabled,
+  .tap:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
 
   .btn-big {
-    min-height: 3.5rem;
-    border-radius: 1.125rem;
+    min-height: 3.25rem;
+    border-radius: 0.875rem;
     padding: 0 1.5rem;
     font-size: 1.125rem;
   }
@@ -183,66 +189,79 @@
     color: var(--color-background);
   }
 
-  .btn-primary:hover:not(:disabled) {
-    background: #2b3149;
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      background: #dcdad7;
+    }
   }
 
-  .btn-accent {
-    background: var(--color-accent);
-    color: var(--color-background);
-  }
-
-  .btn-accent:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-accent) 82%, black);
+  .btn-primary:active:not(:disabled) {
+    background: #c4c2bf;
   }
 
   .btn-secondary {
-    border-color: var(--color-ink);
-    background: var(--color-background);
+    background: var(--color-raised);
     color: var(--color-ink);
   }
 
-  .btn-secondary:hover:not(:disabled) {
-    background: var(--color-soft);
+  @media (hover: hover) {
+    .btn-secondary:hover:not(:disabled) {
+      background: #38383c;
+    }
+  }
+
+  .btn-secondary:active:not(:disabled) {
+    background: #46464b;
+  }
+
+  /* Whatever color it lies on, it gets a little lighter. */
+  @media (hover: hover) {
+    .tap:hover:not(:disabled) {
+      background: rgb(242 241 239 / 0.1);
+    }
+  }
+
+  .tap:active:not(:disabled) {
+    background: rgb(242 241 239 / 0.2);
   }
 
   .field {
     height: 3rem;
-    border: 2px solid var(--color-ink);
-    border-radius: 0.875rem;
-    background: var(--color-background);
+    border: 1px solid var(--color-muted);
+    border-radius: 0.75rem;
+    background: var(--color-soft);
     padding: 0 0.875rem;
+    font-weight: 400;
   }
 
-  /* A video or a screen: an outline. "after" makes it the solid color. */
+  @media (hover: hover) {
+    .field:hover {
+      border-color: var(--color-ink);
+    }
+  }
+
+  /* One video or screen on its own. "after" is for a retake. */
   .frame {
     overflow: hidden;
-    border: 3px solid var(--color-ink);
-    border-radius: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.625rem;
     background: var(--color-soft);
   }
 
   .frame.after {
     border-color: var(--color-accent);
   }
-
-  @media (width >= 48rem) {
-    .frame {
-      border-radius: 1.75rem;
-    }
-  }
 }
 
-/* A hollow bar that fills in: the upload, and the position in a recording. */
+/* A grey bar that fills in: the upload, and the position in a recording. */
 @layer components {
   .progress,
   .slider {
-    --track: 1rem;
     appearance: none;
-    height: var(--track);
-    border: 2px solid var(--color-ink);
+    height: 0.5rem;
+    border: 0;
     border-radius: 999px;
-    background: var(--color-background);
+    background: var(--color-track);
   }
 
   .progress {
@@ -250,7 +269,7 @@
   }
 
   .progress::-webkit-progress-bar {
-    background: var(--color-background);
+    background: var(--color-track);
   }
 
   .progress::-webkit-progress-value {
@@ -264,7 +283,7 @@
   /* The fill ends in the middle of the thumb, which is 1rem wide. */
   .slider {
     background: linear-gradient(var(--color-accent) 0 0) left / calc(0.5rem + var(--share) * (100% - 1rem)) no-repeat
-      var(--color-background);
+      var(--color-track);
   }
 
   .slider::-webkit-slider-thumb {
@@ -285,52 +304,212 @@
   }
 }
 
-/* The question under the videos. Quiet while they play, forward when the last step ends. */
+/* The stage: Before with a grey line around it, After with an accent one. A video is never cropped. */
 @layer components {
-  .ask h2 {
-    font-size: 0.9375rem;
-    font-weight: 700;
-    transition: font-size 300ms, font-stretch 300ms, color 300ms;
+  .stage {
+    display: grid;
   }
 
-  .stage[data-ended] .ask h2 {
-    font-stretch: 130%;
-    font-weight: 800;
+  .side {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
   }
 
-  .stage:not([data-ended]) .ask {
-    h2 {
-      color: var(--color-muted);
-    }
+  .side .label {
+    display: flex;
+    height: 2.25rem;
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+  }
 
-    .btn:not(:hover, :focus-visible) {
-      border-color: var(--color-line);
-      background: var(--color-background);
-      color: var(--color-muted);
+  .side.before .label h2 {
+    color: var(--color-muted);
+  }
+
+  .view {
+    position: relative;
+    width: 100%;
+  }
+
+  /* The line is a shadow, so it takes no room from the picture. */
+  .view video {
+    display: block;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    border-radius: 0.625rem;
+    box-shadow: 0 0 0 1px var(--color-track);
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+
+  .after .view video {
+    box-shadow: 0 0 0 1px var(--color-accent);
+    transition: box-shadow 700ms cubic-bezier(0.4, 0, 0.1, 1);
+  }
+
+  .player[data-fixed] .after .view video {
+    box-shadow: 0 0 0 3px var(--color-accent);
+  }
+
+  /* Under the videos: play, the step, the timeline, the time and what to do. On a narrow window
+     the timeline has the first row for itself, and what to do the last one. */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .timeline,
+  .actions {
+    width: 100%;
+  }
+
+  .timeline {
+    order: -1;
+  }
+
+  /* On a phone both videos are under each other and the controls still fit below them.
+     --around is the height of everything that is not video. */
+  @media (width < 48rem) {
+    .label,
+    .view {
+      margin-inline: auto;
+      width: min(100%, max(12rem, calc((100svh - var(--around, 16rem)) * 0.8888)));
     }
   }
 
   @media (width >= 48rem) {
-    .ask h2 {
-      font-size: 1.125rem;
-      line-height: 2.25rem;
+    .stage {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1rem;
     }
 
-    .stage[data-ended] .ask h2 {
-      font-size: 1.75rem;
+    .side .label {
+      height: 2.75rem;
+    }
+
+    .bar {
+      margin-top: 0.75rem;
+      border: 1px solid var(--color-line);
+      border-radius: 0.75rem;
+      background: var(--color-soft);
+      padding: 0.5rem 0.75rem;
+      column-gap: 1rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .bar {
+      flex-wrap: nowrap;
+    }
+
+    .timeline {
+      order: 0;
+      min-width: 10rem;
+      flex: 1;
+    }
+
+    .actions {
+      width: auto;
+      flex: none;
     }
   }
 }
 
-/* Side by side, both videos are as wide as the window, but never so tall that
-   the controls under them need scrolling. 25rem is everything that is not video. */
-@media (width >= 48rem) {
-  .stage {
-    max-width: max(44rem, calc((100svh - 25rem) * 3.5556));
-  }
-}
-@media (width >= 48rem) and (orientation: landscape) {
-  .stage {
-    min-height: min(100svh - 5rem, 52rem);
+/* One video large, over the whole window. Only the look changes, so both videos play on. */
+@layer components {
+  .player[data-large] {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-background);
+    padding: 0 1rem 0.75rem;
+
+    .stage {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .side[data-large] {
+      min-height: 0;
+
+      .label {
+        width: 100%;
+        height: 2.75rem;
+      }
+
+      .view {
+        display: grid;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        place-items: center;
+        container-type: size;
+      }
+
+      video {
+        width: min(100cqw, 100cqh * 16 / 9);
+        max-width: none;
+        cursor: zoom-out;
+      }
+    }
+
+    /* The other one stays beside it when there is room. If not it plays on behind it, because
+       phones stop a video that is not on the screen. */
+    @media (width < 64rem) or (height < 34rem) {
+      .stage {
+        position: relative;
+        grid-template-columns: 1fr;
+      }
+
+      .side:not([data-large]) {
+        position: absolute;
+        inset: 0 0 auto;
+        opacity: 0;
+        pointer-events: none;
+
+        .label {
+          visibility: hidden;
+        }
+      }
+
+      .side[data-large] {
+        position: relative;
+      }
+    }
+
+    @media (width >= 64rem) and (height >= 34rem) {
+      padding: 0.5rem 1.5rem 1rem;
+
+      .stage:has(.before[data-large]) {
+        grid-template-columns: minmax(0, 1fr) 19rem;
+      }
+
+      .stage:has(.after[data-large]) {
+        grid-template-columns: 19rem minmax(0, 1fr);
+      }
+    }
+
+    /* A phone held upright: turned, the video is much larger. The controls stay upright. */
+    @media (width < 48rem) and (orientation: portrait) {
+      .actions {
+        display: none;
+      }
+
+      .side[data-large] video {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: min(100cqh - 0.75rem, 100cqw * 16 / 9);
+        translate: -50% -50%;
+        rotate: 90deg;
+      }
+    }
   }
 }

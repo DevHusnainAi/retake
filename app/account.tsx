@@ -121,7 +121,7 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
     <section aria-label="Account" className="text-sm text-muted">
       {open === "keep" ? (
         <div className="py-6 text-base text-ink">
-          <h2 className="wide text-xl">Keep your reports on any device</h2>
+          <h2 className="text-xl font-bold">Keep your reports on any device</h2>
           <p className="mt-2 mb-5 max-w-prose text-muted">
             Add an email and a password, then sign in with them anywhere.
           </p>
@@ -132,7 +132,7 @@ export function Account({ user, hasReports = false }: { user: User | null; hasRe
         </div>
       ) : open === "leave" ? (
         <div role="alert" className="py-6 text-base text-ink">
-          <h2 className="wide text-xl">You would lose your reports</h2>
+          <h2 className="text-xl font-bold">You would lose your reports</h2>
           <p className="mt-2 mb-5 max-w-prose text-muted">
             They are only kept for this browser. Without an email there is no way back to them after
             you sign out.

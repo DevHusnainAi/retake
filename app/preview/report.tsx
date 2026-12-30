@@ -17,7 +17,7 @@ export function ReportPreview({ title, status, before, after }: Preview) {
             display: "flex",
             padding: "4px 22px 6px",
             borderRadius: 14,
-            border: `2px solid ${fixed ? COLOR.accent : COLOR.line}`,
+            border: `2px solid ${fixed ? COLOR.accent : COLOR.track}`,
             background: fixed ? COLOR.accent : COLOR.soft,
             fontSize: 34,
           }}
@@ -29,7 +29,7 @@ export function ReportPreview({ title, status, before, after }: Preview) {
         {title}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <Side label="Before" color={COLOR.line} picture={before} />
+        <Side label="Before" color={COLOR.track} picture={before} />
         <Side
           label="After"
           dot

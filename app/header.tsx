@@ -1,29 +1,28 @@
 import Link from "next/link";
 import { Logo } from "./marks";
 
-/** The top of every page. A report also puts its name, a line about it, and its status here. */
+/** The top of every page. */
 export function Header({
   locked = false,
-  title,
-  note,
+  beside,
   children,
 }: {
   /** Drops the link home, so a stray click cannot end a recording. */
   locked?: boolean;
-  title?: string;
-  note?: React.ReactNode;
+  /** Next to the logo, which is then without its name on a phone. */
+  beside?: React.ReactNode;
   /** On the right. */
   children?: React.ReactNode;
 }) {
   const name = (
     <>
       <Logo />
-      Retake
+      <span className={beside ? "max-md:sr-only" : ""}>Retake</span>
     </>
   );
-  const look = "wide flex min-h-11 items-center gap-2.5 text-lg";
+  const look = "wide flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg text-lg";
   return (
-    <header className="flex min-h-14 flex-wrap items-center gap-x-3 px-4 py-1 md:min-h-16 md:gap-x-8 md:px-5 lg:flex-nowrap">
+    <header className="col flex min-h-11.5 items-center gap-3 md:min-h-16 md:gap-4">
       {locked ? (
         <span className={look}>{name}</span>
       ) : (
@@ -31,13 +30,10 @@ export function Header({
           {name}
         </Link>
       )}
-      {title && (
-        <div className="order-last w-full min-w-0 pb-1 lg:order-none lg:w-auto lg:flex-1 lg:pb-0">
-          <h1 className="text-lg leading-6 font-bold text-pretty wrap-anywhere">{title}</h1>
-          {note && <div className="mt-0.5 text-sm text-muted">{note}</div>}
-        </div>
+      {beside && (
+        <div className="flex min-w-0 flex-1 items-center gap-3 md:border-l md:border-line md:pl-4">{beside}</div>
       )}
-      {children && <div className="ml-auto flex shrink-0 items-center gap-3 max-md:text-[0.9375rem] md:gap-5">{children}</div>}
+      {children && <div className="ml-auto shrink-0">{children}</div>}
     </header>
   );
 }

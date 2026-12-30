@@ -3,11 +3,11 @@ export function PlayButton({
   ended = false,
   className = "",
   ...button
-}: { playing: boolean; ended?: boolean } & React.ComponentProps<"button">) {
+}: { playing: boolean; ended?: boolean; } & React.ComponentProps<"button">) {
   return (
     <button
       type="button"
-      className={`flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-ink text-background transition-colors hover:not-disabled:bg-[#2b3149] disabled:opacity-50 ${className}`}
+      className={`btn btn-secondary size-11 shrink-0 p-0 ${className}`}
       {...button}
     >
       <svg viewBox="0 0 24 24" className="size-1/2 fill-current" aria-hidden="true">
