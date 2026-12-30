@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PlayButton } from "../play-button";
 import styles from "./sections.module.css";
 
 /** A short silent film from public/home. Nothing of it loads until it is near, and it plays only while
@@ -63,10 +64,7 @@ export function Clip({ name, label, width, height }: {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      <button type="button" className="link text-sm text-muted" onClick={toggle}>
-        {playing ? "Pause" : "Play"}
-        <span className="sr-only"> this clip</span>
-      </button>
+      <PlayButton playing={playing} aria-label={`${playing ? "Pause" : "Play"} this clip`} onClick={toggle} className={styles.play} />
     </figure>
   );
 }

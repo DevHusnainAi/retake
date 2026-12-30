@@ -29,7 +29,15 @@
 }
 
 .clip {
+  position: relative;
   min-width: 0;
+}
+
+.clip .play {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  border-radius: 50%;
 }
 
 .clip video {
@@ -52,9 +60,13 @@
   margin-inline: auto;
 }
 
+/* Above the recording bar in the picture, or it would hide "Stop". */
+.record .clip .play {
+  bottom: 17%;
+}
+
 /* Cobalt means fixed, so only the clip that ends with Fixed has it. */
 .check .clip {
-  position: relative;
   margin-top: 2rem;
 }
 
