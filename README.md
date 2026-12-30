@@ -75,6 +75,7 @@ Bugs:
 - After saving, the name and steps of a bug cannot be changed, and a bug cannot move between "Mine" and a workspace.
 - A single retake cannot be deleted, only the whole bug.
 - Retake sends no messages. You have to open the bug to see what is new.
+- The file of an upload that was never finished stays in the private storage. It stops counting toward the 250 MB after 3 hours.
 
 Also:
 
