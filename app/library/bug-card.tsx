@@ -13,7 +13,7 @@ export function BugCard({ bug }: { bug: Bug }) {
     <Link
       href={`/report/${bug.id}`}
       onNavigate={() => setOpened(bug)}
-      className="tap block h-full overflow-hidden rounded-xl border border-line"
+      className="card h-full"
     >
       <span className="grid grid-cols-2 gap-px">
         <Still address={bug.before} />
@@ -27,7 +27,7 @@ export function BugCard({ bug }: { bug: Bug }) {
         <span className="px-4">Before</span>
         {bug.after && (
           <span className="flex items-center gap-2 px-4">
-            <span className="size-2 rounded-full bg-accent" />
+            <span className="size-1.5 rounded-full bg-accent" />
             After
           </span>
         )}
@@ -35,7 +35,7 @@ export function BugCard({ bug }: { bug: Bug }) {
       <span className="block px-4 pt-1 pb-4">
         <span className="line-clamp-2 leading-6 font-semibold wrap-anywhere">{bug.title}</span>
         {bug.need && <span className="block text-sm leading-6 text-muted">{NEED[bug.need]}</span>}
-        <span className="mt-3 flex items-center gap-3">
+        <span className="mt-3.5 flex items-center gap-3">
           <StatusPill status={bug.status} />
           <span className="ml-auto flex min-w-0 gap-1.5 text-sm text-muted">
             {bug.madeBy && (
@@ -58,7 +58,7 @@ export function BugCard({ bug }: { bug: Bug }) {
 function Still({ address }: { address: string | null }) {
   const [broken, setBroken] = useState(false);
   return (
-    <span className="block aspect-video bg-soft">
+    <span className="block aspect-video bg-raised">
       {address && !broken && (
         // eslint-disable-next-line @next/next/no-img-element -- already small, and its address changes every time
         <img

@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Logo } from "./marks";
 
-const LOGO = "flex min-h-tap shrink-0 items-center gap-2 rounded-xl text-lg font-semibold";
+const LOGO = "flex min-h-tap shrink-0 items-center gap-2 rounded-xl";
 
 /** The logo and the name, which go home. */
 export function HomeLink({ children = "Retake" }: { children?: React.ReactNode }) {
   return (
     <Link href="/" className={LOGO}>
       <Logo />
-      {children}
+      <span className="wide text-lg">{children}</span>
     </Link>
   );
 }
@@ -28,12 +28,12 @@ export function Header({
 }) {
   const name = <span className={beside ? "max-md:sr-only" : ""}>Retake</span>;
   return (
-    <header className="md:border-b md:border-line">
+    <header className="md:border-b md:border-line md:bg-side">
       <div className="col flex min-h-12 items-center gap-3 md:min-h-14 md:gap-4">
         {locked ? (
           <span className={LOGO}>
             <Logo />
-            {name}
+            <span className="wide text-lg">{name}</span>
           </span>
         ) : (
           <HomeLink>{name}</HomeLink>

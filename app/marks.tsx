@@ -4,24 +4,28 @@ import { STATUS_TEXT, type Status } from "@/lib/report-rules";
 
 export function Logo() {
   return (
-    <svg viewBox="0 0 20 20" className="size-5 shrink-0" aria-hidden="true">
-      <rect x="2" y="2" width="10" height="10" rx="2.5" className="fill-none stroke-muted" strokeWidth="1.5" />
-      <rect x="8" y="8" width="10" height="10" rx="2.5" className="fill-ink" />
+    <svg viewBox="0 0 20 20" className="size-6 shrink-0" aria-hidden="true">
+      <rect x="2" y="2" width="10" height="10" rx="2.5" className="fill-none stroke-ink" strokeWidth="1.75" />
+      <rect x="8" y="8" width="10" height="10" rx="2.5" className="fill-accent" />
     </svg>
   );
 }
 
-/** Amber until the bug is fixed. Always next to the word. */
-export const StatusDot = ({ status }: { status: Status }) => (
-  <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${status === "fixed" ? "bg-accent" : "bg-open"}`} />
-);
+const PILL: Record<Status, string> = {
+  open: "border-open/35 bg-open/10 text-open",
+  fix_in: "border-accent/50 bg-accent/15 text-claimed",
+  still_broken: "border-broken/35 bg-broken/10 text-broken",
+  fixed: "border-accent",
+};
 
-/** `fills` plays "Fixed" filling in. */
+/** A dot, a color and always the word. `fills` plays "Fixed" filling in. */
 export function StatusPill({ status, fills = false }: { status: Status; fills?: boolean }) {
   return (
-    <p className="relative isolate flex h-6 w-max shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-line bg-raised px-2 text-sm whitespace-nowrap">
-      {status === "fixed" && fills && <span className="fills-once absolute inset-0 -z-10 bg-accent" />}
-      <StatusDot status={status} />
+    <p
+      className={`relative isolate flex h-6 w-max shrink-0 items-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-xs font-semibold whitespace-nowrap ${PILL[status]}`}
+    >
+      {status === "fixed" && <span className={`absolute inset-0 -z-10 bg-accent ${fills ? "fills" : ""}`} />}
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {STATUS_TEXT[status]}
     </p>
   );
@@ -61,7 +65,7 @@ export function Numeral({
 export function StepMark({ number, reached }: { number: number; reached: boolean }) {
   return (
     <span
-      className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-md px-1 text-sm leading-none font-semibold ${
+      className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-md px-1 text-xs leading-none font-semibold ${
         reached ? "bg-accent" : "bg-raised"
       }`}
     >

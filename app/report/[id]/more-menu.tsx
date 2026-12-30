@@ -7,7 +7,7 @@ import { Icon } from "@/app/icons";
 import type { Report } from "@/lib/types";
 import { LinkSwitch } from "./link-switch";
 
-const ROW = "tap flex min-h-tap w-full items-center rounded-xl px-3 text-left whitespace-nowrap";
+const ROW = "tap flex min-h-tap w-full items-center gap-2.5 rounded-xl px-3 text-sm text-left whitespace-nowrap";
 
 /** What is rarely needed: the link, and deleting. The browser closes it on Escape and on a press beside it. */
 export function MoreMenu({ report }: { report: Report }) {
@@ -38,7 +38,7 @@ export function MoreMenu({ report }: { report: Report }) {
         ref={menu}
         id="more"
         popover="auto"
-        className="fixed inset-auto min-w-40 rounded-xl border border-line bg-soft p-1 text-ink"
+        className="pop fixed inset-auto min-w-40 p-1"
       >
         <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />
         <button
@@ -49,6 +49,7 @@ export function MoreMenu({ report }: { report: Report }) {
             dialog.current?.showModal();
           }}
         >
+          <Icon name="delete" className="size-4.5" />
           Delete
         </button>
       </div>
@@ -78,7 +79,7 @@ function DeleteDialog({ ref, reportId }: { ref: React.RefObject<HTMLDialogElemen
     <dialog
       ref={ref}
       aria-labelledby="delete"
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-line bg-soft p-5 text-ink backdrop:bg-background/80"
+      className="pop m-auto w-[min(26rem,calc(100vw-2rem))] p-5"
     >
       <h2 id="delete" className="text-lg font-semibold">
         Delete this bug for good?

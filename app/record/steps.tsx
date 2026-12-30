@@ -24,11 +24,11 @@ export function Steps({
           <li
             key={step.id}
             aria-current={i === next ? "step" : undefined}
-            className={`flex gap-3 ${inRow ? "rounded-xl px-2 py-1.5" : "py-2.5"} ${i === next ? "bg-soft font-semibold" : ""}`}
+            className={`flex items-baseline gap-3 ${inRow ? "rounded-xl px-2 py-1.5" : "py-2.5"} ${i === next ? "bg-soft font-semibold" : ""}`}
           >
             <StepMark number={i + 1} reached={step.t !== null} />
             <span className="min-w-0 wrap-anywhere">{stepName(step, i)}</span>
-            {step.t !== null && <span className="text-muted tabular-nums">{formatTime(step.t)}</span>}
+            {step.t !== null && <span className="mono leading-6 text-muted">{formatTime(step.t)}</span>}
           </li>
         ))}
       </ol>

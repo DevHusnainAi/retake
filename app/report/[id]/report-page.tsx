@@ -35,7 +35,9 @@ export function ReportPage({
       >
         {tools}
       </Header>
-      <main className="col pb-8">{children}</main>
+      <div className="room">
+        <main className="col pb-8">{children}</main>
+      </div>
     </>
   );
 }

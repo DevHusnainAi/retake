@@ -1,6 +1,8 @@
-The font in this folder is under the SIL Open Font License below.
+The two fonts in this folder are under the SIL Open Font License below.
+anybody-logo.ttf holds only the letters of the word Retake, at width 130 and weight 800.
 
-Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody)
+Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

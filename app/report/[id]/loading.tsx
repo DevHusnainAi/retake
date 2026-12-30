@@ -69,6 +69,6 @@ const OneVideo = ({ still }: { still: string | null }) => (
       </div>
       <Bar />
     </div>
-    <div className="h-64 rounded-xl border border-line bg-soft" />
+    <div className="h-64 rounded-2xl border border-line bg-soft" />
   </div>
 );

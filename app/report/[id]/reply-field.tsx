@@ -92,11 +92,11 @@ export function ReplyField({
           />
         </label>
       )}
-      <label className="flex min-w-0 flex-1 basis-52 flex-col gap-1.5 text-sm text-muted">
+      <label className="flex min-w-0 flex-1 basis-40 flex-col gap-1.5 text-sm text-muted">
         <span>
           {clock ? (
             <>
-              Reply at <span className="text-ink tabular-nums">{clock}</span>
+              Reply at <span className="mono text-ink">{clock}</span>
             </>
           ) : (
             "Reply"

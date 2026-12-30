@@ -6,7 +6,10 @@ const BORDER = 3;
 /** 16:9 inside the border, like most screens. */
 const SHOT = { width: 542, height: 305 };
 
+const PILL = { open: COLOR.open, fix_in: COLOR.claimed, still_broken: COLOR.broken, fixed: COLOR.accent };
+
 export function ReportPreview({ title, status, before, after }: Preview) {
+  const pill = PILL[status];
   return (
     <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "space-between" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -18,12 +21,13 @@ export function ReportPreview({ title, status, before, after }: Preview) {
             gap: 14,
             padding: "4px 24px 6px",
             borderRadius: 32,
-            border: `2px solid ${COLOR.track}`,
-            background: COLOR.raised,
+            border: `2px solid ${pill}`,
+            background: status === "fixed" ? pill : `${pill}24`,
+            color: status === "fixed" ? COLOR.ink : pill,
             fontSize: 34,
           }}
         >
-          <Dot color={status === "fixed" ? COLOR.accent : COLOR.open} />
+          <Dot color={status === "fixed" ? COLOR.ink : pill} />
           {STATUS_TEXT[status]}
         </div>
       </div>

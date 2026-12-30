@@ -68,7 +68,7 @@ export function StepList({
               <button
                 type="button"
                 aria-label={`Go to ${stepName(step, i)} at ${formatTime(step.t, true)}`}
-                className="link px-1 text-sm"
+                className="link mono px-1"
                 onClick={() => onGoTo(step)}
               >
                 {formatTime(step.t, true)}

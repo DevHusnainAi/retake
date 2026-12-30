@@ -113,7 +113,7 @@ export function BugVideo({
           ref={box}
           aria-label="The bug"
           onClick={releaseFocus}
-          className="flex min-w-0 flex-col bg-background [&:fullscreen]:p-4"
+          className="flex min-w-0 flex-col [&:fullscreen]:bg-background [&:fullscreen]:p-4"
         >
           <div className={`frame relative ${full ? "min-h-0 flex-1" : ""}`}>
             <video
@@ -193,7 +193,7 @@ export function BugVideo({
                   >
                     <StepMark number={i + 1} reached={i <= reached} />
                     <span className="min-w-0 wrap-anywhere">{step.label || `Step ${i + 1}`}</span>
-                    <span className="ml-auto text-sm font-normal text-muted">
+                    <span className="mono ml-auto text-muted">
                       {formatTime(step.t)}
                     </span>
                   </button>

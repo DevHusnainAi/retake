@@ -146,6 +146,8 @@ try {
     await past(page, 0.9);
     const together = async () => {
       const [a, b] = await videos(page);
+      // The side that is through a step first waits there, so then they are apart as they should be.
+      if (await page.locator("[data-waiting=true]").count()) return;
       const inStep = [a.t - marks[0].findLast((t) => t <= a.t), b.t - marks[1].findLast((t) => t <= b.t)];
       assert.ok(Math.abs(inStep[0] - inStep[1]) < 0.15, `the sides are apart: ${inStep}`);
     };

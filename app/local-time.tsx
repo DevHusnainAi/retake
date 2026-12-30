@@ -19,7 +19,7 @@ export function LocalTime({ ms, dateOnly = false }: { ms: number; dateOnly?: boo
   );
   const full = text && new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   return (
-    <time dateTime={new Date(ms).toISOString()} title={full || undefined}>
+    <time className="mono" dateTime={new Date(ms).toISOString()} title={full || undefined}>
       {text}
     </time>
   );

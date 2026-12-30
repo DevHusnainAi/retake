@@ -67,7 +67,7 @@ export function Controls({
 export function Clock({ segments, time }: { segments: Segment[]; time: number }) {
   const { start, length } = segments[segments.length - 1];
   return (
-    <p className="shrink-0 text-sm whitespace-nowrap text-muted tabular-nums">
+    <p className="shrink-0 whitespace-nowrap text-muted mono">
       {formatTime(time, true)} / {formatTime(start + length, true)}
     </p>
   );
@@ -100,7 +100,7 @@ export function VideoFailed({ onRetry }: { onRetry(): void }) {
   return (
     <div
       role="alert"
-      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-soft p-4 text-center"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-soft p-4 text-center"
     >
       <p className="text-lg font-bold">This video did not load</p>
       <button type="button" className="btn btn-secondary" onClick={onRetry}>

@@ -12,7 +12,7 @@ export function BugGrid({ bugs, grouped }: { bugs: Bug[]; grouped: boolean }) {
     <div className="grid gap-8">
       {groups.map((group) => (
         <section key={group.title}>
-          <h2 className="mb-3 font-semibold text-muted">{group.title}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-muted">{group.title}</h2>
           <Cards bugs={group.bugs} />
         </section>
       ))}
@@ -38,14 +38,14 @@ const Grid = ({ children }: { children: React.ReactNode }) => (
 export const GhostGrid = () => (
   <Grid>
     {Array.from({ length: 6 }, (_, i) => (
-      <li key={i} className="overflow-hidden rounded-xl border border-line">
-        <div className="aspect-[32/9] bg-soft" />
+      <li key={i} className="overflow-hidden rounded-2xl border border-line bg-soft">
+        <div className="aspect-[32/9] bg-raised" />
         <div className="h-8 border-t border-line" />
         <div className="px-4 pt-1 pb-4">
           <div className="h-6 py-1">
-            <div className="h-full w-3/5 rounded bg-soft" />
+            <div className="h-full w-3/5 rounded bg-raised" />
           </div>
-          <div className="mt-3 h-6 w-16 rounded-full bg-soft" />
+          <div className="mt-3 h-6 w-16 rounded-full bg-raised" />
         </div>
       </li>
     ))}
