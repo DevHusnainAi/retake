@@ -1,28 +1,27 @@
-import { getExample, listReports } from "@/lib/reports";
+import { redirect } from "next/navigation";
+import { getLibrary } from "@/lib/library";
+import { isId } from "@/lib/report-rules";
+import { getExample } from "@/lib/reports";
 import { getUser } from "@/lib/supabase/server";
-import { Account } from "./account";
-import { Header } from "./header";
-import { ReportList } from "./report-list";
+import { getWorkspace } from "@/lib/workspaces";
+import { Library } from "./library/library";
 import { Welcome } from "./welcome";
 
-export default async function Home() {
-  const user = await getUser();
-  const reports = user ? await listReports() : [];
-  const footer = (
-    <footer className="mt-12">
-      <Account user={user} hasReports={reports.length > 0} />
-    </footer>
-  );
-  if (reports.length === 0) {
-    return <Welcome example={await getExample()}>{user?.email && footer}</Welcome>;
-  }
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const [user, { in: place }] = await Promise.all([getUser(), searchParams]);
+  if (!user) return <Welcome example={await getExample()} />;
+
+  const workspaceId = isId(place) ? place : null;
+  const [workspace, bugs] = await Promise.all([getWorkspace(), getLibrary(workspaceId)]);
+  // An old address of a workspace they have left.
+  if (workspaceId && workspaceId !== workspace?.id) redirect("/");
+  if (bugs.length === 0 && !user.email && !workspace) return <Welcome example={await getExample()} />;
   return (
-    <>
-      <Header />
-      <main className="col page">
-        <ReportList reports={reports} />
-        {footer}
-      </main>
-    </>
+    <Library
+      bugs={bugs}
+      email={user.email}
+      workspace={workspace && { id: workspace.id, name: workspace.name }}
+      inWorkspace={workspaceId !== null}
+    />
   );
 }

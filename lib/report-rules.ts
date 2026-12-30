@@ -22,6 +22,12 @@ export function statusOf(
   return newestRetake?.verdict ?? "open";
 }
 
+/** Whether the maker has something to do: retake a fix that is in, or say what a retake showed. */
+export const needsMaker = (
+  fixClaimedAt: number | null,
+  newestRetake: Pick<Recording, "verdict"> | undefined,
+) => fixClaimedAt !== null || (newestRetake !== undefined && !newestRetake.verdict);
+
 export const MAX_TEXT = 120;
 /** For people and workspaces. */
 export const MAX_NAME = 60;

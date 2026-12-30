@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkRecording, isToken, statusOf } from "./report-rules.ts";
+import { checkRecording, isToken, needsMaker, statusOf } from "./report-rules.ts";
 
 const id = "0b2f6a52-3f0c-4a4e-9d55-0f6f4a1f7a10";
 const step = (t: number, label = "Click save") => ({ id: "x", label, t });
@@ -21,6 +21,15 @@ test("a claim wins over an old result, and a result stands until the next claim"
   assert.equal(statusOf(null, { verdict: "still_broken" }), "still_broken");
   assert.equal(statusOf(9, { verdict: "still_broken" }), "fix_in");
   assert.equal(statusOf(null, { verdict: "fixed" }), "fixed");
+});
+
+test("the maker is needed for a retake and for its result", () => {
+  assert.equal(needsMaker(null, undefined), false);
+  assert.equal(needsMaker(5, undefined), true);
+  assert.equal(needsMaker(5, { verdict: "still_broken" }), true);
+  assert.equal(needsMaker(null, {}), true);
+  assert.equal(needsMaker(null, { verdict: "still_broken" }), false);
+  assert.equal(needsMaker(null, { verdict: "fixed" }), false);
 });
 
 test("a good recording comes back trimmed, with nothing extra", () => {

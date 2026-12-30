@@ -1,7 +1,19 @@
 import Link from "next/link";
 import { Logo } from "./marks";
 
-/** The top of every page. */
+const LOGO = "wide flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg text-lg";
+
+/** The logo and the name, which go home. */
+export function HomeLink({ children = "Retake" }: { children?: React.ReactNode }) {
+  return (
+    <Link href="/" className={LOGO}>
+      <Logo />
+      {children}
+    </Link>
+  );
+}
+
+/** The top of every page but the library. */
 export function Header({
   locked = false,
   beside,
@@ -14,21 +26,16 @@ export function Header({
   /** On the right. */
   children?: React.ReactNode;
 }) {
-  const name = (
-    <>
-      <Logo />
-      <span className={beside ? "max-md:sr-only" : ""}>Retake</span>
-    </>
-  );
-  const look = "wide flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg text-lg";
+  const name = <span className={beside ? "max-md:sr-only" : ""}>Retake</span>;
   return (
     <header className="col flex min-h-11.5 items-center gap-3 md:min-h-16 md:gap-4">
       {locked ? (
-        <span className={look}>{name}</span>
-      ) : (
-        <Link href="/" className={look}>
+        <span className={LOGO}>
+          <Logo />
           {name}
-        </Link>
+        </span>
+      ) : (
+        <HomeLink>{name}</HomeLink>
       )}
       {beside && (
         <div className="flex min-w-0 flex-1 items-center gap-3 md:border-l md:border-line md:pl-4">{beside}</div>
