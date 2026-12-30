@@ -30,7 +30,7 @@ export function storyOf(
   playedIn: (reply: Reply) => [before: Take, after: Take],
 ): StoryEvent[] {
   return [
-    { at: createdAt, text: "Reported" },
+    { at: createdAt, text: "Bug recorded" },
     ...claims.map((at) => ({ at, text: "Marked as fixed" })),
     ...retakes.map(({ id, createdAt, verdict }, i) => ({
       at: createdAt,

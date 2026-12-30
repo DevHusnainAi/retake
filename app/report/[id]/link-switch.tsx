@@ -32,7 +32,7 @@ export function LinkSwitch({
     <>
       <button type="button" className={className} disabled={busy} onClick={press}>
         <Icon name={report.linkOn ? "linkOff" : "link"} className="size-4.5" />
-        {report.linkOn ? "Turn link off" : "Turn link on"}
+        {busy ? "One moment…" : report.linkOn ? "Turn link off" : "Turn link on"}
       </button>
       {failed && (
         <p role="alert" className="px-3 text-sm font-semibold">
