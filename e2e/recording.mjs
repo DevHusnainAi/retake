@@ -140,7 +140,7 @@ async function denied() {
     for (const input of ["camera", "microphone"]) await page.getByText(says(input)).waitFor();
     await pictures(page, `camera-${hash.slice(1)}`);
   }
-  await page.getByText("Your video: only your screen").waitFor();
+  await page.getByText("Just your screen").waitFor();
   await button(page, "Choose a screen").click();
   await page.getByText("Microphone off").waitFor();
   await sleep(1500);
