@@ -53,6 +53,7 @@ export function RetakeReview({ draft: saved, clip, ended }: { draft: Draft; clip
       title={steps.some((step) => step.t === null) ? "Mark the steps" : undefined}
       about={`“${draft.title}”, recorded again`}
       name="Share it"
+      videos // it has a first video
       ended={ended}
       busy={busy}
       problem={notice ?? problem}

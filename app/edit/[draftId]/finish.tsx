@@ -2,6 +2,7 @@ import { LightPage } from "@/app/light/frame";
 import { Player, type PlayerRef } from "@/app/r/[token]/player";
 import css from "@/app/record/record.module.css";
 import { useLeaveWarning } from "@/app/record/use-leave-warning";
+import { YourVideos } from "@/app/record/your-videos";
 import { MIN_KEPT, realCut, type Cut } from "@/lib/cut";
 import { pairSteps } from "@/lib/sync";
 import type { Draft } from "@/lib/types";
@@ -20,6 +21,7 @@ export function Finish({
   title = "Ready to share",
   about,
   name,
+  videos,
   ended,
   busy,
   problem,
@@ -36,6 +38,8 @@ export function Finish({
   about?: string;
   /** Of the card. */
   name: string;
+  /** They have some, to go back to. */
+  videos: boolean;
   /** Why the recording stopped by itself. */
   ended?: string;
   busy: Busy | null;
@@ -53,7 +57,7 @@ export function Finish({
   const cut = draft.cut ?? { from: 0, to: duration };
 
   return (
-    <LightPage locked={busy !== null}>
+    <LightPage locked={busy !== null} actions={videos && busy === null && <YourVideos />}>
       <main className={css.main} data-phase="review">
         <div className={css.title}>
           <h1>{title}</h1>

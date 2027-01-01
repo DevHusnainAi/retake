@@ -19,12 +19,14 @@ export function Review({
   draft: saved,
   clip,
   sender,
+  videos,
   ended,
 }: {
   draft: Draft;
   clip: Clip;
   /** Who the videos of this account are from. Null for someone new. */
   sender: Sender | null;
+  videos: boolean;
   ended?: string;
 }) {
   const [cut, setCut] = useState(saved.cut);
@@ -61,6 +63,7 @@ export function Review({
       draft={draft}
       clip={clip}
       name="Share it"
+      videos={videos}
       ended={ended}
       busy={busy}
       problem={problem ?? (photoProblem ? "This photo did not open. Try another one." : null)}

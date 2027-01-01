@@ -9,7 +9,17 @@ import { NoClip, type Reason } from "./no-clip";
 import { RetakeReview } from "./retake-review";
 import { Review } from "./review";
 
-export function Editor({ draftId, sender, ended }: { draftId: string; sender: Sender | null; ended?: string }) {
+export function Editor({
+  draftId,
+  sender,
+  videos,
+  ended,
+}: {
+  draftId: string;
+  sender: Sender | null;
+  videos: boolean;
+  ended?: string;
+}) {
   const [loaded, setLoaded] = useState<{ draft: Draft; clip: Clip } | { draft?: Draft; reason: Reason }>({ reason: "loading" });
 
   useEffect(() => {
@@ -48,5 +58,5 @@ export function Editor({ draftId, sender, ended }: { draftId: string; sender: Se
 
   if ("reason" in loaded) return <NoClip {...loaded} />;
   const recorded = { draft: loaded.draft, clip: loaded.clip, ended };
-  return loaded.draft.kind === "retake" ? <RetakeReview {...recorded} /> : <Review {...recorded} sender={sender} />;
+  return loaded.draft.kind === "retake" ? <RetakeReview {...recorded} /> : <Review {...recorded} sender={sender} videos={videos} />;
 }

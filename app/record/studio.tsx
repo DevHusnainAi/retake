@@ -20,11 +20,21 @@ import { StreamVideo } from "./stream-video";
 import { useRecorder, type Original } from "./use-recorder";
 import { Waiting } from "./waiting";
 import { Wave } from "./wave";
+import { YourVideos } from "./your-videos";
 
 const WARN_AT = 30;
 
 /** Records a video: the screen, and the person beside it when they want. With an original it is a retake of that one. */
-export function Studio({ workspaceId, original }: { workspaceId?: string; original?: Original }) {
+export function Studio({
+  workspaceId,
+  original,
+  videos = original !== undefined,
+}: {
+  workspaceId?: string;
+  original?: Original;
+  /** They have some, to go back to. */
+  videos?: boolean;
+}) {
   const supported = useSyncExternalStore(() => () => {}, canRecord, () => true);
   const { phase, busy, notice, mic, cam, blocked, taken, session, preview, floating, float, start, openEditor, cancel, stop } =
     useRecorder(original, workspaceId);
@@ -98,7 +108,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
   );
 
   return (
-    <LightPage locked={busy}>
+    <LightPage locked={busy || !ready} actions={videos && phase.name === "setup" && <YourVideos />}>
       {floating &&
         createPortal(
           <div className={`${light.page} ${css.floating}`}>
