@@ -6,15 +6,18 @@ import { Icon } from "@/app/icons";
 import light from "@/app/light/light.module.css";
 import { Face, LightPage } from "@/app/light/frame";
 import { LocalTime } from "@/app/local-time";
+import { StatusPill } from "@/app/marks";
 import { commentOnLink } from "@/app/reply-actions";
 import { useReplies } from "@/app/report/[id]/use-replies";
 import type { NewReply } from "@/lib/reply-rules";
+import type { Status } from "@/lib/report-rules";
 import type { Reply } from "@/lib/story";
 import { findMoment, pairSteps } from "@/lib/sync";
 import type { Playable, Sender } from "@/lib/types";
 import { useCopy } from "@/lib/use-copy";
 import { Comments } from "./comments";
 import { colorsOf, REACTIONS } from "./people";
+import { PairPlayer } from "./pair-player";
 import { Player, type PlayerRef } from "./player";
 import css from "./watch.module.css";
 
@@ -24,22 +27,30 @@ export type Placed = Said & { time: number | null; hue: number };
 /** With a photo of who said it. So far only the sample has them. */
 export type Said = Reply & { photo?: string };
 
-/** The video and what people say about it. */
+/** The newest one only. Its number counts from 1. */
+type Retake = { video: Playable; number: number };
+
+/** The video, next to its retake when there is one, and what people say about it. */
 export function Room({
   ref,
   video,
+  retake,
   saved,
   name,
   send: sendTo,
   isSample,
+  isClosed,
 }: {
   ref?: React.RefObject<PlayerRef | null>;
   video: Playable;
+  retake?: Retake;
   saved: Said[];
   /** Of someone who is signed in. */
   name?: string;
   send(comment: NewReply): ReturnType<typeof commentOnLink>;
   isSample?: boolean;
+  /** Nobody can comment. */
+  isClosed?: boolean;
 }) {
   const own = useRef<PlayerRef>(null);
   const player = ref ?? own;
@@ -47,7 +58,7 @@ export function Room({
   const [now, setNow] = useState(0);
   const [burst, setBurst] = useState(false);
   const { replies, send } = useReplies(saved, { fromLink: true, send: sendTo });
-  const segments = pairSteps(video, video);
+  const segments = pairSteps(video, retake?.video ?? video);
 
   const colors = colorsOf(replies);
   const placed: Placed[] = replies
@@ -61,27 +72,40 @@ export function Room({
       setTimeout(() => setBurst(false), 1800);
     }
     const { step, start } = segments.findLast((segment) => segment.start <= time) ?? segments[0];
-    return send({ text, name, retake: null, step, seconds: Math.max(0, time - start) });
+    return send({ text, name, retake: retake?.number ?? null, step, seconds: Math.max(0, time - start) });
   }
 
   return (
     <>
-      <Player
-        ref={player}
-        video={video}
-        segments={segments}
-        marks={placed}
-        burst={burst}
-        onNow={setNow}
-        isSample={isSample}
-      />
+      {retake ? (
+        <PairPlayer
+          key={retake.number}
+          ref={player}
+          before={video}
+          after={retake.video}
+          marks={placed}
+          burst={burst}
+          onNow={setNow}
+        />
+      ) : (
+        <Player
+          ref={player}
+          video={video}
+          segments={segments}
+          marks={placed}
+          burst={burst}
+          onNow={setNow}
+          isSample={isSample}
+          withSteps={!isSample}
+        />
+      )}
       <Comments
         comments={comments}
         reactions={placed.filter((reply) => REACTIONS.includes(reply.text))}
         now={now}
         known={name}
         player={player}
-        onPost={post}
+        onPost={isClosed ? undefined : post}
       />
     </>
   );
@@ -91,25 +115,34 @@ export function Room({
 export function Watch({
   title,
   video,
+  retake,
+  status,
   createdAt,
   saved,
   name,
   sender,
   token,
-  send: sendTo = (comment) => commentOnLink(token, comment),
+  isClosed,
+  above,
   children,
 }: {
   token: string;
   title: string;
   video: Playable;
+  retake?: Retake;
+  /** Said beside the title. */
+  status?: Status;
   createdAt: number;
   saved: Reply[];
   /** Of someone who is signed in. */
   name?: string;
   /** Who recorded it. Null when they never gave a name. */
   sender: Sender | null;
-  send?: (comment: NewReply) => ReturnType<typeof commentOnLink>;
+  /** Nobody can comment. */
+  isClosed: boolean;
   /** Above the page. */
+  above?: React.ReactNode;
+  /** Below the video. */
   children?: React.ReactNode;
 }) {
   const { state, copy } = useCopy();
@@ -133,7 +166,7 @@ export function Watch({
   return (
     <LightPage
       time="noon"
-      above={children}
+      above={above}
       actions={
         <>
           <button type="button" className={light.quiet} onClick={() => copy(location.origin + location.pathname)}>
@@ -153,23 +186,28 @@ export function Watch({
       <main className={css.main}>
         <div className={css.title}>
           <h1 data-long={title.length > 44 || undefined}>{title}</h1>
-          {sender ? (
-            <div className={css.sender}>
-              <Face {...sender} />
-              <div>
-                <b>{sender.name}</b>
-                <p>
-                  <LocalTime ms={createdAt} dateOnly />
-                </p>
+          <div className={css.about}>
+            {status && (
+              <div className={css.status}>
+                <StatusPill status={status} />
               </div>
-            </div>
-          ) : (
-            <p>
+            )}
+            {sender && <Face {...sender} />}
+            <div>
+              {sender && <b>{sender.name}</b>}
               <LocalTime ms={createdAt} dateOnly />
-            </p>
-          )}
+            </div>
+          </div>
         </div>
-        <Room video={video} saved={saved} name={name} send={sendTo} />
+        <Room
+          video={video}
+          retake={retake}
+          saved={saved}
+          name={name}
+          send={(comment) => commentOnLink(token, comment)}
+          isClosed={isClosed}
+        />
+        {children}
       </main>
     </LightPage>
   );

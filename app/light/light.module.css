@@ -23,7 +23,7 @@ body:has(.page[data-time="noon"]) {
   --color-line: var(--hair);
   --color-claimed: var(--accent);
   /* No wider than leaves the whole player in the window. */
-  --wide: clamp(1000px, (100dvh - 290px) * 16 / 9 + 464px, 1720px);
+  --wide: clamp(1000px, (100dvh - 290px - var(--more, 0px)) * 16 / 9 + 464px, 1720px);
   /* The comments beside a video, the same wherever a video is. */
   --rail: 356px;
   --rail-gap: 28px;
@@ -37,6 +37,10 @@ body:has(.page[data-time="noon"]) {
   font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
+}
+/* A row of steps below the player. */
+.page:has([data-steps]) {
+  --more: 58px;
 }
 .page button {
   cursor: pointer;

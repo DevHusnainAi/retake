@@ -240,6 +240,9 @@ export function useSideBySide(recordings: Pair<Playable>) {
     toggleSound: (side: Side) => setSound((on) => (on === side ? null : side)),
     toggle,
     seek,
+    setSpeed(speed: number) {
+      for (const ref of [beforeRef, afterRef]) ref.current!.playbackRate = speed;
+    },
     /** Loads a failed video again. */
     retry: (side: Side) =>
       retryVideo((side === "before" ? beforeRef : afterRef).current!, sources[side]),

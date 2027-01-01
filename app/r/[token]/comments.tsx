@@ -28,8 +28,8 @@ export function Comments({
   now: number;
   known?: string;
   player: React.RefObject<PlayerRef | null>;
-  /** Resolves to what went wrong, or null. */
-  onPost(text: string, name: string, time: number): Promise<string | null>;
+  /** Resolves to what went wrong, or null. Without it there is nothing to write with. */
+  onPost?(text: string, name: string, time: number): Promise<string | null>;
 }) {
   const [kept, keepName] = useMyName();
   const [typed, setTyped] = useState<string>();
@@ -51,7 +51,7 @@ export function Comments({
 
   async function post(words: string, by: string) {
     setProblem(null);
-    const failed = await onPost(words, by, player.current?.time() ?? 0);
+    const failed = await onPost!(words, by, player.current?.time() ?? 0);
     setProblem(failed);
     return !failed;
   }
@@ -69,12 +69,12 @@ export function Comments({
     <section aria-label="Comments" className={css.panel}>
       <h2>
         Comments {comments.length > 0 && <span>{comments.length}</span>}
-        {!known && <small>No account needed</small>}
+        {onPost && !known && <small>No account needed</small>}
       </h2>
       {comments.length === 0 ? (
         <p className={css.empty}>
           <b>No comments yet</b>
-          Pause anywhere and write what you think. It stays on that moment.
+          {onPost && "Pause anywhere and write what you think. It stays on that moment."}
         </p>
       ) : (
         <ol ref={list} className={css.list}>
@@ -106,65 +106,67 @@ export function Comments({
           ))}
         </ol>
       )}
-      <div className={css.write}>
-        <div className={css.reactions} role="group" aria-label="React to this moment">
-          {REACTIONS.map((emoji) => {
-            const count = reactions.filter((reaction) => reaction.text === emoji).length;
-            return (
-              <button key={emoji} type="button" aria-label={`React ${emoji}, ${count} so far`} onClick={() => post(emoji, name || "Guest")}>
-                <span>{emoji}</span>
-                {count > 0 && <small>{count}</small>}
-              </button>
-            );
-          })}
-        </div>
-        <form onSubmit={submit} aria-label="Write a comment" data-open={writing || text !== "" || undefined}>
-          <textarea
-            ref={field}
-            rows={1}
-            aria-label={`Comment at ${formatTime(now)}`}
-            placeholder={`Comment at ${formatTime(now)}`}
-            value={text}
-            maxLength={MAX_REPLY}
-            onFocus={() => {
-              player.current?.pause();
-              setWriting(true);
-            }}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              // On a phone the key makes a line. So does the one that ends a word in Japanese.
-              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-              if (matchMedia("(pointer: coarse)").matches) return;
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }}
-          />
-          <div className={css.send}>
-            {(writing || text) && !known ? (
-              <input
-                aria-label="Your name"
-                placeholder="Your name"
-                value={typed ?? kept}
-                onChange={(event) => setTyped(event.target.value)}
-                required
-                pattern=".*\S.*"
-                maxLength={MAX_NAME}
-                autoComplete="name"
-              />
-            ) : (
-              <span>{known && `As ${known}`}</span>
-            )}
-            <button type="submit" className={light.solid} data-ready={text.trim() !== "" || undefined}>
-              Comment
-            </button>
+      {onPost && (
+        <div className={css.write}>
+          <div className={css.reactions} role="group" aria-label="React to this moment">
+            {REACTIONS.map((emoji) => {
+              const count = reactions.filter((reaction) => reaction.text === emoji).length;
+              return (
+                <button key={emoji} type="button" aria-label={`React ${emoji}, ${count} so far`} onClick={() => post(emoji, name || "Guest")}>
+                  <span>{emoji}</span>
+                  {count > 0 && <small>{count}</small>}
+                </button>
+              );
+            })}
           </div>
-        </form>
-        {problem && (
-          <p role="alert" className={css.problem}>
-            That was not sent. {problem}
-          </p>
-        )}
-      </div>
+          <form onSubmit={submit} aria-label="Write a comment" data-open={writing || text !== "" || undefined}>
+            <textarea
+              ref={field}
+              rows={1}
+              aria-label={`Comment at ${formatTime(now)}`}
+              placeholder={`Comment at ${formatTime(now)}`}
+              value={text}
+              maxLength={MAX_REPLY}
+              onFocus={() => {
+                player.current?.pause();
+                setWriting(true);
+              }}
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={(event) => {
+                // On a phone the key makes a line. So does the one that ends a word in Japanese.
+                if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+                if (matchMedia("(pointer: coarse)").matches) return;
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }}
+            />
+            <div className={css.send}>
+              {(writing || text) && !known ? (
+                <input
+                  aria-label="Your name"
+                  placeholder="Your name"
+                  value={typed ?? kept}
+                  onChange={(event) => setTyped(event.target.value)}
+                  required
+                  pattern=".*\S.*"
+                  maxLength={MAX_NAME}
+                  autoComplete="name"
+                />
+              ) : (
+                <span>{known && `As ${known}`}</span>
+              )}
+              <button type="submit" className={light.solid} data-ready={text.trim() !== "" || undefined}>
+                Comment
+              </button>
+            </div>
+          </form>
+          {problem && (
+            <p role="alert" className={css.problem}>
+              That was not sent. {problem}
+            </p>
+          )}
+        </div>
+      )}
     </section>
   );
 }

@@ -9,7 +9,6 @@ import { findShared, getSharedReport } from "@/lib/reports";
 import { getSharedStory, versionOf } from "@/lib/story";
 import { getUser } from "@/lib/supabase/server";
 import { SharedReportView } from "./shared-report";
-import { Watch } from "./watch";
 
 export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
   const { token } = await params;
@@ -19,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
 
   const { title, status, retake, retakes } = shared;
   const description = retake
-    ? `${STATUS_TEXT[status]}. Watch before and after side by side.`
+    ? `${STATUS_TEXT[status]}. Watch before and after in one player.`
     : "Watch the video and leave a comment. No account needed.";
   // Slack keeps a picture by its address, so a new status or retake needs a new one.
   const url = `/r/${token}/preview?v=${status}-${retakes.length}`;
@@ -41,19 +40,11 @@ export default async function SharePage({ params }: PageProps<"/r/[token]">) {
     user?.email ? accountName(user) : undefined,
   ]);
   if (!shared || !story) notFound();
-  if (!shared.retake) {
-    return (
-      <Watch token={token} title={shared.title} video={shared.bug} createdAt={story.createdAt} saved={story.replies} name={name} sender={shared.sender}>
-        <LiveUpdates path={`/r/${token}`} gone="This link was turned off, or the video was deleted." {...versionOf(story)} />
-      </Watch>
-    );
-  }
   return (
-    <>
+    <SharedReportView token={token} story={story} name={name} {...shared}>
       {token !== EXAMPLE && (
         <LiveUpdates path={`/r/${token}`} gone="This link was turned off, or the video was deleted." {...versionOf(story)} />
       )}
-      <SharedReportView token={token} story={story} user={user} name={name} {...shared} />
-    </>
+    </SharedReportView>
   );
 }
