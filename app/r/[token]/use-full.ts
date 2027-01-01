@@ -23,11 +23,11 @@ export function useFull(box: React.RefObject<HTMLElement | null>, playing: boole
     let swallow = false;
     function wake() {
       clearTimeout(timer);
-      delete player!.dataset.idle;
-      timer = window.setTimeout(() => (player!.dataset.idle = ""), IDLE);
+      player!.removeAttribute("data-idle");
+      timer = window.setTimeout(() => player!.setAttribute("data-idle", ""), IDLE);
     }
     function onDown(event: PointerEvent) {
-      swallow = event.pointerType === "touch" && player!.dataset.idle !== undefined;
+      swallow = event.pointerType === "touch" && player!.hasAttribute("data-idle");
       wake();
     }
     function onClick(event: MouseEvent) {
@@ -41,7 +41,7 @@ export function useFull(box: React.RefObject<HTMLElement | null>, playing: boole
     player.addEventListener("click", onClick, true);
     return () => {
       clearTimeout(timer);
-      delete player.dataset.idle;
+      player.removeAttribute("data-idle");
       for (const name of events) document.removeEventListener(name, wake, true);
       document.removeEventListener("pointerdown", onDown, true);
       player.removeEventListener("click", onClick, true);
