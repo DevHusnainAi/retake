@@ -141,18 +141,16 @@ export function OwnView({
         />
       </Room>
       {(retakes.length > 1 || story.claims.length > 0) && (
-        <section aria-label="More about this video" className={css.next}>
-          <History
-            createdAt={story.createdAt}
-            claims={story.claims}
-            retakes={retakes}
-            open={open}
-            onOpen={(id) => {
-              setOpenId(id);
-              scrollTo(0, 0);
-            }}
-          />
-        </section>
+        <History
+          createdAt={story.createdAt}
+          claims={story.claims}
+          retakes={retakes}
+          open={open}
+          onOpen={(id) => {
+            setOpenId(id);
+            scrollTo(0, 0);
+          }}
+        />
       )}
     </Watch>
   );
