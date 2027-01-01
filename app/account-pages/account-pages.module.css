@@ -119,9 +119,11 @@
   text-wrap: pretty;
 }
 
+/* A column and not a grid: only there does the empty place for an error take its gap back, see .bad. */
 .form {
   --gap: 18px;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--gap);
 }
 

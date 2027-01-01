@@ -58,12 +58,12 @@ try {
   console.log("OK the cursor starts in the email, what is wrong is marked and read out, and no room is kept free for it");
 
   // Without reduced motion it opens softly. The empty place for the words is there before, for a screen reader.
-  const moving = await (await open()).newPage();
-  await moving.goto(`${BASE}/sign-in`, { waitUntil: "networkidle" });
-  const alert = moving.locator("form [role=alert]");
+  const soft = await (await open()).newPage();
+  await soft.goto(`${BASE}/sign-in`, { waitUntil: "networkidle" });
+  const alert = soft.locator("form [role=alert]");
   assert.equal(await alert.innerText(), "");
-  await moving.getByRole("textbox", { name: "Email" }).fill("nobody");
-  await button(moving, "Sign in").click();
+  await soft.getByRole("textbox", { name: "Email" }).fill("nobody");
+  await button(soft, "Sign in").click();
   await alert.filter({ hasText: "look right" }).waitFor();
   assert.ok(await alert.evaluate((el) => el.getAnimations().length > 0), "it does not open softly");
 
