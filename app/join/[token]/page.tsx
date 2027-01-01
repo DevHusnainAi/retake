@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Header, Message } from "@/app/header";
-import { Card } from "@/app/sign-in/card";
+import { AccountButton } from "@/app/account-button";
+import account from "@/app/account-pages/account-pages.module.css";
+import { Frame, Sheet, Top } from "@/app/account-pages/frame";
+import { LightPage } from "@/app/light/frame";
+import light from "@/app/light/light.module.css";
 import { NameForm } from "@/app/workspace/name-form";
 import { accountName } from "@/lib/account-name";
 import { getUser } from "@/lib/supabase/server";
@@ -9,74 +12,67 @@ import { getInvite, getWorkspace } from "@/lib/workspaces";
 
 export const metadata: Metadata = { title: "Join a workspace · Retake", robots: { index: false }, referrer: "no-referrer" };
 
+/** What an invite link opens. That depends on who opens it. */
 export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
   const { token } = await params;
-  return (
-    <>
-      <Header />
-      <main className="col middle">
-        <Join token={token} />
-      </main>
-    </>
-  );
-}
-
-/** What an invite link opens. That depends on who opens it. */
-async function Join({ token }: { token: string }) {
   const [invite, user, workspace] = await Promise.all([getInvite(token), getUser(), getWorkspace()]);
   if (!invite) {
     return (
-      <Message
-        title="This invite link does not work any more"
-        action={
-          <Link href="/" className="btn btn-primary">
-            Go to Retake
-          </Link>
-        }
-      >
-        It was replaced by a newer one. Ask the person who sent it for the new link.
-      </Message>
+      <Says title="This invite link does not work any more" next={{ href: "/", label: user ? "Go to your videos" : "Go to Retake" }}>
+        There is a newer one. Ask the person who sent it for the new link.
+      </Says>
     );
   }
 
-  const { workspaceName } = invite;
+  const { workspaceName, from } = invite;
   if (workspace) {
     const isHere = workspace.id === invite.workspaceId;
     return (
-      <Message
+      <Says
         title={isHere ? `You are in ${workspaceName}` : `You are already in ${workspace.name}`}
-        action={
-          <Link href={`/?in=${workspace.id}`} className="btn btn-primary max-w-full">
-            <span className="truncate">Open {workspace.name}</span>
-          </Link>
-        }
+        next={{ href: `/?in=${workspace.id}`, label: `Open ${workspace.name}` }}
       >
         {isHere
           ? "You already joined, so there is nothing left to do here."
           : `You can be in one workspace at a time. To join ${workspaceName}, open this link with another account.`}
-      </Message>
+      </Says>
     );
   }
 
-  const about = "You can watch its videos, comment and record them again. Everyone in it sees the videos you record there.";
-  if (user?.email) {
-    return (
-      <Card title={`Join ${workspaceName}`} about={about}>
-        <NameForm yourName={await accountName(user)} invite={{ token, workspaceName }} />
-      </Card>
-    );
-  }
+  const name = user?.email ? await accountName(user) : undefined;
   return (
-    <Card title={`Join ${workspaceName}`} about={about}>
-      <div className="flex flex-col gap-3">
-        <Link href={`/sign-in?next=/join/${token}&new=1`} className="btn btn-primary btn-big">
-          Create an account
-        </Link>
-        <Link href={`/sign-in?next=/join/${token}`} className="btn btn-secondary btn-big">
-          Sign in
-        </Link>
-      </div>
-      <p className="mt-4 text-sm text-pretty text-muted">You come back here to join.</p>
-    </Card>
+    <Frame actions={user?.email ? <AccountButton user={user} name={name} /> : null}>
+      <Top title={`Join ${workspaceName}`} about={`${from} invites you to watch, comment and record videos together.`} />
+      <Sheet>
+        {user?.email ? (
+          <NameForm yourName={name} invite={{ token, workspaceName }} />
+        ) : (
+          <>
+            <Link href={`/sign-in?next=/join/${token}&new=1`} className={`${account.go} grid place-items-center`}>
+              Create an account
+            </Link>
+            <p className={account.swap}>
+              Have an account?{" "}
+              <Link href={`/sign-in?next=/join/${token}`} className={account.link}>
+                Sign in
+              </Link>
+            </p>
+          </>
+        )}
+      </Sheet>
+    </Frame>
   );
 }
+
+/** A few words in the sky, and the way on. */
+const Says = ({ title, next, children }: { title: string; next: { href: string; label: string }; children: React.ReactNode }) => (
+  <LightPage>
+    <main className={light.message}>
+      <h1 className="wrap-anywhere">{title}</h1>
+      <p className="wrap-anywhere">{children}</p>
+      <Link href={next.href} className={`${light.solid} max-w-full`}>
+        <span className="truncate">{next.label}</span>
+      </Link>
+    </main>
+  </LightPage>
+);

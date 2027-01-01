@@ -1,0 +1,198 @@
+/* In the sky. For a member it is the one thing to do here. */
+.videos {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-inline: 18px;
+  border-radius: 99px;
+  background: rgb(13 19 48 / 0.34);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  transition: background 0.2s, scale 0.1s;
+}
+.videos::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+.videos:hover {
+  background: rgb(13 19 48 / 0.5);
+}
+.videos:active {
+  scale: 0.97;
+}
+.videos[data-main] {
+  height: 48px;
+  padding-inline: 24px;
+  background: #fff;
+  box-shadow: 0 10px 30px -10px rgb(6 11 36 / 0.55);
+  color: #0d1330;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 26px 56px;
+  padding: 44px 40px 32px;
+}
+.invite h2 {
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.invite h2 + p {
+  max-width: 26rem;
+  margin-top: 14px;
+  color: #545b74;
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.link input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 99px;
+  background: #f1f5fd;
+  box-shadow: inset 0 0 0 1px rgb(13 19 48 / 0.1);
+  color: #545b74;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.link > button:first-of-type {
+  height: 56px;
+  min-width: 196px;
+  padding-inline: 26px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.link > p {
+  width: 100%;
+  font-weight: 500;
+}
+
+.people {
+  padding: 30px 32px 32px;
+}
+.members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 6px 28px;
+}
+.members li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 8px;
+}
+.face {
+  display: grid;
+  flex: none;
+  overflow: hidden;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: hsl(var(--hue) 62% 90%);
+  color: hsl(var(--hue) 60% 25%);
+  font-size: 24px;
+  font-weight: 600;
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+}
+.who p:first-child {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.who p + p {
+  color: #545b74;
+}
+.rules {
+  max-width: 46rem;
+  margin-top: 18px;
+  padding: 20px 8px 0;
+  border-top: 1px solid rgb(13 19 48 / 0.07);
+  color: #545b74;
+  text-wrap: pretty;
+}
+
+/* A few words on a button that is not the point of the page. */
+.ask {
+  position: relative;
+  height: 44px;
+  padding-inline: 14px;
+  border-radius: 99px;
+  color: #545b74;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.ask:hover {
+  background: rgb(13 19 48 / 0.06);
+  color: #0d1330;
+}
+
+.leave {
+  justify-self: center;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.28);
+  color: #545b74;
+}
+p.leave {
+  padding: 11px 20px;
+  border-radius: 24px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (width < 62rem) {
+  .invite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 40rem) {
+  .invite {
+    padding: 30px 22px 18px;
+  }
+  .link {
+    justify-content: center;
+  }
+  .link input,
+  .link > button:first-of-type {
+    flex: 1 0 100%;
+  }
+  .people {
+    padding: 16px 14px 24px;
+  }
+}

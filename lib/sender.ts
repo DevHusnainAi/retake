@@ -27,13 +27,25 @@ export async function senderOf(userId: string, makerName?: string | null): Promi
   return { name, photo: signed?.data?.signedUrl ?? null };
 }
 
-/** `photo` is a checked JPEG. Without one the old photo stays. */
-export async function saveSender(user: User, name: string, photo?: Uint8Array): Promise<void> {
+/** The photos of several people at once, for those who have one. */
+export async function photosOf(userIds: string[]): Promise<Record<string, string>> {
+  const { data, error } = await files().createSignedUrls(userIds.map(photoPath), HOURS * 3600);
+  // They are there all the same, with the first letter of their name.
+  if (error) console.error(error);
+  return Object.fromEntries((data ?? []).flatMap(({ signedUrl }, i) => (signedUrl ? [[userIds[i], signedUrl]] : [])));
+}
+
+/** `photo` is a checked JPEG. Without one the old photo stays. Resolves to whether everything was saved. */
+export async function saveSender(user: User, name: string, photo?: Uint8Array): Promise<boolean> {
   await rename(user, name);
-  if (!photo) return;
+  if (!photo) return true;
   const { error } = await files().upload(photoPath(user.id), photo, { contentType: "image/jpeg", upsert: true });
   // The video can be shared all the same, with the first letter of the name.
-  if (error) return console.error(error);
+  if (error) {
+    console.error(error);
+    return false;
+  }
   const saved = await admin().auth.admin.updateUserById(user.id, { user_metadata: { photo: true } });
   if (saved.error) throw saved.error;
+  return true;
 }
