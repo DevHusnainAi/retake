@@ -211,7 +211,7 @@ html:has(.timer) {
   /* The title goes around it. */
   html:has(.page) {
     --line-top: 76px;
-    --sun-top: var(--line-top);
+    --sun-top: calc(var(--line-top) + 4px); /* clear of the buttons in the bar */
     --sun-right: 1.75rem;
     --sun-room: calc(var(--sun) + 1.5rem);
   }

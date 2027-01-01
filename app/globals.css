@@ -13,7 +13,6 @@
   --color-muted: #545b74;
   /* Between things. */
   --color-line: rgb(28 36 66 / 0.09);
-  /* Around a menu, a dialog and small marks. */
   /* The part of a bar that is not filled yet, and around a video. */
   --color-track: rgb(28 36 66 / 0.2);
   /* Around a field: 3 to 1 on everything it can lie on. */
@@ -64,8 +63,6 @@
   /* From app/site-fonts.ts. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-site-mono), ui-monospace, monospace;
-  /* The big words of a page: see .title. */
-  /* Only for the logo. */
 }
 
 /* Two characters, the dot that Chrome and Safari (U+2022) and the one that Firefox (U+25CF) show for a
