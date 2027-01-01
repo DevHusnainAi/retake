@@ -18,16 +18,16 @@ try {
   const first = await open();
   await signIn(first, ann);
   const page = await first.newPage();
-  await page.goto(`${BASE}/report/${report.id}`);
+  await page.goto(BASE);
   await button(page, "Account").click();
-    assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
+  assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
   await page.getByRole("link", { name: "Keep your videos" }).click();
-  await page.waitForURL("**/sign-in?next=/report/**");
+  await page.waitForURL("**/sign-in?next=/&new=1");
   await fill(page);
   await button(page, "Create account").click();
-  await page.waitForURL(`${BASE}/report/${report.id}`);
-  await button(page, "Account").click();
-  await page.getByText(email.split("@")[0], { exact: true }).waitFor();
+  await page.waitForURL(`${BASE}/`);
+  await page.getByRole("button", { name: /, Account$/ }).click();
+  await page.locator("#account").getByText(email.split("@")[0], { exact: true }).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
   await first.setOffline(true);
@@ -71,7 +71,7 @@ try {
   await bobPage.getByText("keep the video you made here").waitFor();
   await button(bobPage, "Sign in").click();
   await bobPage.getByText("The video you made in this browser is not kept under an email.").waitFor();
-  await bobPage.goto(`${BASE}/report/${bobs.id}`);
+  await bobPage.goto(BASE);
   await button(bobPage, "Account").click();
   await bobPage.getByRole("link", { name: "Keep your videos" }).click();
   await fill(bobPage);
@@ -86,7 +86,7 @@ try {
   await bobPage.waitForURL(`${BASE}/`);
   assert.equal((await userIn(third)).id, bob.id, "the account went to another user");
   await bobPage.goto(`${BASE}/sign-in?next=/report/${bobs.id}`);
-  await bobPage.waitForURL(`${BASE}/report/${bobs.id}`);
+  await bobPage.waitForURL(`${BASE}/r/${bobs.token}`);
   await bobPage.getByRole("heading", { name: "Bob's bug" }).waitFor();
   console.log("OK an account from the sign-in page keeps the reports");
 
