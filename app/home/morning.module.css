@@ -119,13 +119,23 @@
 
 @media (width < 760px) {
   .first .voice {
-    left: 63%;
+    right: 0;
+    left: auto;
+    translate: none;
   }
   .face {
     left: 3%;
     width: 27%;
   }
-  .voice i:nth-of-type(n + 20) {
+}
+/* A small window: a shorter voice, so that the face above it never touches the bar. */
+@media (width < 760px), (height < 700px) {
+  .voice i:nth-of-type(n + 14) {
+    display: none;
+  }
+}
+@media (width < 360px) {
+  .voice i:nth-of-type(n + 10) {
     display: none;
   }
 }
