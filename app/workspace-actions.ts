@@ -93,22 +93,6 @@ export async function resetInvite(): Promise<void> {
   refresh();
 }
 
-/** For a member. The videos they made here stay. */
-export async function leaveWorkspace(): Promise<void> {
-  const user = await getUser();
-  if (!user) throw new Error("Signed out");
-  // The database refuses this for an owner: a workspace is never without one.
-  const { error } = await admin().from("workspace_members").delete().eq("user_id", user.id);
-  if (error) throw error;
-}
-
-/** Only an empty one: the database refuses it while there is a video in it, also one that came just now. */
-export async function deleteWorkspace(): Promise<Failed | void> {
-  const { error } = await admin().from("workspaces").delete().eq("id", (await ownWorkspace()).id);
-  if (error?.code === "23503") return { error: "There is a video in this workspace. Reload the page." };
-  if (error) throw error;
-}
-
 /** Their reports stay. The invite link changes too, or they could walk back in with it. */
 export async function removeMember(userId: string): Promise<void> {
   const workspace = await ownWorkspace();

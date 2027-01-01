@@ -3,22 +3,18 @@ import { Panel } from "@/app/light/shell";
 import { Place } from "@/app/settings/place";
 import type { Workspace } from "@/lib/workspaces";
 import { Invite } from "./invite";
-import { Leave } from "./leave";
 import { Members } from "./members";
 import styles from "./workspace.module.css";
 
-/** `videos` is missing while the page is on its way. */
 export function WorkspaceView({
   user,
   workspace: { id, name, members, isOwner, inviteToken },
   photos = {},
-  videos,
 }: {
   user: { id: string; email: string };
   workspace: Workspace;
   /** Of the members, by their id. */
   photos?: Record<string, string>;
-  videos?: number;
 }) {
   return (
     <Place
@@ -49,7 +45,6 @@ export function WorkspaceView({
           turn its link off.
         </p>
       </Panel>
-      {videos !== undefined && <Leave name={name} isOwner={isOwner} videos={videos} />}
     </Place>
   );
 }

@@ -15,17 +15,17 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .day {
-      height: 778vh;
+      height: 560vh;
       timeline-scope: --lead, --day;
     }
     /* First the wall flies by, and then the day runs. */
     .lead {
       bottom: auto;
-      height: 260vh;
+      height: 215vh;
       view-timeline: --lead;
     }
     .run {
-      top: 118vh;
+      top: 88vh;
       view-timeline: --day;
     }
     .pin {

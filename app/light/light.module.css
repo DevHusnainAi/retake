@@ -3,9 +3,6 @@
 body:has(.page) {
   background: #e6eaf2;
 }
-body:has(.page[data-time="rise"]) {
-  background: #3d4fb4;
-}
 
 .page {
   --ink: #171a23;
@@ -23,6 +20,7 @@ body:has(.page[data-time="rise"]) {
   --rail: 356px;
   --rail-gap: 28px;
   color-scheme: light;
+  display: flow-root; /* the space above the bar is inside */
   position: relative;
   isolation: isolate;
   overflow-x: clip;
@@ -65,84 +63,19 @@ html:has(.page [data-video] [data-steps]) {
   opacity: 0.4;
 }
 
-.page:is([data-time], [data-light]) {
+.page:is([data-rises], [data-light]) {
   background: none;
 }
-/* The sky of a page with a form. Every other page is under the one of sky.module.css.
-   Part of the page and as long as it is, also when something in it grows. Fixed to the window it would end
-   where the first window ends, in a picture of the whole page and behind the bars of a phone's browser. */
-.sky {
-  --clouds: url("/landing/day/dawn-near.webp"), url("/landing/day/dawn-far.webp");
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: clip;
-  background: linear-gradient(#3d4fb4, #7a66b4 46vh, #ffd3b4 70vh);
-  pointer-events: none;
+/* The bar of a page with a form goes away with the page: over a short window it would cover a field. */
+.page[data-rises] > header {
+  position: relative;
+  top: 0;
 }
-/* The horizon is at 46.6% of the picture, and here at 68% of the window. */
-.sky i {
-  --tall: max(100vh, 62.5vw);
-  position: absolute;
-  top: calc(68vh - var(--tall) * 0.466);
-  left: 50%;
-  width: calc(var(--tall) * 1.6);
-  height: var(--tall);
-  margin-left: calc(var(--tall) * -0.8);
-  background: var(--clouds);
-  background-size: 100% 100%;
-  /* A longer page goes on in the plain color at the end of the sky, without an edge. */
-  mask: linear-gradient(#000 55%, transparent 98%);
-}
-/* Before sunrise, until the fields of the form are filled in. Each one brings the sun up, and the last one the day. */
-.page[data-time="rise"] {
-  --up: 0;
-  --day: 0;
-}
-.page[data-time="rise"]:has(input:required:valid) {
-  --up: 0.5;
-}
-.page[data-time="rise"]:has(form:valid input:required) {
-  --up: 1;
-  --day: 1;
-}
-.page[data-time="rise"] .sky::before,
-.page[data-time="rise"] .sky i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#1862d4, #2a74d8 42vh, #cfeaff 70vh);
-  opacity: var(--day);
-  transition: opacity 1.2s;
-}
-.page[data-time="rise"] .sky i::after {
-  background: url("/landing/day/noon-near.webp"), url("/landing/day/noon-far.webp");
-  background-size: 100% 100%;
-}
-.sky b,
+/* While it records, a small sun goes across the top of the window as the time runs out, and the big one is away. */
 .timer {
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(closest-side, #fff 40%, #ffe9c9);
-}
-.sky b {
-  --size: clamp(110px, 17vmin, 220px);
-  top: 64vh;
-  right: 6vw;
-  width: var(--size);
-  aspect-ratio: 1;
-  translate: 0 calc(var(--up) * (-64vh + 120px));
-  transition: translate 1.4s var(--ease);
-}
-.sky b::after {
-  content: "";
-  position: absolute;
-  inset: -130%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 233 201 / 0.3) 20%, rgb(255 233 201 / 0.08) 52%, transparent);
-}
-/* While it records, a small sun goes across the top of the window as the time runs out, and the big one is away. */
-.timer {
   top: 12px;
   left: 0;
   z-index: -1;
@@ -227,13 +160,28 @@ html:has(.timer) {
 .page > header > div > div > .quiet:is(:hover, :has(+ :popover-open)) {
   background: rgb(255 255 255 / 0.2);
 }
-.page > header > div > .solid {
+/* Also the one way on from a page that only says something. */
+.page > header > div > .solid,
+.message > .solid,
+.message > div > .solid:only-child {
   background: #fff;
   box-shadow: none;
   color: var(--ink);
 }
-.page > header > div > .solid:hover {
+.page > header > div > .solid:hover,
+.message > .solid:hover,
+.message > div > .solid:only-child:hover {
   background: #e9edf7;
+}
+/* "Link copied" slides in. */
+:is(.quiet, .solid, .small)[data-copied] > * {
+  animation: copied 0.28s var(--ease);
+}
+@keyframes copied {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
 }
 /* With only an icon in it. */
 .round {
@@ -280,18 +228,6 @@ html:has(.timer) {
   object-fit: cover;
 }
 
-@media (width < 1024px) {
-  /* No room halfway: behind the card, and then between the logo and the button. */
-  .page[data-time="rise"]:has(input:required:valid):not(:has(form:valid)) {
-    --up: 0;
-    --day: 0.4;
-  }
-  .sky b {
-    right: calc(50% - 26px);
-    width: 52px;
-    translate: 0 calc(var(--up) * (-64vh + 12px));
-  }
-}
 @media (width < 640px) {
   /* The title goes around it. */
   html:has(.page) {
@@ -302,12 +238,5 @@ html:has(.timer) {
   }
   .wideOnly {
     display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page[data-time="rise"] .sky *,
-  .page[data-time="rise"] .sky::before,
-  .page[data-time="rise"] .sky i::after {
-    transition: none;
   }
 }

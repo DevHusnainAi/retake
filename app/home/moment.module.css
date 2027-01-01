@@ -289,6 +289,12 @@
       }
     }
 
+    /* The moon is away while the wall flies by, or it stands half behind a card. The morning brings the sun. */
+    .now .sun {
+      animation: away linear both;
+      animation-timeline: --lead;
+      animation-range: contain 0% contain 12%;
+    }
     /* The window goes under for as long as the wall takes. */
     .moment:first-child .thing {
       animation: under linear both;

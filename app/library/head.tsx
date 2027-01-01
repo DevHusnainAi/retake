@@ -68,7 +68,7 @@ export function Head({
         )}
         {onlyHere !== undefined && (
           <p className={styles.guest}>
-            Only in this browser. <Link href="/sign-in?new=1">{onlyHere === 1 ? "Keep it" : "Keep them"}</Link>
+            Only in this browser. <Link href="/sign-up">{onlyHere === 1 ? "Keep it" : "Keep them"}</Link>
           </p>
         )}
       </div>

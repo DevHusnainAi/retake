@@ -1,0 +1,175 @@
+/* The sky of a page with a form, see rise.tsx. Part of the page and as long as it is, also when something in it grows.
+   Fixed to the window it would end where the first window ends, in a picture of the whole page and behind the bars
+   of a phone's browser. */
+
+/* How far the sun is up, and how much it is day or night. */
+:global([data-rises]) {
+  --up: 0;
+  --day: 0;
+  --night: 0;
+}
+:global([data-rises="dawn"]:has(input:required:valid)) {
+  --up: 0.5;
+}
+:global([data-rises="dawn"]:has(form:valid input:required)) {
+  --up: 1;
+  --day: 1;
+}
+:global([data-rises="noon"]) {
+  --up: 0.5;
+  --day: 1;
+}
+:global([data-rises="noon"]:has(input:required:valid)) {
+  --up: 0.75;
+}
+:global([data-rises="noon"]:has(form:valid input:required)) {
+  --up: 1;
+}
+:global([data-rises="night"]) {
+  --up: 0.6;
+  --night: 1;
+}
+:global([data-rises="night"]:is(:has(form:valid input:required), :has([data-sent]))) {
+  --up: 1;
+}
+/* The new password is saved: it is morning. */
+:global([data-rises="night"]:has([data-saved])) {
+  --up: 1;
+  --night: 0;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+/* The hours lie on each other, and the later one fades in or away. Only what is seen now is loaded. */
+.air,
+.far,
+.near {
+  display: none;
+  transition: opacity 1.2s, display 1.2s allow-discrete;
+}
+.air {
+  position: absolute;
+  inset: 0;
+}
+:global([data-rises="dawn"]) [data-hour="dawn"],
+:global([data-rises="dawn"]) [data-hour="noon"],
+:global([data-rises="noon"]) [data-hour="noon"],
+:global([data-rises="night"]) [data-hour="night"],
+:global([data-rises]:has([data-saved])) [data-hour="dawn"] {
+  display: block;
+}
+.sky [data-hour="noon"] {
+  opacity: var(--day);
+}
+.sky [data-hour="night"] {
+  opacity: var(--night);
+}
+@starting-style {
+  .sky :is([data-hour="noon"], [data-hour="night"]) {
+    opacity: 0;
+  }
+}
+.air[data-hour="dawn"] {
+  background: linear-gradient(#3d4fb4, #7a66b4 46vh, #ffd3b4 70vh);
+}
+.air[data-hour="noon"] {
+  background: linear-gradient(#1862d4, #2a74d8 42vh, #cfeaff 70vh);
+}
+.air[data-hour="night"] {
+  background: linear-gradient(#04071c, #101f4c 46vh, #223c78 70vh);
+}
+.stars {
+  composes: stars from "../home/sky.module.css";
+  opacity: var(--night);
+  transition: opacity 1.2s;
+}
+
+/* The horizon is at 46.6% of the picture, and here at 68% of the window. */
+.far,
+.near {
+  --tall: max(100vh, 62.5vw);
+  position: absolute;
+  top: calc(68vh - var(--tall) * 0.466);
+  left: 50%;
+  width: calc(var(--tall) * 1.6);
+  height: var(--tall);
+  margin-left: calc(var(--tall) * -0.8);
+  background: var(--picture) center / 100% 100%;
+  /* A longer page goes on in the plain color at the end of the sky, without an edge. */
+  mask: linear-gradient(#000 55%, transparent 98%);
+}
+.far[data-hour="dawn"] {
+  --picture: url("/landing/day/dawn-far.webp");
+}
+.far[data-hour="noon"] {
+  --picture: url("/landing/day/noon-far.webp");
+}
+.far[data-hour="night"] {
+  --picture: url("/landing/day/night-far.webp");
+}
+.near[data-hour="dawn"] {
+  --picture: url("/landing/day/dawn-near.webp");
+}
+.near[data-hour="noon"] {
+  --picture: url("/landing/day/noon-near.webp");
+}
+.near[data-hour="night"] {
+  --picture: url("/landing/day/night-near.webp");
+}
+
+/* Alone at the right of the big line, which leaves this room free: see .title in account-pages.module.css. */
+.sun {
+  --size: clamp(68px, 7vw, 132px);
+  position: absolute;
+  top: 100px;
+  right: 4vw;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 40%, #ffe9c9);
+  translate: 0 calc((1 - var(--up)) * (64vh - 100px));
+  transition: translate 1.4s var(--ease);
+}
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 50%, #dfe8ff);
+  opacity: var(--night);
+  transition: opacity 1.2s;
+}
+.sun::after {
+  content: "";
+  position: absolute;
+  inset: -130%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 240 220 / 0.3) 20%, rgb(255 240 220 / 0.08) 52%, transparent);
+}
+
+/* No room beside the line: above it, where it gets brighter instead of higher. See .page in account-pages.module.css. */
+@media (width < 1024px) {
+  .sun {
+    --size: 40px;
+    top: 92px;
+    right: calc(50% - 20px);
+    opacity: max(var(--night), 0.6 + 0.4 * var(--up));
+    translate: none;
+    transition: opacity 1.2s;
+  }
+}
+@media (width < 40rem) {
+  .sun {
+    top: 86px; /* 24px below the bar */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky * {
+    transition: none;
+  }
+}

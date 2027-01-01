@@ -1,5 +1,5 @@
-import { Person, Picture } from "./pictures";
 import { WALL } from "./sample-data";
+import { VideoCard } from "./video-card";
 import css from "./wall.module.css";
 
 /** Top, right, bottom and left. */
@@ -12,17 +12,12 @@ export const Wall = () => (
     <p>A choice, a question, a bug, a plan. Show it once.</p>
     <div aria-hidden="true">
       {WALL.map(([file, title, name, length, near, wide, phone]) => (
-        <figure
+        <VideoCard
           key={file}
+          {...{ file, title, name, length }}
           data-phone={phone ? "" : undefined}
           style={{ "--near": near, "--wide": spot(wide), "--phone": phone && spot(phone) } as React.CSSProperties}
-        >
-          <Picture name={`wall/${file}`} />
-          <figcaption>
-            <Person name={name} /> {title}
-            <em>{length}</em>
-          </figcaption>
-        </figure>
+        />
       ))}
     </div>
   </div>

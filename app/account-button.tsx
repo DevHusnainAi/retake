@@ -77,7 +77,7 @@ export function AccountButton({
         </>
       ) : (
         // Someone who never gave an email loses their videos when they sign out, so they cannot.
-        <Link href={`/sign-in?next=${path}${user ? "&new=1" : ""}`} className={ROW} onClick={close}>
+        <Link href={`${user ? "/sign-up" : "/sign-in"}?next=${path}`} className={ROW} onClick={close}>
           <Icon name="person" />
           {user ? "Keep your videos" : "Sign in"}
         </Link>

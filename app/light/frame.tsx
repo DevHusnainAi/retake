@@ -1,18 +1,19 @@
 import { initial } from "@/app/r/[token]/people";
 import css from "./light.module.css";
+import { Rise, RiseNear, type Hour } from "./rise";
 import { Bar } from "./shell";
 
 /** A page with its top bar under the sky of whoever is here: see sky.tsx. */
 export function LightPage({
-  rises = false,
+  rises,
   gone,
   locked = false,
   actions,
   above,
   children,
 }: {
-  /** For a page with a form: it has its own sky, and the sun comes up while it is filled in. */
-  rises?: boolean;
+  /** For a page with a form: its own hour, and the sun or the moon comes up while it is filled in. */
+  rises?: Hour;
   /** While it records: how much of the time is gone, from 0 to 1. The sun goes that far across. */
   gone?: number;
   /** As in Bar. */
@@ -24,17 +25,13 @@ export function LightPage({
   children: React.ReactNode;
 }) {
   return (
-    <div className={css.page} data-time={rises ? "rise" : undefined} data-light={rises ? undefined : ""}>
-      {rises && (
-        <div className={css.sky} aria-hidden="true">
-          <b />
-          <i />
-        </div>
-      )}
+    <div className={css.page} data-rises={rises} data-light={rises ? undefined : ""}>
+      {rises && <Rise />}
       {gone !== undefined && <b className={css.timer} style={{ "--gone-by": gone } as React.CSSProperties} aria-hidden="true" />}
       {above}
       <Bar locked={locked}>{actions}</Bar>
       {children}
+      {rises && <RiseNear />}
     </div>
   );
 }

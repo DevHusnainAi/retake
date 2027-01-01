@@ -22,7 +22,7 @@ try {
   await button(page, "Account").click();
   assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
   await page.getByRole("link", { name: "Keep your videos" }).click();
-  await page.waitForURL("**/sign-in?next=/&new=1");
+  await page.waitForURL("**/sign-up?next=/");
   await fill(page);
   await button(page, "Create account").click();
   await page.waitForURL(`${BASE}/`);
@@ -68,9 +68,9 @@ try {
   await signIn(third, bob);
   const bobPage = await third.newPage();
   await bobPage.goto(`${BASE}/sign-in`);
-  await bobPage.getByText("keep the video you made here").waitFor();
-  await button(bobPage, "Sign in").click();
   await bobPage.getByText("The video you made in this browser is not kept under an email.").waitFor();
+  await bobPage.getByRole("link", { name: "Create an account" }).click();
+  await bobPage.getByText("keep the video you made here").waitFor();
   await bobPage.goto(BASE);
   await button(bobPage, "Account").click();
   await bobPage.getByRole("link", { name: "Keep your videos" }).click();
@@ -79,8 +79,8 @@ try {
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 
-  // Creating an account on the sign-in page keeps them too, and never sends anyone to another site.
-  await bobPage.goto(`${BASE}/sign-in?next=//example.com`);
+  // Creating an account keeps them too, also from the old address, and never sends anyone to another site.
+  await bobPage.goto(`${BASE}/sign-in?new=1&next=//example.com`);
   await fill(bobPage, { mail: `retake-${randomUUID()}@example.com` });
   await button(bobPage, "Create account").click();
   await bobPage.waitForURL(`${BASE}/`);
@@ -98,8 +98,6 @@ try {
   await signIn(fourth, cat);
   const catPage = await fourth.newPage();
   await catPage.goto(`${BASE}/sign-in`);
-  await catPage.getByText("keep the 2 videos you made here").waitFor();
-  await button(catPage, "Sign in").click();
   await catPage.getByText("The 2 videos you made in this browser are not kept under an email.").waitFor();
   await fill(catPage);
   await button(catPage, "Sign in anyway").click();

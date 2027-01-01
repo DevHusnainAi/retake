@@ -1,0 +1,40 @@
+/* A video as a white card. It flies by on the home page, and waits in the clouds beside the form for signing in. */
+
+.card {
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 40px 60px -24px rgb(2 4 24 / 0.8);
+  color: #171a23;
+}
+.card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+}
+.card em {
+  margin-left: auto;
+  color: #59607a;
+  font-style: normal;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px 3px;
+  overflow: hidden;
+  font-size: clamp(13px, 1.05vw, 20px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.card figcaption img {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+}

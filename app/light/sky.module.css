@@ -111,6 +111,16 @@
   );
   opacity: 0.55;
 }
+/* A link was just copied: one soft glow. The button that did it has data-copied. */
+:global(html:has([data-copied])) .sun::after {
+  animation: glow 0.9s ease-in-out;
+}
+@keyframes glow {
+  40% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
 @media (width < 40rem) {
   .sun {
     right: var(--sun-right);

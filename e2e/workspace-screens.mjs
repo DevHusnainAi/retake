@@ -54,7 +54,7 @@ try {
   await says(owner, "One video.");
   await shot(owner, "library-no-workspace");
   await owner.goto(`${BASE}/workspace`); // the way for someone with an account is in Settings
-  await owner.waitForURL("**/sign-in?next=/workspace&new=1");
+  await owner.waitForURL("**/sign-up?next=/workspace");
   await signUp(owner);
   await owner.waitForURL("**/workspace");
   await title(owner, "Create a workspace");
@@ -98,7 +98,7 @@ try {
   await title(member, "Join Mug shop");
   await shot(member, "join-stranger");
   await link(member, "Create an account").click();
-  await member.waitForURL("**/sign-in?next=/join/**");
+  await member.waitForURL("**/sign-up?next=/join/**");
   await signUp(member);
   await member.waitForURL(invite);
   remember((await userIn(memberContext)).id);
@@ -222,32 +222,6 @@ try {
   await title(member, "Create a workspace");
   assert.equal(await member.getByLabel("Your name").inputValue(), "Max");
   console.log("OK the outsider and the removed member see nothing");
-
-  // Leaving. An owner can only delete a workspace without videos.
-  await owner.goto(`${BASE}/workspace`);
-  await owner.getByText("You can delete this workspace when there are no videos in it.").waitFor();
-  const again = await owner.getByRole("textbox", { name: "Invite link" }).inputValue();
-  await member.goto(again);
-  await button(member, "Join Mug shop").click();
-  await member.waitForURL(`**/?in=${workspace}`);
-  await member.goto(`${BASE}/workspace`);
-  await button(member, "Leave this workspace").click();
-  await member.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
-  await member.waitForURL(`${BASE}/`);
-  assert.equal(check(await admin.from("workspace_members").select("name").eq("workspace_id", workspace)).length, 1);
-  await other.goto(`${BASE}/workspace`);
-  await button(other, "Delete this workspace").click();
-  // A video that came in the meantime: the database refuses it, and the page says so.
-  const late = await addReport(otto, "Late", 2, [0.2]);
-  const tea = check(await admin.from("workspaces").select("id").eq("owner", otto.id).single()).id;
-  check(await admin.from("reports").update({ workspace_id: tea, maker_name: "Otto" }).eq("id", late.id));
-  await button(other, "Delete workspace").click();
-  await other.getByText("There is a video in this workspace.").waitFor();
-  check(await admin.from("reports").delete().eq("id", late.id));
-  await button(other, "Delete workspace").click();
-  await other.waitForURL(`${BASE}/`);
-  assert.equal(check(await admin.from("workspaces").select("id").eq("id", tea)).length, 0);
-  console.log("OK a member leaves, and only an empty workspace is deleted");
 } finally {
   await browser.close();
   await cleanUp();

@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { Face } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
 import { say } from "@/app/message";
+import { cleanLine } from "@/lib/reply-rules";
 import { MAX_NAME, shownName } from "@/lib/report-rules";
 import { smallPhoto } from "@/lib/small-photo";
 import { changeProfile } from "./actions";
@@ -14,6 +15,7 @@ import { useAnswer } from "./use-answer";
 export function Profile({ email, name = "", photo }: { email: string; name?: string; photo?: string | null }) {
   const id = useId();
   const [chosen, setChosen] = useState<{ file: File; url: string } | null>(null);
+  const [typed, setTyped] = useState(name);
   const [noPhoto, setNoPhoto] = useState(false);
   const { busy, answer, send, clear } = useAnswer(
     (form) => {
@@ -22,7 +24,10 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
       if (chosen) form.set("photo", chosen.file);
       return changeProfile(form);
     },
-    () => say("Saved"),
+    () => {
+      setChosen(null);
+      say("Saved");
+    },
   );
   useEffect(() => () => void (chosen && URL.revokeObjectURL(chosen.url)), [chosen]);
 
@@ -55,6 +60,7 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
           name="name"
           dir="auto"
           defaultValue={name}
+          onChange={(event) => setTyped(event.target.value)}
           required
           pattern=".*\S.*"
           maxLength={MAX_NAME}
@@ -62,7 +68,7 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
         />
         <p className={styles.email}>{email}</p>
       </div>
-      <button type="submit" className={`${light.solid} ${styles.save}`} disabled={busy}>
+      <button type="submit" className={`${light.solid} ${styles.save}`} data-changed={chosen !== null || cleanLine(typed, MAX_NAME) !== name} disabled={busy}>
         {busy ? "Saving…" : "Save"}
       </button>
       {problem && (

@@ -22,7 +22,7 @@ try {
     }
     const [answer] = await Promise.all([
       page.waitForResponse((response) => response.request().isNavigationRequest()),
-      button(page, name).click(),
+      name === "Enter" ? page.keyboard.press("Enter") : button(page, name).click(),
     ]);
     assert.equal(answer.request().method(), "POST");
     assert.equal(answer.status(), 200, `${name} answers ${answer.status()}`);
@@ -37,8 +37,8 @@ try {
 
   const account = { Email: "early@example.com", Password: "early-secret-1" };
   await press("/sign-in", account, "Sign in", "Welcome back.");
-  await press("/sign-in?new=1", account, "Create account", "Keep every video.");
-  await press("/forgot-password", { Email: "early@example.com" }, "Send the link", "It happens.");
+  await press("/sign-up", account, "Create account", "Keep every video.");
+  await press("/forgot-password", { Email: "early@example.com" }, "Send the link", "Forgot your password?");
   const { properties } = check(await admin.auth.admin.generateLink({ type: "recovery", email: ann.email }));
   const link = `/new-password#${properties.hashed_token}`;
   await press(link, { "New password": "early-secret-4" }, "Save and sign in", "A new password.");
@@ -64,7 +64,7 @@ try {
   console.log("OK a password typed before the scripts came is still there, and is saved");
 
   await signIn(context, ben);
-  await press("/settings", { "Your name": "Early Name" }, "Save", "Settings");
+  await press("/settings", { "Your name": "Early Name" }, "Enter", "Settings");
   await press("/settings", { "Current password": "early-secret-2", "New password": "early-secret-3" }, "Change password", "Settings");
 } finally {
   await browser.close();

@@ -1,0 +1,55 @@
+/* Videos that rest in the clouds, left and right of the form and behind it. Behind the nearest clouds too. */
+
+.waiting {
+  display: none;
+}
+@media (width >= 1200px) {
+  .waiting {
+    display: contents;
+  }
+}
+.card {
+  position: absolute;
+  z-index: -1;
+  top: var(--y);
+  left: var(--left);
+  width: var(--width);
+  box-shadow: 0 36px 60px -26px rgb(40 20 80 / 0.75);
+  rotate: var(--turn);
+  animation: float var(--long) ease-in-out infinite alternate;
+}
+.card:nth-child(1) {
+  --y: 47vh;
+  --left: 4vw;
+  --width: 21vw;
+  --turn: -4deg;
+  --long: 7s;
+}
+.card:nth-child(2) {
+  --y: 68vh;
+  --left: 17vw;
+  --width: 15vw;
+  --turn: 3deg;
+  --long: 9s;
+}
+.card:nth-child(3) {
+  --y: 54vh;
+  /* The sun comes up at the right of it. */
+  --left: 67vw;
+  --width: 19vw;
+  --turn: 4deg;
+  --long: 8s;
+}
+@keyframes float {
+  from {
+    transform: translate(-5px, 6px);
+  }
+  to {
+    transform: translate(5px, -6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

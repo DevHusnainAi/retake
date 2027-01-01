@@ -25,9 +25,19 @@
   outline-offset: 3px;
 }
 
+/* The form, and on a wide window what is beside it. */
+.sides {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+
 .sheet {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+  animation: in 0.5s 0.06s var(--move) both;
   padding: 28px;
   border-radius: 28px;
   background: #fff;
@@ -53,6 +63,34 @@
   line-height: 0.88;
   letter-spacing: -0.07em;
   text-wrap: balance;
+}
+
+/* The room of the sun above the line. */
+@media (width < 1024px) {
+  .page {
+    padding-top: 98px; /* the letters reach above the line box */
+  }
+}
+/* A small phone: the button of the form is in the first window. */
+@media (width < 640px) and (height < 740px) {
+  .title {
+    font-size: 44px;
+  }
+}
+
+/* The room of the sun on both sides, so that the line stays in the middle: see rise.module.css. */
+@media (width >= 1024px) {
+  .title {
+    max-width: calc(78vw - 64px);
+    margin-inline: auto;
+  }
+
+  .sides:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 440px) minmax(0, 520px);
+    justify-content: center;
+    gap: 44px;
+    max-width: calc(78vw - 48px);
+  }
 }
 
 /* With a name in it that someone chose. */
@@ -105,10 +143,11 @@
 
 .input {
   width: 100%;
-  height: 48px;
-  padding: 0 14px;
+  height: 54px;
+  padding: 0 16px;
   border: 1px solid rgb(28 36 90 / 0.28);
-  border-radius: 14px;
+  border-radius: 16px;
+  font-size: 17px;
   background: #fff;
   transition:
     border-color 0.2s,
@@ -117,39 +156,44 @@
 }
 
 .field .input {
-  padding-right: 70px;
+  padding-right: 56px;
 }
 
 .input:hover {
   border-color: rgb(28 36 90 / 0.5);
 }
 
+.form .input[aria-invalid] {
+  border-color: #b3200f;
+  box-shadow: 0 0 0 1px #b3200f;
+}
+
 .form .input:focus {
   outline: 0;
   border-color: var(--blue);
   background: #fff;
-  box-shadow: 0 0 0 4px rgb(37 96 216 / 0.2);
+  box-shadow: 0 0 0 4px rgb(37 96 216 / 0.24);
 }
 
-.show {
+.form .input[aria-invalid]:focus {
+  border-color: #b3200f;
+  box-shadow: 0 0 0 4px rgb(179 32 15 / 0.18);
+}
+
+.eye {
   position: absolute;
   top: 5px;
   right: 5px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   color: var(--quiet);
-  font-size: 14px;
+  cursor: pointer;
 }
 
-/* As high as the field for a finger. */
-.show::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-}
-
-.show:hover {
+.eye:hover {
   background: rgb(28 36 90 / 0.07);
   color: var(--text);
 }
@@ -193,8 +237,11 @@
 }
 
 .go {
-  height: 48px;
-  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
   border-radius: 99px;
   background: var(--text);
   color: #fff;
@@ -213,8 +260,31 @@
 }
 
 .form .go:disabled {
-  opacity: 0.65;
+  background: rgb(28 36 90 / 0.08);
+  color: var(--quiet);
   cursor: default;
+  opacity: 1;
+}
+
+.form .go[aria-busy] {
+  background: #27305c;
+  color: #fff;
+}
+
+.go[aria-busy]::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .link {
@@ -240,6 +310,16 @@
   text-wrap: pretty;
 }
 
+/* In the card of a page its room is always there. In a longer page only when it is needed. */
+.sheet .bad {
+  min-height: 40px;
+  margin-top: -10px;
+}
+
+.bad:empty:not(.sheet .bad) {
+  margin-top: -18px;
+}
+
 .done {
   font-size: 14px;
   text-wrap: pretty;
@@ -248,6 +328,26 @@
 /* Empty until there is something to say: without the gap above it. */
 .done:empty {
   margin-top: -18px;
+}
+
+.sent h2 {
+  outline: 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.sent > h2 + p {
+  margin: 10px 0 4px;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.sent b {
+  color: var(--text);
+  font-weight: 500;
 }
 
 .swap {
@@ -260,6 +360,22 @@
 .swap .link {
   color: var(--text);
   font-size: 15px;
+}
+
+/* The keyboard of a phone is open. */
+@media (width < 640px) and (height < 560px) {
+  .form {
+    gap: 12px;
+    scroll-margin-top: 14px;
+  }
+
+  .page .label {
+    margin-bottom: 4px;
+  }
+
+  .page .bad {
+    min-height: 20px;
+  }
 }
 
 /* A low window: all of the form stays in it. */

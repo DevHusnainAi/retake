@@ -27,11 +27,13 @@ try {
 
   await settings();
   assert.equal(await page.getByLabel("Your name").inputValue(), "Ann");
+  assert.equal(await button(page, "Save").count(), 0, "Save without a change");
   await page.getByLabel("Your name").fill("  Ann  Lee ");
   await page.getByLabel("Your photo").setInputFiles("public/landing/train-after.webp");
   await page.locator("form img").waitFor();
   await button(page, "Save").click();
   await says("Saved");
+  await button(page, "Save").waitFor({ state: "hidden" });
   const { user } = check(await admin.auth.admin.getUserById(ann.id));
   assert.equal(user.user_metadata.name, "Ann Lee");
   const photo = check(await admin.storage.from("videos").download(`${ann.id}/photo.jpg`));
@@ -112,7 +114,7 @@ try {
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(context), null);
   await page.goto(`${BASE}/settings`);
-  await page.waitForURL(`${BASE}/sign-in?next=/settings&new=1`);
+  await page.waitForURL(`${BASE}/sign-up?next=/settings`);
   await page.getByRole("heading", { name: "Keep every video." }).waitFor();
   // The phone's page is still open, without a session behind it.
   await phone.clearCookies();

@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { checkNew, endOthers, explain, type Answer } from "@/lib/password";
 import { userClient } from "@/lib/supabase/server";
 
@@ -19,9 +18,7 @@ export async function choosePassword(form: FormData): Promise<Answer> {
   if (changed.error && changed.error.code !== "same_password") {
     console.error("The new password was not saved:", changed.error.status, changed.error.code);
     await auth.signOut({ scope: "local" });
-    return { error: "Your new password was not saved, and this link is now used up. Get a new one." };
+    return { error: "Your new password was not saved, and this link is now used up. Get a new one.", field: "link" };
   }
-  const ended = await endOthers(auth);
-  if ("error" in ended) return ended;
-  redirect("/");
+  return endOthers(auth);
 }
