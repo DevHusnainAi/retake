@@ -94,11 +94,32 @@
   color: transparent;
 }
 /* As beside the card of the recorder: the panel comes up higher, and the sun is smaller and stays clear of it. */
-html:has(.panel) {
-  --line-row: 28px;
-}
 @media (width >= 40rem) {
   html:has(.panel) {
+    --line-row: 28px;
     --sun: 3.5rem;
+  }
+}
+/* A few videos have no row of filters between the newest and the cards. */
+.panel > :has(+ .bar:empty) {
+  margin-bottom: 28px;
+}
+/* The only video has the same room below it as above. */
+.panel:has(> div > ul:empty) {
+  padding-bottom: 24px;
+}
+.panel:has(> div > ul:empty) > :first-child {
+  margin-bottom: 0;
+}
+@media (width < 40rem) {
+  .panel:has(> div > ul:empty) {
+    padding-bottom: 14px;
+  }
+}
+/* On a phone there is less room between the greeting and the panel. */
+@media (width < 40rem) {
+  html:has(.panel) {
+    --sun: 2.5rem;
+    --sun-top: calc(var(--line-top) + var(--line-size) + 0.25rem);
   }
 }
