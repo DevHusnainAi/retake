@@ -1,6 +1,7 @@
 /* Everything that could be a video. Without movement it is one more night, with it the night of the first scene. */
 
 .wall {
+  --words: 50%; /* how far down the middle of the words is */
   position: relative;
   display: grid;
   align-content: center;
@@ -25,6 +26,8 @@
 .wall > div {
   position: absolute;
   inset: 0;
+  /* A card fades away where the words are, so that it never covers them. */
+  mask-image: radial-gradient(ellipse 36% 27% at 50% var(--words), transparent 78%, #000);
 }
 .wall figure {
   position: absolute;
@@ -59,7 +62,7 @@
     }
     .wall :is(h2, p) {
       animation-name: say;
-      animation-range: contain 14% contain 100%;
+      animation-range: contain 20% contain 100%; /* after the opening line has gone */
     }
     @keyframes say {
       from {
@@ -114,11 +117,15 @@
 
 @media (width < 760px) {
   .wall {
+    --words: 39%;
     align-content: start;
     padding-top: 33vh;
   }
   .wall p {
     max-width: 24ch;
+  }
+  .wall > div {
+    mask-image: radial-gradient(ellipse 100% 19% at 50% var(--words), transparent 78%, #000);
   }
   .wall figure {
     inset: var(--phone);
