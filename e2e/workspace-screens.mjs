@@ -186,15 +186,14 @@ try {
   assert.notEqual(await owner.getByLabel("Invite link", { exact: true }).inputValue(), invite);
 
   await button(member, "Get the link").click();
-  await button(member, "Save in Mine").waitFor({ timeout: 40_000 });
-  await member.getByText("You are not in this workspace any more.").waitFor();
+  await member.getByText("You are not in this workspace any more.").waitFor({ timeout: 40_000 });
   for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 664]]) {
     await member.setViewportSize({ width, height });
     await member.screenshot({ path: `${SHOTS}/removed-save-${size}.png`, fullPage: true });
   }
   const before = (await savedBy(memberContext)).length;
   assert.equal(before, 0, "saved in Mine by itself");
-  await button(member, "Save in Mine").click();
+  await button(member, "Get the link").click();
   await member.waitForURL("**/r/**", { timeout: 40_000 });
   const saved = (await savedBy(memberContext)).at(-1);
   assert.equal(check(await admin.from("reports").select("workspace_id").eq("id", saved.report_id).single()).workspace_id, null);

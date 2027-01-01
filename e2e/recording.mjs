@@ -3,7 +3,7 @@
 // Start the app first, then: node --env-file=.env.local e2e/recording.mjs
 import assert from "node:assert/strict";
 import { addReport, BASE, button, cleanUp, launch, makeUser, savedBy, SHOTS, signIn, videoUrl } from "./cloud.mjs";
-import { begin, clockScreen, readClock, sleep } from "./helpers.mjs";
+import { begin, clockScreen, pictures, readClock, sleep } from "./helpers.mjs";
 
 const { browser, open } = await launch();
 
@@ -79,7 +79,7 @@ async function steps() {
   await sleep(1800);
   await button(page, "Stop recording").click();
   await page.waitForURL("**/edit/**");
-  await button(page, "Save retake").click();
+  await button(page, "Get the link").click();
   await page.getByText("Mark “Step number 2” first.").waitFor();
   await button(page, "Mark here").click(); // at 0:00, before step 1
   await page.getByText("This has to come after “Step number 1”").first().waitFor();
@@ -91,7 +91,7 @@ async function steps() {
     bar.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await button(page, "Move here").click();
-  await button(page, "Save retake").click();
+  await button(page, "Get the link").click();
   await page.waitForURL("**/report/**", { timeout: 40_000 });
   const retake = (await savedBy(context)).find((row) => row.kind === "retake");
   assert.deepEqual(retake.steps.map((step) => step.label), ["Step number 1", "Step number 2"]);
@@ -117,31 +117,71 @@ async function bar() {
   console.log("OK the time bar of a video without steps");
 }
 
+/** Blocked, missing, and in use by another program. Each says what to do, and recording goes on without. */
 async function denied() {
   const context = await open();
+  await clockScreen(context);
   await context.addInitScript(() => {
     if (!navigator.mediaDevices) return;
-    const no = async () => {
-      throw new DOMException("Permission denied", "NotAllowedError");
+    const name = { "#missing": "NotFoundError", "#busy": "NotReadableError" }[location.hash] ?? "NotAllowedError";
+    navigator.mediaDevices.getUserMedia = async () => {
+      throw new DOMException("No", name);
     };
-    navigator.mediaDevices.getUserMedia = navigator.mediaDevices.getDisplayMedia = no;
     if (location.hash === "#phone") navigator.mediaDevices.getDisplayMedia = undefined;
   });
   const page = await context.newPage();
-  await page.goto(`${BASE}/record`);
-  for (const input of ["camera", "microphone"]) await page.getByText(`Your browser is blocking the ${input}.`).waitFor();
+  for (const [hash, says] of [
+    ["#blocked", (it) => `Your browser is blocking the ${it}.`],
+    ["#missing", (it) => `No ${it} found.`],
+    ["#busy", (it) => `The ${it} did not start. Close other programs`],
+  ]) {
+    await page.goto("about:blank");
+    await page.goto(`${BASE}/record${hash}`);
+    for (const input of ["camera", "microphone"]) await page.getByText(says(input)).waitFor();
+    await pictures(page, `camera-${hash.slice(1)}`);
+  }
   await page.getByText("Your video: only your screen").waitFor();
   await button(page, "Choose a screen").click();
-  await page.getByText("No screen was shared").waitFor();
-  await page.screenshot({ path: `${SHOTS}/denied.png` });
+  await page.getByText("Microphone off").waitFor();
+  await sleep(1500);
+  await button(page, "Stop recording").click();
+  await page.getByRole("heading", { name: "Ready to share" }).waitFor();
   await page.goto("about:blank");
   await page.goto(`${BASE}/record#phone`);
   await page.getByText("Recording needs a computer").waitFor();
+  await pictures(page, "no-recorder");
   console.log("OK a browser that says no, and one that cannot record");
 }
 
+/** The question of the browser is answered only after the screen was chosen. The voice is in the video all the same. */
+async function late() {
+  const context = await open();
+  await clockScreen(context);
+  await context.addInitScript(() => {
+    if (!navigator.mediaDevices) return;
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (want) => {
+      await new Promise((ok) => setTimeout(ok, 2500));
+      return ask(want);
+    };
+  });
+  const page = await context.newPage();
+  await begin(page);
+  await page.getByLabel("Your camera").waitFor();
+  assert.equal(await page.getByText("Microphone off").count(), 0);
+  await sleep(1500);
+  await button(page, "Stop recording").click();
+  await page.waitForURL("**/edit/**");
+  const tracks = await page.evaluate(() => new Promise((ok) => {
+    indexedDB.open("retake").onsuccess = ({ target: { result } }) =>
+      (result.transaction("chunks").objectStore("chunks").getAllKeys().onsuccess = (event) => ok(event.target.result.map(([, track]) => track)));
+  }));
+  assert.ok(tracks.includes("cam"), "the camera is not in the video");
+  console.log("OK a camera that is allowed late is in the video");
+}
+
 try {
-  for (const check of [webcam, steps, bar, denied]) await check();
+  for (const check of [webcam, steps, bar, denied, late]) await check();
 } finally {
   await browser.close();
   await cleanUp();

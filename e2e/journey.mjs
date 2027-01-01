@@ -40,17 +40,17 @@ try {
   await noSteps();
   await sleep(2000);
   await button(page, "Stop recording").click();
-  await page.getByRole("heading", { name: "Ready to save" }).waitFor();
-  await page.getByText("The retake of “The total is wrong”").waitFor();
+  await page.getByRole("heading", { name: "Ready to share" }).waitFor();
+  await page.getByText("“The total is wrong”, recorded again").waitFor();
   await button(page, "Play the first video").waitFor();
   await noSteps();
   const UPLOAD = "**/object/upload/sign/**";
   await page.route(UPLOAD, (route) => route.abort());
-  await button(page, "Save retake").click();
+  await button(page, "Get the link").click();
   await page.getByRole("alert").filter({ hasText: "Your recording is safe in this browser" }).waitFor({ timeout: 40_000 });
   await page.unroute(UPLOAD);
   await page.reload(); // it is still there
-  await button(page, "Save retake").click();
+  await button(page, "Get the link").click();
   await page.waitForURL("**/report/**", { timeout: 40_000 });
   // The page says it at once, and saves it behind that.
   const saved = page.waitForResponse((response) => response.request().method() === "POST" && "next-action" in response.request().headers());
