@@ -409,6 +409,11 @@
     gap: 24px;
     padding-bottom: 24px;
   }
+
+  /* Without words under it, the line needs more room above the card. */
+  .top:not(:has(.about)) {
+    margin-bottom: 12px;
+  }
 }
 
 @media (width < 640px) {

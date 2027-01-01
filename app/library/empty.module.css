@@ -58,13 +58,7 @@
   font-weight: 600;
   letter-spacing: -0.065em;
   line-height: 0.95;
-}
-.first p {
-  margin: 20px 0 28px;
-  color: var(--soft);
-  font-size: 18px;
-  line-height: 1.5;
-  text-wrap: pretty;
+  margin-bottom: 28px;
 }
 .first img {
   width: 100%;

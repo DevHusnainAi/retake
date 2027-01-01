@@ -92,4 +92,8 @@ details[open] > .row .arrow {
     grid-template-columns: minmax(0, 1fr);
     padding: 6px 14px 26px;
   }
+  /* No words above the form. */
+  .open > div:empty {
+    display: none;
+  }
 }

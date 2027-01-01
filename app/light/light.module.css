@@ -103,6 +103,10 @@ html:has(.page [data-video] [data-steps]) {
 .message p {
   margin-bottom: 10px;
 }
+/* Without words between them. */
+.message > h1 + .solid {
+  margin-top: 14px;
+}
 
 /* Buttons */
 .quiet,

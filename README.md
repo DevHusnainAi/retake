@@ -1,18 +1,18 @@
 # Retake
 
-Say it once. Record your screen and yourself, and send one link. People answer on the exact second they mean. When something has changed, record it again: the same link then shows before and after.
+Say it once. Record a problem and send one link. When it is fixed, record it again: the same link then shows before and after, side by side, so everyone can see that it is fixed.
 
 **It is live: https://retake-sky.vercel.app** (no sign-up; to record, use Chrome on a computer). The first version, with the old look, stays at https://retake-eosin.vercel.app.
 
-![A video on its page. Under it is the play bar, with a mark for each person on the second they wrote about. Beside it are their comments.](docs/video.webp)
+![The page behind a link. The video shows a ticket page before, pale and small, and after, with a large price and button. A line between the two can be moved. Beside it are three comments.](docs/video.webp)
 
-*The page of a video, with an example. The people in it are made up.*
+*Before and after on the same link. This is an example, and the people in it are made up.*
 
 ## What it is
 
 1. **Record** your screen, with your voice and your face if you like, for up to 5 minutes. Nothing leaves your device until you press "Get the link".
-2. **Send the link.** Anyone who has it can watch and comment on a moment of the video. They need no account.
-3. **Record it again** when something has changed. The same link then shows before and after, and you say "Fixed" or "Still broken".
+2. **Send the link.** Anyone who has it can watch, and comment on the exact second they mean. They need no account.
+3. **Record it again.** Both videos play together, with a line between them that you can move. Then you say that it is done, or record once more.
 
 Also: a library of your videos, workspaces for a team, live updates, and a way for a [coding agent](docs/connect-your-ai.md) to read the comments, reply and say "I fixed it". Only a person can say that it is done.
 
@@ -57,8 +57,8 @@ The tables, the Supabase settings, going live and the browser checks: [docs/setu
 
 ## The design
 
-The home page follows one video through one day, and scrolling moves the day. The portraits are free photos from [Unsplash](https://unsplash.com), with made-up names, except the one of Husnain, who made Retake. The screens in the examples are drawn. [archive](archive) keeps the designs that were replaced.
+The home page follows one video through one day, and scrolling moves the day. The portraits are free photos from [Unsplash](https://unsplash.com), with made-up names, except the one of Husnain, who made Retake. The screens in the examples are drawn. The designs that were replaced are kept in the git tag `old-designs`.
 
 ## How it was built
 
-The new design was made in one separate session with an AI, and brought into this repository from a patch. For the rest, the owner decided what to build and leave out. A lead bot split up the work, worker bots wrote the code in [pull requests](https://github.com/DevHusnainAi/retake/pulls?q=is%3Apr+is%3Amerged), and the lead reviewed and merged them. The session logs are in [.claude-logs](.claude-logs). Messages between the bot and its workers also appear there as prompts, so not every prompt was typed by a person.
+The new design was made in one separate session with an AI, and brought into this repository from a patch. For the rest, the owner decided what to build and leave out. A lead bot split up the work, and worker bots wrote the code: first in [pull requests](https://github.com/DevHusnainAi/retake/pulls?q=is%3Apr+is%3Amerged) that the lead reviewed and merged, and for the last changes in local branches that a worker joined. The session logs are in [.claude-logs](.claude-logs). Messages between the bot and its workers also appear there as prompts, so not every prompt was typed by a person.
