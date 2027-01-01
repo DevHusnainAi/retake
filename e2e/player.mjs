@@ -1,91 +1,201 @@
-// The player with two videos: how large they are, and one of them large. Needs our example, see lib/example.ts.
-// Start the app first, then: node --env-file=.env.local e2e/player.mjs
+// Before and after in one player: the line with a mouse, the keys and a finger, both videos in step, one sound,
+// and side by side when they do not fit on top of each other.
+// Start the app first, then run this with the variables of a local Supabase.
 import assert from "node:assert/strict";
-import { EXAMPLE } from "../lib/example.ts";
-import { admin, BASE, button, check, launch, PHONE, SHOTS } from "./cloud.mjs";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeUser, PHONE, SHOTS } from "./cloud.mjs";
 
-const example = check(await admin.from("reports").select("recordings(steps)").eq("share_token", EXAMPLE)
-  .order("created_at", { referencedTable: "recordings" }).single());
-const marks = [example.recordings[0], example.recordings.at(-1)].map((r) => r.steps.map((s) => s.t));
-
+const MARKS = [[1.5, 3, 5], [1, 3.4, 4.6]];
 const { browser, open } = await launch();
-const videos = (page) => page.evaluate(() =>
-  [...document.querySelectorAll("video")].map((v) => ({ t: v.currentTime, paused: v.paused })));
-const past = (page, t) => page.waitForFunction((t) =>
-  [...document.querySelectorAll("video")].every((v) => v.currentTime > t), t, { timeout: 20_000 });
-/** Everything that matches is completely in the window. */
-const fits = async (page, selector) => {
-  const { height } = page.viewportSize();
-  for (const item of await page.locator(selector).all()) {
-    const box = await item.boundingBox();
-    assert.ok(box.y >= 0 && box.y + box.height <= height, `${selector} is cut off: ${JSON.stringify(box)}`);
-  }
+
+const openPage = async (context, { token }) => {
+  const page = await context.newPage();
+  await page.goto(`${BASE}/r/${token}`);
+  await page.waitForFunction(() => {
+    const videos = [...document.querySelectorAll("video")];
+    return videos.length === 2 && videos.every((v) => v.readyState >= 2);
+  });
+  return page;
 };
+const line = (page) => page.getByRole("slider", { name: "Compare before and after" });
+const compare = (page) => page.locator("[class*=compare]").first();
+const cut = (page) => compare(page).evaluate((box) => parseFloat(getComputedStyle(box).getPropertyValue("--proof-cut")));
+const near = async (page, percent) =>
+  assert.ok(Math.abs((await cut(page)) - percent) < 1, `the line is at ${await cut(page)}, not ${percent}`);
+const times = (page) => page.evaluate(() => [...document.querySelectorAll("video")].map((v) => v.currentTime));
+const isPlaying = async (page) => (await button(page, "Pause").count()) === 1;
+const heard = (page) => page.evaluate(() => [...document.querySelectorAll("video")].map((v) => !v.muted));
 
-try {
-  for (const [width, height, least] of [[1440, 900, 660], [1920, 1080, 895], [390, 664, 350]]) {
-    const phone = width < 500;
-    const context = await open({ ...(phone && PHONE), viewport: { width, height } });
-    const page = await context.newPage();
-    await page.goto(`${BASE}/r/${EXAMPLE}`);
-    await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2));
-    const sizes = () => page.locator("video").evaluateAll((all) => all.map((v) => v.getBoundingClientRect().toJSON()));
-    const small = await sizes();
-    assert.equal(small[0].width, small[1].width);
-    assert.ok(small[0].width >= least, `the videos are only ${small[0].width} px wide`);
-    await fits(page, "video, .player button");
-    const edge = async (selector) => (await page.locator(selector).first().boundingBox()).x;
-    if (!phone) assert.equal(await edge("header svg"), await edge(".stage"));
+/** How far apart the two are inside their steps. Null while one waits for the other, as it should then. */
+async function apart(page) {
+  // Read at the same moment.
+  const { at, waits } = await page.evaluate(() => ({
+    at: [...document.querySelectorAll("video")].map((v) => v.currentTime),
+    waits: document.querySelector("[data-waiting=true]") !== null,
+  }));
+  if (waits) return null;
+  const [a, b] = at.map((t, side) => t - (MARKS[side].findLast((mark) => mark <= t) ?? 0));
+  return Math.abs(a - b);
+}
 
-    await page.evaluate(() => {
-      window.__loads = 0;
-      window.__same = [...document.querySelectorAll("video")];
-      for (const v of window.__same) for (const e of ["loadstart", "seeking"]) v.addEventListener(e, () => window.__loads++);
+async function mouseAndKeys(report) {
+  const page = await openPage(await open({ viewport: { width: 1440, height: 790 } }), report);
+  for (const item of await page.locator("video, [class*=controls], [data-steps] button").all()) {
+    const { y, height } = await item.boundingBox();
+    assert.ok(y >= 0 && y + height <= 790, "a part of the player is not in the window");
+  }
+  await page.evaluate(() => {
+    window.__jumps = 0;
+    for (const v of document.querySelectorAll("video"))
+      for (const e of ["loadstart", "seeking"]) v.addEventListener(e, () => window.__jumps++);
+  });
+
+  // Dragging while it plays stops nothing, and both stay in step.
+  await near(page, 50);
+  await button(page, "Play video").click();
+  await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.currentTime > 0.3));
+  const box = await compare(page).boundingBox();
+  const at = (percent) => [box.x + (box.width * percent) / 100, box.y + box.height / 2];
+  await page.mouse.move(...at(50));
+  await page.mouse.down();
+  await near(page, 50);
+  const gaps = [];
+  for (const percent of [70, 30, 90, 10, 60, 35, 80, 40]) {
+    await page.mouse.move(...at(percent), { steps: 8 });
+    await near(page, percent);
+    gaps.push(await apart(page));
+    await page.waitForTimeout(350);
+  }
+  await page.mouse.up();
+  await near(page, 40);
+  assert.ok(await isPlaying(page), "dragging stopped it");
+  assert.equal(await page.evaluate(() => window.__jumps), 0, "a video loaded again or jumped");
+  const measured = gaps.filter((gap) => gap !== null);
+  assert.ok(measured.length >= 3, "the two were hardly ever in step");
+  assert.ok(Math.max(...measured) < 0.15, `the two are apart: ${measured}`);
+
+  // A press that is not a drag plays and pauses, and the line stays.
+  await page.mouse.click(...at(75));
+  await button(page, "Play").waitFor();
+  await near(page, 40);
+  console.log("OK the mouse moves the line while both play in step, and a press pauses");
+
+  await line(page).focus();
+  const key = async (name, percent) => {
+    await page.keyboard.press(name);
+    await near(page, percent);
+  };
+  await key("Home", 0);
+  await page.getByRole("button", { name: "Sound from Before" }).waitFor({ state: "hidden" });
+  await key("ArrowRight", 2);
+  await key("End", 100);
+  await page.getByRole("button", { name: "Sound from After" }).waitFor({ state: "hidden" });
+  await key("ArrowLeft", 98);
+  assert.equal(await line(page).getAttribute("aria-valuetext"), "98% before, 2% after");
+  const before = await times(page);
+  await page.keyboard.press("Space");
+  await button(page, "Pause").waitFor();
+  await page.keyboard.press("Space");
+  await button(page, "Play").waitFor();
+  assert.ok((await times(page))[1] > before[1], "the space key did not play");
+  console.log("OK the keys move the line, and space plays");
+
+  await key("Home", 0);
+  await key("PageUp", 10);
+  await key("PageUp", 20);
+  assert.deepEqual(await heard(page), [false, true]);
+  await button(page, "Sound from Before").click();
+  assert.deepEqual(await heard(page), [true, false]);
+  await button(page, "Sound").click();
+  assert.deepEqual(await heard(page), [false, false]);
+  await button(page, "Sound").click();
+  assert.deepEqual(await heard(page), [false, true]);
+
+  await button(page, "Speed 1×").click();
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("video")].map((v) => v.playbackRate)), [1.25, 1.25]);
+  await page.locator("[data-steps] button").nth(2).click();
+  await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => !v.seeking));
+  (await times(page)).forEach((t, side) => assert.ok(Math.abs(t - MARKS[side][2]) < 0.1, `step 3 is at ${t}`));
+  assert.match(await page.locator("[data-steps] [aria-current=step]").textContent(), /Step number 3/);
+  console.log("OK one sound at a time, the speed and the steps are for both");
+
+  await button(page, "I fixed it").click();
+  await page.getByText("Fix is in", { exact: true }).waitFor();
+  // It shows before it is saved.
+  const isSaved = async () =>
+    check(await admin.from("reports").select("fix_claimed_at").eq("id", report.id).single()).fix_claimed_at !== null;
+  for (let tries = 0; !(await isSaved()); tries++) {
+    assert.ok(tries < 20, "the press was not saved");
+    await page.waitForTimeout(250);
+  }
+  console.log("OK I fixed it");
+}
+
+async function finger(report) {
+  const page = await openPage(await open({ ...PHONE, viewport: { width: 390, height: 600 } }), report);
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (right, down) => {
+    const box = await compare(page).boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const touch = (type, part) => cdp.send("Input.dispatchTouchEvent", {
+      type, touchPoints: type === "touchEnd" ? [] : [{ x: x + right * part, y: y + down * part }],
     });
+    await touch("touchStart", 0);
+    for (let step = 1; step <= 10; step++) {
+      await touch("touchMove", step / 10);
+      await page.waitForTimeout(16);
+    }
+    await touch("touchEnd");
+    await page.waitForTimeout(300);
+  };
+  await swipe(5, -150);
+  assert.ok((await page.evaluate(() => scrollY)) > 60, "the videos stop the page from scrolling");
+  await near(page, 50);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await swipe(-120, 10);
+  assert.ok(Math.abs((await cut(page)) - 19) < 3, `a finger moved the line to ${await cut(page)}`);
+  assert.equal(await isPlaying(page), false, "a drag played the video");
+  const box = await compare(page).boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await button(page, "Pause").waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the page scrolls sideways");
+  await page.screenshot({ path: `${SHOTS}/player-phone.png` });
+  console.log("OK a finger moves the line sideways, scrolls the page up and down, and a tap plays");
+}
+
+/** Without the line, and both videos completely to see. */
+async function sideBySide(report, why) {
+  for (const options of [{ viewport: { width: 1440, height: 790 } }, PHONE]) {
+    const context = await open(options);
+    const page = await openPage(context, report);
+    await line(page).waitFor({ state: "detached" });
+    const [a, b] = await Promise.all([0, 1].map((i) => page.locator("video").nth(i).boundingBox()));
+    if (options === PHONE) assert.ok(b.y >= a.y + a.height - 4, "they are not below each other");
+    else assert.ok(b.x >= a.x + a.width - 8, "they are not beside each other");
     await button(page, "Play").click();
-    await past(page, 0.9);
-    const together = async () => {
-      const [a, b] = await videos(page);
-      // The side that is through a step first waits there, so then they are apart as they should be.
-      if (await page.locator("[data-waiting=true]").count()) return;
-      // Before the first step they count from the start.
-      const inStep = [a, b].map(({ t }, i) => t - (marks[i].findLast((mark) => mark <= t) ?? 0));
-      assert.ok(Math.abs(inStep[0] - inStep[1]) < 0.15, `the sides are apart: ${inStep}`);
-    };
-    const large = button(page, "After large");
-    const isLarge = (is) => page.locator(".player[data-large]").waitFor({ state: is ? "visible" : "detached" });
-    const scroll = await page.evaluate(() => document.documentElement.scrollHeight);
-    if (phone) await page.locator("video").last().tap();
-    else await page.locator("video").last().click();
-    await isLarge(true);
-    const after = (await sizes())[1];
-    assert.ok(Math.max(after.width, after.height) > small[1].width * 1.3, `large is only ${after.width} px`);
-    assert.ok(after.y >= 0 && after.x >= 0 && after.right <= width && after.bottom <= height, "large is cut off");
-    await together();
-    await page.screenshot({ path: `${SHOTS}/large-${width}.png` });
-    await fits(page, ".player button:text-is('Pause')");
-    await page.keyboard.press("Escape");
-    await isLarge(false);
-    assert.deepEqual(await sizes(), small, "the page moved");
-    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), scroll);
-    await large.focus();
-    await page.keyboard.press("Enter");
-    await isLarge(true);
-    // Only the player can be reached.
-    assert.equal(await page.locator("header").evaluate((e) => e.closest("[inert]") !== null), true);
-    await page.keyboard.press("Enter");
-    await isLarge(false);
-    await together();
-    // On a slow computer it may have played to its end by now, which says "Play again".
-    assert.equal(await button(page, "Play").count(), 0, "it stopped playing");
-    const { loads, same } = await page.evaluate(() => ({
-      loads: window.__loads,
-      same: [...document.querySelectorAll("video")].every((v, i) => v === window.__same[i]),
-    }));
-    assert.ok(same && loads === 0, `a video loaded or jumped: ${loads}`);
-    console.log(`OK ${width}x${height} videos ${Math.round(small[0].width)} px, large ${Math.round(Math.max(after.width, after.height))} px, played on`);
+    await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.currentTime > 0.3));
     await context.close();
   }
+  console.log(`OK side by side: ${why}`);
+}
+
+try {
+  const user = await makeUser();
+  const pair = async (times) => {
+    const report = await addReport(user, "The save button does nothing", 8, MARKS[0]);
+    return { ...report, retake: await addRecording(user, report.id, "retake", 7, times, "still_broken") };
+  };
+  const [first, second, steps, shape] = await Promise.all([MARKS[1], MARKS[1], MARKS[1].slice(0, 2), MARKS[1]].map(pair));
+  const tall = `${SHOTS}/tall.mp4`;
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=390x844:r=24:d=7", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tall]);
+  check(await admin.storage.from("videos").upload(shape.retake.path, readFileSync(tall), { contentType: "video/mp4", upsert: true }));
+
+  await mouseAndKeys(first);
+  await finger(second);
+  await sideBySide(steps, "the retake has other steps");
+  await sideBySide(shape, "a wide video and a tall one");
 } finally {
   await browser.close();
+  await cleanUp();
 }
