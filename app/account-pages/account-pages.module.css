@@ -68,7 +68,7 @@
 /* The room of the sun above the line. */
 @media (width < 1024px) {
   .page {
-    padding-top: 94px;
+    padding-top: 98px; /* the letters reach above the line box */
   }
 }
 /* A small phone: the button of the form is in the first window. */
