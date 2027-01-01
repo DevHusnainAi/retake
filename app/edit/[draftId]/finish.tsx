@@ -67,7 +67,7 @@ export function Finish({
             </button>
             {problem && (
               <a href={clip.screenUrl} download={`recording.${clip.screen.type.includes("mp4") ? "mp4" : "webm"}`} className={css.discard}>
-                Or keep a copy on this computer{clip.cam && ", without the camera"}
+                Or keep a copy{clip.cam && " without the camera"}
               </a>
             )}
             <Discard draft={draft} disabled={busy !== null} />
