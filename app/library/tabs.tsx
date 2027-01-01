@@ -20,7 +20,8 @@ export function addressOf(view: View, workspaceId: string | null) {
   return query.size > 0 ? `/?${query}` : "/";
 }
 
-/** Only the ones with something in them, and none when that is one, or when there is one video to choose from. */
+/** Only the ones with something in them, and none when that is one, or when there is one video to choose from.
+ * With a draft they are always there: it is the way to a recording that is not shared yet. */
 export function Tabs({
   current,
   counts,
@@ -52,7 +53,7 @@ export function Tabs({
     );
   }, [current, hasDrafts]); // with drafts, their tab has another place on a phone
 
-  if (views.length < 2 || counts.all + counts.drafts < 2) return null;
+  if (views.length < 2 || (counts.all < 2 && !hasDrafts)) return null;
   return (
     <nav ref={row} aria-label="Filters" className={styles.tabs}>
       {views.map((view) => {
