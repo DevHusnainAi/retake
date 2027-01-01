@@ -1,0 +1,56 @@
+// The whole product as it is now: record, name it, get the link, record a retake, say it is fixed, and
+// someone with only the link sees both videos.
+// Start the app first, then: node --env-file=.env.local e2e/journey.mjs
+import assert from "node:assert/strict";
+import { cleanUp, launch, SHOTS, userIn } from "./cloud.mjs";
+import { BASE, begin, button, clockScreen, sleep } from "./helpers.mjs";
+
+const { browser, open } = await launch();
+try {
+  const context = await open({ viewport: { width: 1440, height: 900 } });
+  await clockScreen(context);
+  const page = await context.newPage();
+
+  await begin(page);
+  await sleep(2000);
+  await button(page, "Pause").click();
+  await sleep(300);
+  const held = await page.getByRole("timer").innerText();
+  await sleep(1200);
+  assert.equal(await page.getByRole("timer").innerText(), held, "the clock runs on while paused");
+  await button(page, "Resume").click();
+  await sleep(1000);
+  await button(page, "Stop recording").click();
+  await page.getByLabel("Title").fill("The total is wrong");
+  await page.getByLabel("From").fill("Ann");
+  await button(page, "Get the link").click();
+  await page.waitForURL("**/r/**", { timeout: 40_000 });
+  await userIn(context);
+  const link = page.url().split("?")[0];
+  console.log("OK recorded, named and shared");
+
+  await page.goto(BASE);
+  const report = await page.getByRole("link", { name: "The total is wrong" }).getAttribute("href");
+  await begin(page, `${report}/retake`);
+  assert.equal(await page.getByText("All steps marked").count(), 0, "talks about steps that are not there");
+  await sleep(2000);
+  await button(page, "Stop").click();
+  await button(page, "Save retake").click();
+  await page.waitForURL("**/report/**", { timeout: 40_000 });
+  await page.getByRole("button", { name: /^Fixed/ }).first().click();
+  await page.getByText("The retake shows it.").first().waitFor();
+  console.log("OK recorded again and fixed");
+
+  const stranger = await (await open()).newPage();
+  await stranger.goto(link);
+  await stranger.getByText("The retake shows it.").waitFor();
+  await stranger.waitForFunction(() => {
+    const videos = [...document.querySelectorAll("video")];
+    return videos.length === 2 && videos.every((video) => video.readyState >= 2 && video.videoWidth > 0);
+  });
+  await stranger.screenshot({ path: `${SHOTS}/journey-stranger.png` });
+  console.log("OK a stranger sees before and after on the same link");
+} finally {
+  await browser.close();
+  await cleanUp();
+}

@@ -64,7 +64,7 @@ await withServer("storage", async (person) => {
   check(await admin.from("workspace_members").insert({ user_id: ben.id, workspace_id, name: "Ben" }));
   check(await admin.from("reports").update({ workspace_id, maker_name: "Ann" }).eq("id", second.reportId));
   const retake = recording({ kind: "retake", reportId: second.reportId });
-  assert.match((await ben.call("startUpload", retake, 4 * MB)).error, /^Whoever made this bug has no room left/);
+  assert.match((await ben.call("startUpload", retake, 4 * MB)).error, /^Whoever made this video has no room left/);
   assert.ok((await ben.call("startUpload", recording(), 4 * MB)).uploadUrl);
   console.log("OK a retake counts for whoever made the bug");
 
@@ -84,9 +84,9 @@ await withServer("storage", async (person) => {
   await sleep(1200);
   await button(recorder, "Stop").click();
   await recorder.waitForURL("**/edit/**");
-  await recorder.getByLabel("Name of the bug").fill("One too many");
+  await recorder.getByLabel("Name of the video").fill("One too many");
   await recorder.getByLabel("Name of step 1").fill("Pay");
-  await button(recorder, "Save bug").click();
+  await button(recorder, "Save video").click();
   await recorder.getByRole("alert").filter({ hasText: "You have no room left" }).waitFor({ timeout: 40_000 });
   await recorder.screenshot({ path: `${SHOTS}/storage-full.png` });
   assert.equal(uploads.length, 0);

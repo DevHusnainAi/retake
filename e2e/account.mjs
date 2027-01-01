@@ -20,7 +20,7 @@ try {
   const page = await first.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
   await button(page, "Account").click();
-  await page.getByText("Your bugs are only in this browser.").waitFor();
+  await page.getByText("Your videos are only in this browser.").waitFor();
   assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
   await button(page, "Create an account").click();
   await fill(page);
@@ -38,7 +38,7 @@ try {
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(first), null);
   await page.goto(`${BASE}/report/${report.id}`);
-  await page.getByText("This bug is not here").waitFor();
+  await page.getByText("This video is not here").waitFor();
   console.log("OK email added, signed out");
 
   const second = await open();
@@ -67,9 +67,9 @@ try {
   await signIn(third, bob);
   const bobPage = await third.newPage();
   await bobPage.goto(`${BASE}/sign-in`);
-  await bobPage.getByText("keep the bug you made here").waitFor();
+  await bobPage.getByText("keep the video you made here").waitFor();
   await button(bobPage, "Sign in").click();
-  await bobPage.getByText("The bug you made in this browser is not kept under an email.").waitFor();
+  await bobPage.getByText("The video you made in this browser is not kept under an email.").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
   await button(bobPage, "Account").click();
   await button(bobPage, "Create an account").click();
@@ -97,9 +97,9 @@ try {
   await signIn(fourth, cat);
   const catPage = await fourth.newPage();
   await catPage.goto(`${BASE}/sign-in`);
-  await catPage.getByText("keep the 2 bugs you made here").waitFor();
+  await catPage.getByText("keep the 2 videos you made here").waitFor();
   await button(catPage, "Sign in").click();
-  await catPage.getByText("The 2 bugs you made in this browser are not kept under an email.").waitFor();
+  await catPage.getByText("The 2 videos you made in this browser are not kept under an email.").waitFor();
   await fill(catPage);
   await button(catPage, "Sign in anyway").click();
   await catPage.waitForURL(`${BASE}/`);

@@ -46,7 +46,7 @@ try {
   await signIn(bobContext, bob);
   const bobPage = await bobContext.newPage();
   const seen = await bobPage.goto(`${BASE}/report/${report.id}`);
-  await bobPage.getByText("This bug is not here").waitFor();
+  await bobPage.getByText("This video is not here").waitFor();
   assert.ok(!(await seen.text()).includes("secret bug"));
 
   // Bob sends exactly what Ann's page sends. Every action must refuse him.

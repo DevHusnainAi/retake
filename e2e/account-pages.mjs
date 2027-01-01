@@ -5,7 +5,7 @@ import { BASE, button, launch, PHONE } from "./cloud.mjs";
 
 const { browser, open } = await launch();
 try {
-  const cut = (page) => page.locator("[class*=proof]").first().evaluate((box) => parseFloat(getComputedStyle(box).getPropertyValue("--proof-cut")));
+  const cut = (page) => page.locator("[class*=_proof]").first().evaluate((box) => parseFloat(getComputedStyle(box).getPropertyValue("--proof-cut")));
   const near = async (page, percent) => assert.ok(Math.abs((await cut(page)) - percent) < 1, `the line is at ${await cut(page)}, not ${percent}`);
   const stands = { reducedMotion: "reduce" };
 
@@ -35,13 +35,13 @@ try {
   assert.equal(await password.getAttribute("type"), "password");
   console.log("OK the form says what is wrong, keeps what was typed, and shows the password");
 
-  await near(page, 28);
+  await near(page, 54);
   const slider = page.getByRole("slider", { name: "Compare before and after" });
   await slider.focus();
   await page.keyboard.press("ArrowRight");
-  await near(page, 28.1);
+  await near(page, 54.1);
   await page.keyboard.press("PageUp");
-  await near(page, 38.1);
+  await near(page, 64.1);
   await page.keyboard.press("End");
   await near(page, 100);
   const box = await slider.boundingBox();
@@ -90,7 +90,7 @@ try {
   await moving.waitForTimeout(3000);
   await near(moving, 20);
   await moving.waitForTimeout(2200);
-  await near(moving, 28);
+  await near(moving, 54);
   console.log("OK the line crosses once by itself");
 } finally {
   await browser.close();

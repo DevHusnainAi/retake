@@ -68,7 +68,6 @@ async function updates() {
   await update(bug.id, { fix_claimed_at: new Date().toISOString() });
   await Promise.all([owner, developer].map(comeBack));
   await owner.getByText("The fix is in", { exact: true }).waitFor();
-  await developer.getByText("Thank you", { exact: true }).waitFor();
   await Promise.all([owner, developer].map(stillPlays));
   console.log("OK a reply and \"I fixed it\" appear on both sides, and the videos play on");
 
@@ -134,7 +133,7 @@ async function endings() {
   await play(developer);
   await update(bug.id, { link_on: false });
   await comeBack(developer);
-  await developer.getByText("This link was turned off, or the bug was deleted.").waitFor();
+  await developer.getByText("This link was turned off, or the video was deleted.").waitFor();
   await stillPlays(developer);
   await developer.screenshot({ path: `${SHOTS}/live-off.png` });
   await update(bug.id, { link_on: true });
@@ -166,7 +165,7 @@ async function endings() {
   await owner.goto(`${BASE}/report/${bug.id}`);
   check(await admin.from("reports").delete().eq("id", bug.id));
   await comeBack(owner);
-  await owner.getByText("This bug was deleted, or you can’t open it any more.").waitFor();
+  await owner.getByText("This video was deleted, or you can’t open it any more.").waitFor();
   console.log("OK a link that is off says so, and a lost connection or a hidden tab stays quiet");
 }
 

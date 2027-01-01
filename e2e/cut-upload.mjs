@@ -16,19 +16,17 @@ async function ready(name) {
   await clockScreen(context);
   const page = await context.newPage();
   await begin(page);
-  await sleep(1200);
-  await button(page, "Mark step").click();
-  await sleep(1200);
-  await button(page, "Stop").click();
+  await sleep(2400);
+  await button(page, "Stop recording").click();
   await page.waitForURL("**/edit/**");
-  await page.getByLabel("Name of the bug").fill(name);
-  await page.getByLabel("Name of step 1").fill("Press Save");
+  await page.getByLabel("Title").fill(name);
+  await page.getByLabel("From").fill("Ann");
   return { context, page };
 }
 const safe = (page) => page.getByRole("alert").filter({ hasText: "Your recording is safe in this browser" });
 const saves = async (context, page, press) => {
   await button(page, press).click();
-  await page.waitForURL("**/report/**", { timeout: 40_000 });
+  await page.waitForURL("**/r/**", { timeout: 40_000 });
   assert.equal((await dbAll(page, "drafts")).length, 0);
   assert.equal((await savedBy(context)).length, 1);
 };
@@ -37,7 +35,7 @@ async function closed({ context, page }) {
   let started;
   const uploading = new Promise((done) => (started = done));
   await context.route(UPLOAD, () => (started(), never()));
-  await button(page, "Save bug").click();
+  await button(page, "Get the link").click();
   await uploading;
   await page.close();
   await context.unroute(UPLOAD);
@@ -49,8 +47,8 @@ async function closed({ context, page }) {
   await later.getByText("Closed in the middle").waitFor();
   await later.getByRole("link", { name: "Continue" }).click();
   await later.waitForURL("**/edit/**");
-  assert.equal(await later.getByLabel("Name of step 1").inputValue(), "Press Save");
-  await saves(context, later, "Save bug");
+  assert.equal(await later.getByLabel("Title").inputValue(), "Closed in the middle");
+  await saves(context, later, "Get the link");
   console.log("OK the tab was closed in the middle, and the recording is saved later, once");
 }
 
@@ -70,11 +68,11 @@ async function silent({ context, page }) {
     assert.equal((await dbAll(page, "drafts")).length, 1);
     await page.unroute(pattern);
   };
-  await quiet("Save bug", UPLOAD, (request) => request.method() === "PUT");
+  await quiet("Get the link", UPLOAD, (request) => request.method() === "PUT");
   await page.screenshot({ path: `${SHOTS}/cut-upload.png` });
   console.log("OK a dead connection says so, and the recording is safe");
   await page.clock.resume();
-  await saves(context, page, "Try again");
+  await saves(context, page, "Get the link");
   console.log("OK the next try saves it, once");
 }
 
@@ -83,7 +81,7 @@ async function noAnswer({ page }) {
   let started;
   const waiting = new Promise((done) => (started = done));
   await page.route("**/edit/**", (route) => (route.request().method() === "POST" ? (started(), never()) : route.fallback()));
-  await button(page, "Save bug").click();
+  await button(page, "Get the link").click();
   await waiting;
   await page.clock.runFor(121_000);
   await safe(page).waitFor();

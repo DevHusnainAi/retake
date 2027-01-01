@@ -30,7 +30,7 @@ async function check([width, height]) {
   await page.goto(BASE);
   await page.waitForLoadState("networkidle");
 
-  for (const [id, title, video] of [[one.id, "One video", "section[aria-label='The bug'] .frame"], [two.id, "Two videos", ".view"]]) {
+  for (const [id, title, video] of [[one.id, "One video", "section[aria-label='The first video'] .frame"], [two.id, "Two videos", ".view"]]) {
     let release = await hold(page, `/report/${id}`);
     await page.getByRole("link", { name: title }).first().click();
     await page.locator("[aria-busy]").waitFor({ timeout: 1000 });
@@ -69,16 +69,16 @@ async function stranger() {
     }).observe(document, { subtree: true, childList: true });
   });
   await page.goto(BASE);
-  await page.getByRole("link", { name: "Record a bug" }).first().click();
+  await page.getByRole("link", { name: "Record a video" }).first().click();
   await page.waitForURL("**/record");
   await page.waitForLoadState("networkidle");
   const release = await hold(page, "/");
   await page.getByRole("link", { name: "Retake", exact: true }).click();
-  // Only the top of the home page is there at once. The rest rises in.
-  await page.getByRole("navigation", { name: "Page" }).waitFor({ timeout: 1000 });
+  // Only the sky is there at once.
+  await page.locator("[class*=waiting]").first().waitFor({ timeout: 1000 });
   await page.screenshot({ path: `${SHOTS}/loading-home.png` });
   release();
-  await page.getByRole("heading", { name: "Prove it’s fixed." }).waitFor();
+  await page.getByRole("heading", { name: "Say it once." }).waitFor();
   assert.equal(await page.evaluate(() => window.__library), undefined, "a stranger saw a library");
   console.log("OK a stranger only sees the home page");
 }
