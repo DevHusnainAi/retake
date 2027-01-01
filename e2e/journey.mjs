@@ -36,9 +36,20 @@ try {
   await page.goto(BASE);
   const report = await page.getByRole("link", { name: "The total is wrong" }).getAttribute("href");
   await begin(page, `${report}/retake`);
-  assert.equal(await page.getByText("All steps marked").count(), 0, "talks about steps that are not there");
+  const noSteps = async () => assert.equal(await page.getByText(/\bsteps?\b|^Mark/i).count(), 0, "talks about steps that are not there");
+  await noSteps();
   await sleep(2000);
-  await button(page, "Stop").click();
+  await button(page, "Stop recording").click();
+  await page.getByRole("heading", { name: "Ready to save" }).waitFor();
+  await page.getByText("The retake of “The total is wrong”").waitFor();
+  await button(page, "Play the first video").waitFor();
+  await noSteps();
+  const UPLOAD = "**/object/upload/sign/**";
+  await page.route(UPLOAD, (route) => route.abort());
+  await button(page, "Save retake").click();
+  await page.getByRole("alert").filter({ hasText: "Your recording is safe in this browser" }).waitFor({ timeout: 40_000 });
+  await page.unroute(UPLOAD);
+  await page.reload(); // it is still there
   await button(page, "Save retake").click();
   await page.waitForURL("**/report/**", { timeout: 40_000 });
   // The page says it at once, and saves it behind that.

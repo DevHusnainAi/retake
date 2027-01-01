@@ -67,19 +67,30 @@ async function steps() {
   await signIn(context, ann);
   await clockScreen(context);
   const page = await context.newPage();
+  await page.goto(`${BASE}/report/${report.id}/retake`);
+  await page.getByText("Show “Made with steps” the same way").waitFor();
+  const first = page.getByLabel("The first video", { exact: true });
+  await first.and(page.locator("video")).evaluate((video) => video.readyState || new Promise((ok) => (video.onloadedmetadata = ok)));
+  await page.getByRole("button", { name: /Step number 2/ }).click();
+  await page.waitForFunction(() => Math.abs(document.querySelector("figure video").currentTime - 3) < 0.1);
   await begin(page, `/report/${report.id}/retake`);
   await sleep(1200);
   await button(page, "Mark: Step number 1").click();
   await sleep(1800);
-  await button(page, "Stop").click();
+  await button(page, "Stop recording").click();
   await page.waitForURL("**/edit/**");
   await button(page, "Save retake").click();
   await page.getByText("Mark “Step number 2” first.").waitFor();
-  await button(page, "Mark: Step number 2").click(); // at 0:00, before step 1
+  await button(page, "Mark here").click(); // at 0:00, before step 1
   await page.getByText("This has to come after “Step number 1”").first().waitFor();
   await page.screenshot({ path: `${SHOTS}/retake-steps.png` });
-  await page.getByRole("slider", { name: "Position in the recording" }).fill("2.4");
-  await page.getByRole("button", { name: /^Move to 0:02/ }).click();
+  await page.reload(); // what was marked is kept
+  await page.getByRole("list", { name: "Steps" }).getByRole("button", { name: /Step number 2/ }).click();
+  await page.getByRole("slider", { name: "Place in the video" }).evaluate((bar) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(bar, "2.4");
+    bar.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await button(page, "Move here").click();
   await button(page, "Save retake").click();
   await page.waitForURL("**/report/**", { timeout: 40_000 });
   const retake = (await savedBy(context)).find((row) => row.kind === "retake");
