@@ -15,9 +15,8 @@ try {
 
   const press = async (path, fields, name, heading) => {
     await page.goto(BASE + path);
-    // A row of the settings opens without scripts too.
-    const row = page.locator("summary").filter({ hasText: /^Password/ });
-    if (name === "Change password") await row.click();
+    // In the settings the password is in a row that opens, also without scripts.
+    if ("Current password" in fields) await page.getByRole("heading", { name: "Password", exact: true }).click();
     for (const [label, value] of Object.entries(fields)) {
       await page.getByLabel(label).and(page.locator("input")).fill(value);
     }

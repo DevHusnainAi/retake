@@ -114,7 +114,7 @@
   .bar {
     top: calc(10px + var(--room, 0px));
     height: 52px;
-    margin-block: 10px 2px;
+    margin-block: 10px 6px;
     padding-left: 14px;
   }
   .line {

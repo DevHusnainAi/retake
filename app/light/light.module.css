@@ -231,8 +231,8 @@ html:has(.timer) {
 @media (width < 640px) {
   /* The title goes around it. */
   html:has(.page) {
-    --line-top: 76px;
-    --sun-top: calc(var(--line-top) + 4px); /* clear of the buttons in the bar */
+    --line-top: 80px;
+    --sun-top: calc(var(--line-top) + 6px); /* 24px below the bar */
     --sun-right: 1.75rem;
     --sun-room: calc(var(--sun) + 1.5rem);
   }

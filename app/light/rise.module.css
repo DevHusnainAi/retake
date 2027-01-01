@@ -165,7 +165,7 @@
 }
 @media (width < 40rem) {
   .sun {
-    top: 84px;
+    top: 86px; /* 24px below the bar */
   }
 }
 @media (prefers-reduced-motion: reduce) {
