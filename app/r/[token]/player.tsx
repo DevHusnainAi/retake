@@ -63,6 +63,8 @@ export function Player({
   const [failed, setFailed] = useState(false);
   const [sound, setSound] = useState(!isSample);
   const [waiting, setWaiting] = useState(false);
+  /** Width by height of the picture. */
+  const [shape, setShape] = useState(16 / 9);
   const ended = time >= to - 0.05;
 
   useEffect(() => showVideo(element.current!, source), [source]);
@@ -167,13 +169,19 @@ export function Player({
               setFailed(false);
             }}
             onLoadedMetadata={(event) => {
+              const { videoWidth, videoHeight } = event.currentTarget;
+              if (videoWidth && videoHeight) setShape(videoWidth / videoHeight);
               // An iPhone shows nothing before a seek.
               if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = from + 0.001;
             }}
             onError={() => setFailed(true)}
           />
           {cam && (
-            <video ref={camera} src={cam.url} muted playsInline preload="auto" aria-hidden="true" className={css.camera} />
+            <div className={css.picture} style={{ "--shape": shape } as React.CSSProperties}>
+              <div>
+                <video ref={camera} src={cam.url} muted playsInline preload="auto" aria-hidden="true" className={css.camera} />
+              </div>
+            </div>
           )}
           {still && !(started && loaded) && !failed && (
             // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours

@@ -151,6 +151,20 @@
 .frame img {
   pointer-events: none;
 }
+/* The part of the frame that the picture covers, with its shape from --shape. */
+.picture {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+.picture > div {
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, 100cqh * var(--shape));
+  height: min(100cqh, 100cqw / var(--shape));
+  margin: auto;
+}
 /* Where lib/convert.ts draws it. See CAM in lib/steps.ts. */
 .frame .camera {
   inset: auto auto 3% 1.6875%;
