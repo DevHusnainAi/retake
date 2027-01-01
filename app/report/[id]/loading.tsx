@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Compare } from "@/app/light/compare";
 import { LightPage } from "@/app/light/frame";
+import { Grows } from "@/app/light/grows";
 import { Watch } from "@/app/r/[token]/watch";
 import css from "@/app/r/[token]/watch.module.css";
 import type { Bug } from "@/lib/library-rules";
@@ -24,7 +25,13 @@ export default function Loading() {
         createdAt={bug?.createdAt}
       >
         <section className={css.player}>
-          <Picture bug={bug} />
+          {bug ? (
+            <Grows id={bug.id}>
+              <Picture bug={bug} />
+            </Grows>
+          ) : (
+            <Picture bug={null} />
+          )}
           {/* The height of the play bar, and of the steps. */}
           <div className={css.controls}>
             <div className={css.barGhost} />
