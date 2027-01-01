@@ -13,7 +13,7 @@ import { Finish } from "./finish";
 import { StepList } from "./step-list";
 import { useShare } from "./use-share";
 
-/** A retake: compare it with the first video, mark the steps that were not marked while recording, and save it. */
+/** A video recorded again: compare it with the first video, mark the steps that were not marked while recording, and save it. */
 export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip; ended?: string }) {
   const { busy, problem, share } = useShare(draft, clip);
   const [steps, setSteps] = useState(draft.steps);
@@ -48,10 +48,9 @@ export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip;
       ref={player}
       draft={{ ...draft, steps }}
       clip={clip}
-      title={steps.some((step) => step.t === null) ? "Mark the steps" : "Ready to save"}
-      about={`The retake of “${draft.title}”`}
-      name="Save it"
-      action="Save retake"
+      title={steps.some((step) => step.t === null) ? "Mark the steps" : undefined}
+      about={`“${draft.title}”, recorded again`}
+      name="Share it"
       ended={ended}
       busy={busy}
       problem={notice ?? problem}
@@ -66,7 +65,7 @@ export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip;
       }}
     >
       <h2>Is it the same again?</h2>
-      <p className={css.note}>Your retake goes next to the first video, on the same page.</p>
+      <p className={css.note}>It goes next to the first video, on the same page.</p>
       {first && <FirstVideo video={first} />}
       {steps.length > 0 && (
         <StepList

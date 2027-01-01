@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Face } from "@/app/light/frame";
 import css from "@/app/record/record.module.css";
+import { saveDraft } from "@/lib/local";
 import { useMyName } from "@/lib/my-name";
 import { LEFT_WORKSPACE, MAX_NAME, MAX_TEXT } from "@/lib/report-rules";
 import { smallPhoto } from "@/lib/small-photo";
@@ -34,18 +35,21 @@ export function Review({
   const [title, setTitle] = useState(draft.title);
   const usual = `Video from ${new Date(draft.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
   const mine = name ?? sender?.name ?? kept;
-  // Only when they ask for it: the video was meant for everyone in the workspace.
+  // Only when they press again: the video was meant for everyone in the workspace.
   const left = problem === LEFT_WORKSPACE;
 
   useEffect(() => () => void (photo && URL.revokeObjectURL(photo.url)), [photo]);
+
+  // So that the title is still there when the tab is closed.
+  useEffect(() => {
+    saveDraft({ ...draft, title }).catch(console.error);
+  }, [draft, title]);
 
   return (
     <Finish
       draft={draft}
       clip={clip}
-      title="Ready to share"
       name="Share it"
-      action={left ? "Save in Mine" : "Get the link"}
       ended={ended}
       busy={busy}
       problem={problem ?? (photoProblem ? "This photo did not open. Try another one." : null)}

@@ -10,6 +10,15 @@ import type { Clip } from "./clip";
 export type Busy = { doing: string; share: number };
 type Making = { video: Promise<Blob>; share: number; stop: AbortController };
 
+/** What to do after something went wrong that the server did not explain. A reload also brings a new version of the app. */
+function whatNext(made: boolean, failures: number): string {
+  const safe = "Your recording is safe in this browser.";
+  if (!navigator.onLine) return `You are offline. ${safe} Connect to the internet, then press “Get the link” again.`;
+  if (!made) return `Making the video did not work. ${safe} Reload this page, then try again.`;
+  if (failures > 1) return `The upload did not work again. ${safe} Reload this page, then try once more.`;
+  return `The upload did not work. ${safe} Press “Get the link” to try again.`;
+}
+
 /** Makes the video while the person still types, then uploads it and opens its link. A retake opens the page of its first video. */
 export function useShare(draft: Draft, clip: Clip) {
   const router = useRouter();
@@ -17,6 +26,7 @@ export function useShare(draft: Draft, clip: Clip) {
   const [problem, setProblem] = useState<string | null>(null);
   const making = useRef<Making>(null);
   const waits = useRef(false);
+  const failures = useRef(0);
 
   function make(): Making {
     const stop = new AbortController();
@@ -127,9 +137,7 @@ export function useShare(draft: Draft, clip: Clip) {
       setProblem(
         error instanceof SaveError
           ? error.message
-          : made
-            ? "The upload did not work. Your recording is safe in this browser, so try again."
-            : "Making the video did not work. Your recording is still here, so try again.",
+          : whatNext(made, ++failures.current),
       );
       setBusy(null);
     }

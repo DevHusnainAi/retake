@@ -1,19 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LightPage } from "@/app/light/frame";
-import light from "@/app/light/light.module.css";
 import { getDraft } from "@/lib/local";
 import type { Draft, Sender } from "@/lib/types";
 import { loadClip, type Clip } from "./clip";
+import { NoClip, type Reason } from "./no-clip";
 import { RetakeReview } from "./retake-review";
 import { Review } from "./review";
 
 export function Editor({ draftId, sender, ended }: { draftId: string; sender: Sender | null; ended?: string }) {
-  const [loaded, setLoaded] = useState<{ draft: Draft; clip: Clip } | "loading" | "missing" | "broken">(
-    "loading",
-  );
+  const [loaded, setLoaded] = useState<{ draft: Draft; clip: Clip } | { draft?: Draft; reason: Reason }>({ reason: "loading" });
 
   useEffect(() => {
     let live = true;
@@ -23,21 +19,23 @@ export function Editor({ draftId, sender, ended }: { draftId: string; sender: Se
       URL.revokeObjectURL(clip.screenUrl);
       if (clip.cam) URL.revokeObjectURL(clip.cam.url);
     };
+    let draft: Draft | undefined;
     (async () => {
-      const draft = await getDraft(draftId);
+      draft = await getDraft(draftId);
       if (!draft) {
-        if (live) setLoaded("missing");
+        if (live) setLoaded({ reason: "missing" });
         return;
       }
-      clip = await loadClip(draft);
+      clip = (await loadClip(draft)) ?? undefined;
       if (!live) return free();
+      if (!clip) return setLoaded({ draft, reason: "empty" });
       // A step marked in the very last moment can land just past the final frame.
       const { duration } = clip;
       const steps = draft.steps.map((s) => ({ ...s, t: s.t && Math.min(s.t, duration) }));
       setLoaded({ draft: { ...draft, duration, steps }, clip });
     })().catch((error) => {
       console.error(error);
-      if (live) setLoaded("broken");
+      if (live) setLoaded({ draft, reason: "failed" });
     });
     return () => {
       live = false;
@@ -45,30 +43,7 @@ export function Editor({ draftId, sender, ended }: { draftId: string; sender: Se
     };
   }, [draftId]);
 
-  if (typeof loaded === "string") {
-    return (
-      <LightPage time="noon">
-        <main className={light.message} role={loaded === "loading" ? "status" : "alert"}>
-          {loaded === "loading" ? (
-            <p>Opening your recording…</p>
-          ) : (
-            <>
-              <h1>{loaded === "missing" ? "Nothing left to edit here" : "This recording did not open"}</h1>
-              <p>
-                {loaded === "missing"
-                  ? "This recording was saved or deleted, or it was made in another browser."
-                  : "It may have stopped before any video was stored."}
-              </p>
-              <Link href="/record" className={light.solid}>
-                Record a video
-              </Link>
-            </>
-          )}
-        </main>
-      </LightPage>
-    );
-  }
-
+  if ("reason" in loaded) return <NoClip {...loaded} />;
   const recorded = { draft: loaded.draft, clip: loaded.clip, ended };
   return loaded.draft.kind === "retake" ? <RetakeReview {...recorded} /> : <Review {...recorded} sender={sender} />;
 }
