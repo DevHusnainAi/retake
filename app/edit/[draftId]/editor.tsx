@@ -2,15 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Header } from "@/app/header";
 import { LightPage } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
 import { getDraft } from "@/lib/local";
 import type { Draft, Sender } from "@/lib/types";
 import { loadClip, type Clip } from "./clip";
-import { ENDED } from "./ended";
+import { RetakeReview } from "./retake-review";
 import { Review } from "./review";
-import { StepEditor } from "./step-editor";
 
 export function Editor({ draftId, sender, ended }: { draftId: string; sender: Sender | null; ended?: string }) {
   const [loaded, setLoaded] = useState<{ draft: Draft; clip: Clip } | "loading" | "missing" | "broken">(
@@ -47,9 +45,6 @@ export function Editor({ draftId, sender, ended }: { draftId: string; sender: Se
     };
   }, [draftId]);
 
-  if (typeof loaded === "object" && loaded.draft.kind === "bug") {
-    return <Review draft={loaded.draft} clip={loaded.clip} sender={sender} ended={ended} />;
-  }
   if (typeof loaded === "string") {
     return (
       <LightPage time="noon">
@@ -74,17 +69,6 @@ export function Editor({ draftId, sender, ended }: { draftId: string; sender: Se
     );
   }
 
-  return (
-    <>
-      <Header />
-      <main className="col pt-4 pb-12">
-        {ended && ENDED[ended] && (
-          <p role="status" className="mb-4">
-            {ENDED[ended]}
-          </p>
-        )}
-        <StepEditor initial={loaded.draft} clip={loaded.clip} />
-      </main>
-    </>
-  );
+  const recorded = { draft: loaded.draft, clip: loaded.clip, ended };
+  return loaded.draft.kind === "retake" ? <RetakeReview {...recorded} /> : <Review {...recorded} sender={sender} />;
 }
