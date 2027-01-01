@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { LIMIT } from "@/lib/steps";
+import { Devices } from "./devices";
+import line from "./devices.module.css";
 import type { MediaInput } from "./use-media-input";
 import css from "./record.module.css";
 import { Wave } from "./wave";
@@ -69,14 +71,17 @@ export function Setup({
 
 function Row({ label, input, hint }: { label: string; input: MediaInput; hint: string }) {
   return (
-    <button type="button" role="switch" aria-label={label} aria-checked={input.on} onClick={input.toggle} className={css.row}>
-      <span>
-        <b>{label}</b>
-        <span role={input.problem ? "alert" : undefined}>
-          {input.problem ?? (input.on && !input.stream ? "Allow it in your browser" : hint)}
+    <div className={line.line}>
+      <button type="button" role="switch" aria-label={label} aria-checked={input.on} onClick={input.toggle} className={css.row}>
+        <span>
+          <b>{label}</b>
+          <span role={input.problem || input.note ? "alert" : undefined}>
+            {input.problem ?? input.note ?? (input.on && !input.stream ? "Allow it in your browser" : hint)}
+          </span>
         </span>
-      </span>
-      <i aria-hidden="true" />
-    </button>
+        <i aria-hidden="true" />
+      </button>
+      <Devices label={label} input={input} />
+    </div>
   );
 }

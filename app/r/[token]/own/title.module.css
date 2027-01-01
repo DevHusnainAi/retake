@@ -61,3 +61,14 @@
   color: #fff;
   overflow-wrap: anywhere;
 }
+.form textarea::selection {
+  background: rgb(255 255 255 / 0.3);
+}
+@media (width < 40rem) {
+  /* The sun is right beside it. */
+  .title,
+  .form textarea {
+    margin-right: 0;
+    padding-right: 6px;
+  }
+}

@@ -43,8 +43,9 @@ export function useRecorder(original?: Original, workspaceId?: string) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ name: "setup" });
   const [notice, setNotice] = useState<string | null>(null);
-  const mic = useMediaInput("mic");
-  const cam = useMediaInput("cam");
+  const busy = phase.name === "recording" || phase.name === "finishing";
+  const mic = useMediaInput("mic", busy);
+  const cam = useMediaInput("cam", busy);
   /** As they are now, for when the recording starts: someone may allow them during the countdown. */
   const inputs = useRef({ mic: mic.stream, cam: cam.stream });
   useEffect(() => {
@@ -73,7 +74,6 @@ export function useRecorder(original?: Original, workspaceId?: string) {
     };
   }, []);
 
-  const busy = phase.name === "recording" || phase.name === "finishing";
   useLeaveWarning(busy);
 
   // Someone who records a tab and comes back here has the controls on the page, and the window would lie over it.
