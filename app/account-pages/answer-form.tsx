@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment, useState } from "react";
 import type { Answer } from "@/lib/password";
 import { useAnswer } from "@/app/settings/use-answer";
 import styles from "./account-pages.module.css";
@@ -11,6 +12,7 @@ export function AnswerForm({
   label,
   busyLabel,
   done,
+  empties = false,
   children,
 }: {
   /** For screen readers. */
@@ -20,13 +22,16 @@ export function AnswerForm({
   busyLabel: string;
   /** Shown when it worked. Not needed when that leads to another page. */
   done?: string;
+  /** Starts again with empty fields when it worked. */
+  empties?: boolean;
   children: React.ReactNode;
 }) {
-  const { busy, answer, send, clear } = useAnswer(action);
+  const [times, setTimes] = useState(0);
+  const { busy, answer, send, clear } = useAnswer(action, () => empties && setTimes((times) => times + 1));
   return (
     // Pressed before React is there, the browser sends the form itself. Never in the address.
     <form method="post" aria-label={name} className={styles.form} onSubmit={send} onChange={clear}>
-      {children}
+      <Fragment key={times}>{children}</Fragment>
       {answer && "error" in answer && (
         <p role="alert" className={styles.bad}>
           {answer.error}

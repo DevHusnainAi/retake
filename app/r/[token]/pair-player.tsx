@@ -44,6 +44,8 @@ export function PairPlayer({
   const [isFull, toggleFull] = useFull(box, () => setCovers(!covers));
   /** Width by height, once a video has loaded. */
   const [shapes, setShapes] = useState<Partial<Record<Side, number>>>({});
+  /** Its first picture is there. Until then the still stays, also after a press on play. */
+  const [loaded, setLoaded] = useState<Partial<Record<Side, boolean>>>({});
   const shape = { before: shapes.before ?? WIDE, after: shapes.after ?? WIDE };
   const differ = shapes.before && shapes.after && Math.abs(shapes.before / shapes.after - 1) > ALIKE;
   const anyFailed = player.before.failed || player.after.failed;
@@ -75,8 +77,9 @@ export function PairPlayer({
         onLoadedMetadata={({ currentTarget: { videoWidth, videoHeight } }) => {
           if (videoWidth && videoHeight) setShapes((known) => ({ ...known, [side]: videoWidth / videoHeight }));
         }}
+        onLoadedData={() => setLoaded((known) => ({ ...known, [side]: true }))}
       />
-      {still && !started && !player[side].failed && (
+      {still && !(started && loaded[side]) && !player[side].failed && (
         // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
         <img src={still} alt="" />
       )}

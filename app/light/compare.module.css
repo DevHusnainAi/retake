@@ -67,9 +67,10 @@
   outline-offset: 3px;
 }
 
+/* At the top: the face of who recorded it is at the bottom. */
 .tag {
   position: absolute;
-  bottom: 18px;
+  top: 18px;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -154,7 +155,7 @@
   position: relative;
   inset: auto;
   grid-row: 1;
-  place-self: end start;
+  place-self: start;
   margin: 12px;
 }
 
@@ -168,7 +169,7 @@
 
 @media (max-width: 900px) {
   .tag {
-    bottom: 12px;
+    top: 12px;
     height: 28px;
     padding: 0 10px;
     font-size: 13px;

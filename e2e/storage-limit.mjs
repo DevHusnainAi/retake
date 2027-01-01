@@ -71,8 +71,8 @@ await withServer("storage", async (person) => {
   // On the screen: the settings, and a save that does not fit.
   const page = await ann.context.newPage();
   await page.goto(`${BASE}/settings`);
-  await page.getByText("12 of 8 MB used").waitFor();
-  await page.getByText("12 of 8 MB used").scrollIntoViewIfNeeded();
+  await page.getByText("12 MB of 8 MB").waitFor();
+  await page.getByText("12 MB of 8 MB").scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOTS}/storage-settings.png` });
   await clockScreen(ann.context);
   const recorder = await ann.context.newPage();

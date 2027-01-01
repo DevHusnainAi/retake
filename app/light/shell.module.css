@@ -21,18 +21,26 @@
 /* Dark glass, like the bar of the home page. Without its blur: on the sky nobody would see it, and over a long list
    of pictures it takes more time than all the rest of the page. */
 .bar {
-  position: fixed;
-  top: 14px;
-  left: calc((100% - var(--wide)) / 2);
+  /* As wide as what is below it, which has this much space at its sides. And under a message, see globals.css. */
+  position: sticky;
+  top: calc(14px + var(--room, 0px));
   z-index: 30;
   display: flex;
   align-items: center;
-  width: var(--wide);
+  width: calc(var(--wide) - 2 * clamp(16px, 3vw, 40px));
   height: 54px;
+  margin: 14px auto 8px;
   padding: 0 7px 0 20px;
   border-radius: 99px;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
   color: #fff;
+}
+/* Here the big line is higher, and the page goes on behind it. */
+.shell > .bar {
+  position: fixed;
+  left: calc((100% - var(--wide)) / 2);
+  width: var(--wide);
+  margin: 0;
 }
 /* Light on the sky, and almost solid when panels go under it. */
 .bar::before {
@@ -56,7 +64,7 @@
     opacity: 1;
   }
 }
-.shell .bar :focus-visible,
+.bar :focus-visible,
 .shell .on :focus-visible {
   outline-color: #fff;
 }
@@ -77,6 +85,9 @@
   transform: rotate(90deg);
 }
 .end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -101,8 +112,9 @@
 
 @media (width < 40rem) {
   .bar {
-    top: 10px;
+    top: calc(10px + var(--room, 0px));
     height: 52px;
+    margin-block: 10px 2px;
     padding-left: 14px;
   }
   .line {

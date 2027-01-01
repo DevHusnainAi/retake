@@ -49,6 +49,8 @@ export function Player({
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
+  /** Its first picture is there. Until then the still stays, also after a press on play. */
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sound, setSound] = useState(!isSample);
   const [waiting, setWaiting] = useState(false);
@@ -139,7 +141,10 @@ export function Player({
             onTimeUpdate={(event) => moved(event.currentTarget.currentTime)}
             onSeeking={follow}
             onRateChange={follow}
-            onLoadedData={() => setFailed(false)}
+            onLoadedData={() => {
+              setLoaded(true);
+              setFailed(false);
+            }}
             onLoadedMetadata={(event) => {
               // An iPhone shows nothing before a seek.
               if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = 0.001;
@@ -149,7 +154,7 @@ export function Player({
           {cam && (
             <video ref={camera} src={cam.url} muted playsInline preload="auto" aria-hidden="true" className={css.camera} />
           )}
-          {still && !started && !failed && (
+          {still && !(started && loaded) && !failed && (
             // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
             <img src={still} alt="" />
           )}
