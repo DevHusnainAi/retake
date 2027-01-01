@@ -1,6 +1,7 @@
 import { STATUS_TEXT } from "@/lib/report-rules";
 import type { Preview } from "@/lib/preview";
 import { COLOR, Logo } from "./frame";
+import { VideoPreview } from "./video";
 
 const BORDER = 3;
 /** 16:9 inside the border, like most screens. */
@@ -8,7 +9,8 @@ const SHOT = { width: 542, height: 305 };
 
 const PILL = { open: COLOR.open, fix_in: COLOR.claimed, still_broken: COLOR.broken, fixed: COLOR.accent };
 
-export function ReportPreview({ title, status, before, after }: Preview) {
+export function ReportPreview({ title, status, sender, before, after }: Preview) {
+  if (after === undefined) return <VideoPreview title={title} sender={sender} still={before} />;
   const pill = PILL[status];
   return (
     <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "space-between" }}>
@@ -36,13 +38,7 @@ export function ReportPreview({ title, status, before, after }: Preview) {
       </div>
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <Side label="Before" color={COLOR.track} picture={before} />
-        <Side
-          label="After"
-          dot
-          color={COLOR.accent}
-          picture={after}
-          empty={after === undefined ? "No retake yet" : undefined}
-        />
+        <Side label="After" dot color={COLOR.accent} picture={after} />
       </div>
     </div>
   );
@@ -57,15 +53,13 @@ function Side({
   dot = false,
   color,
   picture,
-  empty,
 }: {
   label: string;
   dot?: boolean;
   /** Of the border. */
   color: string;
-  picture?: string | null;
-  /** Said in the frame when there is no picture. */
-  empty?: string;
+  /** Null when it is missing: then the frame is empty. */
+  picture: string | null;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -84,16 +78,10 @@ function Side({
           border: `${BORDER}px solid ${color}`,
           borderRadius: 16,
           background: COLOR.soft,
-          color: COLOR.muted,
-          fontSize: 36,
         }}
       >
-        {picture ? (
-          // eslint-disable-next-line @next/next/no-img-element -- there is no browser here
-          <img src={picture} {...SHOT} style={{ objectFit: "contain" }} alt="" />
-        ) : (
-          empty
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- there is no browser here */}
+        {picture && <img src={picture} {...SHOT} style={{ objectFit: "contain" }} alt="" />}
       </div>
     </div>
   );
