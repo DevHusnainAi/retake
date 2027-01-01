@@ -75,6 +75,64 @@ async function alone(user, { id, token }, [width, height]) {
   await Promise.all([own.close(), other.close()]);
 }
 
+/** Where the logo begins and the bar ends, on every page and while one is on its way. With the scroll bars that a
+ * window really has: they are on a long page and not on a short one, and must not move anything. */
+async function oneBar(user, video) {
+  const real = await launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  for (const [width, height] of [[1440, 900], [1920, 1080], [390, 844]]) {
+    const options = { ...(width < 500 && PHONE), viewport: { width, height } };
+    const [own, other] = [await real.open(options), await real.open(options)];
+    await signIn(own, user);
+    const seen = [];
+    let scrollBars = 0;
+    const measure = async (page, what) => {
+      await page.locator("header [class*=logo]").first().waitFor();
+      const [left, right, bar] = await page.evaluate(() => [
+        document.querySelector("header [class*=logo]").getBoundingClientRect().left,
+        document.querySelector("header").getBoundingClientRect().right,
+        innerWidth - document.documentElement.clientWidth,
+      ]);
+      scrollBars += bar > 0;
+      seen.push([what, Math.round(left * 2) / 2, Math.round(right * 2) / 2]);
+    };
+    for (const [context, who, paths] of [
+      [own, "own", ["/", "/settings", "/workspace", "/record", `/r/${video.token}`, "/edit/none", "/no-such-page"]],
+      [other, "visitor", [`/r/${video.token}`, "/sign-in", "/forgot-password", "/new-password"]],
+    ]) {
+      const page = await context.newPage();
+      for (const path of paths) {
+        await page.goto(BASE + path, { waitUntil: "networkidle" });
+        await measure(page, `${who} ${path.slice(0, 5)}`);
+      }
+      await page.close();
+    }
+    // While a page is on its way: what the server says about it is held back.
+    const page = await own.newPage();
+    for (const [path, press, there] of [
+      ["/settings", () => page.getByRole("button", { name: /Account$/ }).click().then(() => page.getByRole("link", { name: "Settings" }).click()), "[inert] main"],
+      [`/report/${video.id}`, () => page.getByRole("link", { name: "One video" }).first().click(), "[aria-busy]"],
+    ]) {
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      let release;
+      const gate = new Promise((ok) => (release = ok));
+      await page.route(`**${path}?_rsc=*`, async (route) => {
+        if (!route.request().headers()["next-router-prefetch"]) await gate;
+        return route.continue();
+      });
+      await press();
+      await page.locator(there).first().waitFor();
+      await measure(page, `loading ${path.slice(0, 7)}`);
+      release();
+    }
+    const [, left, right] = seen[0];
+    console.log(`bar ${width}x${height}: logo from ${left}, ends at ${right}, on ${seen.length} pages, ${scrollBars} with a scroll bar`);
+    assert.deepEqual(seen.filter(([, l, r]) => Math.abs(l - left) > 0.5 || Math.abs(r - right) > 0.5), [], `${width}x${height}: the logo or the end of the bar moves, from ${seen[0]}`);
+    if (width > 500) assert.ok(scrollBars > 0 && scrollBars < seen.length, "not seen with and without a scroll bar");
+    await Promise.all([own.close(), other.close()]);
+  }
+  await real.browser.close();
+}
+
 /** The lowest contrast of white with what is behind these words, and whether the sun or a panel is near them. */
 async function readable(user, [width, height], sky) {
   const context = await open({ ...(width < 500 && PHONE), deviceScaleFactor: 1, viewport: { width, height } });
@@ -219,6 +277,8 @@ try {
   check(await admin.rpc("create_workspace", { for_user: user.id, workspace_name: "Mug shop", member_name: "Bartholomew Ashworth", invite_token: randomBytes(24).toString("base64url") }));
   for (const zone of ["Asia/Tokyo", "America/Los_Angeles", "Europe/Lisbon"]) await firstPaint(user, zone);
   console.log("OK the sky of the right hour is there from the first paint, on a slow computer, without errors");
+  await oneBar(user, video);
+  console.log("OK the logo and the end of the bar are at the same place on every page");
   await menus(user, video);
   console.log("OK the menus and a question with the keys, and the focus goes back");
   await Promise.all([[1440, 900], [1870, 1368], [1024, 768], [390, 844]].map((size) => alone(user, video, size)));
