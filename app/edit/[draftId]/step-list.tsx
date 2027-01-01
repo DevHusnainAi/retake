@@ -37,7 +37,7 @@ export function StepList({
             {(moves || i === next) && (
               <button
                 type="button"
-                className={moves ? light.quiet : light.solid}
+                className={light.quiet}
                 disabled={disabled}
                 onClick={() => (moves ? onMove(step) : onMark())}
               >

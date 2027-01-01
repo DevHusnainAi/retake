@@ -124,6 +124,15 @@ export async function saveFile(page, url, path) {
 export const button = (page, name) => page.getByRole("button", { name });
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** One picture on a computer and one on a phone. */
+export async function pictures(page, name) {
+  for (const [size, width, height] of [["phone", 390, 844], ["laptop", 1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await sleep(300);
+    await page.screenshot({ path: `${SHOTS}/${name}-${size}.png`, fullPage: size === "phone" });
+  }
+}
+
 export async function begin(page, path = "/record") {
   await page.goto(BASE + path);
   await sleep(1200);

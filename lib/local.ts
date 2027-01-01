@@ -90,8 +90,14 @@ export function getDraft(id: string): Promise<Draft | undefined> {
   return run("drafts", "readonly", (s) => s.get(id));
 }
 
-export async function saveDraft(draft: Draft): Promise<void> {
-  await run("drafts", "readwrite", (s) => s.put(draft));
+/** Changes a draft that is there. One that was shared or deleted in another tab does not come back. */
+export function saveDraft(draft: Draft): Promise<void> {
+  return write(["drafts"], (tx) => {
+    const store = tx.objectStore("drafts");
+    store.getKey(draft.id).onsuccess = ({ target }) => {
+      if ((target as IDBRequest).result !== undefined) store.put(draft);
+    };
+  });
 }
 
 /** Saves the next second of video together with the draft it belongs to. */

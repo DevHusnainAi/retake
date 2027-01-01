@@ -68,14 +68,14 @@ try {
   console.log("OK Drafts is only there with drafts, with a count, on every screen");
 
   const search = page.getByRole("searchbox");
-  await search.fill("retake pay");
+  await search.fill("again pay");
   assert.equal(await page.locator("main li").count(), 1);
   await search.fill("zzz");
   await page.getByRole("heading", { name: "No drafts found." }).waitFor();
   await search.fill("");
   assert.equal(await page.locator("main li").count(), 2);
 
-  const retake = page.locator("main li").filter({ hasText: "Unfinished retake of Pay does nothing" });
+  const retake = page.locator("main li").filter({ hasText: "Pay does nothing, recorded again" });
   await button(retake, "Delete").dblclick();
   await sleep(300);
   assert.equal(await page.locator("main li").count(), 2, "a double click deletes");

@@ -114,7 +114,7 @@ try {
   await own.getByRole("link", { name: "Record again" }).click();
   await own.waitForURL("**/retake");
   await record(own, new URL(own.url()).pathname);
-  await button(own, "Save retake").click();
+  await button(own, "Get the link").click();
   await own.waitForURL("**/r/**", { timeout: 40_000 });
   await own.getByText("Link copied. Paste it anywhere.").waitFor();
   assert.equal(await own.evaluate(() => navigator.clipboard.readText()), link);

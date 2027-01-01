@@ -54,7 +54,7 @@ export const MAX_NAME = 60;
 /** What to call someone with an account. Nobody is asked for a name at sign-up. */
 export const shownName = (email: string, name?: string) => name ?? email.slice(0, email.lastIndexOf("@"));
 /** The answer to saving a bug into a workspace that its maker has left. */
-export const LEFT_WORKSPACE = "You are not in this workspace any more. Save it in Mine instead.";
+export const LEFT_WORKSPACE = "You are not in this workspace any more. Press “Get the link” again to save this video only for you.";
 const MAX_STEPS = 200;
 /** The recorder stops at 5 minutes. The last moments of video can run a little past that. */
 const MAX_SECONDS = 5 * 60 + 15;

@@ -8,11 +8,11 @@ export type Clip = {
   duration: number;
 };
 
-/** Reads the recorded pieces back and makes them easy to scrub. */
-export async function loadClip(draft: Draft): Promise<Clip> {
+/** Reads the recorded pieces back and makes them easy to scrub. Null when it stopped before there was anything to see. */
+export async function loadClip(draft: Draft): Promise<Clip | null> {
   const { makeSeekable } = await import("@/lib/convert");
   const raw = await getTrack(draft.id, "screen");
-  if (!raw) throw new Error("Nothing was recorded.");
+  if (!raw || draft.duration < 1) return null;
   const { blob: screen, duration } = await makeSeekable(raw, await getTrack(draft.id, "sound"), draft.duration);
 
   // A webcam that failed should not cost anyone their screen recording.

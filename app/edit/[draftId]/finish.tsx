@@ -1,12 +1,11 @@
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { LightPage } from "@/app/light/frame";
 import { Player, type PlayerRef } from "@/app/r/[token]/player";
 import css from "@/app/record/record.module.css";
-import { deleteDraft } from "@/lib/local";
+import { useLeaveWarning } from "@/app/record/use-leave-warning";
 import { pairSteps } from "@/lib/sync";
 import type { Draft } from "@/lib/types";
 import type { Clip } from "./clip";
+import { Discard } from "./discard";
 import { ENDED } from "./ended";
 import type { Busy } from "./use-share";
 
@@ -15,10 +14,9 @@ export function Finish({
   ref,
   draft,
   clip,
-  title,
+  title = "Ready to share",
   about,
   name,
-  action,
   ended,
   busy,
   problem,
@@ -28,13 +26,11 @@ export function Finish({
   ref?: React.Ref<PlayerRef>;
   draft: Draft;
   clip: Clip;
-  title: string;
+  title?: string;
   /** Below the title. */
   about?: string;
   /** Of the card. */
   name: string;
-  /** On the button that saves it. */
-  action: string;
   /** Why the recording stopped by itself. */
   ended?: string;
   busy: Busy | null;
@@ -42,8 +38,7 @@ export function Finish({
   onSave(): void;
   children: React.ReactNode;
 }) {
-  const router = useRouter();
-  const [asks, setAsks] = useState(false);
+  useLeaveWarning(busy !== null);
   const take = { steps: draft.steps.flatMap((s) => (s.t === null ? [] : [{ ...s, t: s.t }])), duration: clip.duration };
 
   return (
@@ -68,26 +63,14 @@ export function Finish({
             {problem && <p role="alert">{problem}</p>}
             <button type="submit" className={css.record} disabled={busy !== null}>
               {busy && <span className={css.fill} style={{ transform: `scaleX(${busy.share})` }} />}
-              <b aria-live="polite">{busy ? busy.doing : action}</b>
+              <b aria-live="polite">{busy ? busy.doing : "Get the link"}</b>
             </button>
-            {asks ? (
-              <button
-                type="button"
-                className={css.discard}
-                disabled={busy !== null}
-                onBlur={() => setAsks(false)}
-                onClick={async () => {
-                  await deleteDraft(draft.id);
-                  router.replace(draft.reportId ? `/report/${draft.reportId}/retake` : "/record");
-                }}
-              >
-                Press again to delete it
-              </button>
-            ) : (
-              <button type="button" className={css.discard} disabled={busy !== null} onClick={() => setAsks(true)}>
-                Delete and record again
-              </button>
+            {problem && (
+              <a href={clip.screenUrl} download={`recording.${clip.screen.type.includes("mp4") ? "mp4" : "webm"}`} className={css.discard}>
+                Or keep a copy{clip.cam && " without the camera"}
+              </a>
             )}
+            <Discard draft={draft} disabled={busy !== null} />
           </div>
         </form>
       </main>
