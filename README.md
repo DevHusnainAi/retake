@@ -10,8 +10,8 @@ Say it once. Record your screen and yourself, and send one link. People answer o
 
 ## What it does
 
-1. **Record.** Your screen, with your voice and your face in the corner if you like, for up to 5 minutes.
-2. **Give it a title and your name.** You see how the link will look in a chat while you type.
+1. **Record.** Your screen, with your voice and your face in the corner if you like, for up to 5 minutes. With more than one camera or microphone you choose which.
+2. **Give it a title and your name.** Cut off the start or the end if you like. You see how the link will look in a chat while you type.
 3. **Get the link.** It is copied for you. Anyone who has it can watch.
 4. **People answer.** They comment or react at a moment of the video. They need no account, only a name.
 5. **Record it again** when something has changed. The link stays the same and shows both videos. You choose "Fixed" or "Still broken".
@@ -20,6 +20,8 @@ Around that:
 
 - **Accounts.** Your first link makes a guest account in that browser. Add an email and a password to open your videos anywhere.
 - **Your library.** All your videos, the ones that need you, the ones with a before and after, and recordings that you did not share yet.
+- **Rename.** Click the title of your video to change it. An open page and new link previews get the new one.
+- **Watch count.** You see how many people watched your video, and nobody else does. It is a count, not proof. [What is counted](docs/watch-count.md)
 - **"I fixed it".** On a page with before and after, or with an older video that has steps, anyone with the link can say that they changed something. Then it is your turn to record it again.
 - **Copy for AI.** A button that copies the title, steps, comments and results as text for a coding agent. Adding `.md` to a share link gives the same text.
 - **Connect your AI.** A coding agent can read what people wrote, see a picture of the video, reply and say "I fixed it". [How it works](#connect-your-ai)
@@ -113,14 +115,15 @@ Accounts and workspaces:
 
 - Email addresses are not checked, so an account can have someone else's address or one with a typo.
 - A guest who clears the browser's data loses the way to their videos.
-- You can be in one workspace at a time, and you cannot leave it by yourself. The owner has to remove you.
-- A workspace cannot be renamed or deleted.
-- When someone is removed, the videos they made there stay. Nobody can delete those or turn their links off.
+- You can be in one workspace at a time.
+- A workspace cannot be renamed, and only an empty one can be deleted.
+- When someone is removed or leaves, the videos they made there stay. Nobody can delete those or turn their links off.
 - You cannot delete your account yet.
 
 Videos:
 
-- After you have the link, the title of a video cannot be changed, and a video cannot move between "Mine" and a workspace.
+- A video can only be cut before you have the link, and only at its start and its end. At least one second stays.
+- A video cannot move between "Mine" and a workspace.
 - You can no longer mark steps in a new video. Comments on a moment do that job.
 - A key has no end date. It works until you remove it.
 - A single retake cannot be deleted, only the whole video with its retakes.
