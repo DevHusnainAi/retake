@@ -119,7 +119,7 @@
 
   /* A message has the top of the window, see live-updates.tsx. What gets the focus is not under it. */
   html:has([data-room]) {
-    --room: 3.25rem;
+    --room: 4rem;
     scroll-padding-top: calc(var(--room) + 0.5rem);
   }
 

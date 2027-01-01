@@ -102,7 +102,7 @@ export function LiveUpdates({ path, gone, version, retakes }: Version & {
     <div role="status" data-room={(hasMessage && !waits) || undefined} className="top-0 z-10 data-room:sticky">
       <HoldStill version={version} retakes={retakes} />
       {hasMessage && (
-        <div className="flex justify-center pt-3 pb-1">
+        <div className="flex h-(--room) items-center justify-center">
           <Message icon={latest ? "recorded" : "linkOff"}>
             <p>{latest ? "It was recorded again." : gone}</p>
             {latest && (

@@ -79,7 +79,7 @@
   gap: 10px;
   margin-top: 24px;
 }
-.buttons button {
+.dialog .buttons button {
   flex: 1;
   min-height: 48px;
   padding-inline: 14px;
@@ -91,23 +91,26 @@
   cursor: pointer;
   transition: background 0.15s, scale 0.1s;
 }
-.buttons button:hover {
+.dialog .buttons button:hover {
   background: rgb(13 19 48 / 0.1);
 }
-.buttons button + button {
+.dialog .buttons button + button {
   background: rgb(220 59 26 / 0.12);
   color: #b3270b;
 }
-.buttons button + button:hover {
+.dialog .buttons button + button:hover {
   background: rgb(220 59 26 / 0.19);
 }
-.buttons button:active {
+.dialog .buttons button:active {
   scale: 0.98;
 }
-.buttons button:disabled {
+.dialog .buttons button:disabled {
   cursor: default;
 }
-.buttons button:first-child:disabled {
+.dialog .buttons button:disabled {
+  opacity: 1;
+}
+.dialog .buttons button:first-child:disabled {
   opacity: 0.45;
 }
 

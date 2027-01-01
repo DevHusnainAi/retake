@@ -54,7 +54,7 @@ export function MoreMenu({
       <Dialog
         ref={dialog}
         title="Delete this video?"
-        text="Every recording of it, its comments and its link go for good."
+        text="Its recordings, its comments and its link go for good."
         yes="Delete video"
         busyText="Deleting…"
         onYes={async () => {
