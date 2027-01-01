@@ -1200,7 +1200,7 @@
     height: 72px; /* the play bar has two lines here */
   }
   .ask:empty {
-    min-height: 125px; /* its buttons are below the words here */
+    min-height: 104px; /* its buttons are below the words here */
   }
   .ask > div:first-of-type {
     padding-inline: 4px;
