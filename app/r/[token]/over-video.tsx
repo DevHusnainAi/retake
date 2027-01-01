@@ -8,7 +8,8 @@ import css from "./watch.module.css";
 
 /** Until the first play. */
 export const Start = ({ onStart }: { onStart(): void }) => (
-  <button type="button" className={css.start} onClick={onStart} aria-label="Play video">
+  // data-through: a drag of the line of before and after can start on it.
+  <button type="button" className={css.start} onClick={onStart} aria-label="Play video" data-through="">
     <Icon name="play" className="size-7" />
   </button>
 );
