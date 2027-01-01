@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { LIMIT } from "@/lib/steps";
 import { Devices } from "./devices";
 import line from "./devices.module.css";
 import type { MediaInput } from "./use-media-input";
@@ -23,19 +22,14 @@ export function Setup({
   mic: MediaInput;
   cam: MediaInput;
   onStart(): void;
-  /** The video in small. */
+  /** The first video, when it is recorded again. */
   children: React.ReactNode;
 }) {
   const [quiet, setQuiet] = useState(false);
   return (
     <section aria-label="Before you record" className={css.panel}>
-      <h2>Before you start</h2>
-      <Row label="Camera" input={cam} hint="You, in the corner" />
-      <Row
-        label="Microphone"
-        input={mic}
-        hint={mic.stream && quiet ? "No sound yet. Say something." : mic.stream ? "Say something to test it" : "Your voice"}
-      />
+      <Row label="Camera" input={cam} />
+      <Row label="Microphone" input={mic} hint={mic.stream && quiet ? "No sound yet. Say something." : undefined} />
       {mic.stream && (
         <div className={css.level}>
           <Wave stream={mic.stream} onQuiet={setQuiet} />
@@ -61,23 +55,21 @@ export function Setup({
             {picking ? "Waiting for your screen…" : "Choose a screen"}
           </button>
         )}
-        <small>
-          Up to {LIMIT / 60} minutes. Nobody sees it until you share it.
-        </small>
+        <small>Nobody sees it until you share it.</small>
       </div>
     </section>
   );
 }
 
-function Row({ label, input, hint }: { label: string; input: MediaInput; hint: string }) {
+function Row({ label, input, hint }: { label: string; input: MediaInput; hint?: string }) {
+  /** Only what they need to know. */
+  const says = input.problem ?? input.note ?? (input.on && !input.stream ? "Allow it in your browser" : hint);
   return (
     <div className={line.line}>
       <button type="button" role="switch" aria-label={label} aria-checked={input.on} onClick={input.toggle} className={css.row}>
         <span>
           <b>{label}</b>
-          <span role={input.problem || input.note ? "alert" : undefined}>
-            {input.problem ?? input.note ?? (input.on && !input.stream ? "Allow it in your browser" : hint)}
-          </span>
+          {says && <span role={input.problem || input.note ? "alert" : undefined}>{says}</span>}
         </span>
         <i aria-hidden="true" />
       </button>

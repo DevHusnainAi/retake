@@ -31,8 +31,14 @@ html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
 }
 /* The card comes up higher here, and the sun stays clear of it. */
 html:has(.main[data-phase="review"]) {
-  --line-row: 22px;
-  --sun: 3.5rem;
+  --line-row: 34px;
+}
+/* On a phone it is small enough as it is, and larger it would touch the video. */
+@media (width >= 40rem) {
+  html:has(.main[data-phase="review"]) {
+    --line-row: 22px;
+    --sun: 3.5rem;
+  }
 }
 /* Ready to share is all in the window: less air, and the video is no higher than there is room for. */
 .main[data-phase="review"] {
@@ -282,18 +288,6 @@ html:has(.main[data-phase="review"]) {
     margin-top: -8px;
   }
 }
-.panel h2 {
-  padding: 0 10px 8px;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-.note {
-  padding: 0 10px;
-  color: var(--soft);
-  font-size: 14px;
-  text-wrap: pretty;
-}
 .row {
   display: flex;
   align-items: center;
@@ -407,16 +401,12 @@ html:has(.main[data-phase="review"]) {
 
 /* Naming it */
 .field {
-  display: block;
   padding: 0 10px 12px;
-  color: var(--soft);
-  font-size: 14px;
 }
 .field textarea,
 .field input {
   display: block;
   width: 100%;
-  margin-top: 6px;
   padding: 11px 14px;
   border-radius: 14px;
   background: #fff;

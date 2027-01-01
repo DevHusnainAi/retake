@@ -21,15 +21,14 @@ try {
   await button(page, "Resume").click();
   await sleep(1000);
   await button(page, "Stop recording").click();
-  const card = page.getByRole("figure").filter({ hasText: "Your link in a chat" });
-  await card.getByText(/^Video from \d/).waitFor();
+  assert.match(await page.getByLabel("Title").getAttribute("placeholder"), /^Video from \d/);
   await page.getByLabel("Title").fill("The total is wrong");
   await page.getByLabel("From").fill("Ann");
-  await card.getByText("The total is wrong").waitFor();
-  await card.getByText("From Ann").waitFor();
   await button(page, "Get the link").click();
   await page.waitForURL("**/r/**", { timeout: 40_000 });
   await userIn(context);
+  await page.getByRole("heading", { name: "The total is wrong" }).waitFor();
+  await page.getByText("Ann", { exact: true }).first().waitFor(); // who it is from
   const link = page.url().split("?")[0];
   console.log("OK recorded, named and shared");
 

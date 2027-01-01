@@ -84,15 +84,13 @@ export function Finish({
           }}
           note={
             <div className={line.note}>
-              <p role="status">
-                {draft.cut
-                  ? `${(duration - (cut.to - cut.from)).toFixed(1)} seconds are cut off.${onSaveFull ? "" : " The video is made again while you finish here."}`
-                  : take.steps.length > 0 ? "Drag an end to cut it off. The steps always stay." : "Drag an end to cut it off."}
-              </p>
               {draft.cut && (
-                <button type="button" disabled={busy !== null} onClick={() => onCut(undefined)}>
-                  Undo
-                </button>
+                <>
+                  <p role="status">{(duration - (cut.to - cut.from)).toFixed(1)} seconds cut off</p>
+                  <button type="button" disabled={busy !== null} onClick={() => onCut(undefined)}>
+                    Undo
+                  </button>
+                </>
               )}
             </div>
           }

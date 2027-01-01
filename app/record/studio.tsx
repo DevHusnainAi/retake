@@ -9,7 +9,6 @@ import light from "@/app/light/light.module.css";
 import { StepRow } from "@/app/r/[token]/step-row";
 import { formatTime, LIMIT } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
-import { FinalLook } from "./final-look";
 import { FirstVideo } from "./first-video";
 import { canFloat } from "./floating";
 import css from "./record.module.css";
@@ -130,7 +129,6 @@ export function Studio({
         {ready && (
           <div className={css.title}>
             <h1>{original ? "Record again" : "Record a video"}</h1>
-            {original && <p>Show “{original.title}” the same way as in the first video.</p>}
             <Waiting reportId={original?.reportId} />
           </div>
         )}
@@ -150,7 +148,6 @@ export function Studio({
               <div className={css.blank}>
                 <p>
                   <b>{cam.on ? "Allow your camera" : "Just your screen"}</b>
-                  {cam.on ? "Your browser is asking. You can also record without it." : "Turn the camera on to be in the corner of your video."}
                 </p>
               </div>
             )}
@@ -172,7 +169,7 @@ export function Studio({
             {!preview && live && (
               <div className={css.away} aria-hidden="true">
                 <p>{formatTime(live.elapsed)}</p>
-                <span>Go to what you want to show. This page keeps recording.</span>
+                <span>This page keeps recording.</span>
               </div>
             )}
           </div>
@@ -216,11 +213,7 @@ export function Studio({
             blocked={blocked}
             onStart={start}
           >
-            {original ? (
-              <FirstVideo ref={first} video={original.video} onTime={setFirstTime} />
-            ) : (
-              <FinalLook cam={cam.stream} />
-            )}
+            {original && <FirstVideo ref={first} video={original.video} onTime={setFirstTime} />}
           </Setup>
         )}
       </main>

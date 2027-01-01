@@ -223,8 +223,7 @@ async function rest() {
       throw new Error("No encoder");
     };
   });
-  await page.getByLabel("From", { exact: true }).fill("Ann");
-  await press(page, start(page), 10);
+  await press(page, start(page), 10); // and with no name: a link does not need one
   await button(page, "Get the link").click();
   await page.getByText("Cutting the video did not work. Your recording is safe in this browser.").waitFor({ timeout: 20_000 });
   assert.equal((await dbAll(page, "drafts")).length, 1);

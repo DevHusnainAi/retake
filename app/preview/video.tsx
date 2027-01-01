@@ -2,7 +2,7 @@ import { COLOR, Logo, size } from "./frame";
 
 const LABEL = { position: "absolute", display: "flex", borderRadius: 48, background: `${COLOR.background}d9` } as const;
 
-/** One video, as big as the picture is. The chat writes its title below. The edit page shows the same: link-card.tsx. */
+/** One video, as big as the picture is. The chat writes its title below. */
 export function VideoPreview({ title, sender, still }: { title: string; sender: string | null; still: string | null }) {
   return (
     <div style={{ position: "absolute", top: 0, left: 0, display: "flex", ...size }}>
