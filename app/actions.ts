@@ -2,8 +2,8 @@
 
 import { refresh } from "next/cache";
 import { EXAMPLE } from "@/lib/example";
-import { findReport, reportFor } from "@/lib/report-access";
-import { checkRecording, isToken, LEFT_WORKSPACE, MAX_TEXT, type NewRecording } from "@/lib/report-rules";
+import { findByLink, findReport, reportFor } from "@/lib/report-access";
+import { checkRecording, isId, isToken, LEFT_WORKSPACE, MAX_TEXT, type NewRecording } from "@/lib/report-rules";
 import { cleanLine } from "@/lib/reply-rules";
 import { videos } from "@/lib/reports";
 import { stillPath } from "@/lib/still-rules";
@@ -11,6 +11,7 @@ import { noRoom } from "@/lib/storage-rules";
 import { arrived, usedBy } from "@/lib/storage-use";
 import { admin, getUser, type User } from "@/lib/supabase/server";
 import { newToken } from "@/lib/token";
+import { addWatch } from "@/lib/watches";
 import { membershipOf } from "@/lib/workspaces";
 
 // Every change to a report. Anyone can call these with anything, so each one
@@ -197,4 +198,11 @@ export async function claimFix(token: string): Promise<void> {
     .is("fix_claimed_at", null);
   if (error) throw error;
   refresh(); // a link that was turned off in the meantime now shows the friendly page
+}
+
+/** Someone with the link plays the video. Whoever made it does not count. */
+export async function countWatch(token: string, watcher: string): Promise<void> {
+  if (token === EXAMPLE || !isId(watcher)) return;
+  const [report, user] = await Promise.all([findByLink(token), getUser()]);
+  if (report && report.owner !== user?.id) await addWatch(report, watcher);
 }

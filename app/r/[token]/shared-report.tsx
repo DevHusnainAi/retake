@@ -11,6 +11,7 @@ import type { SharedReport } from "@/lib/reports";
 import type { Story } from "@/lib/story";
 import { CopyLink } from "./copy-link";
 import { DevNext } from "./dev-next";
+import { useWatched } from "./use-watched";
 import { Room, Watch } from "./watch";
 
 /** What someone with the link sees: the video, and next to its retake as soon as there is one. It is one
@@ -37,6 +38,7 @@ export function SharedReportView({
   const [status, showStatus] = useOptimistic(savedStatus);
   const [failed, setFailed] = useState(false);
   const isExample = token === EXAMPLE;
+  const countMe = useWatched(token);
   const hasStatus = showsStatus(status, bug.steps.length, retake !== undefined);
 
   function fix() {
@@ -59,6 +61,7 @@ export function SharedReportView({
       createdAt={story.createdAt}
       sender={sender}
       above={children}
+      onPlay={countMe}
       actions={
         <>
           <CopyLink token={token} look="quiet" />

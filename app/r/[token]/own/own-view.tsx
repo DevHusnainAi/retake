@@ -5,6 +5,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { setVerdict } from "@/app/actions";
 import { Icon } from "@/app/icons";
 import { CopyLink } from "@/app/r/[token]/copy-link";
+import { useWatched } from "@/app/r/[token]/use-watched";
 import { Room, Watch, type Team } from "@/app/r/[token]/watch";
 import css from "@/app/r/[token]/watch.module.css";
 import { deleteReply, replyToReport } from "@/app/reply-actions";
@@ -35,12 +36,15 @@ function withResult(full: FullReport, { id, ...result }: Judged): FullReport {
 export function OwnView({
   story,
   name,
+  watched,
   above,
   ...saved
 }: FullReport & {
   story: Story;
   /** Under their comments, once it is known. */
   name?: string;
+  /** How many people watched it. Missing for someone else in the workspace. */
+  watched?: number;
   /** Above the page. */
   above: React.ReactNode;
 }) {
@@ -70,6 +74,7 @@ export function OwnView({
   const path = `/r/${report.shareToken}`;
   const [arrival, setArrival] = useArrival(path);
   useSeen(report.id);
+  const countMe = useWatched(report.shareToken);
   // The page has one main button. Until someone said something, and when it is done, that is the link.
   const linkIsMain = step === "done" || (step === "first" && story.replies.length === 0);
 
@@ -108,6 +113,8 @@ export function OwnView({
       fills={fills}
       createdAt={report.createdAt}
       sender={sender}
+      watched={watched}
+      onPlay={report.canManage ? undefined : countMe}
       above={above}
       note={arrival && <ArrivalNote arrival={arrival} path={path} onCopied={() => setArrival("copied")} />}
       actions={

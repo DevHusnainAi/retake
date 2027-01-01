@@ -5,6 +5,7 @@ import { CopyLink } from "@/app/r/[token]/copy-link";
 import type { Bug } from "@/lib/library-rules";
 import { setOpened } from "@/lib/opened";
 import { formatTime } from "@/lib/steps";
+import { watchedBy } from "@/lib/watch-words";
 import styles from "./card.module.css";
 import { Faces } from "./faces";
 import { Take } from "./take";
@@ -22,6 +23,7 @@ export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented sinc
       <p className={styles.made}>
         {bug.madeBy && <span className="truncate">{bug.madeBy}</span>}
         <LocalTime ms={bug.createdAt} dateOnly />
+        {bug.watched > 0 && <span>{watchedBy(bug.watched)}</span>}
       </p>
       {(bug.people.length > 0 || bug.need) && (
         <div className={styles.foot}>

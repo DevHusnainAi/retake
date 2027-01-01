@@ -54,6 +54,14 @@
   font-variant-numeric: tabular-nums;
   opacity: 0.9;
 }
+.about > .watched {
+  box-shadow: none;
+  opacity: 0.9;
+}
+.about > .watched::before {
+  content: "·";
+  margin-right: 10px;
+}
 /* White under it, because its colors are made for that. */
 .status {
   --color-claimed: #3a4fc4; /* or "Fix is in" looks like "Still broken" */

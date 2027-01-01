@@ -11,6 +11,7 @@ import type { Status } from "@/lib/report-rules";
 import type { Reply } from "@/lib/story";
 import { findMoment, pairSteps } from "@/lib/sync";
 import type { Playable, Sender } from "@/lib/types";
+import { watchedBy } from "@/lib/watch-words";
 import { Comments } from "./comments";
 import { colorsOf, REACTIONS } from "./people";
 import { PairPlayer } from "./pair-player";
@@ -156,9 +157,11 @@ export function Watch({
   fills,
   createdAt,
   sender,
+  watched,
   note,
   actions,
   above,
+  onPlay,
   children,
 }: {
   title: string;
@@ -172,18 +175,22 @@ export function Watch({
   createdAt?: number;
   /** Who recorded it. Null when they never gave a name. */
   sender?: Sender | null;
+  /** How many people watched it, for whoever made it. */
+  watched?: number;
   /** Below the title, in place of who made it and when. */
   note?: React.ReactNode;
   /** At the right end of the top bar. */
   actions?: React.ReactNode;
   /** Above the page. */
   above?: React.ReactNode;
+  /** A video in it really plays. */
+  onPlay?(): void;
   /** The room, and what is below it. */
   children: React.ReactNode;
 }) {
   return (
     <LightPage above={above} actions={actions}>
-      <main className={css.main} data-video>
+      <main className={css.main} data-video onPlayingCapture={onPlay}>
         <div className={css.title}>
           {heading || <h1 data-long={isLong(title) || undefined}>{title}</h1>}
           {note ?? (
@@ -196,6 +203,7 @@ export function Watch({
               {sender && <Face {...sender} />}
               {sender && <b>{sender.name}</b>}
               {createdAt !== undefined && <LocalTime ms={createdAt} dateOnly />}
+              {!!watched && <span className={css.watched}>{watchedBy(watched)}</span>}
             </div>
           )}
         </div>

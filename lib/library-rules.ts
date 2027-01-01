@@ -22,6 +22,8 @@ export type Bug = {
   duration: number;
   /** Everyone who commented or reacted, the first one first. */
   people: Commenter[];
+  /** How many people watched it. 0 when that is not for this user. */
+  watched: number;
 };
 
 /** `agent` is the name of their key when an AI wrote it. `last` is their newest comment: null for only reactions. */
