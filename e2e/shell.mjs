@@ -150,7 +150,7 @@ async function menus(user, video) {
   const all = [
     ["account", /Account$/, ["Your videos", "Settings", "Sign out"]],
     ["space", /^Workspace/, ["My videos", "Mug shop", "Members and invite"]],
-    ["more", "More", ["Turn link off", "Delete video"]],
+    ["more", "More", ["Copy for AI", "Turn link off", "Delete video"]],
     ["speed", /^Speed/, ["Normal", "1.25×", "1.5×", "2×"]],
   ];
   for (const [id, name, rows] of all) {
