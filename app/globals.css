@@ -89,9 +89,9 @@
     --sun-room: calc(var(--sun) + 5rem);
     /* Below the line, with its space, until the panel. */
     --line-row: 98px;
-    /* From the end of the page, and in the middle between the bar, which ends at 68px, and the panel. */
+    /* From the end of the page, and in the middle between the bar, which ends at 78px, and the panel. */
     --sun-right: 2rem;
-    --sun-top: calc((68px + var(--line-top) + var(--line-size) + var(--line-row) - var(--sun)) / 2);
+    --sun-top: calc((78px + var(--line-top) + var(--line-size) + var(--line-row) - var(--sun)) / 2);
   }
 
   @media (width < 40rem) {

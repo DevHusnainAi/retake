@@ -97,7 +97,7 @@
 @media (width >= 40rem) {
   html:has(.panel) {
     --line-row: 28px;
-    --sun: 3.5rem;
+    --sun: 3.25rem;
   }
 }
 /* A few videos have no row of filters between the newest and the cards. */
