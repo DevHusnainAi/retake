@@ -803,14 +803,6 @@
     margin-top: -8px;
   }
 }
-.panel h2 small {
-  float: right;
-  color: var(--soft);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 25px;
-}
 .panel h2 {
   padding: 20px 22px 10px;
   font-size: 17px;

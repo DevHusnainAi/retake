@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useOptimistic, useState } from "react";
+import { startTransition, useOptimistic, useRef, useState } from "react";
 import { claimFix } from "@/app/actions";
+import { Icon } from "@/app/icons";
 import light from "@/app/light/light.module.css";
+import { Menu, ROW } from "@/app/menu";
 import { commentOnLink } from "@/app/reply-actions";
 import { EXAMPLE } from "@/lib/example";
 import { showsStatus } from "@/lib/report-rules";
 import type { SharedReport } from "@/lib/reports";
 import type { Story } from "@/lib/story";
+import { CopyForAi } from "./copy-for-ai";
 import { CopyLink } from "./copy-link";
 import { DevNext } from "./dev-next";
 import { useWatched } from "./use-watched";
@@ -40,6 +43,8 @@ export function SharedReportView({
   const isExample = token === EXAMPLE;
   const countMe = useWatched(token);
   const hasStatus = showsStatus(status, bug.steps.length, retake !== undefined);
+  const menu = useRef<HTMLDivElement>(null);
+  const forAi = { title, status, steps: bug.steps, retakes: story.retakes, replies: story.replies };
 
   function fix() {
     setFailed(false);
@@ -65,6 +70,11 @@ export function SharedReportView({
       actions={
         <>
           <CopyLink token={token} look="quiet" />
+          {retake && status !== "fixed" && (
+            <Menu ref={menu} id="more" label="More" button={`${light.quiet} ${light.round}`} picture={<Icon name="more" />}>
+              <CopyForAi bug={forAi} token={token} className={ROW} />
+            </Menu>
+          )}
           <Link href="/record" className={light.solid}>
             <span>
               Record<span className={light.wideOnly}> a video</span>
@@ -84,7 +94,7 @@ export function SharedReportView({
       {hasStatus && (
         <DevNext
           token={token}
-          bug={{ title, status, steps: bug.steps, retakes: story.retakes, replies: story.replies }}
+          bug={forAi}
           newest={story.retakes.at(-1)}
           isExample={isExample}
           failed={failed}

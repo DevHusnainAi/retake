@@ -7,16 +7,14 @@ import type { Story } from "@/lib/story";
 import { CopyForAi } from "./copy-for-ai";
 import css from "./watch.module.css";
 
-type Said = { title: string; about: string; /** When that happened. */ at?: number; canFix?: boolean };
+type Said = { title: string; about?: string; /** When that happened. */ at?: number; canFix?: boolean };
 
 function whatNext(status: BugForAi["status"], newest: Story["retakes"][number] | undefined): Said {
-  if (status === "fixed") return { title: "Done", at: newest?.verdictAt, about: "Before and after are in the video." };
+  if (status === "fixed") return { title: "Done", at: newest?.verdictAt };
   // Also when "I changed it" was pressed before it: now the result is the next thing to happen.
-  if (newest && !newest.verdict) return { title: "There is a new recording", about: "The result comes next." };
-  if (status === "fix_in") return { title: "Thank you", about: "The result will be on this same link." };
-  return status === "still_broken"
-    ? { title: "Not yet", about: "Press the button when you have changed it again.", canFix: true }
-    : { title: "Did you change it?", about: "Press the button when the new version is ready.", canFix: true };
+  if (newest && !newest.verdict) return { title: "Drag the line to see before and after." };
+  if (status === "fix_in") return { title: "Thank you" };
+  return { title: status === "still_broken" ? "Not yet" : "Did you change it?", canFix: true };
 }
 
 /** The row below the video: what someone with the link does next, and the video as text for their AI. */
@@ -47,10 +45,10 @@ export function DevNext({
         <h2>
           {title} {at !== undefined && <LocalTime ms={at} />}
         </h2>
-        <p>{about}</p>
+        {about && <p>{about}</p>}
       </div>
       <div>
-        <CopyForAi bug={bug} token={token} />
+        {!newest && <CopyForAi bug={bug} token={token} />}
         {isExample ? (
           <Link href="/record" className={light.solid}>
             Record a video

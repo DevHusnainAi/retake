@@ -102,12 +102,10 @@ export function Comments({
     <section aria-label="Comments" className={css.panel}>
       <h2>
         Comments {comments.length > 0 && <span>{comments.length}</span>}
-        {onPost && !known && !isTeam && <small>No account needed</small>}
       </h2>
       {comments.length === 0 ? (
         <p className={css.empty}>
           <b>No comments yet</b>
-          {onPost && "Pause anywhere and write what you think. It stays on that moment."}
         </p>
       ) : (
         <ol ref={list} className={css.list}>

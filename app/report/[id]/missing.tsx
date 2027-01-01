@@ -13,10 +13,7 @@ export async function ReportMissing({ user }: { user: User | null }) {
     >
       <main className={light.message}>
         <h1>This video is not here</h1>
-        <p>
-          It was deleted, or it belongs to another account. If someone sent you this page, ask them for the link from
-          “Copy link”.
-        </p>
+        <p>It was deleted, or it belongs to another account.</p>
         <div className="flex flex-wrap justify-center gap-3">
           {!user?.email && (
             <Link href="/sign-in" className={`${light.quiet} text-ink`}>

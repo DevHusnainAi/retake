@@ -195,7 +195,8 @@ export function Watch({
           {heading || <h1 data-long={isLong(title) || undefined}>{title}</h1>}
           {note ?? (
             <div className={css.about}>
-              {status && (
+              {/* "Waiting" says nothing that the row below the video does not. */}
+              {status && status !== "open" && (
                 <div role="status" className={css.status}>
                   <StatusPill status={status} fills={fills} />
                 </div>

@@ -8,7 +8,7 @@ export default function LinkNotFound() {
     <LightPage>
       <main className={light.message}>
         <h1>This link does not open a video</h1>
-        <p>Check that you have the whole link, or ask the person who sent it for a new one.</p>
+        <p>Ask the person who sent it for a new one.</p>
         <Link href="/" className={light.solid}>
           What is Retake?
         </Link>
