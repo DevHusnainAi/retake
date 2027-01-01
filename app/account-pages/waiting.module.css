@@ -33,9 +33,10 @@
   --long: 9s;
 }
 .card:nth-child(3) {
-  --top: 56vh;
-  --left: 72vw;
-  --width: 20vw;
+  --top: 54vh;
+  /* The sun comes up at the right of it. */
+  --left: 67vw;
+  --width: 19vw;
   --turn: 4deg;
   --long: 8s;
 }

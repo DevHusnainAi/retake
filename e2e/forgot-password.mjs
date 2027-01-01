@@ -140,7 +140,7 @@ try {
   console.log("OK a new password in another browser, signed in, and the other sessions ended");
 
   // Links that do not work, in the same tab one after another.
-  const old = "This link is too old, or it was already used.";
+  const old = "It is too old, or it was already used.";
   await page.goto(first);
   await save(page, randomUUID());
   await page.getByText(old).waitFor();

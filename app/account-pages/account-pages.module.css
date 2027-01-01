@@ -250,6 +250,7 @@
   background: rgb(28 36 90 / 0.08);
   color: var(--quiet);
   cursor: default;
+  opacity: 1;
 }
 
 .form .go[aria-busy] {
