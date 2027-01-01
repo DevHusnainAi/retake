@@ -22,9 +22,20 @@
 html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
   --sun: 0px;
 }
+/* A short window: less air under the title, so the main button is in it, also when recording again. */
+@media (height < 50rem) and (width >= 1024px) {
+  html:has(.main[data-phase="setup"]) {
+    --line-row: 22px;
+    --sun: 3.5rem;
+  }
+}
+/* The card comes up higher here, and the sun stays clear of it. */
+html:has(.main[data-phase="review"]) {
+  --line-row: 22px;
+  --sun: 3.5rem;
+}
 /* Ready to share is all in the window: less air, and the video is no higher than there is room for. */
 .main[data-phase="review"] {
-  row-gap: 22px;
   max-width: min(var(--wide), max(1000px, (100dvh - 300px) * 16 / 9 + 464px));
   padding-bottom: 20px;
 }
@@ -154,11 +165,9 @@ html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
 }
 @keyframes count {
   from {
-    opacity: 0;
     transform: scale(1.25);
   }
   30% {
-    opacity: 1;
     transform: none;
   }
 }
