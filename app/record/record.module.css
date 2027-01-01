@@ -26,17 +26,19 @@ html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
 @media (height < 50rem) and (width >= 1024px) {
   html:has(.main[data-phase="setup"]) {
     --line-row: 22px;
-    --sun: 3.5rem;
   }
 }
 /* The card comes up higher here, and the sun stays clear of it. */
 html:has(.main[data-phase="review"]) {
   --line-row: 34px;
 }
-/* On a phone it is small enough as it is, and larger it would touch the video. */
 @media (width >= 40rem) {
   html:has(.main[data-phase="review"]) {
     --line-row: 22px;
+  }
+  /* Beside a card the sun is smaller, and stays clear of it. On a phone it is small as it is, and larger it would
+     touch the video. */
+  html:has(.main:is([data-phase="setup"], [data-phase="review"])) {
     --sun: 3.5rem;
   }
 }
