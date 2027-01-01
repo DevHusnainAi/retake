@@ -47,7 +47,7 @@ export function NextStep({
     </button>
   );
   return (
-    <section aria-label="Next step" className={css.ask} data-next>
+    <section aria-label="Next step" className={css.ask}>
       <div role="status">
         <h2>{title}</h2>
         <p>{step === "linkOff" && report.workspaceId ? "Only your workspace can open it." : about}</p>

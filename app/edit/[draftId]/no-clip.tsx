@@ -12,7 +12,7 @@ export type Reason = "loading" | "missing" | "empty" | "failed";
 export function NoClip({ draft, reason }: { draft?: Draft; reason: Reason }) {
   const router = useRouter();
   return (
-    <LightPage time="noon">
+    <LightPage>
       <main className={light.message} role={reason === "loading" ? "status" : "alert"}>
         {reason === "loading" && <p>Opening your recording…</p>}
         {reason === "missing" && (

@@ -13,7 +13,7 @@ import { showsStatus } from "@/lib/report-rules";
 export default function Loading() {
   const path = usePathname();
   // This file also covers the recorder of a retake.
-  if (path.endsWith("/retake")) return <LightPage time="dawn">{null}</LightPage>;
+  if (path.endsWith("/retake")) return <LightPage>{null}</LightPage>;
 
   const bug = openedAt(path);
   return (
@@ -36,7 +36,7 @@ export default function Loading() {
           )}
         </section>
         <section className={css.panel} />
-        <section className={css.ask} data-next />
+        <section className={css.ask} />
       </Watch>
     </div>
   );

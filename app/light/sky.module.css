@@ -35,7 +35,7 @@
   --disc: radial-gradient(closest-side, #fff 50%, #dfe8ff);
   --clouds: url("/landing/day/night-near.webp"), url("/landing/day/night-far.webp");
 }
-:global(body:has([data-shell])) .sky {
+:global(body:has([data-shell], [data-light])) .sky {
   display: block;
 }
 
@@ -87,12 +87,11 @@
   pointer-events: none;
 }
 /* The sun or the moon, alone at the end of the sky between the bar and the panel, in the middle of its height. It
-   scrolls away with the page. The words beside it leave this room free: --sun-room in globals.css. */
+   scrolls away with the page. The words beside it leave this room free: --sun-room in globals.css, where its place is too. */
 .sun {
   position: absolute;
-  /* The bar ends at 68px, and the row below the line is 98px high with its space. */
-  top: calc((68px + var(--line-top) + var(--line-size) + 98px - var(--sun)) / 2);
-  right: calc((100% - var(--wide)) / 2 + 2rem);
+  top: var(--sun-top);
+  right: calc((100% - var(--wide)) / 2 + var(--sun-right));
   width: var(--sun);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -112,11 +111,9 @@
   );
   opacity: 0.55;
 }
-/* There the line has the whole width, and the sun stands below its first words. */
 @media (width < 40rem) {
   .sun {
-    top: calc(var(--line-top) + var(--line-size) + 0.6rem);
-    right: 1.75rem;
+    right: var(--sun-right);
   }
   .sun::after {
     opacity: 0.3;

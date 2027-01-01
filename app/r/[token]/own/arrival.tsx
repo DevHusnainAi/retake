@@ -40,7 +40,7 @@ export function useArrival(path: string) {
 }
 
 /** Near the title: paste it, or copy it by hand. */
-export function ArrivalNote({ arrival, path, onCopied }: { arrival: Arrival; path: string; onCopied(): void }) {
+export function ArrivalNote({ arrival, path, onCopied }: { arrival: NonNullable<Arrival>; path: string; onCopied(): void }) {
   const field = useRef<HTMLInputElement>(null);
   const failed = arrival === "failed";
   useEffect(() => {
@@ -57,9 +57,8 @@ export function ArrivalNote({ arrival, path, onCopied }: { arrival: Arrival; pat
     }
   }
 
-  if (!arrival) return null;
   return (
-    <div className={css.arrival} data-note role="status">
+    <div className={css.arrival} role="status">
       {failed ? (
         <>
           <input ref={field} readOnly aria-label="Link to share" value={location.origin + path} onFocus={(event) => event.target.select()} />

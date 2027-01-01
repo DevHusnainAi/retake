@@ -9,7 +9,7 @@ import type { User } from "@/lib/supabase/server";
 export async function ReportMissing({ user }: { user: User | null }) {
   return (
     <LightPage
-      time="noon"
+     
       actions={<AccountButton user={user} name={user?.email ? await accountName(user) : undefined} />}
     >
       <main className={light.message}>

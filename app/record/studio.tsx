@@ -33,7 +33,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
 
   if (!supported) {
     return (
-      <LightPage time="dawn">
+      <LightPage>
         <main className={light.message}>
           <h1>Recording needs a computer</h1>
           <p>This browser cannot record a screen. Open Retake in Chrome or Edge on a computer.</p>
@@ -47,7 +47,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
 
   if (phase.name === "offline") {
     return (
-      <LightPage time="dawn">
+      <LightPage>
         <main className={light.message} role="alert">
           <h1>{phase.again ? "Still offline" : "You are offline"}</h1>
           <p>Your recording is safe in this browser. Connect to the internet, and it opens by itself.</p>
@@ -101,7 +101,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
   );
 
   return (
-    <LightPage time="dawn" locked={busy} gone={gone}>
+    <LightPage locked={busy} gone={gone}>
       {floating &&
         createPortal(
           <div className={`${light.page} ${css.floating}`}>

@@ -103,7 +103,7 @@ export function OwnView({
       createdAt={report.createdAt}
       sender={sender}
       above={above}
-      note={<ArrivalNote arrival={arrival} path={path} onCopied={() => setArrival("copied")} />}
+      note={arrival && <ArrivalNote arrival={arrival} path={path} onCopied={() => setArrival("copied")} />}
       actions={
         <>
           <Link href="/" className={css.yours}>

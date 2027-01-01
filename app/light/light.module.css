@@ -3,11 +3,8 @@
 body:has(.page) {
   background: #e6eaf2;
 }
-body:has(.page:is([data-time="dawn"], [data-time="rise"])) {
+body:has(.page[data-time="rise"]) {
   background: #3d4fb4;
-}
-body:has(.page[data-time="noon"]) {
-  background: #1862d4;
 }
 
 .page {
@@ -22,8 +19,6 @@ body:has(.page[data-time="noon"]) {
   --color-raised: #fff;
   --color-line: var(--hair);
   --color-claimed: var(--accent);
-  /* No wider than leaves the whole player in the window. */
-  --wide: clamp(1000px, (100dvh - 290px - var(--more)) * 16 / 9 + 464px, 1720px);
   /* The comments beside a video, the same wherever a video is. */
   --rail: 356px;
   --rail-gap: 28px;
@@ -38,20 +33,29 @@ body:has(.page[data-time="noon"]) {
   font-size: 15px;
   line-height: 1.5;
 }
+/* How the page shares the window with the sun of sky.module.css, which is not inside it. */
+html:has(.page) {
+  --more: 20px;
+  /* No wider than leaves the whole player in the window. */
+  --wide: min(100%, clamp(1000px, (100dvh - 290px - var(--more)) * 16 / 9 + 464px, 1720px));
+  --line-top: 90px;
+  --line-size: clamp(34px, 4vw, 60px);
+  --line-row: 46px;
+  --sun: clamp(3.25rem, 5.6vw, 5.5rem);
+  --sun-right: calc(clamp(16px, 3vw, 40px) + 2rem);
+}
 /* A row of steps below the player. */
-.page {
-  --more: calc(var(--steps, 0px) + var(--next, 0px) + var(--note, 0px));
+html:has(.page [data-steps]) {
+  --more: 78px;
 }
-.page:has([data-steps]) {
-  --steps: 58px;
+/* The row for the next step has its room on the page of every video, so that the player is as wide for everyone. */
+html:has(.page [data-video]) {
+  --more: 118px;
+  --line-size: clamp(30px, 2.9vw, 46px);
+  --line-row: 66px;
 }
-/* The row with the next step, for whoever made the video. */
-.page:has([data-next]) {
-  --next: 90px;
-}
-/* A line below the title. */
-.page:has([data-note]) {
-  --note: 50px;
+html:has(.page [data-video] [data-steps]) {
+  --more: 176px;
 }
 .page button {
   cursor: pointer;
@@ -61,25 +65,20 @@ body:has(.page[data-time="noon"]) {
   opacity: 0.4;
 }
 
-/* Part of the page and as long as it is, also when something in it grows. Fixed to the window it would end
+.page:is([data-time], [data-light]) {
+  background: none;
+}
+/* The sky of a page with a form. Every other page is under the one of sky.module.css.
+   Part of the page and as long as it is, also when something in it grows. Fixed to the window it would end
    where the first window ends, in a picture of the whole page and behind the bars of a phone's browser. */
 .sky {
+  --clouds: url("/landing/day/dawn-near.webp"), url("/landing/day/dawn-far.webp");
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: clip;
-  pointer-events: none;
-}
-.page[data-time] {
-  background: none;
-}
-.page[data-time="dawn"] .sky {
-  --clouds: url("/landing/day/dawn-near.webp"), url("/landing/day/dawn-far.webp");
   background: linear-gradient(#3d4fb4, #7a66b4 46vh, #ffd3b4 70vh);
-}
-.page[data-time="noon"] .sky {
-  --clouds: url("/landing/day/noon-near.webp"), url("/landing/day/noon-far.webp");
-  background: linear-gradient(#1862d4, #2a74d8 42vh, #cfeaff 70vh);
+  pointer-events: none;
 }
 /* The horizon is at 46.6% of the picture, and here at 68% of the window. */
 .sky i {
@@ -92,8 +91,6 @@ body:has(.page[data-time="noon"]) {
   margin-left: calc(var(--tall) * -0.8);
   background: var(--clouds);
   background-size: 100% 100%;
-  /* Calmer than on the home page: here the video is what counts. */
-  opacity: 0.5;
   /* A longer page goes on in the plain color at the end of the sky, without an edge. */
   mask: linear-gradient(#000 55%, transparent 98%);
 }
@@ -109,10 +106,6 @@ body:has(.page[data-time="noon"]) {
   --up: 1;
   --day: 1;
 }
-.page[data-time="rise"] .sky {
-  --clouds: url("/landing/day/dawn-near.webp"), url("/landing/day/dawn-far.webp");
-  background: linear-gradient(#3d4fb4, #7a66b4 46vh, #ffd3b4 70vh);
-}
 .page[data-time="rise"] .sky::before,
 .page[data-time="rise"] .sky i::after {
   content: "";
@@ -126,20 +119,20 @@ body:has(.page[data-time="noon"]) {
   background: url("/landing/day/noon-near.webp"), url("/landing/day/noon-far.webp");
   background-size: 100% 100%;
 }
-.page[data-time="rise"] .sky i {
-  opacity: 1;
-}
-
-/* The sun, between the logo and the buttons, clear of a long title. While it records, it goes across the top of the window as the time runs out. */
-.sky b {
+.sky b,
+.timer {
   position: absolute;
-  top: 12px;
-  right: calc(50% - 26px);
-  width: 52px;
-  aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(closest-side, #fff 40%, #ffe9c9);
-  transition: translate 1s linear;
+}
+.sky b {
+  --size: clamp(110px, 17vmin, 220px);
+  top: 64vh;
+  right: 6vw;
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: 0 calc(var(--up) * (-64vh + 120px));
+  transition: translate 1.4s var(--ease);
 }
 .sky b::after {
   content: "";
@@ -148,23 +141,18 @@ body:has(.page[data-time="noon"]) {
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(255 233 201 / 0.3) 20%, rgb(255 233 201 / 0.08) 52%, transparent);
 }
-.page[data-time="noon"] .sky b {
-  background: radial-gradient(closest-side, #fff 60%, #f2f9ff);
-}
-.page[data-time="rise"] .sky b {
-  --size: clamp(110px, 17vmin, 220px);
-  top: 64vh;
-  right: 6vw;
-  width: var(--size);
-  translate: 0 calc(var(--up) * (-64vh + 120px));
-  transition: translate 1.4s var(--ease);
-}
-.sky[data-gone] b {
+/* While it records, a small sun goes across the top of the window as the time runs out, and the big one is away. */
+.timer {
   top: 12px;
-  right: auto;
   left: 0;
+  z-index: -1;
   width: 32px; /* clear of the stage, also where it is low */
+  aspect-ratio: 1;
   translate: calc(180px + (100vw - 260px) * var(--gone-by)) calc((1 - sin(var(--gone-by) * 180deg)) * 20px);
+  transition: translate 1s linear;
+}
+html:has(.timer) {
+  --sun: 0px;
 }
 
 /* A page that only says something. */
@@ -306,17 +294,20 @@ body:has(.page[data-time="noon"]) {
     --up: 0;
     --day: 0.4;
   }
-  .page[data-time="rise"] .sky b {
+  .sky b {
     right: calc(50% - 26px);
     width: 52px;
     translate: 0 calc(var(--up) * (-64vh + 12px));
   }
-  /* The title is there. */
-  .page[data-time="noon"] .sky b {
-    display: none;
-  }
 }
 @media (width < 640px) {
+  /* The title goes around it. */
+  html:has(.page) {
+    --line-top: 70px;
+    --sun-top: var(--line-top);
+    --sun-right: 1.75rem;
+    --sun-room: calc(var(--sun) + 1.5rem);
+  }
   .top {
     height: 64px;
   }

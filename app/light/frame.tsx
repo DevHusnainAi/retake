@@ -3,17 +3,17 @@ import { Logo } from "@/app/marks";
 import { initial } from "@/app/r/[token]/people";
 import css from "./light.module.css";
 
-/** A page under the sky of the home page, with its top bar. It is the same day: you record at dawn, and it is watched at noon. */
+/** A page with its top bar under the sky of whoever is here: see sky.tsx. */
 export function LightPage({
-  time,
+  rises = false,
   gone,
   locked = false,
   actions,
   above,
   children,
 }: {
-  /** "rise" is for a page with a form: the sun comes up while it is filled in. */
-  time: "dawn" | "noon" | "rise";
+  /** For a page with a form: it has its own sky, and the sun comes up while it is filled in. */
+  rises?: boolean;
   /** While it records: how much of the time is gone, from 0 to 1. The sun goes that far across. */
   gone?: number;
   /** Drops the link home, so a stray click cannot end a recording. */
@@ -30,11 +30,14 @@ export function LightPage({
     </>
   );
   return (
-    <div className={css.page} data-time={time}>
-      <div className={css.sky} data-gone={gone !== undefined || undefined} style={{ "--gone-by": gone } as React.CSSProperties} aria-hidden="true">
-        <b />
-        <i />
-      </div>
+    <div className={css.page} data-time={rises ? "rise" : undefined} data-light={rises ? undefined : ""}>
+      {rises && (
+        <div className={css.sky} aria-hidden="true">
+          <b />
+          <i />
+        </div>
+      )}
+      {gone !== undefined && <b className={css.timer} style={{ "--gone-by": gone } as React.CSSProperties} aria-hidden="true" />}
       {above}
       <header className={css.top}>
         {locked ? (

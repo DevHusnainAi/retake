@@ -90,11 +90,19 @@
     --line-size: clamp(2.75rem, 5.85vw, 6.5rem);
     --sun: clamp(3.25rem, 7vw, 8rem);
     --sun-room: calc(var(--sun) + 5rem);
+    /* Below the line, with its space, until the panel. */
+    --line-row: 98px;
+    /* From the end of the page, and in the middle between the bar, which ends at 68px, and the panel. */
+    --sun-right: 2rem;
+    --sun-top: calc((68px + var(--line-top) + var(--line-size) + var(--line-row) - var(--sun)) / 2);
   }
 
   @media (width < 40rem) {
     html {
       --line-top: 5.75rem;
+      --sun-right: 1.75rem;
+      /* There the line has the whole width, and the sun stands below its first words. */
+      --sun-top: calc(var(--line-top) + var(--line-size) + 0.6rem);
     }
   }
 

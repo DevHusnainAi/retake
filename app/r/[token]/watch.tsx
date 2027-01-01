@@ -166,7 +166,7 @@ export function Watch({
   createdAt?: number;
   /** Who recorded it. Null when they never gave a name. */
   sender?: Sender | null;
-  /** Below the title. */
+  /** Below the title, in place of who made it and when. */
   note?: React.ReactNode;
   /** At the right end of the top bar. */
   actions?: React.ReactNode;
@@ -176,25 +176,22 @@ export function Watch({
   children: React.ReactNode;
 }) {
   return (
-    <LightPage time="noon" above={above} actions={actions}>
-      <main className={css.main}>
+    <LightPage above={above} actions={actions}>
+      <main className={css.main} data-video>
         <div className={css.title}>
-          <div>
-            <h1 data-long={title.length > 44 || undefined}>{title}</h1>
-            {note}
-          </div>
-          <div className={css.about}>
-            {status && (
-              <div role="status" className={css.status}>
-                <StatusPill status={status} fills={fills} />
-              </div>
-            )}
-            {sender && <Face {...sender} />}
-            <div>
+          <h1 data-long={title.length > 44 || undefined}>{title}</h1>
+          {note ?? (
+            <div className={css.about}>
+              {status && (
+                <div role="status" className={css.status}>
+                  <StatusPill status={status} fills={fills} />
+                </div>
+              )}
+              {sender && <Face {...sender} />}
               {sender && <b>{sender.name}</b>}
               {createdAt !== undefined && <LocalTime ms={createdAt} dateOnly />}
             </div>
-          </div>
+          )}
         </div>
         {children}
       </main>

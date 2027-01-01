@@ -6,7 +6,7 @@ import styles from "./account-pages.module.css";
 /** The layout of the account pages: one sky before sunrise. Every field that is filled in brings the sun up, in CSS. */
 export const Frame = ({ children }: { children: React.ReactNode }) => (
   <LightPage
-    time="rise"
+    rises
     actions={
       <Link href="/record" className={light.quiet}>
         <span>

@@ -42,7 +42,7 @@ export function Finish({
   const take = { steps: draft.steps.flatMap((s) => (s.t === null ? [] : [{ ...s, t: s.t }])), duration: clip.duration };
 
   return (
-    <LightPage time="noon" locked={busy !== null}>
+    <LightPage locked={busy !== null}>
       <main className={css.main} data-phase="review">
         <div className={css.title}>
           <h1>{title}</h1>
