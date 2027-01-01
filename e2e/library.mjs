@@ -120,7 +120,7 @@ async function filters() {
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/r\/[\w-]{32}$/);
   await card("discount code").getByText("Record it again", { exact: true }).waitFor();
   const big = card("Photos load sideways");
-  await big.getByText("Check the new one", { exact: true }).waitFor();
+  await big.getByText("Is this one better?", { exact: true }).waitFor();
   // The line follows the mouse and goes back. The bug without a retake has none.
   const middle = () => big.locator("[data-held]").count();
   const picture = await big.getByRole("link").first().boundingBox();
@@ -288,7 +288,8 @@ async function account() {
     await page.setViewportSize({ width, height });
     await row.press("Enter");
     await menu.getByText(user.email.split("@")[0], { exact: true }).waitFor();
-    assert.deepEqual(await menu.locator("a, button").allInnerTexts(), ["Settings", "Sign out"]);
+    await menu.getByText(user.email, { exact: true }).waitFor();
+    assert.deepEqual(await menu.locator("a, button").allInnerTexts(), ["Your videos", "Settings", "Sign out"]);
     await menu.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     const box = await menu.boundingBox();
     assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${width}: the menu is cut off`);
