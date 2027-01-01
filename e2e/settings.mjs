@@ -27,28 +27,39 @@ try {
 
   await settings();
   assert.equal(await page.getByLabel("Your name").inputValue(), "Ann");
+  assert.equal(await button(page, "Save").count(), 0, "Save without a change");
   await page.getByLabel("Your name").fill("  Ann  Lee ");
-  await button(page, "Save name").click();
-  await says("Name saved.");
+  await page.getByLabel("Your photo").setInputFiles("public/landing/train-after.webp");
+  await page.locator("form img").waitFor();
+  await button(page, "Save").click();
+  await says("Saved");
+  await button(page, "Save").waitFor({ state: "hidden" });
   const { user } = check(await admin.auth.admin.getUserById(ann.id));
   assert.equal(user.user_metadata.name, "Ann Lee");
+  const photo = check(await admin.storage.from("videos").download(`${ann.id}/photo.jpg`));
+  assert.ok(photo.size > 500 && photo.size < 100_000, "the photo is not a small one");
   const members = check(await admin.from("workspace_members").select("name").eq("workspace_id", workspaceId));
   assert.deepEqual(members, [{ name: "Ann Lee" }]);
   await settings();
   assert.equal(await page.getByLabel("Your name").inputValue(), "Ann Lee");
+  assert.match(await page.locator("form img").getAttribute("src"), /photo\.jpg/);
+  await page.getByLabel("Your photo").setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("no") });
+  await says("This photo did not open.");
   await withoutRules();
   await page.getByLabel("Your name").fill(" ");
-  await button(page, "Save name").click();
+  await button(page, "Save").click();
   await says("Enter a name of up to 60 characters.");
   await page.route("**/settings", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
   await page.getByLabel("Your name").fill("Ann");
-  await button(page, "Save name").click();
+  await button(page, "Save").click();
   await says("Check your connection and try again.");
   await page.unroute("**/settings");
   console.log("OK the name is saved in the account and in the workspace");
 
   const old = ann.password;
   const next = randomUUID();
+  /** The form is behind one line. */
+  const openPassword = () => page.getByRole("heading", { name: "Password" }).click();
   const change = async (current, password) => {
     await page.getByLabel("Current password").fill(current);
     await page.getByLabel("New password").fill(password);
@@ -58,6 +69,8 @@ try {
     !(await stranger().auth.signInWithPassword({ email: ann.email, password })).error;
 
   await settings();
+  assert.equal(await page.getByLabel("Current password").isVisible(), false);
+  await openPassword();
   await withoutRules();
   for (const [current, password, answer] of [
     ["not the password", next, "Your current password is not right."],
@@ -75,13 +88,13 @@ try {
 
   const elsewhere = stranger();
   check(await elsewhere.auth.signInWithPassword({ email: ann.email, password: old }));
-  await page.getByLabel("Show passwords").check();
+  await button(page, "Show password").last().click();
+  assert.equal(await page.getByLabel("New password").getAttribute("type"), "text");
   await change(old, next);
   await button(page, "Saving…").waitFor();
   await says("Password changed.");
   assert.equal(await page.getByLabel("New password").inputValue(), "");
-  assert.ok(await page.getByLabel("Show passwords").isChecked());
-  assert.equal(await page.getByLabel("New password").getAttribute("type"), "text");
+  assert.equal(await page.getByLabel("Current password").inputValue(), "");
   await shot("password-changed");
   assert.ok((await elsewhere.auth.refreshSession()).error, "the other device is still signed in");
   assert.ok(await works(next));
@@ -101,12 +114,12 @@ try {
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(context), null);
   await page.goto(`${BASE}/settings`);
-  await page.waitForURL(`${BASE}/sign-in?next=/settings&new=1`);
+  await page.waitForURL(`${BASE}/sign-up?next=/settings`);
   await page.getByRole("heading", { name: "Keep every video." }).waitFor();
   // The phone's page is still open, without a session behind it.
   await phone.clearCookies();
   await small.getByLabel("Your name").fill("Somebody");
-  await button(small, "Save name").click();
+  await button(small, "Save").click();
   await small.getByText("You are signed out.").waitFor();
   console.log("OK signed out, and the settings are only for people with an account");
 } finally {

@@ -1,33 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/app/icons";
 import { LightPage } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
+import { StepRow } from "@/app/r/[token]/step-row";
 import { formatTime, LIMIT } from "@/lib/steps";
-import { FinalLook } from "./final-look";
+import { pairSteps } from "@/lib/sync";
+import { FirstVideo } from "./first-video";
 import { canFloat } from "./floating";
-import type { MediaInput } from "./inputs";
 import css from "./record.module.css";
 import { canRecord } from "./screen";
+import { Setup } from "./setup";
+import { MarkButton, StepLine } from "./steps";
 import { StreamVideo } from "./stream-video";
-import { useRecorder } from "./use-recorder";
+import { useRecorder, type Original } from "./use-recorder";
+import { Waiting } from "./waiting";
 import { Wave } from "./wave";
+import { YourVideos } from "./your-videos";
 
 const WARN_AT = 30;
 
-/** Records a video: the screen, and the person beside it when they want. */
-export function Studio({ workspaceId }: { workspaceId?: string }) {
+/** Records a video: the screen, and the person beside it when they want. With an original it is a retake of that one. */
+export function Studio({
+  workspaceId,
+  original,
+  videos = original !== undefined,
+}: {
+  workspaceId?: string;
+  original?: Original;
+  /** They have some, to go back to. */
+  videos?: boolean;
+}) {
   const supported = useSyncExternalStore(() => () => {}, canRecord, () => true);
-  const { phase, busy, notice, mic, cam, session, preview, floating, float, start, cancel, stop } =
-    useRecorder(undefined, workspaceId);
-  const [quiet, setQuiet] = useState(false);
+  const { phase, busy, notice, mic, cam, blocked, taken, session, preview, floating, float, start, openEditor, cancel, stop } =
+    useRecorder(original, workspaceId);
+  const first = useRef<HTMLVideoElement>(null);
+  const [firstTime, setFirstTime] = useState(0);
 
   if (!supported) {
     return (
-      <LightPage time="dawn">
+      <LightPage>
         <main className={light.message}>
           <h1>Recording needs a computer</h1>
           <p>This browser cannot record a screen. Open Retake in Chrome or Edge on a computer.</p>
@@ -39,12 +54,28 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
     );
   }
 
+  if (phase.name === "offline") {
+    return (
+      <LightPage>
+        <main className={light.message} role="alert">
+          <h1>{phase.again ? "Still offline" : "You are offline"}</h1>
+          <p>Your recording is safe in this browser. Connect to the internet, and it opens by itself.</p>
+          <button type="button" className={light.solid} onClick={() => openEditor(phase.editor, true)}>
+            Open my recording
+          </button>
+        </main>
+      </LightPage>
+    );
+  }
+
   const live = phase.name === "recording" ? phase : null;
   const ready = phase.name === "setup" || phase.name === "picking";
   const left = live ? Math.ceil(LIMIT - live.elapsed) : LIMIT;
 
-  // The sun waits at the start of the sky, and has set once it is over.
-  const gone = ready ? undefined : live ? Math.floor(live.elapsed) / LIMIT : phase.name === "countdown" ? 0 : 1;
+  const segments = original ? pairSteps(original.video, original.video) : [];
+  // Only a retake of a video with steps has any.
+  const steps = live?.draft.steps ?? [];
+  const mark = <MarkButton steps={steps} onMark={() => session.current?.mark()} />;
 
   const buttons = live && (
     <>
@@ -59,6 +90,15 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
       </p>
     </>
   );
+  // Unplugged, or taken away by the browser. The rest goes on.
+  const sound = taken.mic && mic.stream === taken.mic ? taken.mic : null;
+  const face = ready || phase.name === "countdown" || phase.name === "starting" || cam.stream === taken.cam ? cam.stream : null;
+  const lost = [taken.mic && !sound && "microphone", taken.cam && !face && "camera"].filter(Boolean).join(" and the ");
+  const warning = live && lost && (
+    <p role="alert" className={css.lost}>
+      The {lost} stopped. Your recording goes on without it.
+    </p>
+  );
   const pause = live && (
     <button type="button" className={light.quiet} onClick={() => session.current?.togglePause()}>
       <Icon name={live.paused ? "recorded" : "pause"} className="size-4" />
@@ -67,7 +107,7 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
   );
 
   return (
-    <LightPage time="dawn" locked={busy} gone={gone}>
+    <LightPage locked={busy || !ready} actions={videos && phase.name === "setup" && <YourVideos />}>
       {floating &&
         createPortal(
           <div className={`${light.page} ${css.floating}`}>
@@ -75,6 +115,8 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
               <>
                 {buttons}
                 {pause}
+                {mark}
+                {warning}
               </>
             ) : (
               <p>{phase.name === "countdown" ? `Starting in ${phase.left}` : "Your controls stay here while you record."}</p>
@@ -86,16 +128,17 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
       <main className={css.main} data-phase={ready ? "setup" : phase.name}>
         {ready && (
           <div className={css.title}>
-            <h1>Record a video</h1>
+            <h1>{original ? "Record again" : "Record a video"}</h1>
+            <Waiting reportId={original?.reportId} />
           </div>
         )}
 
         <section aria-label="Recorder" className={css.player}>
           <div className={css.stage} data-calm={(!preview && !ready) || undefined}>
             {preview && !ready && <StreamVideo stream={preview} aria-label="The screen you are recording" className={css.screen} />}
-            {cam.stream && (
+            {face && (
               <StreamVideo
-                stream={cam.stream}
+                stream={face}
                 aria-label="Your camera"
                 className={css.cam}
                 data-small={!ready || undefined}
@@ -105,7 +148,6 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
               <div className={css.blank}>
                 <p>
                   <b>{cam.on ? "Allow your camera" : "Just your screen"}</b>
-                  {cam.on ? "Your browser is asking. You can also record without it." : "Turn the camera on to be in the corner of your video."}
                 </p>
               </div>
             )}
@@ -127,7 +169,7 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
             {!preview && live && (
               <div className={css.away} aria-hidden="true">
                 <p>{formatTime(live.elapsed)}</p>
-                <span>Go to what you want to show. This page keeps recording.</span>
+                <span>This page keeps recording.</span>
               </div>
             )}
           </div>
@@ -135,8 +177,8 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
           {live && (
             <div className={css.controls}>
               {buttons}
-              {mic.stream ? (
-                <Wave stream={mic.stream} still={live.paused} />
+              {sound ? (
+                <Wave stream={sound} still={live.paused} />
               ) : (
                 <p className={css.silent}>Microphone off</p>
               )}
@@ -146,50 +188,35 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
                 </button>
               )}
               {pause}
+              {mark}
+              {warning}
+              {steps.length > 0 && <StepLine steps={steps} />}
             </div>
+          )}
+          {ready && (
+            <StepRow
+              segments={segments}
+              index={segments.findLastIndex(({ start }) => start <= firstTime)}
+              disabled={false}
+              // A hair later, or rounding shows the end of the step before it.
+              onStep={(i) => (first.current!.currentTime = segments[i].start + 0.001)}
+            />
           )}
         </section>
 
         {ready && (
-          <section aria-label="Before you record" className={css.panel}>
-            <h2>Before you start</h2>
-            <Row label="Camera" input={cam} hint="You, in the corner" />
-            <Row
-              label="Microphone"
-              input={mic}
-              hint={mic.stream && quiet ? "No sound yet. Say something." : mic.stream ? "Say something to test it" : "Your voice"}
-            />
-            {mic.stream && (
-              <div className={css.level}>
-                <Wave stream={mic.stream} onQuiet={setQuiet} />
-              </div>
-            )}
-            <FinalLook cam={cam.stream} />
-            <div className={css.go}>
-              {notice && <p role="alert">{notice}</p>}
-              <button type="button" className={css.record} disabled={phase.name === "picking"} onClick={start}>
-                <span />
-                {phase.name === "picking" ? "Waiting for your screen…" : "Choose a screen"}
-              </button>
-              <small>Up to {LIMIT / 60} minutes. Nobody sees it until you share it.</small>
-            </div>
-          </section>
+          <Setup
+            picking={phase.name === "picking"}
+            notice={notice}
+            mic={mic}
+            cam={cam}
+            blocked={blocked}
+            onStart={start}
+          >
+            {original && <FirstVideo ref={first} video={original.video} onTime={setFirstTime} />}
+          </Setup>
         )}
       </main>
     </LightPage>
-  );
-}
-
-function Row({ label, input, hint }: { label: string; input: MediaInput; hint: string }) {
-  return (
-    <button type="button" role="switch" aria-label={label} aria-checked={input.on} onClick={input.toggle} className={css.row}>
-      <span>
-        <b>{label}</b>
-        <span role={input.problem ? "alert" : undefined}>
-          {input.problem ?? (input.on && !input.stream ? "Allow it in your browser" : hint)}
-        </span>
-      </span>
-      <i aria-hidden="true" />
-    </button>
   );
 }

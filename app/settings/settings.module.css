@@ -1,0 +1,100 @@
+.storage {
+  padding: 32px 36px 34px;
+}
+.storage h2 {
+  color: #545b74;
+  font-weight: 500;
+}
+.used {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 20px;
+  min-height: 40px;
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.used p:first-child {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 40px;
+}
+.bar {
+  display: block;
+  width: 100%;
+  height: 16px;
+  margin-top: 16px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 99px;
+  background: #e3ebfa;
+  --fill: linear-gradient(90deg, #1862d4, #5aa2f0);
+}
+.bar[data-full] {
+  --fill: linear-gradient(90deg, #ff8a4c, #dc3b1a);
+}
+.bar::-webkit-progress-bar {
+  background: none;
+}
+.bar::-webkit-progress-value {
+  min-width: 16px;
+  border-radius: 99px;
+  background: var(--fill);
+}
+/* Empty: not even a dot. */
+.bar[value="0"]::-webkit-progress-value {
+  min-width: 0;
+}
+.bar::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--fill);
+}
+.keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 40px;
+  padding: 44px 40px;
+}
+.keep h2 {
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.keep p {
+  max-width: 30rem;
+  margin-top: 14px;
+  color: #545b74;
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.keep .big {
+  height: 48px;
+  padding-inline: 24px;
+  font-size: 16px;
+}
+
+@media (width < 40rem) {
+  .storage {
+    padding: 24px 22px 26px;
+  }
+  .keep {
+    padding: 30px 22px;
+  }
+  .ways,
+  .keep .big {
+    width: 100%;
+  }
+}

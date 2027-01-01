@@ -25,7 +25,7 @@ export function Wave({ stream, still = false, onQuiet }: {
     const analyser = audio.createAnalyser();
     audio.createMediaStreamSource(stream).connect(analyser);
     // Without an earlier click on the page the browser holds the sound back.
-    const wake = () => void audio.resume();
+    const wake = () => void audio.resume().catch(() => {}); // closed before it got going
     document.addEventListener("pointerdown", wake);
     const samples = new Float32Array(analyser.fftSize);
     const levels = new Array<number>(BARS).fill(0);

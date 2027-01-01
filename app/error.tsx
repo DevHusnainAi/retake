@@ -1,25 +1,20 @@
 "use client";
 
 import { useEffect } from "react";
-import { Header, Message } from "./header";
+import { LightPage } from "./light/frame";
+import light from "./light/light.module.css";
 
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => console.error(error), [error]);
   return (
-    <>
-      <Header />
-      <main className="col middle">
-        <Message
-          title="This page did not load"
-          action={
-            <button type="button" className="btn btn-primary" onClick={() => retry()}>
-              Try again
-            </button>
-          }
-        >
-          Your videos are safe. Check your connection and try again.
-        </Message>
+    <LightPage>
+      <main role="alert" className={light.message}>
+        <h1>This page did not load</h1>
+        <p>Your videos are safe. Check your connection and try again.</p>
+        <button type="button" className={light.solid} onClick={() => retry()}>
+          Try again
+        </button>
       </main>
-    </>
+    </LightPage>
   );
 }

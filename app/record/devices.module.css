@@ -1,0 +1,26 @@
+/* The switch and the button for the menu are on one line, and every switch stays at the same end. */
+
+.line {
+  position: relative;
+  display: grid;
+}
+.line:has(.devices) > button {
+  padding-right: 10px;
+}
+.line:has(.devices) > button > span {
+  padding-right: 44px;
+}
+.devices {
+  position: absolute;
+  top: 50%;
+  right: 64px;
+  translate: 0 -50%;
+}
+.open {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #545b74;
+}

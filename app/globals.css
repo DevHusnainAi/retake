@@ -13,8 +13,6 @@
   --color-muted: #545b74;
   /* Between things. */
   --color-line: rgb(28 36 66 / 0.09);
-  /* Around a menu, a dialog and small marks. */
-  --color-strong: rgb(28 36 66 / 0.16);
   /* The part of a bar that is not filled yet, and around a video. */
   --color-track: rgb(28 36 66 / 0.2);
   /* Around a field: 3 to 1 on everything it can lie on. */
@@ -65,10 +63,6 @@
   /* From app/site-fonts.ts. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-site-mono), ui-monospace, monospace;
-  /* The big words of a page: see .title. */
-  --font-title: var(--font-geist), ui-sans-serif, sans-serif;
-  /* Only for the logo. */
-  --font-wide: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Two characters, the dot that Chrome and Safari (U+2022) and the one that Firefox (U+25CF) show for a
@@ -83,6 +77,33 @@
   html {
     color-scheme: light;
     --tap: 2.75rem;
+    /* A page under the sky, see app/light/shell.tsx: how wide it is, and the big line at its top, which the
+       sun stands beside. Here, because the sky is not inside the page. */
+    --wide: min(100% - clamp(2rem, 8vw, 8rem), 27.25rem + 55.8vw, 97.5rem);
+    /* The bar at the top, on every page of the app. Of the window and not of the page, so that neither the width
+       of a page nor a scroll bar moves the logo. */
+    --bar: min(100vw - clamp(2rem, 8vw, 8rem), 27.25rem + 55.8vw, 97.5rem);
+    /* Where the bar at the top ends: its space and its height, see app/light/shell.module.css. */
+    --bar-end: 78px;
+    --line-top: 6.75rem;
+    --line-size: clamp(2.75rem, 5.85vw, 6.5rem);
+    --sun: clamp(3.25rem, 7vw, 8rem);
+    --sun-room: calc(var(--sun) + 5rem);
+    /* Below the line, with its space, until the panel. */
+    --line-row: 98px;
+    /* From the end of the page, and in the middle between the bar and the panel. */
+    --sun-right: 2rem;
+    --sun-top: calc((var(--bar-end) + var(--line-top) + var(--line-size) + var(--line-row) - var(--sun)) / 2);
+  }
+
+  @media (width < 40rem) {
+    html {
+      --bar-end: 68px;
+      --line-top: 5.75rem;
+      --sun-right: 1.75rem;
+      /* There the line has the whole width, and the sun stands below its first words. */
+      --sun-top: calc(var(--line-top) + var(--line-size) + 0.6rem);
+    }
   }
 
   @media (width >= 48rem) and (pointer: fine) {
@@ -91,15 +112,39 @@
     }
   }
 
+  /* Pages are centred in the whole window, as the bar is (--bar), so that a scroll bar moves nothing. It lies
+     over the space at their right side. */
+  html {
+    overflow-x: hidden;
+  }
+
   body {
+    width: 100vw;
     background: var(--color-background);
     color: var(--color-ink);
   }
 
   /* A message has the top of the window, see live-updates.tsx. What gets the focus is not under it. */
   html:has([data-room]) {
-    --room: 3.25rem;
+    --room: 4rem;
     scroll-padding-top: calc(var(--room) + 0.5rem);
+  }
+
+  /* The picture of a card on its way into the player, see app/light/grows.tsx. The sky behind it stays. */
+  ::view-transition-group(.grow) {
+    animation-duration: 0.32s;
+    animation-timing-function: var(--ease);
+  }
+  ::view-transition-image-pair(.grow) {
+    overflow: clip;
+    border-radius: 1.25rem;
+  }
+
+  /* Every button gives way a little under the press. `scale`, so that it does not undo a transform. */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, summary):active:not(:disabled) {
+      scale: 0.97;
+    }
   }
 
   ::selection {
@@ -122,16 +167,15 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
   }
 }
 
 @layer components {
-  .wide {
-    font-family: var(--font-wide);
-    font-weight: 550;
-    letter-spacing: -0.035em;
-  }
-
   /* Times, dates, counts and other small numbers. */
   .mono {
     font-family: var(--font-mono);
@@ -139,22 +183,6 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
-  }
-
-  /* The big words of a page. */
-  .title {
-    font-family: var(--font-title);
-    font-size: 1.875rem;
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.06;
-    text-wrap: balance;
-  }
-
-  @media (width >= 48rem) {
-    .title {
-      font-size: 2.375rem;
-    }
   }
 
   /* Filling in, from left to right. The countdown, the last number and the
@@ -173,90 +201,9 @@
   }
 }
 
-/* The one column of every page, so the logo and what is below it share an edge. It grows with the
-   window, but two videos side by side, their labels, the top and the bar always fit in the window. */
-@layer components {
-  .col {
-    margin-inline: auto;
-    width: 100%;
-    padding-inline: 1rem;
-  }
-
-  .page {
-    padding-block: 1.5rem 3rem;
-  }
-
-  @media (width >= 48rem) {
-    .col {
-      max-width: clamp(44rem, calc((100svh - 13.5rem) * 3.5556 + 4rem), 160rem);
-      padding-inline: 1.5rem;
-    }
-
-    .page {
-      padding-top: 2.5rem;
-    }
-  }
-
-  /* One thing in the middle of the window, below the top. */
-  .middle {
-    display: flex;
-    min-height: calc(100svh - 4rem);
-    flex-direction: column;
-    padding-block: 1.5rem 4rem;
-  }
-
-  .middle > :first-child {
-    margin: auto;
-  }
-}
-
-/* A quiet action inside or next to small text. */
-@layer components {
-  .link {
-    min-height: var(--tap);
-    display: inline-flex;
-    align-items: center;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
-    text-underline-offset: 4px;
-  }
-
-  .link:disabled {
-    cursor: default;
-    opacity: 0.5;
-  }
-
-  @media (hover: hover) {
-    .link:hover:not(:disabled) {
-      color: var(--color-ink);
-      text-decoration-color: currentColor;
-    }
-  }
-
-  .link:active:not(:disabled) {
-    color: var(--color-muted);
-  }
-}
-
 /* Hover styles are only for a mouse: on a phone a tap would leave them on.
-   Every button: "btn" plus "btn-primary" or "btn-secondary". "tap" is for icons and rows. */
+   "tap" is for the button of a menu. Other buttons are in app/light/light.module.css. */
 @layer components {
-  .btn {
-    display: inline-flex;
-    min-height: var(--tap);
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 99px;
-    padding: 0 1.125rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .btn,
   .tap {
     cursor: pointer;
     transition:
@@ -266,50 +213,9 @@
       transform var(--press) var(--ease);
   }
 
-  .btn:active:not(:disabled) {
-    transform: scale(0.98);
-  }
-
-  .btn:disabled,
   .tap:disabled {
     cursor: not-allowed;
     opacity: 0.5;
-  }
-
-  .btn-big {
-    min-height: 2.75rem;
-    padding: 0 1.25rem;
-  }
-
-  .btn-primary {
-    background: var(--color-ink);
-    color: #fff;
-  }
-
-  @media (hover: hover) {
-    .btn-primary:hover:not(:disabled) {
-      background: #2f3546;
-    }
-  }
-
-  .btn-primary:active:not(:disabled) {
-    background: #000;
-  }
-
-  .btn-secondary {
-    background: #fff;
-    box-shadow: inset 0 0 0 1px var(--color-strong);
-    color: var(--color-ink);
-  }
-
-  @media (hover: hover) {
-    .btn-secondary:hover:not(:disabled) {
-      background: #f1f4f9;
-    }
-  }
-
-  .btn-secondary:active:not(:disabled) {
-    background: #e4e9f2;
   }
 
   /* Whatever color it lies on, it gets a little darker. */
@@ -349,271 +255,10 @@
   input[type="password"]:not(:placeholder-shown) {
     font-family: "Password dots", var(--font-sans);
   }
-
-  /* Menus and dialogs come in softly and leave the same way. */
-  .pop {
-    border: 1px solid var(--color-strong);
-    border-radius: var(--radius-2xl);
-    background: var(--color-soft);
-    box-shadow: 0 24px 60px -18px rgb(28 36 66 / 0.35);
-    color: var(--color-ink);
-    opacity: 0;
-    transform: translateY(-0.25rem) scale(0.98);
-    transition:
-      opacity var(--change),
-      transform var(--change) var(--ease),
-      display var(--change) allow-discrete,
-      overlay var(--change) allow-discrete;
-
-    &:is(:popover-open, [open]) {
-      opacity: 1;
-      transform: none;
-
-      @starting-style {
-        opacity: 0;
-        transform: translateY(-0.25rem) scale(0.98);
-      }
-    }
-  }
-
-  dialog.pop::backdrop {
-    background: rgb(23 26 35 / 0.45);
-  }
-
-  /* One video or screen on its own. "after" is for a retake. */
-  .frame {
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-2xl);
-    background: var(--color-soft);
-  }
-
-  .frame.after {
-    border-color: var(--color-accent);
-  }
 }
 
-/* A thin grey line that a thicker green one covers: the timeline, the upload, and the position in a
-   recording. Green on that grey is hard to tell apart, so the thickness shows it too. */
 @layer components {
-  .track,
-  .progress,
-  .slider {
-    --line: linear-gradient(var(--color-track) 0 0) center / 100% 0.1875rem no-repeat;
-    appearance: none;
-    height: 0.375rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--line);
-  }
-
-  .progress {
-    overflow: hidden;
-  }
-
-  .progress::-webkit-progress-bar {
-    background: none;
-  }
-
-  .progress::-webkit-progress-value {
-    background: var(--color-accent);
-  }
-
-  .progress::-moz-progress-bar {
-    background: var(--color-accent);
-  }
-
-  /* The fill ends in the middle of the thumb, which is 0.75rem wide. */
-  .slider {
-    background: linear-gradient(var(--color-accent) 0 0) left / calc(0.375rem + var(--share) * (100% - 0.75rem)) no-repeat,
-      var(--line);
-  }
-
-  .slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 0.75rem;
-    height: 1.25rem;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-ink);
-  }
-
-  .slider::-moz-range-thumb {
-    width: 0.75rem;
-    height: 1.25rem;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-ink);
-  }
-}
-
-/* The stage: Before with a grey line around it, After with an accent one. A video is never cropped. */
-@layer components {
-  .stage {
-    display: grid;
-  }
-
-  /* Around a player, as wide as the window. The light lies under everything in it, and ends with it. */
-  .room {
-    isolation: isolate;
-    overflow-x: clip;
-  }
-
-  .side {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-  }
-
-  .side .label {
-    display: flex;
-    height: 2.25rem;
-    flex: none;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .side.before .label h2 {
-    color: var(--color-muted);
-  }
-
-  /* The one light: from behind After, and only when it is fixed. A gradient and no blur, so there is
-     nothing to calculate while a video plays. */
-  .room .after::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 18% -28% -52% -42%;
-    background: radial-gradient(
-      closest-side,
-      rgb(18 160 96 / 0.34),
-      rgb(18 160 96 / 0.27) 35%,
-      rgb(18 160 96 / 0.12) 62%,
-      rgb(18 160 96 / 0.04) 82%,
-      transparent
-    );
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 900ms var(--ease);
-  }
-
-  .room .player[data-fixed] .after::before {
-    opacity: 1;
-  }
-
-  /* The still lies over its video, in the same place and size. */
-  .view {
-    position: relative;
-    display: grid;
-    width: 100%;
-  }
-
-  .view > :is(video, .still) {
-    grid-area: 1 / 1;
-  }
-
-  .still {
-    pointer-events: none;
-  }
-
-  /* The line is a shadow, so it takes no room from the picture. */
-  .view > :is(video, .still) {
-    display: block;
-    aspect-ratio: 16 / 9;
-    width: 100%;
-    border-radius: var(--radius-2xl);
-    box-shadow: 0 0 0 1px var(--color-track);
-    object-fit: contain;
-    cursor: zoom-in;
-  }
-
-  .after .view > :is(video, .still) {
-    box-shadow: 0 0 0 1px var(--color-accent);
-    transition: box-shadow 700ms var(--ease);
-  }
-
-  .player[data-fixed] .after .view > :is(video, .still) {
-    box-shadow: 0 0 0 3px var(--color-accent);
-  }
-
-  /* Under and beside a player. */
-  .panel {
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-2xl);
-    background: var(--color-soft);
-    box-shadow: 0 1px 1px rgb(28 36 66 / 0.04), 0 10px 28px -12px rgb(28 36 66 / 0.14);
-    /* The scrolling parts would cut off the ring around what has the focus. */
-    :is(button, a):focus-visible {
-      outline-offset: -2px;
-    }
-  }
-
-  .steps {
-    padding: 0.875rem 0.5rem 0.5rem;
-  }
-
-  .panel > :not(:first-child) {
-    border-top: 1px solid var(--color-line);
-  }
-
-  .next {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    padding-block: 1rem;
-
-    .words {
-      font-size: var(--text-lg);
-      font-weight: 600;
-      letter-spacing: -0.015em;
-    }
-  }
-
-  .panel .next {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem 1rem;
-
-    .words {
-      font-size: 1.375rem;
-      letter-spacing: -0.03em;
-      line-height: 1.75rem;
-    }
-  }
-
-  .next > :not([role]) {
-    width: 100%;
-  }
-
-  .two-cards {
-    display: grid;
-    gap: 1rem;
-    margin-top: 0.5rem;
-  }
-
-  /* A quiet line joins the marks. */
-  .event {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr);
-    gap: 0.75rem;
-    padding-bottom: 1.125rem;
-  }
-
-  .event:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    top: 1.75rem;
-    bottom: 0;
-    left: 0.875rem;
-    width: 1px;
-    background: var(--color-strong);
-  }
-
-  /* A moment in the video. */
+  /* Says that an AI wrote something. */
   .chip {
     display: inline-flex;
     height: 1.5rem;
@@ -627,305 +272,5 @@
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
-  }
-
-  /* One box around the text, the name and the button. */
-  .reply {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin: 0.5rem 0.75rem 0.75rem;
-    border: 1px solid var(--color-edge);
-    border-radius: var(--radius-xl);
-    background: #fff;
-    padding: 0.625rem 0.625rem 0.5rem 0.75rem;
-    transition: border-color var(--change);
-
-    /* Text in it has the focus: the box shows it. */
-    &:has(:is(textarea, input):focus-visible) {
-      outline: 2px solid var(--color-ink);
-      outline-offset: -1px;
-    }
-
-    :is(textarea, input) {
-      outline: none;
-    }
-
-    textarea {
-      field-sizing: content;
-      min-height: 1lh;
-      max-height: 4lh;
-      resize: none;
-    }
-
-    ::placeholder {
-      color: var(--color-muted);
-      opacity: 1;
-    }
-  }
-
-  /* From a tablet up the list of what happened scrolls by itself, and starts at the newest. */
-  @media (width >= 48rem) {
-    .newest {
-      display: flex;
-      min-height: 0;
-      max-height: 26rem;
-      flex-direction: column-reverse;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
-    .newest > ol {
-      margin-bottom: auto;
-    }
-
-    .panel .next {
-      gap: 1rem;
-      padding: 1.25rem 1.25rem 1.125rem;
-
-      .words {
-        font-size: var(--text-2xl);
-        line-height: var(--text-2xl--line-height);
-      }
-    }
-
-    .two-cards {
-      margin-top: 1rem;
-      grid-template-columns: 1fr 1fr;
-      align-items: start;
-    }
-
-    /* The words left and the buttons right, the main one last. */
-    .one-video .next {
-      flex-wrap: nowrap;
-      justify-content: space-between;
-
-      > :not([role]) {
-        width: auto;
-        flex: none;
-      }
-
-      > [role="alert"] {
-        order: -1;
-      }
-
-      .btn-primary {
-        order: 1;
-      }
-    }
-  }
-
-  /* A bug without a retake. The video is as wide as it can be while its controls still fit in the
-     window. The card beside it ends with the window, and only the lists in it scroll. */
-  .one-video {
-    @apply lg:grid lg:grid-cols-[minmax(0,max(34rem,calc((100svh-15rem)*1.7778)))_minmax(23.75rem,1fr)] lg:gap-5;
-  }
-
-  @media (width >= 64rem) {
-    .one-video > .panel {
-      position: sticky;
-      top: calc(1rem + var(--room, 0rem));
-      display: flex;
-      height: calc(100svh - 5.5rem);
-      min-height: 26rem;
-      flex-direction: column;
-
-      .steps {
-        max-height: 45%;
-        flex: none;
-        overflow-y: auto;
-      }
-
-      .activity {
-        display: flex;
-        min-height: 0;
-        flex: 1;
-        flex-direction: column;
-      }
-
-      .newest {
-        max-height: none;
-        flex: 1;
-      }
-    }
-  }
-
-  /* Under the videos: play, the step, the timeline, the time and what to do. On a narrow window
-     the timeline has the first row for itself, and what to do the last one. */
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem 0.75rem;
-    padding-top: 0.25rem;
-  }
-
-  .timeline,
-  .actions {
-    width: 100%;
-  }
-
-  .timeline {
-    order: -1;
-  }
-
-  [data-timeline] > * {
-    padding-block: 0.6875rem;
-  }
-
-  /* A finger gets 44 px. The room for it is taken from the space around, so nothing moves. */
-  @media (pointer: coarse) {
-    .timeline:has([data-timeline]) {
-      margin-block: -0.5rem;
-    }
-
-    [data-timeline] > * {
-      padding-block: 1.1875rem;
-    }
-  }
-
-  /* On a phone both videos are under each other and the controls still fit below them.
-     --around is the height of everything that is not video. */
-  @media (width < 48rem) {
-    .label,
-    .view {
-      margin-inline: auto;
-      width: min(100%, max(12rem, calc((100svh - var(--around, 16rem)) * 0.8888)));
-    }
-  }
-
-  @media (width >= 48rem) {
-    .stage {
-      grid-template-columns: 1fr 1fr;
-      column-gap: 1rem;
-    }
-
-    .side .label {
-      height: 2.75rem;
-    }
-
-    .bar {
-      margin-top: 0.75rem;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius-2xl);
-      background: var(--color-soft);
-      padding: 0.5rem 0.75rem;
-      column-gap: 1rem;
-    }
-  }
-
-  @media (width >= 64rem) {
-    .bar {
-      flex-wrap: nowrap;
-    }
-
-    .timeline {
-      order: 0;
-      min-width: 10rem;
-      flex: 1;
-    }
-
-    .actions {
-      width: auto;
-      flex: none;
-    }
-  }
-}
-
-/* One video large, over the whole window. Only the look changes, so both videos play on. */
-@layer components {
-  .player[data-large] {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    display: flex;
-    flex-direction: column;
-    background: var(--color-background);
-    padding: 0 1rem 0.75rem;
-
-    .side.after::before {
-      display: none;
-    }
-
-    .stage {
-      flex: 1;
-      min-height: 0;
-    }
-
-    .side[data-large] {
-      min-height: 0;
-
-      .label {
-        width: 100%;
-        height: 2.75rem;
-      }
-
-      .view {
-        display: grid;
-        flex: 1;
-        min-height: 0;
-        width: 100%;
-        place-items: center;
-        container-type: size;
-      }
-
-      :is(video, .still) {
-        width: min(100cqw, 100cqh * 16 / 9);
-        max-width: none;
-        cursor: zoom-out;
-      }
-    }
-
-    /* The other one stays beside it when there is room. If not it plays on behind it, because
-       phones stop a video that is not on the screen. */
-    @media (width < 64rem) or (height < 34rem) {
-      .stage {
-        position: relative;
-        grid-template-columns: 1fr;
-      }
-
-      .side:not([data-large]) {
-        position: absolute;
-        inset: 0 0 auto;
-        opacity: 0;
-        pointer-events: none;
-
-        .label {
-          visibility: hidden;
-        }
-      }
-
-      .side[data-large] {
-        position: relative;
-      }
-    }
-
-    @media (width >= 64rem) and (height >= 34rem) {
-      padding: 0.5rem 1.5rem 1rem;
-
-      .stage:has(.before[data-large]) {
-        grid-template-columns: minmax(0, 1fr) 19rem;
-      }
-
-      .stage:has(.after[data-large]) {
-        grid-template-columns: 19rem minmax(0, 1fr);
-      }
-    }
-
-    /* A phone held upright: turned, the video is much larger. The controls stay upright. */
-    @media (width < 48rem) and (orientation: portrait) {
-      .actions {
-        display: none;
-      }
-
-      .side[data-large] :is(video, .still) {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: min(100cqh - 0.75rem, 100cqw * 16 / 9);
-        translate: -50% -50%;
-        rotate: 90deg;
-      }
-    }
   }
 }

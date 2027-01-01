@@ -9,7 +9,7 @@ import { begin, clockScreen, dbAll, sleep } from "./helpers.mjs";
 const { browser, open } = await launch();
 const WIDE = { viewport: { width: 1440, height: 900 } };
 const link = (page, name) => page.getByRole("link", { name });
-/** Opens the menu with "Mine" and the workspace. */
+/** Opens the menu with "My videos" and the workspace. */
 const places = async (page) => {
   await page.getByRole("button", { name: /^Workspace: / }).click();
   return page.locator("#space");
@@ -42,6 +42,8 @@ const saves = async (page, name) => {
   await (await response).finished();
 };
 const title = (page, name) => page.getByRole("heading", { name, exact: true }).waitFor();
+/** What the library says below its greeting. */
+const says = (page, words) => page.getByRole("status").getByText(words, { exact: true }).waitFor();
 
 try {
   // A guest creates an account first, comes back to this step, and keeps their bug.
@@ -49,10 +51,10 @@ try {
   await addReport(guest, "A guest's bug", 2, [0.2, 0.8]);
   const { context: ownerContext, page: owner } = await person(guest);
   await owner.goto(BASE);
-  await title(owner, "One video.");
+  await says(owner, "One video.");
   await shot(owner, "library-no-workspace");
-  await link(await places(owner), "Create a workspace").click();
-  await owner.waitForURL("**/sign-in?next=/workspace&new=1");
+  await owner.goto(`${BASE}/workspace`); // the way for someone with an account is in Settings
+  await owner.waitForURL("**/sign-up?next=/workspace");
   await signUp(owner);
   await owner.waitForURL("**/workspace");
   await title(owner, "Create a workspace");
@@ -79,10 +81,10 @@ try {
   await owner.getByRole("dialog", { name: "Make a new invite link?" }).waitFor();
   await sleep(300);
   await shot(owner, "reset");
-  await button(owner, "Cancel").click();
+  await button(owner, "Keep it").click();
   assert.equal(await owner.getByLabel("Invite link", { exact: true }).inputValue(), first);
   await button(owner, "Reset link").click();
-  await button(owner, "Yes, reset it").click();
+  await button(owner, "Make a new link").click();
   await owner.waitForFunction((old) => document.querySelector("[aria-label='Invite link']").value !== old, first);
   const invite = await owner.getByLabel("Invite link", { exact: true }).inputValue();
   console.log("OK the invite link is copied, and reset after a question");
@@ -96,7 +98,7 @@ try {
   await title(member, "Join Mug shop");
   await shot(member, "join-stranger");
   await link(member, "Create an account").click();
-  await member.waitForURL("**/sign-in?next=/join/**");
+  await member.waitForURL("**/sign-up?next=/join/**");
   await signUp(member);
   await member.waitForURL(invite);
   remember((await userIn(memberContext)).id);
@@ -127,19 +129,20 @@ try {
   await member.goto(`${BASE}/?in=${workspace}`);
   await member.locator("main article").getByText("Olive", { exact: true }).waitFor();
   await link(member, "Total shows $NaN").click();
-  await member.waitForURL(`**/report/${bug.id}`);
+  await member.waitForURL(`**/r/${bug.token}`);
   await member.waitForFunction(() => document.querySelector("video")?.readyState >= 2);
-  const reply = member.getByRole("form", { name: "Reply" });
+  const reply = member.getByRole("form", { name: "Write a comment" });
   await reply.getByRole("textbox").last().fill("I see it too");
-  await saves(member, "Send");
-  await member.getByText("I see it too").waitFor();
+  await saves(member, "Comment");
+  await member.getByRole("region", { name: "Comments" }).getByText("I see it too").waitFor();
   const retake = await addRecording(guest, bug.id, "retake", 2, [0.2, 0.8]);
   await member.reload();
-  await member.getByText("I see it too").waitFor();
-  await saves(member, "Fixed");
-  await member.getByRole("region", { name: "Result" }).getByText("Fixed").waitFor();
+  await member.getByRole("region", { name: "Comments" }).getByText("I see it too").waitFor();
+  await saves(member, "Yes, it’s done");
+  await member.getByText("Done", { exact: true }).first().waitFor();
   assert.equal(check(await admin.from("recordings").select("verdict").eq("id", retake.id).single()).verdict, "fixed");
-  assert.equal(await member.getByText(/Delete bug|Turn link off/).count(), 0, "a member can manage");
+  assert.equal(await button(member, "More").count(), 0, "a member can manage");
+  assert.equal(await member.getByRole("button", { name: /^Delete the comment/ }).count(), 0, "a member can delete a comment");
   await shot(member, "member-bug");
   await member.goto(`${BASE}/report/${bug.id}/retake`);
   await member.getByRole("button", { name: /Choose|Start|Share/ }).first().waitFor();
@@ -160,7 +163,7 @@ try {
   await phone.getByRole("main").getByRole("link", { name: "2 people in Mug shop. Members and invite" }).tap();
   await title(phone, "Mug shop");
   await phone.goBack();
-  await link(await places(phone), "Mine").tap();
+  await link(await places(phone), "My videos").tap();
   await phone.getByText("A guest's bug").waitFor();
   await owner.goto(`${BASE}/?in=${workspace}`);
   await owner.getByText("Total shows $NaN").waitFor();
@@ -181,20 +184,19 @@ try {
   await owner.getByRole("dialog", { name: "Remove Max?" }).waitFor();
   await sleep(300); // it has come in
   await shot(owner, "remove");
-  await button(owner, "Yes, remove").click();
+  await owner.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
   await owner.getByText("Only you so far.").waitFor();
   assert.notEqual(await owner.getByLabel("Invite link", { exact: true }).inputValue(), invite);
 
   await button(member, "Get the link").click();
-  await button(member, "Save in Mine").waitFor({ timeout: 40_000 });
-  await member.getByText("You are not in this workspace any more.").waitFor();
+  await member.getByText("You are not in this workspace any more.").waitFor({ timeout: 40_000 });
   for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 664]]) {
     await member.setViewportSize({ width, height });
     await member.screenshot({ path: `${SHOTS}/removed-save-${size}.png`, fullPage: true });
   }
   const before = (await savedBy(memberContext)).length;
   assert.equal(before, 0, "saved in Mine by itself");
-  await button(member, "Save in Mine").click();
+  await button(member, "Get the link").click();
   await member.waitForURL("**/r/**", { timeout: 40_000 });
   const saved = (await savedBy(memberContext)).at(-1);
   assert.equal(check(await admin.from("reports").select("workspace_id").eq("id", saved.report_id).single()).workspace_id, null);
@@ -208,7 +210,7 @@ try {
   ]) {
     await page.goto(`${BASE}/?in=${workspace}`);
     await page.waitForURL(`${BASE}/`);
-    await title(page, headline);
+    await says(page, headline);
     assert.equal(await page.getByText("Total shows $NaN").count(), 0, `${who} sees the bug`);
     await page.goto(`${BASE}/report/${bug.id}`);
     await page.getByText("This video is not here").waitFor();

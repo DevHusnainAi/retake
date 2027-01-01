@@ -139,8 +139,9 @@ export async function cleanUp() {
   console.log("cleaned up", count, "test users");
 }
 
-export async function launch() {
+export async function launch(options) {
   const browser = await chromium.launch({
+    ...options,
     channel: "chrome",
     args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
   });

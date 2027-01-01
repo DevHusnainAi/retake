@@ -1,4 +1,4 @@
-// A bug on its own: its steps, "I fixed it" and "Copy for AI". Then before and after in one player: the line with a mouse, the keys and a finger, both videos in step, one sound,
+// A bug on its own: its steps, "I changed it" and "Copy for AI". Then before and after in one player: the line with a mouse, the keys and a finger, both videos in step, one sound,
 // and side by side when they do not fit on top of each other.
 // Start the app first, then run this with the variables of a local Supabase.
 import assert from "node:assert/strict";
@@ -42,7 +42,9 @@ async function apart(page) {
     waits: document.querySelector("[data-waiting=true]") !== null,
   }));
   if (waits) return null;
-  const [a, b] = at.map((t, side) => t - (MARKS[side].findLast((mark) => mark <= t) ?? 0));
+  // Both from the same step. The player goes on to the next one 0.1 s before its mark: see HOLD in lib/use-side-by-side.ts.
+  const step = Math.max(...at.map((t, side) => MARKS[side].findLastIndex((mark) => mark - 0.1 <= t)));
+  const [a, b] = at.map((t, side) => t - (MARKS[side][step] ?? 0));
   return Math.abs(a - b);
 }
 
@@ -73,7 +75,7 @@ async function mouseAndKeys(report) {
   }
   await page.mouse.up();
   await near(page, 40);
-  assert.ok(await isPlaying(page), "dragging stopped it");
+  assert.ok(await isPlaying(page), `dragging stopped it at ${await times(page)}`);
   assert.equal(await page.evaluate(() => window.__jumps), 0, "a video loaded again or jumped");
   const measured = gaps.filter((gap) => gap !== null);
   assert.ok(measured.length >= 3, "the two were hardly ever in step");
@@ -117,6 +119,7 @@ async function mouseAndKeys(report) {
   assert.deepEqual(await heard(page), [false, true]);
 
   await button(page, "Speed 1×").click();
+  await button(page, "1.25×").click();
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("video")].map((v) => v.playbackRate)), [1.25, 1.25]);
   await page.locator("[data-steps] button").nth(2).click();
   await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => !v.seeking));
@@ -125,13 +128,13 @@ async function mouseAndKeys(report) {
   console.log("OK one sound at a time, the speed and the steps are for both");
 
   await fixIt(page, report);
-  console.log("OK I fixed it");
+  console.log("OK I changed it");
 }
 
 async function fixIt(page, report) {
-  await button(page, "I fixed it").click();
-  await page.getByText("Fix is in", { exact: true }).waitFor();
-  assert.equal(await button(page, "I fixed it").count(), 0);
+  await button(page, "I changed it").click();
+  await page.getByText("Changed", { exact: true }).waitFor();
+  assert.equal(await button(page, "I changed it").count(), 0);
   // It shows before it is saved.
   const isSaved = async () =>
     check(await admin.from("reports").select("fix_claimed_at").eq("id", report.id).single()).fix_claimed_at !== null;
@@ -146,7 +149,8 @@ async function bugAlone(report, plain) {
   const context = await open({ viewport: { width: 1440, height: 790 }, permissions: ["clipboard-read", "clipboard-write"] });
   const page = await openPage(context, report, 1);
   await fits(page);
-  await page.getByText("Open", { exact: true }).waitFor();
+  await page.locator("[data-steps]").waitFor();
+  assert.equal(await page.getByText("Waiting", { exact: true }).count(), 0, "it says Waiting");
   await page.locator("[data-steps] button").nth(1).click();
   await page.waitForFunction(() => !document.querySelector("video").seeking);
   const [time] = await times(page);
@@ -157,14 +161,14 @@ async function bugAlone(report, plain) {
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Status: Open[^]*2\. 0:03 Step number 2/);
   await fixIt(page, report);
   await page.reload();
-  await page.getByText("Fix is in", { exact: true }).waitFor();
+  await page.getByText("Changed", { exact: true }).waitFor();
 
   const clean = await openPage(context, plain, 1);
   assert.equal(await clean.locator("[data-steps]").count(), 0);
-  for (const name of ["I fixed it", "Copy for AI"]) assert.equal(await button(clean, name).count(), 0, name);
-  assert.equal(await clean.getByText("Open", { exact: true }).count(), 0);
+  for (const name of ["I changed it", "Copy for AI"]) assert.equal(await button(clean, name).count(), 0, name);
+  assert.equal(await clean.getByText("Waiting", { exact: true }).count(), 0);
   await context.close();
-  console.log("OK a bug on its own has its steps, I fixed it and Copy for AI, and a plain video has none of them");
+  console.log("OK a bug on its own has its steps, I changed it and Copy for AI, and a plain video has none of them");
 }
 
 async function finger(report) {
@@ -188,8 +192,10 @@ async function finger(report) {
   assert.ok((await page.evaluate(() => scrollY)) > 60, "the videos stop the page from scrolling");
   await near(page, 50);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  // The line moves as far as the finger, so by its share of the width of the video.
+  const left = 50 - (120 / (await compare(page).boundingBox()).width) * 100;
   await swipe(-120, 10);
-  assert.ok(Math.abs((await cut(page)) - 19) < 3, `a finger moved the line to ${await cut(page)}`);
+  assert.ok(Math.abs((await cut(page)) - left) < 3, `a finger moved the line to ${await cut(page)}`);
   assert.equal(await isPlaying(page), false, "a drag played the video");
   const box = await compare(page).boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -215,13 +221,40 @@ async function sideBySide(report, why) {
   console.log(`OK side by side: ${why}`);
 }
 
+/** Someone goes to a step while the second video is still on its way: its still picture stays until then. */
+async function slow({ bug, retake, ...report }) {
+  const still = execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720", "-frames:v", "1", "-f", "mjpeg", "-"]);
+  for (const { path } of [bug, retake])
+    check(await admin.storage.from("videos").upload(`${path}.jpg`, still, { contentType: "image/jpeg" }));
+  const page = await (await open()).newPage();
+  let release;
+  const gate = new Promise((ok) => (release = ok));
+  await page.route(new RegExp(`${retake.path}\\?`), async (route) => {
+    await gate;
+    return route.continue();
+  });
+  await page.goto(`${BASE}/r/${report.token}`);
+  await page.waitForFunction(() => document.querySelector("video").readyState >= 2);
+  const stills = page.locator("[class*=compare] img");
+  assert.equal(await stills.count(), 2);
+  await page.locator("[data-steps] button").nth(1).click();
+  await page.waitForFunction(() => document.querySelector("video").currentTime > 1);
+  assert.equal(await page.locator("[class*=after] img").count(), 1, "After is black while its video loads");
+  await page.screenshot({ path: `${SHOTS}/player-slow.png` });
+  release();
+  await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2 && v.currentTime > 0.9));
+  assert.equal(await stills.count(), 0, "a still covers the video");
+  await page.close();
+  console.log("OK a still picture stays until its video is there");
+}
+
 try {
   const user = await makeUser();
   const pair = async (times) => {
     const report = await addReport(user, "The save button does nothing", 8, MARKS[0]);
     return { ...report, retake: await addRecording(user, report.id, "retake", 7, times, "still_broken") };
   };
-  const [first, second, steps, shape] = await Promise.all([MARKS[1], MARKS[1], MARKS[1].slice(0, 2), MARKS[1]].map(pair));
+  const [first, second, steps, shape, late] = await Promise.all([MARKS[1], MARKS[1], MARKS[1].slice(0, 2), MARKS[1], MARKS[1]].map(pair));
   const tall = `${SHOTS}/tall.mp4`;
   execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=390x844:r=24:d=7", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tall]);
   check(await admin.storage.from("videos").upload(shape.retake.path, readFileSync(tall), { contentType: "video/mp4", upsert: true }));
@@ -230,6 +263,7 @@ try {
   await bugAlone(await addReport(user, title, 8, MARKS[0]), await addReport(user, title, 8, []));
   await mouseAndKeys(first);
   await finger(second);
+  await slow(late);
   await sideBySide(steps, "the retake has other steps");
   await sideBySide(shape, "a wide video and a tall one");
 } finally {

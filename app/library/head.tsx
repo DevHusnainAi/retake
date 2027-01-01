@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { Icon } from "@/app/icons";
+import shell from "@/app/light/shell.module.css";
+import styles from "./head.module.css";
+import type { Place } from "./space-menu";
+
+/** "Good afternoon, Maya." in the sky, and below it how many videos there are and what to do with them. */
+export function Head({
+  name,
+  says,
+  onlyHere,
+  place,
+}: {
+  /** Their whole name. */
+  name?: string;
+  /** What the list shows, in a few words. Empty while that is on its way. */
+  says: string;
+  /** How many videos a guest has: they are only in this browser. Missing for everyone else. */
+  onlyHere?: number;
+  /** The open workspace. */
+  place?: Place | null;
+}) {
+  const first = name?.trim().split(/\s+/)[0];
+  const people = place && (place.members === 1 ? "1 person" : `${place.members} people`);
+  return (
+    <div className="contents">
+      <h1 className={shell.line}>
+        {/* The server does not know which: lib/sky.ts sets it, and the CSS shows that one. */}
+        Good {["morning", "afternoon", "evening", "night"].map((day) => <span key={day} data-day={day} className={styles.day}>{day}</span>)}
+        {first ? <>, <span dir="auto" className={styles.name}>{first}.</span></> : "."}
+      </h1>
+      {/* The filters show the numbers. Here they are only said. */}
+      <p role="status" className="sr-only">
+        {says}
+      </p>
+      <div className={`${shell.on} ${styles.row}`}>
+        {place && (
+          <Link href="/workspace" aria-label={`${people} in ${place.name}. Members and invite`} className={styles.people}>
+            <Icon name="people" className="size-4.5" />
+            {people}
+          </Link>
+        )}
+        {onlyHere !== undefined && (
+          <p className={styles.guest}>
+            Only in this browser. <Link href="/sign-up">{onlyHere === 1 ? "Keep it" : "Keep them"}</Link>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Without a workspace the video goes to their own. */
+export const RecordLink = ({ workspaceId, className }: { workspaceId: string | null; className: string }) => (
+  <Link href={workspaceId ? `/record?workspace=${workspaceId}` : "/record"} className={className}>
+    <i aria-hidden="true" />
+    Record a video
+  </Link>
+);

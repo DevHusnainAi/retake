@@ -1,0 +1,90 @@
+/* How far the row fades at its two ends. */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* One row that never wraps. On a phone it is swiped sideways, and fades on the side where there is more. */
+.tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #0000, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), #0000);
+  /* Nothing happens while the whole row fits. */
+  animation: fade linear both;
+  animation-timeline: scroll(self inline);
+}
+@keyframes fade {
+  0% {
+    --fade-start: 0px;
+  }
+  15%,
+  100% {
+    --fade-start: 56px;
+  }
+  0%,
+  85% {
+    --fade-end: 56px;
+  }
+  100% {
+    --fade-end: 0px;
+  }
+}
+.tabs a {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  color: var(--soft);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 0.2s, scale 0.1s;
+}
+.tabs a:focus-visible {
+  outline-offset: -2px;
+}
+.tabs a:hover {
+  color: var(--ink);
+}
+.tabs a[aria-current] {
+  color: #fff;
+}
+.tabs a:active {
+  scale: 0.97;
+}
+/* Behind the words of every tab, also while it slides past them. */
+.tabs i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 99px;
+  background: #0d1330;
+  transform-origin: 0 0;
+}
+.tabs span {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+/* On a phone nobody would see, at the end of the row, that there are any. */
+@media (width < 40rem) {
+  .tabs a {
+    order: 2;
+  }
+  .tabs a:is(:first-child, [data-view="drafts"]) {
+    order: 1;
+  }
+}

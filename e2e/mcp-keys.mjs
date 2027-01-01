@@ -14,8 +14,9 @@ try {
   const page = await context.newPage();
   const go = async (tab = page) => {
     await tab.goto(`${BASE}/settings`);
-    await button(tab, "Create key").waitFor();
     await tab.waitForLoadState("networkidle");
+    await tab.getByRole("heading", { name: "Connect your AI" }).click();
+    await button(tab, "Create key").waitFor();
   };
   const keys = async (user) => check(await admin.from("agent_keys").select("id, name, last_used_at").eq("owner", user.id).order("created_at"));
   const create = async (name) => {
@@ -31,6 +32,8 @@ try {
   const [, address, key] = command.match(/^claude mcp add --transport http retake (\S+) --header "Authorization: Bearer (rtk_[\w-]{43})"$/) ?? [];
   assert.ok(address === `${BASE}/mcp` && key, "the command is not right");
   await page.getByText("You will not see this key again.").waitFor();
+  await button(page, "Copy key").click();
+  assert.ok((await page.evaluate(() => navigator.clipboard.readText())) === key, "the key alone is not copied");
   const [mine] = (await keys(ann)).slice(-1);
   assert.deepEqual([mine.name, mine.last_used_at], ["My laptop", null]);
   assert.ok(!(await page.evaluate(() => JSON.stringify([location.href, document.cookie, { ...localStorage }, { ...sessionStorage }]))).includes("rtk_"));
@@ -50,7 +53,7 @@ try {
   const remove = async () => {
     await row.getByRole("button", { name: "Remove My laptop" }).focus();
     await page.keyboard.press("Enter");
-    const yes = button(page, "Yes, remove");
+    const yes = button(page, "Remove key");
     await yes.focus();
     await page.keyboard.press("Enter");
     await yes.waitFor({ state: "hidden" });
@@ -79,7 +82,7 @@ try {
   await button(small, "Copy command").waitFor();
   assert.ok(await small.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "scrolls sideways");
   // A made-up key for the picture.
-  await small.locator("code").evaluate((code) => (code.textContent = code.textContent.replace(/rtk_[\w-]+/, `rtk_${"example".repeat(6)}x`)));
+  await small.locator("code").evaluateAll((codes) => codes.forEach((code) => (code.textContent = code.textContent.replace(/rtk_[\w-]+/, `rtk_${"example".repeat(6)}x`))));
   await small.evaluate(() => document.querySelector("nextjs-portal")?.remove());
   await small.screenshot({ path: `${SHOTS}/mcp-settings-phone.png`, fullPage: true });
 

@@ -1,0 +1,40 @@
+/* The real player, still at night. */
+
+.evening {
+  position: relative;
+  isolation: isolate;
+  padding: 8vh clamp(12px, 3vw, 40px) 16vh;
+  background: linear-gradient(#0b1638, var(--night) 40%, #0a1030);
+  text-align: center;
+}
+.evening .stars {
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(transparent, #000 20% 80%, transparent);
+}
+.evening > section {
+  margin-top: 4vh;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The night ends well below its last words. This begins in that empty part, and fades in over it. */
+    .evening {
+      margin-top: -22vh;
+      padding-top: 6vh;
+      background: linear-gradient(transparent, var(--night) 14vh, var(--night) 40%, #0a1030);
+    }
+    .evening > section {
+      view-timeline: --play;
+    }
+  }
+}
+
+/* The whole player fits in the window, also on a small laptop. */
+@media (width >= 1024px) {
+  .evening > section {
+    max-width: max(800px, (100vh - 330px) * 2.6);
+    margin-inline: auto;
+  }
+}

@@ -1,51 +1,33 @@
-import Link from "next/link";
-import { Logo } from "@/app/marks";
 import { initial } from "@/app/r/[token]/people";
 import css from "./light.module.css";
+import { Rise, RiseNear, type Hour } from "./rise";
+import { Bar } from "./shell";
 
-/** A page under the sky of the home page, with its top bar. It is the same day: you record at dawn, and it is watched at noon. */
+/** A page with its top bar under the sky of whoever is here: see sky.tsx. */
 export function LightPage({
-  time,
-  gone,
+  rises,
   locked = false,
   actions,
   above,
   children,
 }: {
-  time: "dawn" | "noon";
-  /** While it records: how much of the time is gone, from 0 to 1. The sun goes that far across. */
-  gone?: number;
-  /** Drops the link home, so a stray click cannot end a recording. */
+  /** For a page with a form: its own hour, and the sun or the moon comes up while it is filled in. */
+  rises?: Hour;
+  /** As in Bar. */
   locked?: boolean;
+  /** At the end of the bar. */
   actions?: React.ReactNode;
   /** Over the top bar. */
   above?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const logo = (
-    <>
-      <Logo />
-      Retake
-    </>
-  );
   return (
-    <div className={css.page} data-time={time}>
-      <div className={css.sky} data-gone={gone !== undefined || undefined} style={{ "--gone-by": gone } as React.CSSProperties} aria-hidden="true">
-        <b />
-        <i />
-      </div>
+    <div className={css.page} data-rises={rises} data-light={rises ? undefined : ""}>
+      {rises && <Rise />}
       {above}
-      <header className={css.top}>
-        {locked ? (
-          <span className={css.logo}>{logo}</span>
-        ) : (
-          <Link href="/" className={css.logo}>
-            {logo}
-          </Link>
-        )}
-        <div className={css.actions}>{actions}</div>
-      </header>
+      <Bar locked={locked}>{actions}</Bar>
       {children}
+      {rises && <RiseNear />}
     </div>
   );
 }

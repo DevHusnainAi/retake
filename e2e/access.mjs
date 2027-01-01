@@ -52,28 +52,28 @@ try {
   // Bob sends exactly what Ann's page sends. Every action must refuse him.
   const replay = async (act) => {
     const waiting = annPage.waitForRequest((r) => r.method() === "POST" && !!r.headers()["next-action"]);
-    await annPage.route("**/report/**", (route) =>
+    await annPage.route("**/r/**", (route) =>
       route.request().method() === "POST" ? route.abort() : route.fallback());
     await act();
     const request = await waiting;
     const headers = Object.fromEntries(Object.entries(request.headers()).filter(([k]) =>
       ["next-action", "content-type", "accept", "next-router-state-tree", "origin"].includes(k)));
     const answer = await bobContext.request.post(request.url(), { headers: { ...headers, origin: BASE }, data: request.postDataBuffer() });
-    await annPage.unroute("**/report/**");
+    await annPage.unroute("**/r/**");
     assert.equal(answer.status(), 500, "the action did not refuse");
     assert.deepEqual(await row(), before);
   };
   await annPage.goto(`${BASE}/report/${report.id}`);
-  await annPage.getByText("Ann's secret bug").waitFor();
+  await annPage.getByRole("heading", { name: "Ann's secret bug" }).waitFor();
   await button(annPage, "More").click();
   await replay(() => button(annPage, "Turn link off").click());
   await annPage.getByText("That did not work.").waitFor();
   await annPage.keyboard.press("Escape");
-  await replay(() => button(annPage, "Fixed").click());
+  await replay(() => button(annPage, "Yes, it’s done").click());
   await button(annPage, "More").focus();
   await annPage.keyboard.press("Enter");
-  await button(annPage, "Delete").click();
-  await replay(() => button(annPage, "Yes, delete").click());
+  await button(annPage, "Delete video").click();
+  await replay(() => annPage.getByRole("dialog").getByRole("button", { name: "Delete video" }).click());
   assert.equal((await filesOf(ann.id)).length, 2);
   assert.equal(check(await admin.from("recordings").select().eq("id", retake.id).single()).verdict, null);
   console.log("OK bob's copies of ann's requests are refused");
@@ -102,7 +102,6 @@ try {
   const unknown = await visitor.goto(`${BASE}/r/${"a".repeat(32)}`);
   assert.deepEqual([off.status(), unknown.status()], [404, 404]);
   assert.equal(await visitor.locator("body").innerText(), offText);
-  await button(annPage, "More").click();
   await button(annPage, "Turn link on").click();
   await button(annPage, "Copy link").waitFor();
   assert.equal((await visitor.goto(link)).status(), 200);
@@ -110,9 +109,9 @@ try {
 
   // Delete, with its files.
   await button(annPage, "More").click();
-  await button(annPage, "Delete").click();
+  await button(annPage, "Delete video").click();
   await annPage.screenshot({ path: `${SHOTS}/delete.png` });
-  await button(annPage, "Yes, delete").click();
+  await annPage.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
   await annPage.waitForURL(`${BASE}/`);
   assert.deepEqual(await filesOf(ann.id), []);
   assert.deepEqual(check(await admin.from("reports").select("id").eq("id", report.id)), []);

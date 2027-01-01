@@ -1,77 +1,39 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AccountButton } from "@/app/account-button";
-import { Header } from "@/app/header";
 import { listKeys } from "@/lib/agent-keys";
-import { accountName } from "@/lib/account-name";
-import { MAX_NAME } from "@/lib/report-rules";
-import { usedBy } from "@/lib/storage-use";
-import { usedText } from "@/lib/storage-rules";
+import { contentsOf } from "@/lib/delete-account";
+import { senderOf } from "@/lib/sender";
+import { storageOf } from "@/lib/storage-use";
 import { getUser } from "@/lib/supabase/server";
-import { membershipOf } from "@/lib/workspaces";
-import { changeName } from "./actions";
-import { SettingsForm } from "./form";
-import { Keys } from "./keys";
-import { Part } from "./part";
-import { PasswordForm } from "./password";
-import { SignOut } from "./sign-out";
+import { getWorkspace } from "@/lib/workspaces";
+import { GuestSettings, Settings } from "./settings";
 
 export const metadata: Metadata = { title: "Settings · Retake" };
 
 export default async function SettingsPage() {
   const user = await getUser();
-  if (!user?.email) redirect("/sign-in?next=/settings&new=1");
-  const [membership, name, used, keys] = await Promise.all([
-    membershipOf(user),
-    accountName(user),
-    usedBy(user.id),
+  if (!user) redirect("/sign-up?next=/settings");
+  const { email } = user;
+  if (!email) return <GuestSettings storage={await storageOf(user.id)} />;
+  const [workspace, sender, storage, keys, contents] = await Promise.all([
+    getWorkspace(),
+    senderOf(user.id),
+    storageOf(user.id),
     listKeys(user),
+    contentsOf(user),
   ]);
-
+  const name = workspace?.members.find(({ id }) => id === user.id)?.name ?? sender?.name;
+  const own = workspace?.isOwner ? { name: workspace.name, others: workspace.members.length - 1 } : undefined;
   return (
-    <>
-      <Header>
-        <AccountButton user={user} name={membership?.name ?? name} />
-      </Header>
-      <main className="col page">
-        <div className="mx-auto max-w-3xl">
-          <h1 className="title">Settings</h1>
-          <Part
-            title="Name"
-            about={`Shown with your videos and replies${membership ? ", and to everyone in your workspace" : ""}.`}
-          >
-            <SettingsForm name="Name" action={changeName} label="Save name" done="Name saved.">
-              <label className="font-bold">
-                Your name
-                <input
-                  name="name"
-                  defaultValue={membership?.name ?? name}
-                  required
-                  pattern=".*\S.*"
-                  maxLength={MAX_NAME}
-                  autoComplete="name"
-                  className="field mt-1.5 block w-full"
-                />
-              </label>
-            </SettingsForm>
-          </Part>
-          <Part title="Password" about="Changing it signs you out on your other devices. Keys of your AI keep working.">
-            <PasswordForm email={user.email} />
-          </Part>
-          <Part
-            title="Connect your AI"
-            about="A coding agent can read the videos you can open, reply, and say “I fixed it”. Only a person can say that it is fixed."
-          >
-            <Keys keys={keys} />
-          </Part>
-          <Part title="Storage" about="Deleting a video makes room. In a workspace, a retake counts for whoever made the first video.">
-            <p>{usedText(used)}</p>
-          </Part>
-          <Part title="Sign out" about={`You are signed in as ${user.email}.`}>
-            <SignOut />
-          </Part>
-        </div>
-      </main>
-    </>
+    <Settings
+      email={email}
+      name={name}
+      photo={sender?.photo}
+      storage={storage}
+      keys={keys}
+      workspace={workspace?.name ?? null}
+      contents={contents}
+      own={own}
+    />
   );
 }

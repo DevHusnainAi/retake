@@ -25,6 +25,9 @@ try {
   const pages = [[maker, `${BASE}/report/${report.id}`, "maker"], [visitor, link, "visitor"]];
   const copied = async (page) => {
     await page.evaluate(() => navigator.clipboard.writeText(""));
+    await page.locator("video").first().waitFor(); // the old address goes on to the link first
+    // With a before and after it is in the menu, for both.
+    if (await button(page, "More").count()) await button(page, "More").click();
     await button(page, "Copy for AI").click();
     await button(page, "Copied").waitFor();
     return page.evaluate(() => navigator.clipboard.readText());

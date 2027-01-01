@@ -1,4 +1,4 @@
-import { STATUS_TEXT, type Status } from "@/lib/report-rules";
+import { STATUS_WORDS, type Status } from "@/lib/report-rules";
 
 // The logo, the status, and what fills in with the accent color: the big number and the step markers.
 
@@ -18,7 +18,7 @@ const PILL: Record<Status, string> = {
   fixed: "border-accent text-white",
 };
 
-/** A dot, a color and always the word. `fills` plays "Fixed" filling in. */
+/** A dot, a color and always the word. `fills` plays "Done" filling in. */
 export function StatusPill({ status, fills = false }: { status: Status; fills?: boolean }) {
   return (
     <p
@@ -26,7 +26,7 @@ export function StatusPill({ status, fills = false }: { status: Status; fills?: 
     >
       {status === "fixed" && <span className={`absolute inset-0 -z-10 bg-accent ${fills ? "fills" : ""}`} />}
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {STATUS_TEXT[status]}
+      {STATUS_WORDS[status]}
     </p>
   );
 }

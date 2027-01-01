@@ -1,0 +1,133 @@
+.profile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px 40px;
+  padding: 40px 36px 44px;
+}
+
+.photo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  cursor: pointer;
+}
+.photo > span:first-child {
+  width: 168px;
+  height: 168px;
+  background: linear-gradient(#bcd9fb, #ffe3cf);
+  color: #0d1330;
+  font-size: 72px;
+  letter-spacing: -0.04em;
+}
+.change {
+  position: absolute;
+  bottom: -12px;
+  height: 36px;
+  padding-inline: 15px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(13 19 48 / 0.09), 0 8px 20px -8px rgb(13 19 48 / 0.35);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 36px;
+  white-space: nowrap;
+  transition: transform 0.15s var(--ease);
+}
+.photo:hover .change {
+  transform: translateY(-1px);
+}
+.photo input {
+  position: absolute;
+  inset: 0 0 -12px;
+  opacity: 0;
+  cursor: pointer;
+}
+.photo:has(:focus-visible) .change {
+  outline: 2px solid #2560d8;
+  outline-offset: 3px;
+}
+
+.words {
+  min-width: 0;
+}
+.words label {
+  color: #545b74;
+  font-weight: 500;
+}
+.words input {
+  display: block;
+  width: 100%;
+  height: 68px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border-radius: 20px;
+  background: #f1f5fd;
+  box-shadow: inset 0 0 0 1px rgb(13 19 48 / 0.1);
+  font-size: clamp(28px, 2.9vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  text-overflow: ellipsis;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.words input:hover {
+  box-shadow: inset 0 0 0 1px rgb(13 19 48 / 0.3);
+}
+.words input:focus {
+  outline: 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #2560d8, 0 0 0 4px rgb(37 96 216 / 0.2);
+}
+.email {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  color: #545b74;
+  font-size: 16px;
+}
+
+.profile .save {
+  height: 52px;
+  min-width: 116px;
+  padding-inline: 32px;
+  font-size: 16px;
+  font-weight: 600;
+}
+/* Only when there is something to save. Its room stays, so that the field does not get smaller while someone types. */
+.save[data-changed="false"] {
+  visibility: hidden;
+}
+.problem {
+  grid-column: 2 / -1;
+  color: #b3200f;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+@media (width < 52rem) {
+  .profile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 30px 22px 28px;
+  }
+  .photo {
+    justify-self: center;
+  }
+  .photo > span:first-child {
+    width: 136px;
+    height: 136px;
+    font-size: 58px;
+  }
+  .words input {
+    height: 60px;
+  }
+  .profile .save {
+    margin-top: -8px;
+  }
+  .save[data-changed="false"] {
+    display: none;
+  }
+  .problem {
+    grid-column: 1;
+    margin-top: -12px;
+  }
+}

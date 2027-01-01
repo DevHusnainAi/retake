@@ -1,0 +1,102 @@
+/* Who is here: their face, on the sky with their name. And the top of their menu. */
+
+.button,
+.onSky {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-radius: 99px;
+}
+.button {
+  padding: 6px;
+}
+/* As round as the bar around it. */
+.onSky {
+  height: 38px;
+  gap: 9px;
+  padding: 0 2px;
+  background: rgb(13 19 48 / 0.24); /* darker, so that white words on it keep their contrast over a light sky */
+  color: #fff;
+}
+.onSky > :first-child {
+  width: 34px;
+  height: 34px;
+}
+/* A finger gets 44 px. */
+.onSky::after {
+  content: "";
+  position: absolute;
+  inset-block: -3px;
+}
+.onSky:is(:hover, :has(+ :popover-open)) {
+  background: rgb(255 255 255 / 0.2);
+}
+.name {
+  max-width: 15ch;
+  padding-right: 10px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nobody {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(13 19 48 / 0.12);
+  color: #0d1330;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
+  padding: 9px 12px 11px;
+}
+.who > span {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+}
+.who div {
+  min-width: 0;
+  text-align: left;
+}
+.who p {
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.who p + p {
+  overflow: hidden;
+  color: #545b74;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (width < 40rem) {
+  .name {
+    display: none;
+  }
+  .onSky {
+    height: 36px;
+  }
+  .onSky > :first-child {
+    width: 32px;
+    height: 32px;
+  }
+  .onSky::after {
+    inset-block: -4px;
+  }
+}

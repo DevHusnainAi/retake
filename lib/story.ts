@@ -24,6 +24,7 @@ export type Reply = Pin & {
 
 /** Every list is oldest first. */
 export type Story = {
+  title: string;
   createdAt: number;
   /** Each time "I fixed it" was pressed. `agent` is the name of the key when an AI said it. */
   claims: { at: number; agent: string | null }[];
@@ -33,6 +34,7 @@ export type Story = {
 };
 
 type Row = {
+  title: string;
   created_at: string;
   fix_claims: { claimed_at: string; agent: string | null }[];
   recordings: { id: string; kind: Recording["kind"]; verdict: Recording["verdict"] | null; verdict_at: string | null; created_at: string }[];
@@ -46,7 +48,7 @@ type Row = {
     created_at: string;
   })[];
 };
-const STORY = `created_at, fix_claims(claimed_at, agent), recordings(id, kind, verdict, verdict_at, created_at),
+const STORY = `title, created_at, fix_claims(claimed_at, agent), recordings(id, kind, verdict, verdict_at, created_at),
   replies(id, name, text, from_link, agent, retake_id, step, seconds, created_at)`;
 
 const time = (value: string) => new Date(value).getTime();
@@ -54,6 +56,7 @@ const time = (value: string) => new Date(value).getTime();
 function toStory(row: Row, canDelete: boolean): Story {
   const retakes = row.recordings.filter((r) => r.kind === "retake");
   return {
+    title: row.title,
     createdAt: time(row.created_at),
     claims: row.fix_claims.map(({ claimed_at, agent }) => ({ at: time(claimed_at), agent })),
     retakes: retakes.map(({ created_at, verdict, verdict_at }) => ({
@@ -106,7 +109,7 @@ export async function getAgentStory(reportId: string): Promise<Story | null> {
   return data && toStory(data, false);
 }
 
-/** Changes with every reply, claim, retake and result, and says nothing about them. */
+/** Changes with every new title, reply, claim, retake and result, and says nothing about them. */
 export const versionOf = (story: Story) => ({
   version: createHash("sha256").update(JSON.stringify(story)).digest("base64url").slice(0, 16),
   retakes: story.retakes.length,

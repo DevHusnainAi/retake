@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { headline, viewOf, lookThrough, type Bug } from "./library-rules.ts";
+import { addressOf, headline, pageOf, viewOf, lookThrough, type Bug } from "./library-rules.ts";
 
 const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
   id,
@@ -14,7 +14,11 @@ const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
   after: null,
   link: null,
   duration: 5,
-  replies: 0,
+  people: [],
+  watched: 0,
+  manage: true,
+  comments: 0,
+  latest: [],
   ...more,
 });
 const bugs = [
@@ -56,4 +60,17 @@ test("the headline says what is on the screen", () => {
   assert.equal(say({ view: "retaken", shown: 2 }), "Two videos recorded again.");
   assert.equal(say({ searching: true, shown: 1 }), "One video found.");
   assert.equal(say({ view: "drafts", shown: 1 }), "One draft.");
+});
+
+test("eight on a page, and a page that is not there is the last one", () => {
+  const list = Array.from({ length: 17 }, (_, i) => i);
+  assert.deepEqual(pageOf(list, null), { page: 1, pages: 3, items: list.slice(0, 8) });
+  assert.deepEqual(pageOf(list, "9").items, [16]);
+  assert.equal(pageOf(list, "-2").page, 1);
+  assert.equal(pageOf([], "3").pages, 1);
+});
+
+test("the address holds the filter, the sort, the search and the page", () => {
+  assert.equal(addressOf("all", null), "/");
+  assert.equal(addressOf("retaken", "w", { sort: "oldest", search: "a b", page: 2 }), "/?in=w&show=retaken&sort=oldest&q=a+b&page=2");
 });

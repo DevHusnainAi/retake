@@ -3,119 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-/** What went wrong, in words. The codes are Supabase's. */
-export function explainAuth(error: unknown): string {
+/** What went wrong, in words, and which field of the form it is about. The codes are Supabase's. */
+export function explainAuth(error: unknown): { error: string; field?: "email" | "password" | "both" } {
   console.error(error);
   switch ((error as { code?: string }).code) {
     case "email_exists":
     case "user_already_exists":
-      return "That email already has an account.";
+      return { error: "That email already has an account. Sign in instead.", field: "email" };
     case "invalid_credentials":
-      return "That email and password do not match.";
+      return { error: "That email and password do not match. Try again.", field: "both" };
     case "weak_password":
-      return "Choose a longer password.";
+      return { error: "Choose a longer password.", field: "password" };
     case "email_address_invalid":
     case "validation_failed":
-      return "That email address does not look right.";
+      return { error: "That email address does not look right.", field: "email" };
     default:
-      return "That did not work. Check your connection and try again.";
+      return { error: "That did not work. Check your connection and try again." };
   }
 }
-
-export function EmailForm({
-  label,
-  onSubmit,
-}: {
-  label: string;
-  onSubmit(email: string, password: string): Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  return (
-    <form
-      // Pressed before React is there, the browser sends the form itself. Never in the address.
-      method="post"
-      className="flex max-w-sm flex-col gap-4"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        setBusy(true);
-        setProblem(null);
-        try {
-          await onSubmit(String(form.get("email")), String(form.get("password")));
-        } catch (error) {
-          setProblem(explainAuth(error));
-          setBusy(false);
-        }
-      }}
-    >
-      <label className="font-bold">
-        Email
-        <input name="email" type="email" required autoComplete="email" className="field mt-1.5 block w-full" />
-      </label>
-      <label className="font-bold">
-        Password
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className="field mt-1.5 block w-full"
-        />
-        <span className="mt-1.5 block text-sm font-normal text-muted">At least 8 characters.</span>
-      </label>
-      {problem && (
-        <p role="alert" className="font-bold">
-          {problem}
-        </p>
-      )}
-      <button type="submit" className="btn btn-primary btn-big" disabled={busy}>
-        {busy ? "One moment…" : label}
-      </button>
-    </form>
-  );
-}
-
-/** Adds an email to a guest, so their bugs are not only in this browser. */
-function CreateAccount({ onClose }: { onClose(): void }) {
-  const router = useRouter();
-
-  async function save(email: string, password: string) {
-    const { browserClient } = await import("@/lib/supabase/browser");
-    const { auth } = browserClient();
-    const { error } = await auth.updateUser({ email, password });
-    if (error) throw error;
-    // The old token still says that this user is anonymous.
-    await auth.refreshSession();
-    onClose();
-    router.refresh();
-  }
-
-  return (
-    <>
-      <h2 className="text-xl font-bold">Create an account</h2>
-      <p className="mt-2 mb-5 max-w-prose text-muted">
-        You keep the videos you made here, and see them on any device where you sign in.
-      </p>
-      <EmailForm label="Create an account" onSubmit={save} />
-      <button type="button" className="link mt-2 text-sm text-muted" onClick={onClose}>
-        Not now
-      </button>
-    </>
-  );
-}
-
-export const CreateAccountDialog = ({ ref }: { ref: React.RefObject<HTMLDialogElement | null> }) => (
-  <dialog
-    ref={ref}
-    aria-label="Create an account"
-    className="pop m-auto w-[min(28rem,calc(100vw-2rem))] p-6 text-base"
-  >
-    <CreateAccount onClose={() => ref.current?.close()} />
-  </dialog>
-);
 
 export function useSignOut() {
   const router = useRouter();
@@ -128,7 +33,7 @@ export function useSignOut() {
       const { error } = await browserClient().auth.signOut({ scope: "local" });
       if (error) throw error;
     } catch (error) {
-      return setProblem(explainAuth(error));
+      return setProblem(explainAuth(error).error);
     }
     router.replace("/");
     router.refresh();

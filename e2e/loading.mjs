@@ -30,28 +30,48 @@ async function check([width, height]) {
   await page.goto(BASE);
   await page.waitForLoadState("networkidle");
 
-  for (const [id, title, video] of [[one.id, "One video", "section[aria-label='The first video'] .frame"], [two.id, "Two videos", ".view"]]) {
+  for (const [id, title, video] of [[one.id, "One video", "section[aria-label=Video] [class*=frame]"], [two.id, "Two videos", "section[aria-label='Before and after'] [class*=frame]"]]) {
     let release = await hold(page, `/report/${id}`);
+    // Each title that is on the screen from the press on. The address changes on the way, and nobody may see that.
+    await page.evaluate(() => {
+      window.__titles = [];
+      requestAnimationFrame(function look() {
+        const title = document.querySelector("h1")?.textContent ?? "nothing";
+        if (window.__titles.at(-1) !== title) window.__titles.push(title);
+        requestAnimationFrame(look);
+      });
+    });
     await page.getByRole("link", { name: title }).first().click();
     await page.locator("[aria-busy]").waitFor({ timeout: 1000 });
     await page.getByRole("heading", { name: title }).waitFor();
-    const before = await box(page, id === one.id ? "[aria-busy] .frame" : ".view");
+    const before = await box(page, "[aria-busy] [class*=frame]");
+    const below = await Promise.all(["ask", "panel"].map((part) => box(page, `[aria-busy] [class*=${part}]`)));
     await shot(title.replace(" ", "-"));
     release();
     await page.locator("[aria-busy]").waitFor({ state: "detached" });
     near(before, await box(page, video), title);
+    // At 320 the words of the row may need one more line, which nobody knows before. There only its place counts.
+    const [row, comments] = [await box(page, "[aria-label='Next step']"), await box(page, "[aria-label=Comments]")];
+    near(below[0].slice(0, width < 390 ? 3 : 4), row, `${title} ${name}: the row below it`);
+    if (width >= 390) near(below[1].slice(0, 3), comments, `${title} ${name}: the comments`);
+    await page.waitForURL("**/r/**");
+    await page.waitForLoadState("networkidle");
+    const titles = await page.evaluate(() => window.__titles);
+    assert.deepEqual(titles.slice(1), [title], "something else shows on the way");
 
     // Back over the logo, so the library is asked for again.
     release = await hold(page, "/");
     await page.getByRole("link", { name: "Retake", exact: true }).click();
-    await page.locator("[inert] nav").first().waitFor({ timeout: 1000 });
-    const search = await box(page, "input[type=search]");
+    await page.locator("[inert] main").first().waitFor({ timeout: 1000 });
+    const record = await box(page, "header a[href='/record']");
     const card = await box(page, "main [class*=take]");
     await shot("library");
     release();
-    await page.locator("[inert] nav").first().waitFor({ state: "detached" });
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished))); // the cards come in
-    near(search, await box(page, "input[type=search]"), "the search");
+    await page.locator("[inert] main").first().waitFor({ state: "detached" });
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((animation) => animation.timeline === document.timeline) // not the one that follows the scrolling
+      .map((animation) => animation.finished))); // the cards come in
+    near(record, await box(page, "header a[href='/record']"), "the button");
     near(card, await box(page, "main [class*=take]"), "the first picture");
     await page.waitForLoadState("networkidle");
   }
@@ -65,7 +85,7 @@ async function stranger() {
   const page = await context.newPage();
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      if (document.querySelector("nav[aria-label=Filters]")) window.__library = true;
+      if (document.querySelector("[data-shell]")) window.__library = true;
     }).observe(document, { subtree: true, childList: true });
   });
   await page.goto(BASE);

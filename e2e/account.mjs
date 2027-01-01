@@ -18,16 +18,16 @@ try {
   const first = await open();
   await signIn(first, ann);
   const page = await first.newPage();
-  await page.goto(`${BASE}/report/${report.id}`);
+  await page.goto(BASE);
   await button(page, "Account").click();
-  await page.getByText("Your videos are only in this browser.").waitFor();
   assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
-  await button(page, "Create an account").click();
+  await page.getByRole("link", { name: "Keep your videos" }).click();
+  await page.waitForURL("**/sign-up?next=/");
   await fill(page);
-  await button(page.getByRole("dialog"), "Create an account").click();
-  await page.getByRole("dialog").waitFor({ state: "detached" });
-  await button(page, "Account").click();
-  await page.getByText(email).waitFor();
+  await button(page, "Create account").click();
+  await page.waitForURL(`${BASE}/`);
+  await page.getByRole("button", { name: /, Account$/ }).click();
+  await page.locator("#account").getByText(email.split("@")[0], { exact: true }).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
   await first.setOffline(true);
@@ -54,8 +54,9 @@ try {
   await other.getByRole("heading", { name: "Ann's bug" }).waitFor();
   await other.goto(BASE);
   await other.getByRole("link", { name: "Ann's second bug" }).first().waitFor();
-  assert.equal(await other.getByRole("main").locator("article h2, li h3").count(), 2, "not all bugs came along");
-  await other.getByRole("region", { name: "Account" }).getByRole("button", { name: email }).click();
+  assert.equal(await other.getByRole("main").locator("article h2:not(dialog h2), li h3").count(), 2, "not all bugs came along");
+  await other.getByRole("button", { name: /, Account$/ }).click();
+  await other.locator("#account").getByText(email.split("@")[0], { exact: true }).waitFor();
   await other.getByRole("link", { name: "Settings" }).click();
   await other.waitForURL("**/settings");
   console.log("OK signed in from a fresh browser context");
@@ -67,25 +68,25 @@ try {
   await signIn(third, bob);
   const bobPage = await third.newPage();
   await bobPage.goto(`${BASE}/sign-in`);
-  await bobPage.getByText("keep the video you made here").waitFor();
-  await button(bobPage, "Sign in").click();
   await bobPage.getByText("The video you made in this browser is not kept under an email.").waitFor();
-  await bobPage.goto(`${BASE}/report/${bobs.id}`);
+  await bobPage.getByRole("link", { name: "Create an account" }).click();
+  await bobPage.getByText("keep the video you made here").waitFor();
+  await bobPage.goto(BASE);
   await button(bobPage, "Account").click();
-  await button(bobPage, "Create an account").click();
+  await bobPage.getByRole("link", { name: "Keep your videos" }).click();
   await fill(bobPage);
-  await button(bobPage.getByRole("dialog"), "Create an account").click();
+  await button(bobPage, "Create account").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 
-  // Creating an account on the sign-in page keeps them too, and never sends anyone to another site.
-  await bobPage.goto(`${BASE}/sign-in?next=//example.com`);
+  // Creating an account keeps them too, also from the old address, and never sends anyone to another site.
+  await bobPage.goto(`${BASE}/sign-in?new=1&next=//example.com`);
   await fill(bobPage, { mail: `retake-${randomUUID()}@example.com` });
   await button(bobPage, "Create account").click();
   await bobPage.waitForURL(`${BASE}/`);
   assert.equal((await userIn(third)).id, bob.id, "the account went to another user");
   await bobPage.goto(`${BASE}/sign-in?next=/report/${bobs.id}`);
-  await bobPage.waitForURL(`${BASE}/report/${bobs.id}`);
+  await bobPage.waitForURL(`${BASE}/r/${bobs.token}`);
   await bobPage.getByRole("heading", { name: "Bob's bug" }).waitFor();
   console.log("OK an account from the sign-in page keeps the reports");
 
@@ -97,8 +98,6 @@ try {
   await signIn(fourth, cat);
   const catPage = await fourth.newPage();
   await catPage.goto(`${BASE}/sign-in`);
-  await catPage.getByText("keep the 2 videos you made here").waitFor();
-  await button(catPage, "Sign in").click();
   await catPage.getByText("The 2 videos you made in this browser are not kept under an email.").waitFor();
   await fill(catPage);
   await button(catPage, "Sign in anyway").click();

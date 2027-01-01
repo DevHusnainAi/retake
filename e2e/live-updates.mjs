@@ -33,12 +33,12 @@ const play = async (page) => {
 const stillPlays = async (page) => assert.deepEqual(
   await page.evaluate(() => [window.__video.isConnected, window.__video.paused, window.__video.src === window.__src, window.__stops]),
   [true, false, true, 0]);
-const field = (page) => page.getByRole("textbox", { name: /^Reply/ });
+const field = (page) => page.getByRole("textbox", { name: /^Comment at/ });
 /** What the message lies on: titles, statuses and things to press. */
 const covered = (page) => page.evaluate(() => {
   const message = document.querySelector("[data-room]").getBoundingClientRect();
-  return [...document.querySelectorAll("header *, h1, h2, h3, button, a, input, textarea, .room p")]
-    .filter((element) => !element.closest("[role=status], .newest") && element.checkVisibility())
+  return [...document.querySelectorAll("header *, h1, h2, h3, button, a, input, textarea, main p")]
+    .filter((element) => !element.closest("[data-room]") && element.checkVisibility())
     .filter((element) => {
       const { top, bottom, height } = element.getBoundingClientRect();
       return height && bottom > message.top + 1 && top < message.bottom - 1;
@@ -67,9 +67,9 @@ async function updates() {
 
   await update(bug.id, { fix_claimed_at: new Date().toISOString() });
   await Promise.all([owner, developer].map(comeBack));
-  await owner.getByText("The fix is in", { exact: true }).waitFor();
+  await owner.getByText("Changed", { exact: true }).waitFor();
   await Promise.all([owner, developer].map(stillPlays));
-  console.log("OK a reply and \"I fixed it\" appear on both sides, and the videos play on");
+  console.log("OK a reply and \"I changed it\" appear on both sides, and the videos play on");
 
   // While someone writes a comment on the video page, nothing of it gets lost.
   const comment = developer.getByRole("textbox", { name: /^Comment at/ });
@@ -96,7 +96,7 @@ async function updates() {
   // Something new right above the field, and then far above it.
   for (const [change, says] of [
     [() => reply(bug.id, "It is Firefox."), "It is Firefox."],
-    [() => update(bug.id, { fix_claimed_at: null }), "Send it to anyone"],
+    [() => update(bug.id, { fix_claimed_at: null }), "Changed something?"],
   ]) {
     const before = await topOf(typing, field(typing));
     await change();
@@ -114,28 +114,28 @@ async function updates() {
   const before = await topOf(typing, field(typing));
   const retake = await addRecording(maker, bug.id, "retake", 6, [1, 2, 4]);
   await Promise.all([owner, developer, typing].map(comeBack));
-  await Promise.all([owner, developer, typing].map((page) => page.getByText("There is a new retake.").waitFor()));
+  await Promise.all([owner, developer, typing].map((page) => page.getByText("It was recorded again.").waitFor()));
   await Promise.all([owner, developer].map(stillPlays));
   for (const page of [owner, developer]) assert.deepEqual(await covered(page), [], "the message covers something");
   // Someone who types keeps their place, and gets the message when they are done.
   assert.ok(Math.abs((await topOf(typing, field(typing))) - before) < 2, "the message moved the field");
   assert.equal(await typing.locator("[data-room]").count(), 0);
-  await typing.getByRole("heading", { name: "Activity" }).tap();
+  await typing.getByRole("heading", { name: /^Comments/ }).tap();
   await typing.locator("[data-room]").waitFor();
   assert.ok((await topOf(typing, field(typing))) > before + 40, "the message has no room of its own");
   await Promise.all([owner.screenshot({ path: `${SHOTS}/live-owner.png` }), typing.screenshot({ path: `${SHOTS}/live-phone.png` })]);
   await Promise.all([owner, developer, typing].map((page) => button(page, "Show it").click()));
   await Promise.all([owner, developer, typing].map((page) => page.locator("video").nth(1).waitFor()));
-  await owner.getByText("Is it fixed?").waitFor();
-  await typing.waitForFunction(() => document.activeElement?.value === "Half a rep");
-  await typing.getByText(/Reply at/).waitFor();
-  assert.equal(await owner.getByText("There is a new retake.").count(), 0);
+  await owner.getByText("Is this one better?").waitFor();
+  assert.equal(await field(typing).inputValue(), "Half a rep");
+  await typing.getByRole("textbox", { name: "Comment at 0:03" }).waitFor();
+  assert.equal(await owner.getByText("It was recorded again.").count(), 0);
   console.log("OK a new retake waits for a press, and the text and its moment are still there");
 
   check(await admin.from("recordings").update({ verdict: "fixed", verdict_at: new Date().toISOString() }).eq("id", retake.id));
   await play(developer);
   await comeBack(developer);
-  await developer.getByText("The retake shows it.").first().waitFor();
+  await developer.getByRole("heading", { name: /^Done/ }).first().waitFor();
   assert.ok(await developer.evaluate(() => window.__video.isConnected && window.__video.src === window.__src));
   console.log("OK the result appears");
 }
@@ -175,7 +175,7 @@ async function endings() {
   assert.deepEqual([...new Set(asked)], [`/r/${bug.token}/version`]);
   assert.ok(asked.length <= 2);
 
-  await owner.goto(`${BASE}/report/${bug.id}`);
+  await owner.goto(`${BASE}/r/${bug.token}`);
   check(await admin.from("reports").delete().eq("id", bug.id));
   await comeBack(owner);
   await owner.getByText("This video was deleted, or you can’t open it any more.").waitFor();

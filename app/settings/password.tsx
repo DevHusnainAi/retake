@@ -1,34 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { AnswerForm } from "@/app/account-pages/answer-form";
+import { PasswordField } from "@/app/account-pages/fields";
 import { changePassword } from "./actions";
-import { SettingsForm } from "./form";
-import { NewPassword, ShowPasswords } from "./password-fields";
+import { MAX_PASSWORD, MIN_PASSWORD } from "./password-rules";
 
-export function PasswordForm({ email }: { email: string }) {
-  const [shown, setShown] = useState(false);
-  return (
-    <SettingsForm
-      name="Password"
-      action={changePassword}
-      label="Change password"
-      done="Password changed. Your other devices are signed out within an hour."
-      empties
-    >
-      {/* Tells a password manager which account this is. */}
-      <input type="email" autoComplete="username" value={email} readOnly hidden />
-      <label className="font-bold">
-        Current password
-        <input
-          name="current"
-          type={shown ? "text" : "password"}
-          required
-          autoComplete="current-password"
-          className="field mt-1.5 block w-full"
-        />
-      </label>
-      <NewPassword shown={shown} />
-      <ShowPasswords shown={shown} onChange={setShown} />
-    </SettingsForm>
-  );
-}
+export const PasswordForm = ({ email }: { email: string }) => (
+  <AnswerForm
+    name="Password"
+    action={changePassword}
+    label="Change password"
+    busyLabel="Saving…"
+    done="Password changed. Your other devices are signed out within an hour."
+    empties
+  >
+    {/* Tells a password manager which account this is. */}
+    <input type="email" autoComplete="username" value={email} readOnly hidden />
+    <PasswordField name="current" label="Current password" autoComplete="current-password" />
+    <PasswordField
+      name="new"
+      label="New password"
+      autoComplete="new-password"
+      minLength={MIN_PASSWORD}
+      maxLength={MAX_PASSWORD}
+      isNew
+    />
+  </AnswerForm>
+);

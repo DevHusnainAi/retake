@@ -1,17 +1,29 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { startRecording, type EndReason, type RecorderState, type Session } from "@/lib/recorder";
-import type { Draft, Step } from "@/lib/types";
+import type { Draft, Playable } from "@/lib/types";
 import { closeFloating, floatWhenAway, openFloating } from "./floating";
-import { useMediaInput } from "./inputs";
+import { openDb } from "@/lib/local";
+import { useLeaveWarning } from "./use-leave-warning";
+import { useMediaInput } from "./use-media-input";
 import { explainScreen, pickScreen, showsThisPage } from "./screen";
 
-export type Original = { reportId: string; title: string; steps: Step[] };
+/** The video that is recorded again. */
+export type Original = { reportId: string; title: string; video: Playable };
 
 export type Phase =
-  | { name: "setup" | "picking" | "finishing" }
+  | { name: "setup" | "picking" | "starting" | "finishing" }
   | { name: "countdown"; left: number }
+  /** It is stored, and the editor opens once there is a connection. */
+  | { name: "offline"; editor: string; /** Tried again by hand. */ again: boolean }
   | ({ name: "recording" } & RecorderState);
+
+/** Asks the server itself: a browser can say that it is online on a network that leads nowhere. */
+const reachable = () =>
+  fetch("/icon.svg", { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(8000) }).then(
+    () => true,
+    () => false,
+  );
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -21,7 +33,7 @@ const newDraft = (original?: Original, workspaceId?: string): Draft => ({
   workspaceId,
   kind: original ? "retake" : "bug",
   title: original?.title ?? "",
-  steps: original?.steps.map((s) => ({ id: crypto.randomUUID(), label: s.label, t: null })) ?? [],
+  steps: original?.video.steps.map((s) => ({ id: crypto.randomUUID(), label: s.label, t: null })) ?? [],
   duration: 0,
   createdAt: Date.now(),
 });
@@ -31,8 +43,18 @@ export function useRecorder(original?: Original, workspaceId?: string) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ name: "setup" });
   const [notice, setNotice] = useState<string | null>(null);
-  const mic = useMediaInput("mic", true);
-  const cam = useMediaInput("cam", !original);
+  const busy = phase.name === "recording" || phase.name === "finishing";
+  const mic = useMediaInput("mic", busy);
+  const cam = useMediaInput("cam", busy);
+  /** As they are now, for when the recording starts: someone may allow them during the countdown. */
+  const inputs = useRef({ mic: mic.stream, cam: cam.stream });
+  useEffect(() => {
+    inputs.current = { mic: mic.stream, cam: cam.stream };
+  }, [mic.stream, cam.stream]);
+  /** What is in this recording. */
+  const [taken, setTaken] = useState<typeof inputs.current>({ mic: null, cam: null });
+  /** This browser does not let us store anything, so a recording would be lost. */
+  const [blocked, setBlocked] = useState(false);
   const session = useRef<Session>(null);
   const screen = useRef<MediaStream>(null);
   /** What the page shows of the screen. Null when that would be the page itself. */
@@ -43,6 +65,7 @@ export function useRecorder(original?: Original, workspaceId?: string) {
   // Leaving the page ends the recording. What was recorded waits on the home page.
   useEffect(() => {
     mounted.current = true;
+    openDb().catch(() => mounted.current && setBlocked(true));
     return () => {
       mounted.current = false;
       session.current?.stop();
@@ -51,13 +74,7 @@ export function useRecorder(original?: Original, workspaceId?: string) {
     };
   }, []);
 
-  const busy = phase.name === "recording" || phase.name === "finishing";
-  useEffect(() => {
-    if (!busy) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [busy]);
+  useLeaveWarning(busy);
 
   // Someone who records a tab and comes back here has the controls on the page, and the window would lie over it.
   const recording = phase.name === "recording";
@@ -72,12 +89,29 @@ export function useRecorder(original?: Original, workspaceId?: string) {
     closeFloating();
     if (!mounted.current) return;
     if (reason === "storage" && draft.duration < 2) {
-      setNotice("This browser could not store the recording. Free some disk space, or leave private browsing.");
+      setNotice("This browser has no room to store a recording. Delete some files on this computer, or leave private browsing. Then try again.");
       setPhase({ name: "setup" });
       return;
     }
-    router.push(`/edit/${draft.id}${reason === "stopped" ? "" : `?ended=${reason}`}`);
+    void openEditor(`/edit/${draft.id}${reason === "stopped" ? "" : `?ended=${reason}`}`);
   }
+
+  /** It comes from the server. Without a connection the browser would show its own error page. */
+  async function openEditor(editor: string, again = false) {
+    const online = await reachable();
+    if (!mounted.current) return;
+    if (online) router.push(editor);
+    else setPhase({ name: "offline", editor, again });
+  }
+
+  const editor = phase.name === "offline" ? phase.editor : null;
+  useEffect(() => {
+    if (!editor) return;
+    const timer = setInterval(async () => {
+      if ((await reachable()) && mounted.current) router.push(editor);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [editor, router]);
 
   async function start() {
     setNotice(null);
@@ -106,6 +140,12 @@ export function useRecorder(original?: Original, workspaceId?: string) {
       setPhase({ name: "countdown", left });
       await wait(1000);
     }
+    // The countdown must be off the screen before the first frame. Starting now would record it: React has not yet
+    // taken it away, and what is captured arrives some frames late.
+    if (mounted.current && track.readyState !== "ended") {
+      setPhase({ name: "starting" });
+      await wait(500);
+    }
     if (!mounted.current || track.readyState === "ended") {
       picked.getTracks().forEach((t) => t.stop());
       closeFloating();
@@ -114,13 +154,14 @@ export function useRecorder(original?: Original, workspaceId?: string) {
     }
 
     const draft = newDraft(original, workspaceId);
+    const used = inputs.current;
+    setTaken(used);
     setPhase({ name: "recording", draft, elapsed: 0, paused: false });
     try {
       session.current = startRecording({
         draft,
         screen: picked,
-        mic: mic.stream,
-        cam: cam.stream,
+        ...used,
         onChange: (state) => setPhase({ name: "recording", ...state }),
         onEnd,
       });
@@ -128,7 +169,7 @@ export function useRecorder(original?: Original, workspaceId?: string) {
       console.error(error);
       picked.getTracks().forEach((t) => t.stop());
       closeFloating();
-      setNotice("The recording did not start. Reload the page and try again.");
+      setNotice("The recording did not start. Reload this page, then try again.");
       setPhase({ name: "setup" });
     }
   }
@@ -144,11 +185,14 @@ export function useRecorder(original?: Original, workspaceId?: string) {
     notice,
     mic,
     cam,
+    blocked,
+    taken,
     session,
     preview,
     floating,
     float: () => openFloating(setFloating, true),
     start,
+    openEditor,
     /** During the countdown. */
     cancel: () => screen.current?.getTracks().forEach((t) => t.stop()),
     stop,

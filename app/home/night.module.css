@@ -1,0 +1,52 @@
+/* 23:50. The end of the day has the biggest words, and the moon is their full stop. */
+
+.end {
+  display: block;
+  max-width: 5.6em;
+  font-size: var(--title-story);
+  letter-spacing: -0.07em;
+  line-height: 0.86;
+}
+.end i {
+  position: relative;
+  display: inline-block;
+  width: 0.24em;
+  aspect-ratio: 1;
+  margin-left: 0.09em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 40%, var(--light));
+}
+.end i::after {
+  content: "";
+  position: absolute;
+  inset: -190%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(223 232 255 / 0.42) 20%, rgb(223 232 255 / 0.1) 55%, transparent);
+}
+.last {
+  margin-top: 16vh;
+  zoom: 1.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The moon comes up to its place. */
+    .end i {
+      animation: moonrise ease-out both;
+      animation-timeline: --day;
+      animation-range: contain var(--come) contain calc(var(--come) + 13%);
+    }
+    @keyframes moonrise {
+      from {
+        transform: translate(1em, 3em);
+      }
+    }
+  }
+}
+
+@media (width < 760px) {
+  .last {
+    margin-top: 4vh;
+    zoom: 1.1;
+  }
+}

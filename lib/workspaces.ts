@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isToken } from "./report-rules";
 import { admin, getUser, userClient, type User } from "./supabase/server";
 
@@ -16,7 +17,7 @@ export type Workspace = {
 };
 
 /** The signed-in user's workspace, or null. */
-export async function getWorkspace(): Promise<Workspace | null> {
+export const getWorkspace = cache(async (): Promise<Workspace | null> => {
   const user = await getUser();
   if (!user) return null;
   // Row level security leaves only their own workspace, and the invite only for its owner.
@@ -48,18 +49,21 @@ export async function getWorkspace(): Promise<Workspace | null> {
       inviteToken: data.workspace_invites?.token ?? null,
     }
   );
-}
+});
+
+/** `from` is the name of its owner, the only one who has the link to give away. */
+export type Invite = { workspaceId: string; workspaceName: string; from: string };
 
 /** What an invite link opens, before joining. Null for an old or unknown link. */
-export async function getInvite(token: string): Promise<{ workspaceId: string; workspaceName: string } | null> {
+export async function getInvite(token: string): Promise<Invite | null> {
   if (!isToken(token)) return null;
   const { data, error } = await admin()
     .from("workspace_invites")
-    .select("workspace_id, workspaces(name)")
+    .select("workspace_id, workspaces(name, owner:workspace_members!workspaces_owner_is_member(name))")
     .eq("token", token)
-    .maybeSingle<{ workspace_id: string; workspaces: { name: string } }>();
+    .maybeSingle<{ workspace_id: string; workspaces: { name: string; owner: { name: string } } }>();
   if (error) throw error;
-  return data && { workspaceId: data.workspace_id, workspaceName: data.workspaces.name };
+  return data && { workspaceId: data.workspace_id, workspaceName: data.workspaces.name, from: data.workspaces.owner.name };
 }
 
 /** Where someone is a member right now, and under which name. */

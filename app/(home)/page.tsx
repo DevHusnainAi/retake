@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { Home } from "@/app/home/home";
 import { Library } from "@/app/library/library";
-import { accountName } from "@/lib/account-name";
 import { getLibrary } from "@/lib/library";
-import { isId, shownName } from "@/lib/report-rules";
+import { isId } from "@/lib/report-rules";
+import { senderOf } from "@/lib/sender";
 import { getUser } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspaces";
 
@@ -13,16 +13,16 @@ import { getWorkspace } from "@/lib/workspaces";
 const read = cache(async (workspaceId: string | null) => {
   const user = await getUser();
   if (!user) return null;
-  const [workspace, bugs, chosen] = await Promise.all([
+  const [workspace, bugs, sender] = await Promise.all([
     getWorkspace(),
     getLibrary(workspaceId),
-    user.email ? accountName(user) : undefined,
+    user.email ? senderOf(user.id) : null,
   ]);
   // An old address of a workspace they have left.
   if (workspaceId && workspaceId !== workspace?.id) redirect("/");
   if (bugs.length === 0 && !user.email && !workspace) return null;
-  const name = workspace?.members.find((member) => member.id === user.id)?.name ?? chosen;
-  return { email: user.email, name: user.email && shownName(user.email, name), workspace, bugs };
+  const name = workspace?.members.find((member) => member.id === user.id)?.name ?? sender?.name;
+  return { email: user.email, name, photo: sender?.photo, workspace, bugs };
 });
 
 async function placeIn(searchParams: PageProps<"/">["searchParams"]) {
@@ -42,12 +42,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const workspaceId = await placeIn(searchParams);
   const library = await read(workspaceId);
   if (!library) return <Home />;
-  const { email, name, workspace, bugs } = library;
+  const { email, name, photo, workspace, bugs } = library;
   return (
     <Library
       bugs={bugs}
       email={email}
       name={name}
+      photo={photo}
       workspace={workspace && { id: workspace.id, name: workspace.name, members: workspace.members.length }}
       inWorkspace={workspaceId !== null}
     />

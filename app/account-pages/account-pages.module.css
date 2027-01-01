@@ -1,95 +1,52 @@
-/* The pages for signing in, signing up and a forgotten password, beside the morning sky of the home page.
-   Everything is under .page, so nothing gets into the app. */
+/* The pages for signing in, signing up and a forgotten password: a big line in the sky, and the form on the clouds.
+   The form is also in the settings, on a white panel. */
 
-.page {
-  --bg: #f3f6ff;
+.page,
+.form {
   --text: #0d1330;
   --quiet: #545b74;
   --blue: #2560d8;
-  --sky: #2560d8;
   --move: cubic-bezier(0.2, 0.7, 0.2, 1);
-  min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(420px, 1fr) minmax(0, 1.25fr);
-  padding: 14px;
-  background: var(--bg);
-  color: var(--text);
-  font: 400 16px/1.5 var(--font-geist), system-ui, sans-serif;
-  letter-spacing: normal;
 }
 
-.page button {
-  cursor: pointer;
-}
-
-.page :focus-visible {
-  outline: 2px solid var(--sky);
-  outline-offset: 3px;
-}
-
-.stage {
+.page {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: clamp(28px, 6vh, 60px);
-  overflow: hidden;
-  min-height: 520px;
-  padding: 40px clamp(28px, 4vw, 72px);
-  border-radius: 28px;
-  background:
-    url("/landing/day/dawn-near.webp") center / cover,
-    url("/landing/day/dawn-far.webp") center / cover,
-    linear-gradient(#3d4fb4, #7a66b4 30%, #ffd3b4 48%);
+  gap: clamp(28px, 5.5vh, 60px);
+  min-height: calc(100svh - 76px);
+  padding: 8px 20px clamp(32px, 9vh, 104px);
+  color: var(--text);
+  font-size: 16px;
 }
 
-.stage > p {
-  color: #fff;
-  font-size: clamp(48px, 7.4vw, 136px);
-  font-weight: 600;
-  line-height: 0.86;
-  letter-spacing: -0.075em;
-  text-align: center;
+.page :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
 }
 
-.stage > div {
-  width: 100%;
-  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.4), 0 50px 90px -30px rgb(14 14 60 / 0.8);
-}
-
-.left {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 26px 12px;
-}
-
-.logo {
-  display: inline-flex;
+/* The form, and on a wide window what is beside it. */
+.sides {
+  display: grid;
+  justify-items: center;
   align-items: center;
-  align-self: start;
-  gap: 9px;
-  font-size: 19px;
-  font-weight: 550;
-  letter-spacing: -0.035em;
-}
-
-.logo svg {
-  width: 22px;
-  height: 22px;
-  transition: transform 0.5s var(--move);
-}
-
-.logo:hover svg {
-  transform: rotate(90deg);
-}
-
-.main {
+  gap: 32px;
   width: 100%;
-  max-width: 368px;
-  margin: auto;
-  padding: 40px 0;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 440px;
+  animation: in 0.5s 0.06s var(--move) both;
+  padding: 28px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.28), 0 50px 90px -30px rgb(14 14 60 / 0.6);
 }
 
 .top {
+  color: #fff;
+  text-align: center;
   animation: in 0.5s var(--move) both;
 }
 
@@ -101,21 +58,58 @@
 }
 
 .title {
-  font-size: 58px;
+  font-size: clamp(56px, 9.2vw, 168px);
   font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.06em;
+  line-height: 0.88;
+  letter-spacing: -0.07em;
   text-wrap: balance;
 }
 
+/* The room of the sun above the line. */
+@media (width < 1024px) {
+  .page {
+    padding-top: 98px; /* the letters reach above the line box */
+  }
+}
+/* A small phone: the button of the form is in the first window. */
+@media (width < 640px) and (height < 740px) {
+  .title {
+    font-size: 44px;
+  }
+}
+
+/* The room of the sun on both sides, so that the line stays in the middle: see rise.module.css. */
+@media (width >= 1024px) {
+  .title {
+    max-width: calc(78vw - 64px);
+    margin-inline: auto;
+  }
+
+  .sides:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 440px) minmax(0, 520px);
+    justify-content: center;
+    gap: 44px;
+    max-width: calc(78vw - 48px);
+  }
+}
+
+/* With a name in it that someone chose. */
+.title[data-long] {
+  max-width: 18ch;
+  margin-inline: auto;
+  font-size: clamp(38px, 5.4vw, 92px);
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+}
+
 .about {
-  margin-top: 12px;
-  color: var(--quiet);
+  margin-top: clamp(14px, 2.4vh, 26px);
+  font-size: 18px;
   text-wrap: pretty;
 }
 
 .note {
-  margin-top: 26px;
+  margin-bottom: 22px;
   padding: 13px 15px;
   border-radius: 10px;
   background: rgb(245 165 36 / 0.16);
@@ -125,10 +119,12 @@
   text-wrap: pretty;
 }
 
+/* A column and not a grid: only there does the empty place for an error take its gap back, see .bad. */
 .form {
-  margin-top: 30px;
-  display: grid;
-  gap: 18px;
+  --gap: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
 }
 
 .row {
@@ -150,10 +146,11 @@
 
 .input {
   width: 100%;
-  height: 48px;
-  padding: 0 14px;
+  height: 54px;
+  padding: 0 16px;
   border: 1px solid rgb(28 36 90 / 0.28);
-  border-radius: 14px;
+  border-radius: 16px;
+  font-size: 17px;
   background: #fff;
   transition:
     border-color 0.2s,
@@ -162,39 +159,44 @@
 }
 
 .field .input {
-  padding-right: 70px;
+  padding-right: 56px;
 }
 
 .input:hover {
   border-color: rgb(28 36 90 / 0.5);
 }
 
-.page .input:focus {
+.form .input[aria-invalid] {
+  border-color: #b3200f;
+  box-shadow: 0 0 0 1px #b3200f;
+}
+
+.form .input:focus {
   outline: 0;
   border-color: var(--blue);
   background: #fff;
-  box-shadow: 0 0 0 4px rgb(37 96 216 / 0.2);
+  box-shadow: 0 0 0 4px rgb(37 96 216 / 0.24);
 }
 
-.show {
+.form .input[aria-invalid]:focus {
+  border-color: #b3200f;
+  box-shadow: 0 0 0 4px rgb(179 32 15 / 0.18);
+}
+
+.eye {
   position: absolute;
   top: 5px;
   right: 5px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   color: var(--quiet);
-  font-size: 14px;
+  cursor: pointer;
 }
 
-/* As high as the field for a finger. */
-.show::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-}
-
-.show:hover {
+.eye:hover {
   background: rgb(28 36 90 / 0.07);
   color: var(--text);
 }
@@ -238,8 +240,11 @@
 }
 
 .go {
-  height: 48px;
-  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
   border-radius: 99px;
   background: var(--text);
   color: #fff;
@@ -257,9 +262,32 @@
   transform: scale(0.985);
 }
 
-.page .go:disabled {
-  opacity: 0.65;
+.form .go:disabled {
+  background: rgb(28 36 90 / 0.08);
+  color: var(--quiet);
   cursor: default;
+  opacity: 1;
+}
+
+.form .go[aria-busy] {
+  background: #27305c;
+  color: #fff;
+}
+
+.go[aria-busy]::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .link {
@@ -285,6 +313,38 @@
   text-wrap: pretty;
 }
 
+/* Takes no room until there is something to say. It stays in the page empty, so that a screen reader hears what comes. */
+.bad:empty {
+  margin-top: calc(-1 * var(--gap));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bad:not(:empty) {
+    overflow: clip;
+    animation: open 0.25s var(--move);
+  }
+}
+
+@keyframes open {
+  from {
+    max-height: 0;
+    margin-top: calc(-1 * var(--gap));
+    opacity: 0;
+  }
+  to {
+    max-height: 6em;
+  }
+}
+
+/* Right below one field. */
+.under {
+  --gap: 0px;
+}
+
+.under:not(:empty) {
+  margin-top: 6px;
+}
+
 .done {
   font-size: 14px;
   text-wrap: pretty;
@@ -295,8 +355,29 @@
   margin-top: -18px;
 }
 
+.sent h2 {
+  outline: 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.sent > h2 + p {
+  margin: 10px 0 4px;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.sent b {
+  color: var(--text);
+  font-weight: 500;
+}
+
 .swap {
-  margin-top: 24px;
+  margin-top: 20px;
+  text-align: center;
   color: var(--quiet);
   font-size: 15px;
 }
@@ -306,55 +387,48 @@
   font-size: 15px;
 }
 
-.guest {
-  width: 100%;
-  max-width: 368px;
-  margin: 0 auto;
-  color: var(--quiet);
-  font-size: 14px;
-}
-
-@media (max-width: 900px) {
-  .page {
-    grid-template-columns: 1fr;
-    padding: 0;
-  }
-
-  .stage {
-    min-height: 0;
-    margin: 0 14px 14px;
-    padding: 36px 20px 40px;
-  }
-
-  .left {
-    padding: 20px 20px 28px;
-  }
-
-  .main {
-    padding: 44px 0 30px;
-  }
-
-  .title {
-    font-size: 50px;
-  }
-}
-
-@media (max-height: 720px) and (min-width: 901px) {
-  .stage {
-    min-height: 0;
-  }
-
-  .main {
-    padding: 20px 0;
-  }
-
-  .title {
-    font-size: 50px;
-  }
-
+/* The keyboard of a phone is open. */
+@media (width < 640px) and (height < 560px) {
   .form {
-    margin-top: 22px;
-    gap: 14px;
+    --gap: 12px;
+    scroll-margin-top: 14px;
+  }
+
+  .page .label {
+    margin-bottom: 4px;
+  }
+}
+
+/* A low window: all of the form stays in it. */
+@media (height < 800px) {
+  .title {
+    font-size: clamp(48px, 7vw, 92px);
+  }
+
+  .page {
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+
+  /* Without words under it, the line needs more room above the card. */
+  .top:not(:has(.about)) {
+    margin-bottom: 12px;
+  }
+}
+
+@media (width < 640px) {
+  .page {
+    min-height: calc(100svh - 64px);
+    padding-inline: 16px;
+  }
+
+  .title {
+    font-size: 52px;
+  }
+
+  .sheet {
+    padding: 22px 20px;
+    border-radius: 24px;
   }
 }
 

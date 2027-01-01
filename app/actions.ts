@@ -2,14 +2,17 @@
 
 import { refresh } from "next/cache";
 import { EXAMPLE } from "@/lib/example";
-import { findReport, reportFor } from "@/lib/report-access";
-import { checkRecording, isToken, LEFT_WORKSPACE, type NewRecording } from "@/lib/report-rules";
+import { deleteFolder } from "@/lib/files";
+import { findByLink, findReport, reportFor } from "@/lib/report-access";
+import { checkRecording, isId, isToken, LEFT_WORKSPACE, MAX_TEXT, type NewRecording } from "@/lib/report-rules";
+import { cleanLine } from "@/lib/reply-rules";
 import { videos } from "@/lib/reports";
 import { stillPath } from "@/lib/still-rules";
 import { noRoom } from "@/lib/storage-rules";
 import { arrived, usedBy } from "@/lib/storage-use";
 import { admin, getUser, type User } from "@/lib/supabase/server";
 import { newToken } from "@/lib/token";
+import { addWatch } from "@/lib/watches";
 import { membershipOf } from "@/lib/workspaces";
 
 // Every change to a report. Anyone can call these with anything, so each one
@@ -56,7 +59,7 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   const isSaved = report?.recordings.some((r) => r.id === recording.id) ?? false;
   const bug = report?.recordings.find((r) => r.kind === "bug");
   if (!isBug && bug?.steps.length !== recording.steps.length) {
-    return { error: "A retake needs the same number of steps as the first video." };
+    return { error: "The first video has other steps. Reload this page and mark them again." };
   }
   const owner = report?.owner ?? user.id;
   const path = `${folderOf(owner, recording.reportId)}/${recording.id}`;
@@ -149,6 +152,16 @@ export async function setVerdict(
   refresh();
 }
 
+/** A new title for a shared video. Like the link, only whoever made it can change it. */
+export async function renameReport(reportId: string, title: string): Promise<{ error: string } | void> {
+  await reportFor("manage", reportId);
+  const clean = cleanLine(title, MAX_TEXT);
+  if (!clean) return { error: `A title needs 1 to ${MAX_TEXT} characters.` };
+  const { error } = await admin().from("reports").update({ title: clean }).eq("id", reportId);
+  if (error) throw error;
+  refresh();
+}
+
 export async function setLink(reportId: string, on: boolean): Promise<void> {
   await reportFor("manage", reportId);
   const { error } = await admin()
@@ -163,13 +176,7 @@ export async function deleteReport(reportId: string): Promise<void> {
   const { report } = await reportFor("manage", reportId);
   // Files first: if this fails, the report is still there to try again.
   // The folder also holds uploads that were never finished.
-  const folder = folderOf(report.owner, reportId);
-  const files = await videos().list(folder, { limit: 1000 });
-  if (files.error) throw files.error;
-  if (files.data.length > 0) {
-    const { error } = await videos().remove(files.data.map((file) => `${folder}/${file.name}`));
-    if (error) throw error;
-  }
+  await deleteFolder(folderOf(report.owner, reportId));
   const { error } = await admin().from("reports").delete().eq("id", reportId);
   if (error) throw error;
 }
@@ -186,4 +193,11 @@ export async function claimFix(token: string): Promise<void> {
     .is("fix_claimed_at", null);
   if (error) throw error;
   refresh(); // a link that was turned off in the meantime now shows the friendly page
+}
+
+/** Someone with the link plays the video. Whoever made it does not count. */
+export async function countWatch(token: string, watcher: string): Promise<void> {
+  if (token === EXAMPLE || !isId(watcher)) return;
+  const [report, user] = await Promise.all([findByLink(token), getUser()]);
+  if (report && report.owner !== user?.id) await addWatch(report, watcher);
 }

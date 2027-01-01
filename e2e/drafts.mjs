@@ -1,4 +1,4 @@
-// Recordings that are not saved: the sidebar shows them only when there are some, to continue or delete.
+// Recordings that are not saved: their tab counts them, to continue or delete them.
 // Start the app first, then: node --env-file=.env.local e2e/drafts.mjs
 import assert from "node:assert/strict";
 import { addReport, BASE, button, cleanUp, launch, makeUser, SHOTS, signIn } from "./cloud.mjs";
@@ -25,6 +25,8 @@ const addRetake = (page) =>
 try {
   const ann = await makeUser();
   await addReport(ann, "Pay does nothing", 2, [0.2, 0.8]);
+  // Enough for a search.
+  for (const title of ["One", "Two", "Three", "Four", "Five"]) await addReport(ann, title, 2, [0.2, 0.8]);
   const context = await open({ viewport: { width: 1440, height: 900 } });
   await signIn(context, ann);
   await clockScreen(context);
@@ -41,14 +43,14 @@ try {
   await addRetake(page);
   await page.goto(BASE);
   await entry(page).waitFor();
-  assert.match(await entry(page).innerText(), /Drafts\s*2/);
+  await entry(page).filter({ hasText: /Drafts\s*2$/ }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Continue" }).count(), 0, "drafts between the bugs");
 
   await entry(page).click();
   await page.waitForURL("**/?show=drafts");
-  await page.getByRole("heading", { name: "Two drafts." }).waitFor();
+  await page.getByRole("status").getByText("Two drafts.", { exact: true }).waitFor();
   assert.equal(await page.locator("main li").count(), 2);
-  assert.equal(await page.getByText("Only on this device").count(), 2);
+  assert.equal(await page.locator("main li").getByText("Only on this device").count(), 2);
   for (const [name, width, height] of [["desktop", 1440, 900], ["tablet", 1024, 768], ["phone", 390, 664], ["small", 320, 568]]) {
     await page.setViewportSize({ width, height });
     await page.reload();
@@ -68,35 +70,42 @@ try {
   console.log("OK Drafts is only there with drafts, with a count, on every screen");
 
   const search = page.getByRole("searchbox");
-  await search.fill("retake pay");
+  await search.fill("again pay");
   assert.equal(await page.locator("main li").count(), 1);
   await search.fill("zzz");
-  await page.getByRole("heading", { name: "No drafts found." }).waitFor();
+  await page.getByRole("status").getByText("No drafts found.", { exact: true }).waitFor();
   await search.fill("");
   assert.equal(await page.locator("main li").count(), 2);
 
-  const retake = page.locator("main li").filter({ hasText: "Unfinished retake of Pay does nothing" });
+  const retake = page.locator("main li").filter({ hasText: "Pay does nothing, recorded again" });
   await button(retake, "Delete").dblclick();
   await sleep(300);
   assert.equal(await page.locator("main li").count(), 2, "a double click deletes");
-  await button(retake, "Delete").click();
-  await page.getByText("Delete this recording for good?").waitFor();
+  const ask = page.getByRole("dialog", { name: "Delete this recording?" });
+  await ask.getByText("“Pay does nothing, recorded again” is only on this device").waitFor();
   await page.screenshot({ path: `${SHOTS}/drafts-asking.png` });
-  await button(page, "Keep it").click();
-  await button(retake, "Delete").click();
-  await button(page, "Yes, delete").click();
+  await button(ask, "Keep it").click();
+  await button(retake, "Delete").and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("Enter");
+  await button(ask, "Keep it").and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
   await entry(page).filter({ hasText: /Drafts\s*1$/ }).waitFor();
   assert.equal(await page.locator("main li").count(), 1);
+  await ask.waitFor({ state: "hidden" });
+  assert.ok(await page.locator("main li :focus").count(), "the focus is lost with the recording");
+  await page.getByRole("status").getByText("Recording deleted").waitFor();
 
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/edit/**");
   await page.goBack();
   await button(page, "Delete").click();
-  await button(page, "Yes, delete").click();
-  await page.getByRole("heading", { name: /videos?\.$/ }).waitFor();
+  await button(ask, "Delete recording").click();
+  await page.getByRole("status").getByText("Six videos.", { exact: true }).waitFor();
+  await page.locator("main :focus").waitFor();
   assert.equal(await entry(page).count(), 0);
   assert.equal((await dbAll(page, "drafts")).length + (await dbAll(page, "chunks")).length, 0);
-  console.log("OK search, continue, delete after a question, and then the bugs again");
+  console.log("OK search, continue, delete after a question, and then the videos again");
 } finally {
   await browser.close();
   await cleanUp();

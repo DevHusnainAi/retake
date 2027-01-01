@@ -8,8 +8,9 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { addReport, admin, BASE, button, check, cleanUp, launch, makeAnonymous, makeUser, PHONE, SHOTS, signIn, stranger, userIn } from "./cloud.mjs";
 
-/** What asking for an email gets as an answer. */
+/** What asking for an email gets as an answer, and after how long. */
 let recover = [200, {}];
+let slow = 0;
 /** Whether saving a new password fails. */
 let broken = false;
 const asked = [];
@@ -21,6 +22,7 @@ const proxy = createServer(async (request, response) => {
   const say = (status, answer) => response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(answer));
   if (request.url.startsWith("/auth/v1/recover")) {
     asked.push(JSON.parse(body).email);
+    await new Promise((done) => setTimeout(done, slow));
     return recover === null ? request.socket.destroy() : say(...recover);
   }
   if (broken && request.method === "PUT" && request.url.startsWith("/auth/v1/user")) return say(500, {});
@@ -59,24 +61,53 @@ try {
   await shot("sign-in");
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await page.waitForURL(`${BASE}/forgot-password`);
-  const same = "If this email has an account, a link is on its way.";
+  const same = `If ${ann.email} has an account, a link is on its way.`;
+  const times = [];
   const error = (error_code) => ({ error_code, msg: error_code });
-  for (const [answer, says] of [
+  for (const [answer, says, takes = 0] of [
+    [[200, {}], same], // not timed: a dev server builds the page's code for the first one
     [[200, {}], same],
+    [[200, {}], same, 3000], // an email that is really sent takes longer
     // These two only happen to an email with an account.
     [[500, error("unexpected_failure")], same],
     [[429, error("over_email_send_rate_limit")], same],
     [[429, error("over_request_rate_limit")], "Too many tries."],
     [null, "Check your connection and try again."],
   ]) {
-    recover = answer;
+    [recover, slow] = [answer, takes];
     await page.getByLabel("Email").fill(ann.email);
+    const start = Date.now();
     await button(page, "Send the link").click();
     await page.getByText(says).waitFor();
-    if (says === same) await shot("sent");
+    if (says !== same) continue;
+    times.push(Date.now() - start);
+    await shot("sent");
+    assert.ok(await button(page, /^Send again in \d+ s$/).isDisabled(), "it can be sent again at once");
+    await button(page, "Use another email").click();
   }
-  assert.ok(asked.length >= 5 && asked.every((email) => email === ann.email));
-  console.log("OK the same words with and without an account, and when sending fails");
+  times.shift();
+  assert.ok(Math.max(...times) - Math.min(...times) < 700, `the time tells who has an account: ${times}`);
+  assert.ok(asked.length >= 6 && asked.every((email) => email === ann.email));
+  console.log("OK the same words after the same time with and without an account, and when sending fails");
+
+  // Again after a minute, by the clock of the page.
+  [recover, slow] = [[200, {}], 0];
+  await page.clock.install();
+  await page.goto(`${BASE}/forgot-password`);
+  await ready(page);
+  await page.getByLabel("Email").fill(ann.email);
+  await button(page, "Send the link").click();
+  await page.getByRole("heading", { name: "Check your email." }).and(page.locator(":focus")).waitFor();
+  await page.clock.runFor(30_000);
+  const left = Number((await button(page, /^Send again in/).innerText()).match(/\d+/)[0]);
+  assert.ok(left > 20 && left <= 30, `${left} seconds left after 30`);
+  await page.clock.runFor(31_000);
+  const count = asked.length;
+  await button(page, "Send again").click();
+  await button(page, /^Send again in/).waitFor();
+  assert.equal(asked.length, count + 1);
+  await page.clock.resume();
+  console.log("OK it can be sent again after a minute, and to another email");
 
   // In a browser that never asked for it.
   const other = await open({ ...PHONE, viewport: { width: 390, height: 664 } });
@@ -89,7 +120,7 @@ try {
   };
   const [first, password] = [await link(), randomUUID()];
   await phone.goto(first);
-  await phone.getByRole("heading", { name: "Choose a new password" }).waitFor();
+  await phone.getByRole("heading", { name: "A new password." }).waitFor();
   await phone.reload(); // looking at the page does not use up the link
   await ready(phone);
   await phone.evaluate(() => (document.forms[0].noValidate = true));
@@ -98,6 +129,8 @@ try {
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the page is too wide");
   await shot("new-phone", phone);
   await save(phone, password);
+  await phone.getByRole("heading", { name: "Good morning." }).waitFor();
+  await shot("saved", phone);
   await phone.waitForURL(`${BASE}/`);
   await phone.getByText("Ann's bug").first().waitFor();
   assert.equal((await userIn(other)).id, ann.id);
@@ -109,10 +142,12 @@ try {
   console.log("OK a new password in another browser, signed in, and the other sessions ended");
 
   // Links that do not work, in the same tab one after another.
-  const old = "This link is too old, or it was already used.";
+  const old = "It may be too old, already used or cut short.";
   await page.goto(first);
   await save(page, randomUUID());
   await page.getByText(old).waitFor();
+  await page.getByRole("heading", { name: "This link no longer works." }).waitFor();
+  assert.equal(await page.getByText(/expired/i).count(), 0, "nobody knows that it expired");
   await shot("used");
   const replaced = await link();
   const newest = await link();
@@ -123,9 +158,10 @@ try {
   await save(page, randomUUID());
   await page.getByText(old).waitFor();
   await page.goto(`${BASE}/new-password`);
-  await page.getByText("This link is not complete.").waitFor();
-  await page.getByRole("link", { name: "Get a new link" }).click();
-  await page.waitForURL(`${BASE}/forgot-password`);
+  await page.getByRole("heading", { name: "This link is incomplete." }).waitFor();
+  await page.getByLabel("Email").fill(ann.email);
+  await button(page, "Send a new link").click();
+  await page.getByText(same).waitFor();
   assert.ok(await works(password));
   console.log("OK used, replaced and cut links say so, and lead to a new one");
 

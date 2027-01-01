@@ -1,0 +1,77 @@
+/* Recordings that wait on this device, one below the other. */
+.drafts {
+  margin-top: 8px;
+}
+.draft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 4px;
+}
+.draft + .draft {
+  border-top: 1px solid rgb(13 19 48 / 0.08);
+}
+/* A recording that stopped: nobody has its picture yet. */
+.picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 102px;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  background: url("/landing/day/dawn-far.webp") 50% 62% / 210%, linear-gradient(#7a66b4, #ffd3b4);
+  color: #fff;
+}
+.picture svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgb(13 19 48 / 0.5);
+}
+.words {
+  flex: 1;
+  min-width: 0;
+}
+.words p {
+  overflow-wrap: anywhere;
+}
+.words p:first-child {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.35;
+}
+.words p + p {
+  margin-top: 2px;
+  color: #545b74;
+  font-size: 14px;
+}
+.words time {
+  font: inherit;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.actions > * {
+  height: 44px;
+}
+@media (width < 40rem) {
+  .draft {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+  .picture {
+    width: 76px;
+    border-radius: 12px;
+  }
+  .words {
+    flex-basis: 50%;
+  }
+  .actions {
+    width: 100%;
+  }
+  .actions > * {
+    flex: 1;
+  }
+}

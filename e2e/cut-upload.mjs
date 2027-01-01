@@ -2,26 +2,28 @@
 // word, and a server that never answers. And signing out without a connection.
 // Start the app first, then: node --env-file=.env.local e2e/cut-upload.mjs
 import assert from "node:assert/strict";
-import { BASE, button, cleanUp, launch, makeUser, savedBy, SHOTS, signIn } from "./cloud.mjs";
-import { begin, clockScreen, dbAll, sleep } from "./helpers.mjs";
+import { addReport, BASE, button, cleanUp, filesOf, launch, makeAnonymous, makeUser, savedBy, SHOTS, signIn, userIn } from "./cloud.mjs";
+import { begin, clockScreen, dbAll, pictures, sleep } from "./helpers.mjs";
 
 const { browser, open } = await launch();
 const UPLOAD = "**/object/upload/sign/**";
 const never = () => new Promise(() => {});
 
 /** Someone with a recording that is ready to be saved. */
-async function ready(name) {
+async function ready(name, user, path = "/record") {
   const context = await open();
-  await signIn(context, await makeUser());
+  await signIn(context, user ?? (await makeUser()));
   await clockScreen(context);
   const page = await context.newPage();
-  await begin(page);
+  await begin(page, path);
   await sleep(2400);
   await button(page, "Stop recording").click();
   await page.waitForURL("**/edit/**");
-  await page.getByLabel("Title").fill(name);
-  await page.getByLabel("From").fill("Ann");
-  return { context, page };
+  if (path === "/record") {
+    await page.getByLabel("Title").fill(name);
+    await page.getByLabel("From").fill("Ann");
+  }
+  return { context, page, path };
 }
 const safe = (page) => page.getByRole("alert").filter({ hasText: "Your recording is safe in this browser" });
 const saves = async (context, page, press) => {
@@ -89,6 +91,56 @@ async function noAnswer({ page }) {
   console.log("OK a server that does not answer says so too");
 }
 
+/** A server error, an address that is too old, no connection, and a reload halfway. Then it works, and there is one copy. */
+async function fails({ context, page, path }) {
+  const user = await userIn(context);
+  const before = (await filesOf(user.id)).filter((file) => !file.endsWith(".jpg")).length;
+  const share = () => button(page, "Get the link").click();
+  const says = (text) => page.getByRole("alert").filter({ hasText: text }).waitFor({ timeout: 40_000 });
+  const name = path === "/record" ? "first" : "again";
+
+  await page.route(UPLOAD, (route) => route.fulfill({ status: 500, body: "{}" }));
+  await share();
+  await says("The upload did not work. Your recording is safe in this browser.");
+  await pictures(page, `${name}-upload-failed`);
+  await page.unroute(UPLOAD);
+
+  // An old address gets this answer. The next press asks for a new one.
+  const old = [];
+  await page.route(UPLOAD, (route) => (old.push(route.request().url()), route.fulfill({ status: 400, body: '{"error":"InvalidJWT"}' })));
+  await share();
+  await says("The upload did not work again.");
+  await pictures(page, `${name}-upload-failed-again`);
+  await page.unroute(UPLOAD);
+
+  await context.setOffline(true);
+  await share();
+  await says("You are offline. Your recording is safe in this browser.");
+  await pictures(page, `${name}-upload-offline`);
+  await context.setOffline(false);
+
+  let started;
+  const uploading = new Promise((done) => (started = done));
+  await page.route(UPLOAD, () => (started(), never()));
+  await share();
+  await uploading;
+  let warned = false;
+  page.once("dialog", (dialog) => ((warned = true), dialog.accept()));
+  await page.reload();
+  assert.ok(warned, "no warning before leaving an upload");
+  await page.unroute(UPLOAD);
+
+  const addresses = [];
+  page.on("request", (request) => request.method() === "PUT" && request.url().includes("/upload/sign/") && addresses.push(request.url()));
+  await share();
+  await page.waitForURL(path === "/record" ? "**/r/**" : /\/(r|report)\/[^/]+$/, { timeout: 40_000 });
+  assert.ok(addresses.length && !addresses.includes(old[0]), "the old address is used again");
+  assert.equal((await dbAll(page, "drafts")).length, 0);
+  assert.equal((await filesOf(user.id)).filter((file) => !file.endsWith(".jpg")).length, before + 1, "a second copy of the video");
+  assert.equal((await savedBy(context)).length, before + 1);
+  console.log(`OK an upload that fails in every way is saved once at ${name}`);
+}
+
 async function signOut() {
   const context = await open();
   await signIn(context, await makeUser());
@@ -110,9 +162,15 @@ try {
   // One after the other: a browser has only one floating window for the recorder.
   const recorded = [];
   for (const name of ["Closed in the middle", "A dead connection", "No answer"]) recorded.push(await ready(name));
+  const guest = await makeAnonymous();
+  const first = await addReport(guest, "Which poster for spring?", 2, []);
+  recorded.push(await ready("Fails", guest), await ready("", guest, `/report/${first.id}/retake`));
   const results = await Promise.allSettled([closed(recorded[0]), silent(recorded[1]), noAnswer(recorded[2]), signOut()]);
   for (const { reason } of results) if (reason) console.error(reason);
   assert.ok(results.every((result) => result.status === "fulfilled"));
+  // These two are of one guest, so not at the same time.
+  await fails(recorded[3]);
+  await fails(recorded[4]);
 } finally {
   await browser.close();
   await cleanUp();

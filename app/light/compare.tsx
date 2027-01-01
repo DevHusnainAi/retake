@@ -82,7 +82,7 @@ export function Compare({
       }
       onPointerDown={(event) => {
         dragging.current = false;
-        if (apart || event.button !== 0 || onButton(event)) return;
+        if (apart || event.button !== 0 || (event.target as Element).closest("button:not([data-through])")) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         start.current = { x: event.clientX, y: event.clientY };
         if (onTap) return;

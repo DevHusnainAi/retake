@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { createHash } from "node:crypto";
 import { LiveUpdates } from "@/app/live-updates";
 import { size } from "@/app/preview/frame";
 import { accountName } from "@/lib/account-name";
 import { EXAMPLE } from "@/lib/example";
-import { STATUS_TEXT } from "@/lib/report-rules";
-import { findShared, getSharedReport } from "@/lib/reports";
+import { STATUS_WORDS } from "@/lib/report-rules";
+import { findShared, getOwnByToken, getSharedReport } from "@/lib/reports";
 import { getSharedStory, versionOf } from "@/lib/story";
 import { getUser } from "@/lib/supabase/server";
+import { OwnVideo } from "./own/own-video";
 import { SharedReportView } from "./shared-report";
+
+const shortHash = (text: string) => createHash("sha256").update(text).digest("base64url").slice(0, 8);
 
 export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
   const { token } = await params;
@@ -18,10 +22,10 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
 
   const { title, status, retake, retakes } = shared;
   const description = retake
-    ? `${STATUS_TEXT[status]}. Watch before and after in one player.`
+    ? `${STATUS_WORDS[status]}. Watch before and after in one player.`
     : "Watch the video and leave a comment. No account needed.";
-  // Slack keeps a picture by its address, so a new status or retake needs a new one.
-  const url = `/r/${token}/preview?v=${status}-${retakes.length}`;
+  // Slack keeps a picture by its address, so a new title, status or retake needs a new one.
+  const url = `/r/${token}/preview?v=${status}-${retakes.length}-${shortHash(title)}`;
   return {
     title: `${title} · Retake`,
     description,
@@ -30,10 +34,15 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
   };
 }
 
-/** What the developer sees. No account, only the link. A reply needs one. */
+/** One video, one page. Whoever made it can do more here, and the session of their browser says who that is. */
 export default async function SharePage({ params }: PageProps<"/r/[token]">) {
   const { token } = await params;
   const user = await getUser();
+  const own = user && (await getOwnByToken(token));
+  // Their link is off. They still have the video, under its other address.
+  if (own && !own.report.linkOn) redirect(`/report/${own.report.id}`);
+  if (own) return <OwnVideo user={user} found={own} />;
+
   const [shared, story, name] = await Promise.all([
     getSharedReport(token),
     getSharedStory(token),

@@ -1,0 +1,18 @@
+/* 13:10. The video on a phone. */
+
+.phone {
+  width: min(320px, 66vw, 36vh);
+  height: auto;
+  border: 10px solid #0d1330;
+  border-radius: 54px;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.5), 0 50px 90px -26px rgb(8 40 110 / 0.75);
+  rotate: -5deg;
+}
+
+@media (width >= 900px) {
+  .phone {
+    width: min(33vw, 46vh);
+    border-width: 12px;
+    border-radius: 64px;
+  }
+}

@@ -3,4 +3,4 @@
 export const EXAMPLE = "qaQ6zLudxGoszi0aWfqHA3TTyLyKPhml";
 
 /** What the person who opened it reads next to the videos. */
-export const CAPTION = "A demo booking page with a real bug.";
+export const CAPTION = "A demo booking page, before and after a change.";

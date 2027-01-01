@@ -12,6 +12,23 @@ const mb = (bytes: number) => Math.ceil(bytes / MB);
 
 export const usedText = (used: number) => `${mb(used)} of ${mb(LIMIT)} MB used`;
 
+/** The bytes that someone uses, and how many videos those are. */
+export type Storage = { used: number; videos: number };
+
+/** For the settings: how much is used, and what still fits, going by how big their own videos are. */
+export function storageText({ used, videos }: Storage): [string, string] {
+  const fit = used > 0 && videos > 0 ? Math.floor((LIMIT - used) / (used / videos)) : 0;
+  const more =
+    used >= LIMIT
+      ? "No room for another video."
+      : videos === 0 || used === 0
+        ? ""
+        : fit < 1
+          ? "Almost full."
+          : `About ${fit} more ${fit === 1 ? "video" : "videos"} like yours.`;
+  return [`${mb(used)} MB of ${mb(LIMIT)} MB`, more];
+}
+
 /** Why a recording of this size cannot be saved, or null when it fits. `own` is whether the room is
  * that of the person who saves. */
 export function noRoom(used: number, bytes: number, own: boolean): string | null {

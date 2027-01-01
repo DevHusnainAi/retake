@@ -4,7 +4,7 @@ import light from "@/app/light/light.module.css";
 
 export default function NotFound() {
   return (
-    <LightPage time="noon">
+    <LightPage>
       <main className={light.message}>
         <h1>There is no page here</h1>
         <p>Check the address for a typo.</p>

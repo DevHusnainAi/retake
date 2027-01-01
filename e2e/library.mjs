@@ -29,20 +29,25 @@ const look = async (user, name) => {
     await signIn(context, user);
     const page = await context.newPage();
     await page.goto(BASE);
-    await page.getByRole("navigation", { name: "Filters" }).waitFor();
+    await page.locator("[inert]").waitFor({ state: "detached" });
+    await page.getByRole("heading", { level: 1 }).waitFor();
     await page.waitForFunction(() => [...document.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight));
     await page.screenshot({ path: `${SHOTS}/library-${name}-${size}.png` });
-    const chosen = await page.locator("nav[aria-label=Filters] [aria-current]").boundingBox();
-    assert.ok(chosen.x >= 0 && chosen.x + chosen.width <= options.viewport.width, `${name} ${size}: the chosen filter is cut off`);
+    const tab = page.locator("nav[aria-label=Filters] [aria-current]");
+    const chosen = (await tab.count()) > 0 && (await tab.boundingBox());
+    assert.ok(!chosen || chosen.x >= 0 && chosen.x + chosen.width <= options.viewport.width, `${name} ${size}: the chosen filter is cut off`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(wide <= 0, `${name} ${size} scrolls sideways by ${wide} px`);
     await context.close();
   }));
 };
-const titles = (page) => page.locator("main article h3").allTextContents();
-const headline = (page, words) => page.getByRole("heading", { name: words, exact: true, level: 1 }).waitFor();
+/** The newest, which is large, and then the cards. */
+const titles = (page) => page.locator("main article h2:not(dialog h2), main article h3").allTextContents();
+const CARDS = "main li:has(article)";
+/** Said below the greeting, and by a screen reader when it changes. */
+const headline = (page, words) => page.getByRole("status").getByText(words, { exact: true }).waitFor();
 const filter = (page, name) => page.getByRole("navigation", { name: "Filters" }).getByRole("link", { name });
-/** All, needs you, before and after. One that would be zero is not there, and an empty list shows no number. */
+/** All, needs you, before and after. One with nothing in it is not there, and one alone is not a choice. */
 const counts = async (page) => (await page.getByRole("navigation", { name: "Filters" }).getByRole("link").allInnerTexts())
   .map((words) => Number(words.match(/\d+/) ?? 0));
 
@@ -103,19 +108,21 @@ async function filters() {
   await page.goto(BASE);
   await headline(page, "Eight videos.");
   assert.deepEqual(await counts(page), [8, 2, 4]);
+  assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+  await page.getByRole("heading", { name: /^Good (morning|afternoon|evening|night) ?\.$/, level: 1 }).waitFor();
   // The newest comes first.
   const all = await titles(page);
   assert.deepEqual(all, BUGS.map(([title]) => title).reverse());
-  const boxes = await Promise.all((await page.locator("main li").all()).map((card) => card.boundingBox()));
+  const boxes = await Promise.all((await page.locator(CARDS).all()).map((card) => card.boundingBox()));
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const card = (title) => page.locator("main article", { hasText: title });
   await card("Pay does nothing").hover();
   await button(card("Pay does nothing"), "Copy link").click();
-  await button(page, "Copied").waitFor();
+  await button(page, "Link copied").waitFor();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/r\/[\w-]{32}$/);
-  await card("discount code").getByText("Record it again", { exact: true }).waitFor();
+  await card("discount code").getByText("Needs you", { exact: true }).waitFor();
   const big = card("Photos load sideways");
-  await big.getByText("Check the new one", { exact: true }).waitFor();
+  await big.getByText("Needs you", { exact: true }).waitFor();
   // The line follows the mouse and goes back. The bug without a retake has none.
   const middle = () => big.locator("[data-held]").count();
   const picture = await big.getByRole("link").first().boundingBox();
@@ -125,8 +132,9 @@ async function filters() {
   assert.ok(Math.abs(cut.x - picture.x - picture.width / 4) < 3, "the line is not under the mouse");
   await page.mouse.move(2, 2);
   assert.equal(await middle(), 0);
-  assert.equal(new Set(boxes.map((b) => b.x)).size, 3, "not 3 cards across");
-  assert.equal(await page.locator("main li").getByText("After", { exact: true }).count(), 4);
+  assert.equal(new Set(boxes.map((b) => b.x)).size, 4, "not 4 cards across");
+  assert.equal(boxes.length, 7, "the newest is there twice, or a video is missing");
+  assert.equal(await page.locator("main article").getByText("After", { exact: true }).count(), 4);
 
   let asked = 0;
   page.on("request", (request) => request.url().startsWith(`${BASE}/?show`) && asked++);
@@ -154,7 +162,7 @@ async function filters() {
   // At once after Back. Next's router must not take part, or it can wait for ever.
   for (const [name, title] of [["All", "Eight videos."], ["Needs you", "Two videos need you."], ["Before and after", "Four videos recorded again."]]) {
     await filter(page, name).click();
-    await page.locator("h1", { hasText: title }).waitFor({ timeout: 5000 });
+    await page.getByRole("status").getByText(title, { exact: true }).waitFor({ timeout: 5000 });
   }
 
   await sleep(500);
@@ -163,7 +171,7 @@ async function filters() {
 
   const search = page.getByRole("searchbox");
   await search.fill("pay");
-  await page.getByText("names of videos and steps in “Before and after”").waitFor();
+  await page.getByRole("heading", { name: "Nothing with “pay”." }).waitFor();
   await page.screenshot({ path: `${SHOTS}/library-no-matches.png` });
   assert.deepEqual(await counts(page), [8, 2, 4]);
   await filter(page, "All").click();
@@ -180,8 +188,8 @@ async function filters() {
   await headline(page, "Two videos need you.");
   await filter(page, "All").click();
   await headline(page, "Eight videos.");
-  await page.locator("main li").first().click();
-  await page.waitForURL("**/report/**");
+  await page.locator(CARDS).first().getByRole("link").first().click();
+  await page.waitForURL("**/r/**");
   await page.goBack();
   await headline(page, "Eight videos.");
   console.log("OK counts, filters, search, reload and back");
@@ -197,26 +205,24 @@ async function workspaces() {
   await page.goto(BASE);
   /** Opens the menu with the keyboard and goes there. */
   const goTo = async (now, name) => {
-    await button(page, `Workspace: ${now}. Switch or create`).press("Enter");
+    await button(page, `Workspace: ${now}. Switch`).press("Enter");
     await page.locator("#space").getByRole("link", { name }).press("Enter");
   };
-  await page.locator("[inert] nav").waitFor({ state: "detached" });
-  await button(page, "Workspace: Mine. Switch or create").click();
-  assert.deepEqual(await page.locator("#space").getByRole("link").allInnerTexts().then((all) => all.map((t) => t.trim().split("\n").at(-1))),
-    ["Mine", "Create a workspace"]);
-  await page.keyboard.press("Escape");
-  await page.locator("#space").waitFor({ state: "hidden" });
+  await page.locator("[inert] main").waitFor({ state: "detached" });
+  await page.getByRole("link", { name: "Pay does nothing" }).waitFor();
+  assert.equal(await page.locator("#space, nav[aria-label=Filters], input[type=search]").count(), 0, "shows what is not needed yet");
+  await page.goto(`${BASE}/settings`);
+  await page.getByRole("link", { name: "Create a workspace" }).waitFor();
   const workspace = check(await admin.rpc("create_workspace", {
     for_user: ann.id, workspace_name: "Mug shop", member_name: "Ann", invite_token: randomBytes(24).toString("base64url"),
   }));
   await page.goto(BASE);
-  await goTo("Mine", "Mug shop");
+  await goTo("My videos", "Mug shop");
   await page.waitForURL(`**/?in=${workspace}`);
   await headline(page, "Record your first video.");
   await page.getByRole("link", { name: "1 person in Mug shop. Members and invite" }).waitFor();
-  await page.getByRole("link", { name: "Start recording" }).waitFor();
   await page.locator("#space").waitFor({ state: "hidden", timeout: 1000 });
-  assert.deepEqual(await counts(page), [0]);
+  assert.deepEqual(await counts(page), []);
   await page.screenshot({ path: `${SHOTS}/library-empty-workspace.png` });
   await page.reload();
   await clockScreen(context);
@@ -235,14 +241,13 @@ async function workspaces() {
   await page.goto(`${BASE}/?in=${workspace}`);
   await page.getByText("Recorded for everyone").waitFor();
   await page.locator("main article").getByText("Ann", { exact: true }).waitFor();
-  assert.deepEqual(await counts(page), [1]);
+  assert.deepEqual(await counts(page), []);
   await page.goto(`${BASE}/?in=${workspace}&show=retaken`);
-  await headline(page, "No videos recorded again.");
-  await page.screenshot({ path: `${SHOTS}/library-empty-filter.png` });
-  await goTo("Mug shop", "Mine");
+  await headline(page, "One video."); // nothing was recorded again, so it shows them all
+  await goTo("Mug shop", "My videos");
   await page.waitForURL(`${BASE}/`);
   await page.getByText("Pay does nothing").waitFor();
-  assert.deepEqual(await counts(page), [1]);
+  assert.deepEqual(await counts(page), []);
   await look(ann, "workspace");
   await page.goto(`${BASE}/?in=${ann.id}`);
   await page.waitForURL(`${BASE}/`);
@@ -257,17 +262,19 @@ async function guests() {
   await signIn(theirs, guest);
   const guestPage = await theirs.newPage();
   await guestPage.goto(BASE);
-  await button(guestPage, "Create an account").click();
-  await guestPage.getByRole("dialog").getByLabel("Email").waitFor();
+  await guestPage.getByText("Only in this browser.").waitFor();
   await guestPage.screenshot({ path: `${SHOTS}/library-guest.png` });
-  await button(guestPage, "Not now").click();
-  await guestPage.getByRole("dialog").waitFor({ state: "hidden" });
-  assert.equal(await button(guestPage, "Sign out").count(), 0);
-  await guestPage.getByRole("link", { name: "Sign in" }).waitFor();
+  await button(guestPage, "Account").click();
+  const keep = guestPage.locator("#account").getByRole("link", { name: "Keep your videos" });
+  await keep.waitFor();
+  assert.equal(await guestPage.getByText("Sign out").count(), 0);
+  await keep.click();
+  await guestPage.waitForURL("**/sign-up?next=/");
+  await guestPage.getByText("keep the video you made here").waitFor();
   console.log("OK a guest can save the account");
 }
 
-/** The row at the end of the sidebar, on a phone the round letter: who is here, Settings and Sign out. */
+/** The end of the top bar, on a phone only the face: who is here, Settings and Sign out. */
 async function account() {
   const user = await makeUser();
   await addBug(user, "Pay does nothing");
@@ -275,15 +282,17 @@ async function account() {
   await signIn(context, user);
   const page = await context.newPage();
   await page.goto(BASE);
-  await page.locator("[inert] nav").waitFor({ state: "detached" });
-  const row = page.getByRole("region", { name: "Account" }).getByRole("button", { name: user.email });
+  await page.locator("[inert] main").waitFor({ state: "detached" });
+  const row = page.getByRole("button", { name: /, Account$/ });
   const menu = page.locator("#account");
   // Without a name it is the part before the @.
-  assert.deepEqual((await row.innerText()).split("\n").slice(-2), [user.email.split("@")[0], user.email]);
+  assert.equal((await row.innerText()).split("\n").at(-1), user.email.split("@")[0]);
   for (const [width, height] of [[1440, 600], [820, 600], [390, 664]]) {
     await page.setViewportSize({ width, height });
     await row.press("Enter");
+    await menu.getByText(user.email.split("@")[0], { exact: true }).waitFor();
     await menu.getByText(user.email, { exact: true }).waitFor();
+    assert.deepEqual(await menu.locator("a, button").allInnerTexts(), ["Your videos", "Settings", "Sign out"]);
     await menu.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     const box = await menu.boundingBox();
     assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${width}: the menu is cut off`);
@@ -300,8 +309,8 @@ async function account() {
   await menu.getByRole("link", { name: "Settings" }).click();
   await page.waitForURL("**/settings");
   await page.getByLabel("Your name").fill("Élodie");
-  await button(page, "Save name").click();
-  await page.getByText("Name saved.").waitFor();
+  await button(page, "Save").click();
+  await page.getByText("Saved", { exact: true }).waitFor();
   await page.goBack();
   await row.getByText("Élodie", { exact: true }).waitFor();
 
@@ -318,9 +327,46 @@ async function account() {
   console.log("OK the account menu, the name in it, and signing out");
 }
 
+/** Said until the video was opened, and never about an own comment. */
+async function news() {
+  const user = await makeUser();
+  check(await admin.auth.admin.updateUserById(user.id, { user_metadata: { name: "Ann" } }));
+  const { id } = await addBug(user, "Pay does nothing");
+  await addBug(user, "A newer one"); // so that the first is a card
+  const write = async (name, text = "Nice") => check(await admin.from("replies").insert({ report_id: id, name, text, seconds: 0, from_link: name !== "Ann" }));
+  await write("Lena"); // from before this browser came here
+  const context = await open();
+  await signIn(context, user);
+  const page = await context.newPage();
+  const card = page.locator("main li article", { hasText: "Pay does nothing" });
+  const isNew = card.getByText("New comment");
+  const look = async () => {
+    await page.goto(BASE);
+    await card.getByText("Comments from Lena").waitFor();
+    await sleep(300);
+    return isNew.count();
+  };
+  assert.equal(await look(), 0, "an old comment is new");
+  await write("Ann");
+  await write("Omar", "👏");
+  assert.equal(await look(), 0, "an own comment or a reaction is a new comment");
+  await write("Omar");
+  assert.equal(await look(), 1, "a comment of someone else is not new");
+  await page.screenshot({ path: `${SHOTS}/library-news.png` });
+  await card.getByRole("link").first().click();
+  await page.waitForURL("**/r/**");
+  await page.getByRole("region", { name: "Comments" }).waitFor();
+  await write("Omar", "One more"); // while the video is open
+  await page.goBack();
+  await card.waitFor();
+  assert.equal(await isNew.count(), 0, "it is still new after looking");
+  assert.equal(await look(), 0);
+  console.log("OK a new comment is said until the video was opened");
+}
+
 try {
   clip(2); // once, before several users need it
-  const results = await Promise.allSettled([empty(), few(), filters(), workspaces(), guests(), account()]);
+  const results = await Promise.allSettled([empty(), few(), filters(), workspaces(), guests(), account(), news()]);
   const problems = results.filter((r) => r.status === "rejected").map((r) => r.reason);
   if (problems.length > 0) throw new AggregateError(problems, "library");
 } finally {

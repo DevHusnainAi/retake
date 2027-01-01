@@ -1,0 +1,99 @@
+/* The quiet lines at the end of the settings. */
+
+.rows {
+  padding: 10px 14px;
+}
+.rows > * + * {
+  border-top: 1px solid rgb(13 19 48 / 0.07);
+}
+.row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 22px;
+  text-align: left;
+  list-style: none;
+  cursor: pointer;
+}
+.row::-webkit-details-marker {
+  display: none;
+}
+.row:focus-visible {
+  border-radius: 18px;
+  outline-offset: -3px;
+}
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: 18px;
+  transition: background 0.15s;
+}
+.row:hover::before {
+  background: rgb(13 19 48 / 0.04);
+}
+.row h2 {
+  flex: none;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.says {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: #545b74;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arrow {
+  width: 17px;
+  height: 17px;
+  color: #545b74;
+  transition: rotate 0.2s var(--ease);
+}
+details[open] > .row .arrow {
+  rotate: 180deg;
+}
+
+.open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  gap: 20px 48px;
+  padding: 14px 22px 34px;
+  animation: open 0.22s var(--ease);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.open > div > p:first-child {
+  max-width: 25rem;
+  color: #545b74;
+  text-wrap: pretty;
+}
+
+@media (width < 52rem) {
+  .rows {
+    padding: 6px 8px;
+  }
+  .row {
+    min-height: 66px;
+    padding-inline: 14px;
+  }
+  .open {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 14px 26px;
+  }
+  /* No words above the form. */
+  .open > div:empty {
+    display: none;
+  }
+}

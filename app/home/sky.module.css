@@ -1,0 +1,61 @@
+/* What the times of the day and the end of the page are made of. */
+
+/* Weak on purpose: with movement the times of the day lie on top of each other. */
+:where(.air) {
+  /* Where the clouds meet the sky. */
+  --line: 65vh;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  height: 100vh;
+  min-height: 620px;
+  background: linear-gradient(var(--top), var(--mid) 48vh, var(--low) var(--line));
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.far,
+.near {
+  position: absolute;
+  /* The horizon is at 46.6% of the picture. */
+  --tall: max(100vh, 62.5vw);
+  top: calc(var(--line) - var(--tall) * 0.466);
+  left: 50%;
+  width: calc(var(--tall) * 1.6);
+  height: var(--tall);
+  margin-left: calc(var(--tall) * -0.8);
+  background: var(--far) center / 100% 100%;
+  pointer-events: none;
+}
+.near {
+  z-index: 3;
+  background-image: var(--near);
+}
+.stars {
+  position: absolute;
+  inset: 0 0 42vh;
+  background-image: radial-gradient(1.4px 1.4px at 22px 34px, #fff, transparent),
+    radial-gradient(1px 1px at 91px 122px, #cfdcff, transparent),
+    radial-gradient(1.8px 1.8px at 164px 71px, #fff, transparent),
+    radial-gradient(1px 1px at 207px 183px, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 262px 21px, #bccbff, transparent),
+    radial-gradient(1px 1px at 48px 205px, #fff, transparent);
+  background-size: 293px 241px;
+  mask-image: linear-gradient(#000 30%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The mouse moves these, see Drift. A bit larger than the window, so that no edge shows. */
+  .far,
+  .near {
+    will-change: transform, translate;
+  }
+  .far {
+    scale: 1.05;
+  }
+  .near {
+    scale: 1.1;
+  }
+}

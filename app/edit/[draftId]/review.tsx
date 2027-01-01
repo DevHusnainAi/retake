@@ -1,150 +1,151 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LightPage, Face } from "@/app/light/frame";
-import { Player } from "@/app/r/[token]/player";
+import { Icon } from "@/app/icons";
+import { Face } from "@/app/light/frame";
 import css from "@/app/record/record.module.css";
-import { deleteDraft } from "@/lib/local";
+import { saveDraft } from "@/lib/local";
 import { useMyName } from "@/lib/my-name";
 import { LEFT_WORKSPACE, MAX_NAME, MAX_TEXT } from "@/lib/report-rules";
 import { smallPhoto } from "@/lib/small-photo";
-import { pairSteps } from "@/lib/sync";
 import type { Draft, Sender } from "@/lib/types";
 import type { Clip } from "./clip";
-import { ENDED } from "./ended";
-import { LinkCard } from "./link-card";
+import { Finish } from "./finish";
 import { useShare } from "./use-share";
 
-/** What was just recorded: watch it, name it, and get the link. */
+/** A first video: name it, and get the link. */
 export function Review({
-  draft,
+  draft: saved,
   clip,
   sender,
+  videos,
   ended,
 }: {
   draft: Draft;
   clip: Clip;
   /** Who the videos of this account are from. Null for someone new. */
   sender: Sender | null;
+  videos: boolean;
   ended?: string;
 }) {
-  const router = useRouter();
-  const { busy, problem, share } = useShare(draft, clip);
+  const [cut, setCut] = useState(saved.cut);
+  const draft = { ...saved, cut };
+  const { busy, problem, cutFailed, share } = useShare(draft, clip);
   const [kept, keep] = useMyName();
   const [name, setName] = useState<string>();
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [photoProblem, setPhotoProblem] = useState(false);
-  const [asks, setAsks] = useState(false);
-  const [title, setTitle] = useState(draft.title);
-  const take = { steps: draft.steps.flatMap((s) => (s.t === null ? [] : [{ ...s, t: s.t }])), duration: clip.duration };
+  const [title, setTitle] = useState(saved.title);
   const usual = `Video from ${new Date(draft.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
   const mine = name ?? sender?.name ?? kept;
-  // Only when they ask for it: the video was meant for everyone in the workspace.
+  // Only when they press again: the video was meant for everyone in the workspace.
   const left = problem === LEFT_WORKSPACE;
 
   useEffect(() => () => void (photo && URL.revokeObjectURL(photo.url)), [photo]);
 
+  // So that the title and the cut are still there when the tab is closed.
+  useEffect(() => {
+    saveDraft({ ...saved, title, cut }).catch(console.error);
+  }, [saved, title, cut]);
+
+  function save(full = false) {
+    keep(mine.trim());
+    void share({
+      title: title.trim() || usual,
+      sender: { name: mine.trim(), photo: photo?.file, workspaceId: left ? undefined : draft.workspaceId },
+      full,
+    });
+  }
+
   return (
-    <LightPage time="noon" locked={busy !== null}>
-      <main className={css.main} data-phase="review">
-        <div className={css.title}>
-          <h1>Ready to share</h1>
-        </div>
-        <Player video={{ ...take, video: clip.screen }} segments={pairSteps(take, take)} cam={clip.cam} />
-        <form
-          className={css.panel}
-          aria-label="Share it"
-          onSubmit={(event) => {
+    <Finish
+      draft={draft}
+      clip={clip}
+      name="Share it"
+      videos={videos}
+      ended={ended}
+      busy={busy}
+      problem={problem ?? (photoProblem ? "This photo did not open. Try another one." : null)}
+      onCut={setCut}
+      onSave={() => save()}
+      onSaveFull={cutFailed ? () => save(true) : undefined}
+    >
+      <div className={css.field}>
+        {/* For the eye. A screen reader has the name of the field itself. */}
+        <span aria-hidden="true" className={css.label}>
+          Title
+        </span>
+        <textarea
+          rows={2}
+          aria-label="Title"
+          placeholder={usual}
+          value={title}
+          maxLength={MAX_TEXT}
+          onChange={(event) => setTitle(event.target.value.replace(/[\r\n]+/g, " "))}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             event.preventDefault();
-            keep(mine.trim());
-            void share({
-              title: title.trim() || usual,
-              name: mine.trim(),
-              photo: photo?.file,
-              workspaceId: left ? undefined : draft.workspaceId,
-            });
+            event.currentTarget.form?.requestSubmit();
           }}
-        >
-          <h2>Details</h2>
-          <label className={css.field}>
-            Title
-            <textarea
-              rows={1}
-              placeholder={usual}
-              value={title}
-              maxLength={MAX_TEXT}
-              onChange={(event) => setTitle(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
-              }}
-            />
-          </label>
-          <div className={css.from}>
-            <label className={css.photo} title="Choose a photo">
-              <Face name={mine} photo={photo?.url ?? sender?.photo} />
-              <input
-                type="file"
-                accept="image/*"
-                aria-label="Your photo"
-                onChange={async (event) => {
-                  const file = event.target.files?.[0];
-                  if (!file) return;
-                  try {
-                    const small = await smallPhoto(file);
-                    setPhoto({ file: small, url: URL.createObjectURL(small) });
-                    setPhotoProblem(false);
-                  } catch {
-                    setPhotoProblem(true);
-                  }
-                }}
-              />
-              <span aria-hidden="true">+</span>
-            </label>
-            <label className={css.field}>
-              From
-              <input
-                value={mine}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Your name"
-                required
-                pattern=".*\S.*"
-                maxLength={MAX_NAME}
-                autoComplete="name"
-              />
-            </label>
-          </div>
-          <LinkCard clip={clip} steps={take.steps} title={title.trim() || usual} name={mine.trim()} />
-          <div className={css.go}>
-            {ended && ENDED[ended] && <p role="status">{ENDED[ended]}</p>}
-            {(problem || photoProblem) && <p role="alert">{problem ?? "This photo did not open. Try another one."}</p>}
-            <button type="submit" className={css.record} disabled={busy !== null}>
-              {busy && <span className={css.fill} style={{ transform: `scaleX(${busy.share})` }} />}
-              <b aria-live="polite">{busy ? busy.doing : left ? "Save in Mine" : "Get the link"}</b>
-            </button>
-            {asks ? (
-              <button
-                type="button"
-                className={css.discard}
-                disabled={busy !== null}
-                onBlur={() => setAsks(false)}
-                onClick={async () => {
-                  await deleteDraft(draft.id);
-                  router.replace("/record");
-                }}
-              >
-                Press again to delete it
-              </button>
-            ) : (
-              <button type="button" className={css.discard} disabled={busy !== null} onClick={() => setAsks(true)}>
-                Delete and record again
-              </button>
-            )}
-          </div>
-        </form>
-      </main>
-    </LightPage>
+        />
+      </div>
+      <span aria-hidden="true" className={css.label}>
+        From
+      </span>
+      <div className={css.from}>
+        <label className={css.photo} title="Choose a photo">
+          <Face name={mine} photo={photo?.url ?? sender?.photo} />
+          <input
+            type="file"
+            accept="image/*"
+            aria-label="Your photo"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              try {
+                const small = await smallPhoto(file);
+                setPhoto({ file: small, url: URL.createObjectURL(small) });
+                setPhotoProblem(false);
+              } catch {
+                setPhotoProblem(true);
+              }
+            }}
+          />
+          <span aria-hidden="true">+</span>
+        </label>
+        <div className={css.field}>
+          <input
+            aria-label="From"
+            value={mine}
+            onChange={(event) => setName(event.target.value)}
+            // Left empty, a video is from nobody, or from the name the account already has.
+            placeholder={sender?.name ?? "Your name (optional)"}
+            maxLength={MAX_NAME}
+            autoComplete="name"
+          />
+        </div>
+      </div>
+      <div className={css.with}>
+        <p className={css.label}>With one link</p>
+        <ul>
+          <li>
+            <span>
+              <Icon name="comment" className="size-[18px]" />
+            </span>
+            <p>
+              <b>Watch and comment</b>No account needed
+            </p>
+          </li>
+          <li>
+            <span>
+              <Icon name="again" className="size-[18px]" />
+            </span>
+            <p>
+              <b>Record it again later</b>The same link shows before and after
+            </p>
+          </li>
+        </ul>
+      </div>
+    </Finish>
   );
 }

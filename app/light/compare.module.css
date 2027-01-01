@@ -40,7 +40,7 @@
 .cut::after {
   content: "";
   position: absolute;
-  top: 26%;
+  top: var(--knob, 26%);
   left: 50%;
   width: 44px;
   height: 44px;
@@ -67,9 +67,10 @@
   outline-offset: 3px;
 }
 
+/* At the top: the face of who recorded it is at the bottom. */
 .tag {
   position: absolute;
-  bottom: 18px;
+  top: 18px;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -154,7 +155,7 @@
   position: relative;
   inset: auto;
   grid-row: 1;
-  place-self: end start;
+  place-self: start;
   margin: 12px;
 }
 
@@ -168,7 +169,7 @@
 
 @media (max-width: 900px) {
   .tag {
-    bottom: 12px;
+    top: 12px;
     height: 28px;
     padding: 0 10px;
     font-size: 13px;
@@ -197,7 +198,6 @@
 
   .compare[data-apart] :is(.before, .after) {
     max-height: 52svh;
-    border-radius: 0;
   }
 
   .compare[data-apart] :is(.after, [data-tag="after"]) {

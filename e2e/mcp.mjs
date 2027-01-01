@@ -181,12 +181,12 @@ try {
     await tab.screenshot({ path: `${SHOTS}/mcp-story-${who}.png`, fullPage: true });
   };
   await page.goto(`${BASE}/report/${report.id}`);
-  const activity = page.getByRole("region", { name: "Activity" });
-  await activity.getByRole("listitem").filter({ hasText: "Marked as fixed" }).getByText("AI, through Syed").waitFor();
-  await page.getByText("Fix is in", { exact: true }).first().waitFor();
-  await shown("maker", page, activity, 4); // two replies, the claim and its note
+  await page.getByText("History", { exact: true }).click();
+  await page.getByRole("list", { name: "History" }).getByRole("listitem").filter({ hasText: "Said to be changed" }).getByText("AI, through Syed").waitFor();
+  await page.getByText("Changed", { exact: true }).first().waitFor();
+  await shown("maker", page, page.getByRole("region", { name: "Comments" }), 3); // two replies and the note of the claim
   await visitor.goto(`${BASE}/r/${report.token}`);
-  await visitor.getByText("Fix is in", { exact: true }).first().waitFor();
+  await visitor.getByText("Changed", { exact: true }).first().waitFor();
   await shown("visitor", visitor, visitor.getByRole("region", { name: "Comments" }), 3);
   const mark = visitor.getByRole("button", { name: /^AI, through Syed at 0:00: Here the sum is wrong\./ });
   assert.ok((await mark.innerText()).startsWith("AI"));
