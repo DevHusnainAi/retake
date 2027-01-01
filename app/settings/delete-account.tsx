@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect } from "react";
-import { Ask } from "@/app/workspace/ask";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { Dialog } from "@/app/dialog";
 import type { Contents } from "@/lib/delete-account";
 import { deleteAccount } from "./actions";
 import styles from "./delete-account.module.css";
+import { RowWords } from "./row";
+import rows from "./row.module.css";
 
 /** The workspace that they own, and how many other people are in it. */
 export type Own = { name: string; others: number };
@@ -13,45 +15,48 @@ export type Own = { name: string; others: number };
 /** Set while this tab deletes the account, so that nothing else empties the browser. */
 const DELETING = "retake-deleting";
 
-const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-
-export function DeleteAccount({ bugs, videos, own }: Contents & { own?: Own }) {
-  if (own && own.others > 0) {
-    return (
-      <div className={styles.first}>
-        <p>
-          You own the workspace “{own.name}”, and {own.others === 1 ? "one other person is" : `${own.others} other people are`} in it.
-          Remove them first.
-        </p>
-        <Link href="/workspace">See the members</Link>
-      </div>
-    );
-  }
-  const goes = bugs > 0 ? `your ${count(bugs, "video")} (${count(videos, "recording")}) with all links and comments, ` : "";
+/** The last row, which asks at once. `videos` is missing while the page is on its way. */
+export function DeleteAccount({ videos, own }: Partial<Contents> & { own?: Own }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const others = own?.others ?? 0;
+  const goes = !videos ? "" : videos === 1 ? "your video with its link and comments, " : `your ${videos} videos with their links and comments, `;
   return (
-    <Ask
-      label="Delete account"
-      title="Delete your account?"
-      text={`This cannot be undone. Deleted: ${goes}your sign-in, photo, AI keys and what is not shared in this browser.`}
-      no="Cancel"
-      yes="Delete account"
-      busyText="Deleting…"
-      onYes={async (fields) => {
-        sessionStorage.setItem(DELETING, "1");
-        const answer = await deleteAccount(fields!);
-        sessionStorage.removeItem(DELETING); // only a redirect gets past this
-        return answer;
-      }}
-    >
-      <div className={styles.fields}>
-        {own && <p>Your workspace “{own.name}” goes too. Videos that others made in it go back to them.</p>}
-        <p>Your comments and retakes on other people’s videos stay.</p>
-        <label>
-          Your password
-          <input name="current" type="password" required autoComplete="current-password" className="field" />
-        </label>
-      </div>
-    </Ask>
+    <div>
+      <button type="button" className={rows.row} onClick={() => ref.current?.showModal()}>
+        <RowWords title="Delete account" />
+      </button>
+      <Dialog
+        ref={ref}
+        title="Delete your account?"
+        text={
+          others > 0
+            ? `You own the workspace “${own?.name}”, and ${others === 1 ? "one other person is" : `${others} other people are`} in it. Remove them first.`
+            : `This deletes ${goes}your photo, your AI keys and your drafts in this browser. It cannot be undone.`
+        }
+        no="Cancel"
+        yes={others > 0 ? "See the members" : "Delete account"}
+        busyText={others > 0 ? "Opening…" : "Deleting…"}
+        onYes={async (fields) => {
+          if (others > 0) return router.push("/workspace");
+          sessionStorage.setItem(DELETING, "1");
+          const answer = await deleteAccount(fields!);
+          sessionStorage.removeItem(DELETING); // only a redirect gets past this
+          return answer;
+        }}
+      >
+        {others === 0 && (
+          <div className={styles.fields}>
+            <p>Your comments and recordings on the videos of other people stay.</p>
+            {own && <p>Your workspace “{own.name}” goes too. Videos that others made in it go back to them.</p>}
+            <label>
+              Your password
+              <input name="current" type="password" required autoComplete="current-password" className="field" />
+            </label>
+          </div>
+        )}
+      </Dialog>
+    </div>
   );
 }
 

@@ -64,9 +64,7 @@ export const Settings = ({
         />
       </Link>
       <SignOutRow />
-      <OpenRow title="Delete account" says="" about="Your videos and your sign-in, for good.">
-        {contents && <DeleteAccount {...contents} own={own} />}
-      </OpenRow>
+      <DeleteAccount {...contents} own={own} />
     </Panel>
   </Place>
 );

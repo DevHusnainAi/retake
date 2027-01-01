@@ -3,17 +3,13 @@ import { EXAMPLE } from "./example";
 import { deleteFolder } from "./files";
 import { admin, type User } from "./supabase/server";
 
-/** What goes with an account. Also bugs that this person cannot see any more. */
-export type Contents = { bugs: number; videos: number };
+/** What goes with an account. Also videos that this person cannot see any more. */
+export type Contents = { videos: number };
 
 export async function contentsOf(user: User): Promise<Contents> {
-  const count = { count: "exact", head: true } as const;
-  const [bugs, videos] = await Promise.all([
-    admin().from("reports").select("id", count).eq("owner", user.id),
-    admin().from("recordings").select("id, reports!inner(owner)", count).eq("reports.owner", user.id),
-  ]);
-  if (bugs.error ?? videos.error) throw bugs.error ?? videos.error;
-  return { bugs: bugs.count ?? 0, videos: videos.count ?? 0 };
+  const { count, error } = await admin().from("reports").select("id", { count: "exact", head: true }).eq("owner", user.id);
+  if (error) throw error;
+  return { videos: count ?? 0 };
 }
 
 /**

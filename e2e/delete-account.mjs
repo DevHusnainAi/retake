@@ -81,10 +81,9 @@ try {
   const page = await context.newPage();
   const shot = (name, of = page) => of.screenshot({ path: `${SHOTS}/delete-${name}.png` });
   const blocked = () => page.getByText("one other person is in it").waitFor();
-  const row = (of) => of.locator('details[aria-label="Delete account"]');
-  const unfold = (of) => row(of).locator("summary").click();
   const dialog = page.getByRole("dialog", { name: "Delete your account?" });
-  const ask = () => button(row(page), "Delete account").click();
+  // The row comes first: the dialog's own button has the same name.
+  const ask = (of = page) => button(of, "Delete account").first().click();
   const start = async (password) => {
     await dialog.getByLabel("Your password").fill(password);
     await button(dialog, "Delete account").click();
@@ -97,20 +96,23 @@ try {
     ]);
 
   await page.goto(`${BASE}/settings`);
-  await unfold(page);
+  await ask();
   await blocked();
-  await page.getByRole("link", { name: "See the members" }).waitFor();
-  assert.equal(await button(row(page), "Delete account").count(), 0);
+  assert.equal(await dialog.getByLabel("Your password").count(), 0);
+  assert.equal(await button(dialog, "Delete account").count(), 0);
   await shot("members");
+  await button(dialog, "See the members").click();
+  await page.waitForURL(`${BASE}/workspace`);
+  await untouched();
+  await page.goto(`${BASE}/settings`);
 
   // The page still thinks that Ann is alone when Max comes back.
   await leave(max);
   await page.reload();
-  await unfold(page);
   await ask();
-  await dialog.getByText("your 2 videos (3 recordings)").waitFor();
+  await dialog.getByText("This deletes your 2 videos with their links and comments, your photo, your AI keys and your drafts in this browser. It cannot be undone.").waitFor();
   await dialog.getByText("Your workspace “Team” goes too").waitFor();
-  await dialog.getByText("retakes on other people’s videos stay").waitFor();
+  await dialog.getByText("Your comments and recordings on the videos of other people stay.").waitFor();
   await shot("warning");
   await dialog.getByLabel("Your password").fill("typed and left");
   await button(dialog, "Cancel").click();
@@ -131,9 +133,8 @@ try {
   await phone.addCookies(await context.cookies());
   const small = await phone.newPage();
   await small.goto(`${BASE}/settings`);
-  await unfold(small);
-  await button(row(small), "Delete account").click();
-  await small.getByText("This cannot be undone").waitFor();
+  await ask(small);
+  await small.getByText("It cannot be undone").waitFor();
   await small.waitForTimeout(400); // it slides in
   assert.ok(await small.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the page is too wide");
   const box = await small.getByRole("dialog").boundingBox();
@@ -150,7 +151,6 @@ try {
   assert.deepEqual(await inBrowser(), ["Ann", true]);
 
   await page.goto(`${BASE}/settings`);
-  await unfold(page);
   await ask();
   await dialog.getByLabel("Your password").fill(ann.password);
   await dialog.getByLabel("Your password").press("Enter");

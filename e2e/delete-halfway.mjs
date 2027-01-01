@@ -29,9 +29,7 @@ try {
   await signIn(context, ann);
   const page = await context.newPage();
   await page.goto(`${BASE}/settings`);
-  const row = page.locator('details[aria-label="Delete account"]');
-  await row.locator("summary").click();
-  await button(row, "Delete account").click();
+  await button(page, "Delete account").click();
   const dialog = page.getByRole("dialog", { name: "Delete your account?" });
   const press = async () => {
     await dialog.getByLabel("Your password").fill(ann.password);
@@ -57,7 +55,7 @@ try {
     broken = null;
     assert.equal((await filesOf(ann.id)).length, files);
     assert.ok(await canSignIn(), "locked out");
-    await page.getByText("your 1 video").waitFor({ state: "detached" });
+    await page.getByText("your video with its link").waitFor({ state: "detached" });
     console.log(`OK ${what} fail: Ann can still sign in`);
   }
 
