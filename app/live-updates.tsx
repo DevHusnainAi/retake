@@ -9,7 +9,7 @@ const EVERY = 10_000;
 type Held = { element: Element; top: number; room: number } | null;
 
 /** Someone writes a reply, or is about to send it. */
-const isTyping = () => Boolean(document.activeElement?.closest(".reply"));
+const isTyping = () => Boolean(document.activeElement?.closest("form"));
 /** How much of the top of the window the message has for itself. */
 const roomForMessage = () => document.querySelector<HTMLElement>("[data-room]")?.offsetHeight ?? 0;
 

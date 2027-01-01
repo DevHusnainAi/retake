@@ -1,18 +1,35 @@
 import Link from "next/link";
-import { NextRow } from "@/app/report/[id]/next-row";
+import light from "@/app/light/light.module.css";
+import { LocalTime } from "@/app/local-time";
 import { CAPTION } from "@/lib/example";
-import type { Status } from "@/lib/report-rules";
+import { forAi, type BugForAi } from "@/lib/for-ai";
 import type { Story } from "@/lib/story";
+import { useCopy } from "@/lib/use-copy";
+import css from "./watch.module.css";
 
-/** The one thing that someone with the link does next. */
+type Said = { title: string; about: string; /** When that happened. */ at?: number; canFix?: boolean };
+
+function whatNext(status: BugForAi["status"], newest: Story["retakes"][number] | undefined): Said {
+  if (status === "fixed") return { title: "Fixed", at: newest?.verdictAt, about: "The retake shows it." };
+  // Also when "I fixed it" was pressed before it: now the result is the next thing to happen.
+  if (newest && !newest.verdict) return { title: "There is a new recording", about: "The result comes next." };
+  if (status === "fix_in") return { title: "Thank you", about: "The result will be on this same link." };
+  return status === "still_broken"
+    ? { title: "Not fixed yet", about: "Press the button when your next fix is live.", canFix: true }
+    : { title: "Did you fix it?", about: "Press the button when your fix is live.", canFix: true };
+}
+
+/** The quiet row below before and after: what someone with the link does next, and the bug as text for their AI. */
 export function DevNext({
-  status,
+  token,
+  bug,
   newest,
   isExample,
   failed,
   onFix,
 }: {
-  status: Status;
+  token: string;
+  bug: BugForAi;
   /** The newest retake. */
   newest: Story["retakes"][number] | undefined;
   isExample: boolean;
@@ -20,35 +37,38 @@ export function DevNext({
   failed: boolean;
   onFix(): void;
 }) {
-  if (isExample) {
-    return (
-      <NextRow label="Next step" title="Now show one of yours" about={CAPTION}>
-        <Link href="/record" className="btn btn-primary btn-big">
+  const { state, copy } = useCopy();
+  const { title, about, at, canFix }: Said = isExample
+    ? { title: "Now show one of yours", about: CAPTION }
+    : whatNext(bug.status, newest);
+  const problem =
+    (failed && "That was not sent. Check your connection and try again.") ||
+    (state === "failed" && "Your browser did not let us copy. Try again.");
+
+  return (
+    <section aria-label="Next step" className={css.next}>
+      <div role="status">
+        <b>{title}</b>
+        {at !== undefined && <LocalTime ms={at} />}
+        <p>{about}</p>
+      </div>
+      {bug.status !== "fixed" && (
+        <button type="button" className={light.quiet} onClick={() => copy(forAi(bug, `${location.origin}/r/${token}`))}>
+          <span aria-live="polite">{state === "copied" ? "Copied" : "Copy for AI"}</span>
+        </button>
+      )}
+      {isExample ? (
+        <Link href="/record" className={light.solid}>
           Record a video
         </Link>
-      </NextRow>
-    );
-  }
-  if (status === "fixed") {
-    return <NextRow label="Result" title="Fixed" at={newest?.verdictAt} about="The retake shows it." />;
-  }
-  // Also when "I fixed it" was pressed before it: now the result is the next thing to happen.
-  if (newest && !newest.verdict) {
-    return <NextRow label="Next step" title="There is a new recording" about="The result comes next." />;
-  }
-  if (status === "fix_in") {
-    return <NextRow label="Your fix" title="Thank you" about="The result will be on this same link." />;
-  }
-  return (
-    <NextRow
-      label="Your fix"
-      title={status === "still_broken" ? "Not fixed yet" : "Did you fix it?"}
-      about={`Press the button when your ${status === "still_broken" ? "next " : ""}fix is live.`}
-      problem={failed && "That was not sent. Check your connection and try again."}
-    >
-      <button type="button" className="btn btn-primary btn-big" onClick={onFix}>
-        I fixed it
-      </button>
-    </NextRow>
+      ) : (
+        canFix && (
+          <button type="button" className={light.solid} onClick={onFix}>
+            I fixed it
+          </button>
+        )
+      )}
+      {problem && <p role="alert">{problem}</p>}
+    </section>
   );
 }
