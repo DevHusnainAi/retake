@@ -28,8 +28,9 @@ try {
   await page.waitForURL("**/r/**", { timeout: 40_000 });
   await userIn(context);
   await page.getByRole("heading", { name: "The total is wrong" }).waitFor();
-  await page.getByText("Ann", { exact: true }).first().waitFor(); // who it is from
   const link = page.url().split("?")[0];
+  await page.goto(link); // without the line about the copied link, which stands where the sender does
+  await page.locator("main").getByText("Ann", { exact: true }).waitFor();
   console.log("OK recorded, named and shared");
 
   await page.goto(BASE);

@@ -68,7 +68,7 @@ async function steps() {
   await clockScreen(context);
   const page = await context.newPage();
   await page.goto(`${BASE}/report/${report.id}/retake`);
-  await page.getByText("Show “Made with steps” the same way").waitFor();
+  await page.getByRole("heading", { name: "Record again" }).waitFor();
   const first = page.getByLabel("The first video", { exact: true });
   await first.and(page.locator("video")).evaluate((video) => video.readyState || new Promise((ok) => (video.onloadedmetadata = ok)));
   await page.getByRole("button", { name: /Step number 2/ }).click();
