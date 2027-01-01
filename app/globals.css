@@ -127,6 +127,13 @@
     border-radius: 1.25rem;
   }
 
+  /* Every button gives way a little under the press. `scale`, so that it does not undo a transform. */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, summary):active:not(:disabled) {
+      scale: 0.97;
+    }
+  }
+
   ::selection {
     background: var(--color-accent);
     color: #fff;

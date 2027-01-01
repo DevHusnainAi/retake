@@ -11,7 +11,7 @@ import { MAX_REPLY } from "@/lib/reply-rules";
 import { MAX_NAME } from "@/lib/report-rules";
 import { formatTime } from "@/lib/steps";
 import { AiName } from "./ai-name";
-import { colored, REACTIONS } from "./people";
+import { colored, keysOf, REACTIONS } from "./people";
 import type { PlayerRef } from "./player";
 import type { Placed } from "./watch";
 import css from "./watch.module.css";
@@ -54,6 +54,7 @@ export function Comments({
   const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const name = (typed ?? (known || kept)).trim();
+  const keys = keysOf(comments);
   const lit = comments.findLast(({ time, away }) => time !== null && !away && time <= now + 0.25 && now - time < LIT);
 
   const list = useRef<HTMLOListElement>(null);
@@ -112,7 +113,7 @@ export function Comments({
         <ol ref={list} className={css.list}>
           {comments.map((comment, i) => (
             <li
-              key={comment.id ?? `${comment.createdAt}-${i}`}
+              key={keys[i]}
               style={colored(comment.hue)}
               data-lit={comment === lit || undefined}
               className="group"

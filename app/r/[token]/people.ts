@@ -9,6 +9,17 @@ export function colorsOf(comments: { name: string; createdAt: number }[]) {
   return new Map([...names].map((name, i) => [name, HUES[i % HUES.length]]));
 }
 
+/** One for each comment or reaction, which stays the same when the server has saved it. So it slides in only once. */
+export function keysOf(replies: { name: string; time: number | null; text: string }[]) {
+  const seen = new Map<string, number>();
+  return replies.map(({ name, time, text }) => {
+    const key = JSON.stringify([name, time, text]);
+    const nth = seen.get(key) ?? 0;
+    seen.set(key, nth + 1);
+    return key + nth;
+  });
+}
+
 export const colored = (hue: number) => ({ "--hue": hue }) as React.CSSProperties;
 
 export const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? "?";
