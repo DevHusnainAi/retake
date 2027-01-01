@@ -39,23 +39,9 @@ export function Head({
         {first ? <>, <span dir="auto" className={styles.name}>{first}.</span></> : "."}
       </h1>
       <div className={`${shell.on} ${styles.row}`}>
-        <p role="status" className={styles.says}>
-          {says}
-        </p>
-        {place && (
-          <Link href="/workspace" aria-label={`${people} in ${place.name}. Members and invite`} className={styles.people}>
-            <Icon name="people" className="size-4.5" />
-            {people}
-          </Link>
-        )}
-        {isGuest && (
-          <p className={styles.guest}>
-            Only in this browser. <Link href="/sign-in?new=1">Keep them</Link>
-          </p>
-        )}
         {withRecord && (
           <div className={styles.tools}>
-            {/* First, so that it does not move when the search comes. */}
+            {/* First, so that it does not move when the count and the search come. */}
             <RecordLink workspaceId={workspaceId} className={styles.record} />
             {onSearch && (
               <label className={styles.find}>
@@ -70,6 +56,20 @@ export function Head({
               </label>
             )}
           </div>
+        )}
+        <p role="status" className={styles.says}>
+          {says}
+        </p>
+        {place && (
+          <Link href="/workspace" aria-label={`${people} in ${place.name}. Members and invite`} className={styles.people}>
+            <Icon name="people" className="size-4.5" />
+            {people}
+          </Link>
+        )}
+        {isGuest && (
+          <p className={styles.guest}>
+            Only in this browser. <Link href="/sign-in?new=1">Keep them</Link>
+          </p>
         )}
       </div>
     </div>
