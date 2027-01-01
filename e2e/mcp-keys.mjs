@@ -50,7 +50,7 @@ try {
   const remove = async () => {
     await row.getByRole("button", { name: "Remove My laptop" }).focus();
     await page.keyboard.press("Enter");
-    const yes = button(page, "Yes, remove");
+    const yes = button(page, "Remove key");
     await yes.focus();
     await page.keyboard.press("Enter");
     await yes.waitFor({ state: "hidden" });

@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Dialog } from "@/app/dialog";
 import { Icon } from "@/app/icons";
 import { Portrait } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
+import { say } from "@/app/message";
 import { useMyName } from "@/lib/my-name";
 import { MAX_REPLY } from "@/lib/reply-rules";
 import { MAX_NAME } from "@/lib/report-rules";
 import { formatTime } from "@/lib/steps";
 import { AiName } from "./ai-name";
-import { DeleteButton } from "./delete-button";
 import { colored, REACTIONS } from "./people";
 import type { PlayerRef } from "./player";
 import type { Placed } from "./watch";
@@ -70,9 +71,14 @@ export function Comments({
   });
   useEffect(() => keepMoment(), [retake]);
 
-  async function remove(id: string) {
-    const failed = await onDelete!(id);
-    setProblem(failed && `That was not deleted. ${failed}`);
+  const dialog = useRef<HTMLDialogElement>(null);
+  /** The one that the dialog asks about. */
+  const [going, setGoing] = useState<Placed>();
+
+  async function remove() {
+    const failed = await onDelete!(going!.id!);
+    if (failed) return { error: `That was not deleted. ${failed}` };
+    say("Comment deleted");
   }
 
   async function post(words: string, by: string) {
@@ -124,7 +130,17 @@ export function Comments({
                     </small>
                   )}
                   {comment.id && onDelete && (
-                    <DeleteButton name={comment.name} onDelete={() => remove(comment.id!)} />
+                    <button
+                      type="button"
+                      aria-label={`Delete the comment from ${comment.name}`}
+                      className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                      onClick={() => {
+                        setGoing(comment);
+                        dialog.current?.showModal();
+                      }}
+                    >
+                      <Icon name="delete" className="size-4" />
+                    </button>
                   )}
                   {comment.time !== null && (
                     <button
@@ -142,6 +158,16 @@ export function Comments({
             </li>
           ))}
         </ol>
+      )}
+      {onDelete && (
+        <Dialog
+          ref={dialog}
+          title="Delete this comment?"
+          text={`It is from ${going?.name}, and it goes for good.`}
+          yes="Delete comment"
+          busyText="Deleting…"
+          onYes={remove}
+        />
       )}
       {onPost && (
         <div className={css.write}>

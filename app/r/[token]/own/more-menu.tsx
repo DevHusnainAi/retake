@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef } from "react";
 import { deleteReport } from "@/app/actions";
+import { Dialog } from "@/app/dialog";
 import { Icon } from "@/app/icons";
 import light from "@/app/light/light.module.css";
-import { Menu, ROW } from "@/app/menu";
+import { Line, Menu, ROW, ROW_RED } from "@/app/menu";
+import { say } from "@/app/message";
 import { CopyForAi } from "@/app/r/[token]/copy-for-ai";
 import type { BugForAi } from "@/lib/for-ai";
 import type { Report } from "@/lib/types";
@@ -21,6 +23,7 @@ export function MoreMenu({
   forAi: BugForAi | false;
 }) {
   const menu = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
 
   const hasText = forAi && forAi.status !== "fixed";
@@ -33,65 +36,33 @@ export function MoreMenu({
           <>
             {/* While it is off, the button to turn it on is on the page. */}
             {report.linkOn && <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />}
+            {(hasText || report.linkOn) && <Line />}
             <button
               type="button"
-              className={ROW}
+              className={ROW_RED}
               onClick={() => {
                 menu.current?.hidePopover();
                 dialog.current?.showModal();
               }}
             >
-              <Icon name="delete" className="size-4.5" />
-              Delete
+              <Icon name="delete" />
+              Delete video
             </button>
           </>
         )}
       </Menu>
-      <DeleteDialog ref={dialog} reportId={report.id} />
+      <Dialog
+        ref={dialog}
+        title="Delete this video?"
+        text="Its recordings, its comments and its link go for good."
+        yes="Delete video"
+        busyText="Deleting…"
+        onYes={async () => {
+          await deleteReport(report.id);
+          router.replace("/");
+          say("Video deleted");
+        }}
+      />
     </>
-  );
-}
-
-function DeleteDialog({ ref, reportId }: { ref: React.RefObject<HTMLDialogElement | null>; reportId: string }) {
-  const router = useRouter();
-  const [failed, setFailed] = useState(false);
-  const [busy, startTransition] = useTransition();
-
-  const remove = () =>
-    startTransition(async () => {
-      setFailed(false);
-      try {
-        await deleteReport(reportId);
-        router.replace("/");
-      } catch (error) {
-        console.error(error);
-        setFailed(true);
-      }
-    });
-
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="delete"
-      className="pop m-auto w-[min(26rem,calc(100vw-2rem))] p-5"
-    >
-      <h2 id="delete" className="text-lg font-semibold">
-        Delete this video for good?
-      </h2>
-      <p className="mt-1 text-muted">Its videos, its comments and its link go too.</p>
-      {failed && (
-        <p role="alert" className="mt-3 font-semibold">
-          That did not work. Check your connection and try again.
-        </p>
-      )}
-      <div className="mt-5 flex gap-3 *:flex-1">
-        <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => ref.current?.close()}>
-          Keep it
-        </button>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={remove}>
-          {busy ? "Deleting…" : "Yes, delete"}
-        </button>
-      </div>
-    </dialog>
   );
 }

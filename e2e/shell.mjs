@@ -138,8 +138,8 @@ async function readable(user, [width, height], sky) {
 }
 const lowest = [];
 
-/** Both menus: in with the keys, through the rows, and the focus back on the button. */
-async function menus(user) {
+/** Every menu: in with the keys, through the rows, and the focus back on the button. And the question of one of them. */
+async function menus(user, video) {
   const page = await (async () => {
     const context = await open();
     await signIn(context, user);
@@ -153,9 +153,16 @@ async function menus(user) {
     return row.textContent.trim();
   });
   const press = (key) => page.keyboard.press(key);
-  for (const [id, rows] of [["account", ["Your videos", "Settings", "Sign out"]], ["space", ["My videos", "Mug shop", "Members and invite"]]]) {
-    const button = page.locator(`[popovertarget=${id}]`);
-    const menu = page.locator(`#${id}`);
+  const all = [
+    ["account", /Account$/, ["Your videos", "Settings", "Sign out"]],
+    ["space", /^Workspace/, ["My videos", "Mug shop", "Members and invite"]],
+    ["more", "More", ["Copy for AI", "Turn link off", "Delete video"]],
+    ["speed", /^Speed/, ["Normal", "1.25×", "1.5×", "2×"]],
+  ];
+  for (const [id, name, rows] of all) {
+    if (id === "more") await page.goto(`${BASE}/r/${video.token}`, { waitUntil: "networkidle" });
+    const button = page.getByRole("button", { name });
+    const menu = button.locator("xpath=following-sibling::*[@popover]");
     await button.focus();
     await press("ArrowDown");
     await menu.waitFor();
@@ -178,7 +185,30 @@ async function menus(user) {
     await page.mouse.click(20, 450); // the sky, because a card would open
     await menu.waitFor({ state: "hidden" });
     // The browser tells that a menu closed a moment after it is gone: a focus that stays lost runs into the limit.
-    await page.locator(`[popovertarget=${id}]:focus`).waitFor();
+    await button.and(page.locator(":focus")).waitFor();
+    await button.click();
+    await press("End");
+    await press("Tab");
+    await menu.waitFor({ state: "hidden" });
+    assert.ok(!(await button.evaluate((el) => el === document.activeElement)), `${id}: Tab does not go on`);
+  }
+
+  const more = page.getByRole("button", { name: "More" });
+  const ask = page.getByRole("dialog", { name: "Delete this video?" });
+  for (const leave of [() => press("Escape"), () => press("Enter"), () => page.mouse.click(20, 450)]) {
+    await more.focus();
+    await press("ArrowDown");
+    await press("End");
+    await press("Enter");
+    await ask.waitFor();
+    assert.equal(await focused(), "Keep it");
+    for (const [key, name] of [["ArrowRight", "Delete video"], ["Home", "Keep it"], ["End", "Delete video"], ["ArrowLeft", "Keep it"], ["Tab", "Delete video"], ["Shift+Tab", "Keep it"]]) {
+      await press(key);
+      assert.equal(await focused(), name, `${key} in the dialog`);
+    }
+    await leave();
+    await ask.waitFor({ state: "hidden" });
+    await more.and(page.locator(":focus")).waitFor();
   }
 }
 
@@ -189,8 +219,8 @@ try {
   check(await admin.rpc("create_workspace", { for_user: user.id, workspace_name: "Mug shop", member_name: "Bartholomew Ashworth", invite_token: randomBytes(24).toString("base64url") }));
   for (const zone of ["Asia/Tokyo", "America/Los_Angeles", "Europe/Lisbon"]) await firstPaint(user, zone);
   console.log("OK the sky of the right hour is there from the first paint, on a slow computer, without errors");
-  await menus(user);
-  console.log("OK the menus with the keys, and the focus goes back");
+  await menus(user, video);
+  console.log("OK the menus and a question with the keys, and the focus goes back");
   await Promise.all([[1440, 900], [1870, 1368], [1024, 768], [390, 844]].map((size) => alone(user, video, size)));
   console.log("OK the sun stands alone on the page of a video and in the recorder, and the player is as wide for everyone");
   for (const size of [[1440, 900], [1870, 1368], [1024, 600], [700, 500], [390, 844], [320, 568]])

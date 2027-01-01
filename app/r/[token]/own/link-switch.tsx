@@ -34,11 +34,7 @@ export function LinkSwitch({
         <Icon name={report.linkOn ? "linkOff" : "link"} className="size-4.5" />
         {busy ? "One moment…" : report.linkOn ? "Turn link off" : "Turn link on"}
       </button>
-      {failed && (
-        <p role="alert" className="px-3 text-sm font-semibold">
-          That did not work. Try again.
-        </p>
-      )}
+      {failed && <p role="alert">That did not work. Try again.</p>}
     </>
   );
 }

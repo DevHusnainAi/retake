@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { Component, useEffect, useEffectEvent, useState } from "react";
 import type { Version } from "@/lib/story";
+import light from "./light/light.module.css";
+import { Message } from "./message";
 
 const EVERY = 10_000;
 
@@ -100,13 +102,15 @@ export function LiveUpdates({ path, gone, version, retakes }: Version & {
     <div role="status" data-room={(hasMessage && !waits) || undefined} className="top-0 z-10 data-room:sticky">
       <HoldStill version={version} retakes={retakes} />
       {hasMessage && (
-        <div className="flex min-h-13 items-center justify-center gap-4 border-b border-line bg-raised px-4 py-1.5">
-          <p>{latest ? "It was recorded again." : gone}</p>
-          {latest && (
-            <button type="button" className="btn btn-primary" onClick={() => router.refresh()}>
-              Show it
-            </button>
-          )}
+        <div className="flex h-(--room) items-center justify-center">
+          <Message icon={latest ? "recorded" : "linkOff"}>
+            <p>{latest ? "It was recorded again." : gone}</p>
+            {latest && (
+              <button type="button" className={light.solid} onClick={() => router.refresh()}>
+                Show it
+              </button>
+            )}
+          </Message>
         </div>
       )}
     </div>

@@ -90,7 +90,7 @@
    scrolls away with the page. The words beside it leave this room free: --sun-room in globals.css, where its place is too. */
 .sun {
   position: absolute;
-  top: var(--sun-top);
+  top: calc(var(--sun-top) + var(--room, 0px)); /* below a message, see globals.css */
   right: calc((100% - var(--wide)) / 2 + var(--sun-right));
   width: var(--sun);
   aspect-ratio: 1;

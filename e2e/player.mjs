@@ -119,6 +119,7 @@ async function mouseAndKeys(report) {
   assert.deepEqual(await heard(page), [false, true]);
 
   await button(page, "Speed 1×").click();
+  await button(page, "1.25×").click();
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("video")].map((v) => v.playbackRate)), [1.25, 1.25]);
   await page.locator("[data-steps] button").nth(2).click();
   await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => !v.seeking));

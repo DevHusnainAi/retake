@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { SET_SKY } from "@/lib/sky";
 import "./globals.css";
 import { Sky } from "./light/sky";
+import { Said } from "./message";
 import { siteFonts } from "./site-fonts";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: SET_SKY }} />
         <Sky />
         {children}
+        <Said />
       </body>
     </html>
   );

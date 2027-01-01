@@ -81,10 +81,10 @@ try {
   await owner.getByRole("dialog", { name: "Make a new invite link?" }).waitFor();
   await sleep(300);
   await shot(owner, "reset");
-  await button(owner, "Cancel").click();
+  await button(owner, "Keep it").click();
   assert.equal(await owner.getByLabel("Invite link", { exact: true }).inputValue(), first);
   await button(owner, "Reset link").click();
-  await button(owner, "Yes, reset it").click();
+  await button(owner, "Make a new link").click();
   await owner.waitForFunction((old) => document.querySelector("[aria-label='Invite link']").value !== old, first);
   const invite = await owner.getByLabel("Invite link", { exact: true }).inputValue();
   console.log("OK the invite link is copied, and reset after a question");
@@ -184,7 +184,7 @@ try {
   await owner.getByRole("dialog", { name: "Remove Max?" }).waitFor();
   await sleep(300); // it has come in
   await shot(owner, "remove");
-  await button(owner, "Yes, remove").click();
+  await owner.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
   await owner.getByText("Only you so far.").waitFor();
   assert.notEqual(await owner.getByLabel("Invite link", { exact: true }).inputValue(), invite);
 

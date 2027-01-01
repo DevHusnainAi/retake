@@ -38,10 +38,12 @@ export function Invite({ token }: { token: string }) {
         </button>
         <Ask
           label="Reset link"
-          question="Make a new invite link?"
+          title="Make a new invite link?"
           text="The old one stops working at once. Everyone who joined stays."
-          yes="Yes, reset it"
-          action={resetInvite}
+          yes="Make a new link"
+          busyText="Making it…"
+          icon="link"
+          onYes={resetInvite}
         />
       </div>
     </div>
