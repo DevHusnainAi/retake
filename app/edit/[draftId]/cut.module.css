@@ -98,28 +98,32 @@
   opacity: 0.35;
 }
 
-/* Below the bar. It has its room from the start, so a cut moves nothing. */
+/* In the bar, under the timeline. Always there, so a cut moves nothing. */
 .note {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-  min-height: 48px;
-  padding: 4px 6px 4px 20px;
-  border-radius: 24px;
-  background: rgb(255 255 255 / 0.92);
+  justify-content: center;
+  gap: 4px 12px;
+  min-height: 20px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.35;
+  text-align: center;
 }
 .note button {
+  position: relative;
   flex: none;
-  height: 40px;
-  padding-inline: 16px;
+  height: 20px;
+  padding-inline: 10px;
   border-radius: 99px;
   background: rgb(28 36 66 / 0.07);
   color: var(--ink);
   font-weight: 500;
+}
+.note button::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
 }
 
 @media (width < 1024px) {

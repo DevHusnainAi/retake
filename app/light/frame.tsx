@@ -6,7 +6,6 @@ import { Bar } from "./shell";
 /** A page with its top bar under the sky of whoever is here: see sky.tsx. */
 export function LightPage({
   rises,
-  gone,
   locked = false,
   actions,
   above,
@@ -14,8 +13,6 @@ export function LightPage({
 }: {
   /** For a page with a form: its own hour, and the sun or the moon comes up while it is filled in. */
   rises?: Hour;
-  /** While it records: how much of the time is gone, from 0 to 1. The sun goes that far across. */
-  gone?: number;
   /** As in Bar. */
   locked?: boolean;
   /** At the end of the bar. */
@@ -27,7 +24,6 @@ export function LightPage({
   return (
     <div className={css.page} data-rises={rises} data-light={rises ? undefined : ""}>
       {rises && <Rise />}
-      {gone !== undefined && <b className={css.timer} style={{ "--gone-by": gone } as React.CSSProperties} aria-hidden="true" />}
       {above}
       <Bar locked={locked}>{actions}</Bar>
       {children}

@@ -128,6 +128,7 @@ export function OwnView({
           )}
           <MoreMenu
             report={report}
+            onNotYet={(step === "result" || step === "done") && !saving ? () => judge("still_broken") : undefined}
             forAi={hasStatus && { title: report.title, status, steps: bug.steps, retakes, replies: story.replies }}
           />
         </>

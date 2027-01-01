@@ -18,6 +18,16 @@
 .main:not([data-phase="setup"], [data-phase="review"]):has(ol) {
   max-width: min(var(--wide), (100dvh - 290px) * 16 / 9 + 80px);
 }
+/* The sun is away too: the stage would cover half of it. */
+html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
+  --sun: 0px;
+}
+/* Ready to share is all in the window: less air, and the video is no higher than there is room for. */
+.main[data-phase="review"] {
+  row-gap: 22px;
+  max-width: min(var(--wide), max(1000px, (100dvh - 300px) * 16 / 9 + 464px));
+  padding-bottom: 20px;
+}
 .title {
   grid-area: title;
   min-height: var(--line-size);
@@ -257,6 +267,12 @@
   background: #fff;
   box-shadow: 0 30px 60px -30px rgb(14 14 60 / 0.5);
 }
+/* Level with the ring around the video, which is 8px outside its box. */
+@media (width >= 1024px) {
+  .panel {
+    margin-top: -8px;
+  }
+}
 .panel h2 {
   padding: 0 10px 8px;
   font-size: 17px;
@@ -395,7 +411,7 @@
   padding: 11px 14px;
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(28 36 66 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(28 36 66 / 0.16);
   color: var(--ink);
   font-size: 16px;
   field-sizing: content;

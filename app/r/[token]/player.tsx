@@ -29,7 +29,7 @@ export function Player({
   isSample = false,
   withSteps = false,
   cut,
-  children,
+  note,
 }: {
   ref?: React.Ref<PlayerRef>;
   video: Playable;
@@ -46,8 +46,8 @@ export function Player({
   withSteps?: boolean;
   /** Plays only this part, and the line to change it has the place of the timeline. */
   cut?: Cut & { line(time: number, seek: (time: number) => void): React.ReactNode };
-  /** Below the bar. */
-  children?: React.ReactNode;
+  /** A line in the bar, under the timeline. */
+  note?: React.ReactNode;
 }) {
   const from = cut?.from ?? 0;
   const to = cut?.to ?? duration;
@@ -63,6 +63,8 @@ export function Player({
   const [failed, setFailed] = useState(false);
   const [sound, setSound] = useState(!isSample);
   const [waiting, setWaiting] = useState(false);
+  /** Width by height of the picture. */
+  const [shape, setShape] = useState(16 / 9);
   const ended = time >= to - 0.05;
 
   useEffect(() => showVideo(element.current!, source), [source]);
@@ -120,7 +122,7 @@ export function Player({
     moved(to);
   }
 
-  const [full, toggleFull] = useFull(box, () => (element.current as AppleVideo).webkitEnterFullscreen?.());
+  const [full, toggleFull] = useFull(box, playing, () => (element.current as AppleVideo).webkitEnterFullscreen?.());
 
   useImperativeHandle(ref, () => ({
     play: () => void element.current?.play().catch(() => {}),
@@ -128,6 +130,12 @@ export function Player({
     seek,
     time: () => element.current?.currentTime ?? 0,
   }));
+  // Only what is played has a place on the timeline.
+  const played = segments.flatMap((segment) => {
+    const start = Math.max(from, segment.start);
+    const length = Math.min(to, segment.start + segment.length) - start;
+    return length > 0 ? [{ ...segment, start: start - from, length }] : [];
+  });
   usePlayerKeys(toggle, (by) => seek(Math.max(from, Math.min(to, time + by * SKIP))), !isSample);
 
   return (
@@ -161,26 +169,32 @@ export function Player({
               setFailed(false);
             }}
             onLoadedMetadata={(event) => {
+              const { videoWidth, videoHeight } = event.currentTarget;
+              if (videoWidth && videoHeight) setShape(videoWidth / videoHeight);
               // An iPhone shows nothing before a seek.
               if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = from + 0.001;
             }}
             onError={() => setFailed(true)}
           />
           {cam && (
-            <video ref={camera} src={cam.url} muted playsInline preload="auto" aria-hidden="true" className={css.camera} />
+            <div className={css.picture} style={{ "--shape": shape } as React.CSSProperties}>
+              <div>
+                <video ref={camera} src={cam.url} muted playsInline preload="auto" aria-hidden="true" className={css.camera} />
+              </div>
+            </div>
           )}
           {still && !(started && loaded) && !failed && (
             // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
             <img src={still} alt="" />
           )}
-          {!started && !failed && <Start duration={to - from} onStart={toggle} />}
+          {!started && !failed && <Start onStart={toggle} />}
           <Floats marks={marks} time={time} on={playing || burst} />
           {failed && <Failed onRetry={() => retryVideo(element.current!, source)} />}
         </div>
       </div>
 
       <PlayBar
-        segments={segments}
+        segments={played}
         duration={to - from}
         time={Math.max(0, time - from)}
         playing={playing}
@@ -190,12 +204,14 @@ export function Player({
         marks={marks}
         sound={sound}
         full={full}
-        line={cut?.line(time, seek)}
+        // Cutting is for the page, not for full screen.
+        line={full ? undefined : cut?.line(time, seek)}
         onToggle={toggle}
-        onSeek={seek}
+        onSeek={(at) => seek(from + at)}
         onSpeed={(speed) => (element.current!.playbackRate = speed)}
         onSound={() => setSound(!sound)}
         onFull={toggleFull}
+        note={note}
       />
       {withSteps && (
         <StepRow
@@ -206,7 +222,6 @@ export function Player({
           onStep={(i) => seek(segments[i].start + 0.001)}
         />
       )}
-      {children}
     </section>
   );
 }

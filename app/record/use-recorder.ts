@@ -12,7 +12,7 @@ import { explainScreen, pickScreen, showsThisPage } from "./screen";
 export type Original = { reportId: string; title: string; video: Playable };
 
 export type Phase =
-  | { name: "setup" | "picking" | "finishing" }
+  | { name: "setup" | "picking" | "starting" | "finishing" }
   | { name: "countdown"; left: number }
   /** It is stored, and the editor opens once there is a connection. */
   | { name: "offline"; editor: string; /** Tried again by hand. */ again: boolean }
@@ -139,6 +139,12 @@ export function useRecorder(original?: Original, workspaceId?: string) {
       if (!mounted.current || track.readyState === "ended") break;
       setPhase({ name: "countdown", left });
       await wait(1000);
+    }
+    // The countdown must be off the screen before the first frame. Starting now would record it: React has not yet
+    // taken it away, and what is captured arrives some frames late.
+    if (mounted.current && track.readyState !== "ended") {
+      setPhase({ name: "starting" });
+      await wait(500);
     }
     if (!mounted.current || track.readyState === "ended") {
       picked.getTracks().forEach((t) => t.stop());

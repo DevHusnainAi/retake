@@ -32,6 +32,7 @@ export function PlayBar({
   onSpeed,
   onSound,
   onFull,
+  note,
 }: {
   segments: Segment[];
   duration: number;
@@ -51,6 +52,8 @@ export function PlayBar({
   onSpeed(speed: number): void;
   onSound(): void;
   onFull(): void;
+  /** As in Player. */
+  note?: React.ReactNode;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   /** The ones that were there at the start. A face that comes later lands on the timeline. */
@@ -172,6 +175,7 @@ export function PlayBar({
           <Icon name={full ? "leaveFullScreen" : "fullScreen"} />
         </button>
       </div>
+      {note && <div className={css.barNote}>{note}</div>}
     </div>
   );
 }

@@ -71,23 +71,6 @@ html:has(.page [data-video] [data-steps]) {
   position: relative;
   top: 0;
 }
-/* While it records, a small sun goes across the top of the window as the time runs out, and the big one is away. */
-.timer {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fff 40%, #ffe9c9);
-  top: 12px;
-  left: 0;
-  z-index: -1;
-  width: 32px; /* clear of the stage, also where it is low */
-  aspect-ratio: 1;
-  translate: calc(180px + (100vw - 260px) * var(--gone-by)) calc((1 - sin(var(--gone-by) * 180deg)) * 20px);
-  transition: translate 1s linear;
-}
-html:has(.timer) {
-  --sun: 0px;
-}
-
 /* A page that only says something. */
 .message {
   display: grid;
