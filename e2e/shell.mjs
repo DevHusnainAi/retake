@@ -133,9 +133,10 @@ async function menus(user) {
     await button.click();
     await menu.waitFor();
     for (const box of await menu.locator("a, button").all()) assert.ok((await box.evaluate((row) => row.offsetHeight)) >= 44, `${id}: a low row`);
-    await page.mouse.click(640, 700);
+    await page.mouse.click(20, 450); // the sky, because a card would open
     await menu.waitFor({ state: "hidden" });
-    assert.ok(await button.evaluate((el) => el === document.activeElement), `${id}: a press outside loses the focus`);
+    // The browser tells that a menu closed a moment after it is gone: a focus that stays lost runs into the limit.
+    await page.locator(`[popovertarget=${id}]:focus`).waitFor();
   }
 }
 
