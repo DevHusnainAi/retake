@@ -192,8 +192,10 @@ async function finger(report) {
   assert.ok((await page.evaluate(() => scrollY)) > 60, "the videos stop the page from scrolling");
   await near(page, 50);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  // The line moves as far as the finger, so by its share of the width of the video.
+  const left = 50 - (120 / (await compare(page).boundingBox()).width) * 100;
   await swipe(-120, 10);
-  assert.ok(Math.abs((await cut(page)) - 19) < 3, `a finger moved the line to ${await cut(page)}`);
+  assert.ok(Math.abs((await cut(page)) - left) < 3, `a finger moved the line to ${await cut(page)}`);
   assert.equal(await isPlaying(page), false, "a drag played the video");
   const box = await compare(page).boundingBox();
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

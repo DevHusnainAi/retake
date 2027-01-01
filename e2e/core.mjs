@@ -82,7 +82,7 @@ try {
   await own.getByText("Link copied. Paste it anywhere.").waitFor();
   const link = await own.evaluate(() => navigator.clipboard.readText());
   await own.waitForURL(link); // the address is the link itself
-  for (const thing of ownersOnly(own).slice(0, 3)) await thing.waitFor();
+  for (const thing of [...ownersOnly(own).slice(0, 2), button(own, "More")]) await thing.waitFor();
   await own.getByRole("link", { name: "Record again" }).and(own.locator(":visible")).waitFor();
   const again = await own.getByRole("link", { name: "Record again" }).boundingBox();
   assert.ok(again.y + again.height <= 900, "Record again is below the fold");

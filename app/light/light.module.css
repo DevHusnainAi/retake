@@ -48,6 +48,7 @@ html:has(.page [data-steps]) {
 }
 /* The row for the next step has its room on the page of every video, so that the player is as wide for everyone. */
 html:has(.page [data-video]) {
+  --wide: var(--bar); /* the page is as wide as the bar, so the sun is at the end of it */
   --more: 118px;
   --line-size: clamp(30px, 2.9vw, 46px);
   --line-row: 66px;

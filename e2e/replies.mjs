@@ -44,7 +44,7 @@ try {
   await visitor.getByLabel("Your name").fill("Sam");
   await comment.fill("The total is empty here");
   await saved(visitor, () => button(visitor, "Comment").click());
-  await comments.getByText("The total is empty here").waitFor();
+  await comments.getByText("The total is empty here").nth(1).waitFor(); // the other is from Guest
   await visitor.getByRole("slider", { name: "Place in the video" }).fill("0");
   await comments.getByRole("button", { name: "Go to 0:03" }).first().click();
   await at(visitor, 0, 3.5);
