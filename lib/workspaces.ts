@@ -51,12 +51,6 @@ export const getWorkspace = cache(async (): Promise<Workspace | null> => {
   );
 });
 
-export async function videosIn(workspaceId: string): Promise<number> {
-  const { count, error } = await admin().from("reports").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId);
-  if (error) throw error;
-  return count ?? 0;
-}
-
 /** `from` is the name of its owner, the only one who has the link to give away. */
 export type Invite = { workspaceId: string; workspaceName: string; from: string };
 
