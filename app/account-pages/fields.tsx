@@ -4,14 +4,17 @@ import { useId, useState } from "react";
 import { MIN_PASSWORD } from "@/app/settings/password-rules";
 import styles from "./account-pages.module.css";
 
-export function EmailField() {
+export const EmailField = () => <TextField label="Email" name="email" type="email" autoComplete="email" />;
+
+/** A line to fill in, with its name above it. */
+export function TextField({ label, ...input }: { label: string } & React.ComponentProps<"input">) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className={styles.label}>
-        Email
+        {label}
       </label>
-      <input id={id} name="email" type="email" required autoComplete="email" className={styles.input} />
+      <input {...input} id={id} required className={styles.input} />
     </div>
   );
 }

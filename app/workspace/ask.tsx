@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 import { useAction } from "./use-action";
+import styles from "./workspace.module.css";
 
 /** A button that asks, and says what will happen, before it does anything. */
 export function Ask({
@@ -18,7 +19,8 @@ export function Ask({
   question: string;
   text: string;
   yes: string;
-  action(): Promise<void>;
+  /** Or what went wrong, in words. */
+  action(): Promise<{ error: string } | void>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
@@ -26,13 +28,14 @@ export function Ask({
 
   const confirm = () =>
     run(async () => {
-      await action();
+      const answer = await action();
+      if (answer) return answer;
       dialog.current?.close();
     });
 
   return (
     <>
-      <button type="button" aria-label={name} className="btn btn-secondary" onClick={() => dialog.current?.showModal()}>
+      <button type="button" aria-label={name} className={styles.ask} onClick={() => dialog.current?.showModal()}>
         {label}
       </button>
       <dialog ref={dialog} aria-labelledby={title} className="pop m-auto w-[min(26rem,calc(100vw-2rem))] p-5">

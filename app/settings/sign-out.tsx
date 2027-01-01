@@ -2,20 +2,16 @@
 
 import { useTransition } from "react";
 import { useSignOut } from "@/app/account";
+import { RowWords } from "./row";
+import styles from "./row.module.css";
 
-export function SignOut() {
+export function SignOutRow() {
   const { signOut, problem } = useSignOut();
   const [busy, start] = useTransition();
   return (
-    <>
-      <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => start(signOut)}>
-        {busy ? "Signing out…" : "Sign out"}
-      </button>
-      {problem && (
-        <p role="alert" className="mt-4 font-bold text-pretty">
-          {problem}
-        </p>
-      )}
-    </>
+    <button type="button" className={styles.row} disabled={busy} onClick={() => start(signOut)}>
+      <RowWords title={busy ? "Signing out…" : "Sign out"} />
+      {problem && <span role="alert">{problem}</span>}
+    </button>
   );
 }

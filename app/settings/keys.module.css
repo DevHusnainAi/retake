@@ -1,0 +1,62 @@
+.made {
+  display: grid;
+  gap: 20px;
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 20px;
+  background: #eef4fe;
+}
+.made > div {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.once {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.title {
+  font-weight: 500;
+}
+.made code {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #0d1330;
+  color: #e4ecff;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.made button {
+  height: 44px;
+}
+.quiet {
+  color: #545b74;
+}
+
+.keys {
+  margin-top: 22px;
+}
+.keys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding-block: 11px;
+  border-top: 1px solid rgb(13 19 48 / 0.08);
+}
+.keys li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.keys p:first-child {
+  font-weight: 600;
+}
+.keys p + p {
+  color: #545b74;
+  font-size: 14px;
+}

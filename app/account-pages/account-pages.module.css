@@ -1,11 +1,15 @@
 /* The pages for signing in, signing up and a forgotten password: a big line in the sky, and the form on the clouds.
-   Everything is under .page, so nothing gets into the app. */
+   The form is also in the settings, on a white panel. */
 
-.page {
+.page,
+.form {
   --text: #0d1330;
   --quiet: #545b74;
   --blue: #2560d8;
   --move: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.page {
   display: grid;
   align-content: center;
   justify-items: center;
@@ -49,6 +53,15 @@
   line-height: 0.88;
   letter-spacing: -0.07em;
   text-wrap: balance;
+}
+
+/* With a name in it that someone chose. */
+.title[data-long] {
+  max-width: 18ch;
+  margin-inline: auto;
+  font-size: clamp(38px, 5.4vw, 92px);
+  line-height: 0.96;
+  overflow-wrap: anywhere;
 }
 
 .about {
@@ -111,7 +124,7 @@
   border-color: rgb(28 36 90 / 0.5);
 }
 
-.page .input:focus {
+.form .input:focus {
   outline: 0;
   border-color: var(--blue);
   background: #fff;
@@ -199,7 +212,7 @@
   transform: scale(0.985);
 }
 
-.page .go:disabled {
+.form .go:disabled {
   opacity: 0.65;
   cursor: default;
 }
