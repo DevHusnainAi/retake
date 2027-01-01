@@ -160,12 +160,17 @@ html:has(.timer) {
 .page > header > div > div > .quiet:is(:hover, :has(+ :popover-open)) {
   background: rgb(255 255 255 / 0.2);
 }
-.page > header > div > .solid {
+/* Also the one way on from a page that only says something. */
+.page > header > div > .solid,
+.message > .solid,
+.message > div > .solid:only-child {
   background: #fff;
   box-shadow: none;
   color: var(--ink);
 }
-.page > header > div > .solid:hover {
+.page > header > div > .solid:hover,
+.message > .solid:hover,
+.message > div > .solid:only-child:hover {
   background: #e9edf7;
 }
 /* "Link copied" slides in. */
