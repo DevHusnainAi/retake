@@ -3,7 +3,7 @@
 // Start the app first, then: node --env-file=.env.local e2e/journey.mjs
 import assert from "node:assert/strict";
 import { cleanUp, launch, SHOTS, userIn } from "./cloud.mjs";
-import { BASE, begin, button, clockScreen, sleep } from "./helpers.mjs";
+import { BASE, begin, button, clockScreen, sleep, dbAll } from "./helpers.mjs";
 
 const { browser, open } = await launch();
 try {
@@ -36,11 +36,18 @@ try {
   await page.goto(BASE);
   const report = await page.getByRole("link", { name: "The total is wrong" }).getAttribute("href");
   await begin(page, `${report}/retake`);
+  const yours = page.getByRole("link", { name: "Your videos" });
+  assert.equal(await yours.count(), 0, "a way out while it records");
   const noSteps = async () => assert.equal(await page.getByText(/\bsteps?\b|^Mark/i).count(), 0, "talks about steps that are not there");
   await noSteps();
   await sleep(2000);
   await button(page, "Stop recording").click();
   await page.getByRole("heading", { name: "Ready to share" }).waitFor();
+  const editor = page.url();
+  await yours.click(); // leaving loses nothing
+  await page.waitForURL(`${BASE}/`);
+  assert.equal((await dbAll(page, "drafts")).length, 1, "the recording is gone");
+  await page.goto(editor);
   await page.getByText("“The total is wrong”, recorded again").waitFor();
   await button(page, "Play the first video").waitFor();
   await noSteps();
