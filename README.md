@@ -20,7 +20,7 @@ Around that:
 
 - **Accounts.** Your first link makes a guest account in that browser. Add an email and a password to open your videos anywhere.
 - **Your library.** All your videos, the ones that need you, the ones with a before and after, and recordings that you did not share yet.
-- **"I fixed it".** On the page with before and after, anyone with the link can say that they changed something. Then it is your turn to record it again.
+- **"I fixed it".** On a page with before and after, or with an older video that has steps, anyone with the link can say that they changed something. Then it is your turn to record it again.
 - **Copy for AI.** A button that copies the title, steps, comments and results as text for a coding agent. Adding `.md` to a share link gives the same text.
 - **Connect your AI.** A coding agent can read what people wrote, see a picture of the video, reply and say "I fixed it". [How it works](#connect-your-ai)
 - **Live updates.** An open page looks for news every 10 seconds. Comments and results appear by themselves. A new recording waits until you press "Show it".
@@ -31,7 +31,7 @@ In the code, in the database and for agents, a video is still called a "bug", an
 
 ## The design
 
-The home page follows one video through one day, from a recording at 09:02 to the last comment at 23:50. Scrolling moves the day, with CSS scroll timelines. At the end is your own sky at this time of the day, and you can drag the sun. The recorder, the editor and the video page are under the same sky.
+The home page follows one video through one day, from a recording at 09:00 to the last comment at 23:50. Scrolling moves the day, with CSS scroll timelines. At the end is your own sky at this time of the day, and you can drag the sun. The recorder, the editor and the video page are under the same sky.
 
 - The sample on the home page is the real player. What you write there stays in your browser.
 - The portraits are free photos from [Unsplash](https://unsplash.com), with made-up names, except the one of Husnain, who made Retake. The screens in the examples are drawn.
@@ -57,7 +57,7 @@ The home page follows one video through one day, from a recording at 09:02 to th
 | --- | --- | --- | --- | --- | --- |
 | Who made the video | yes | yes | with the link | yes | yes |
 | Others in its workspace | yes | yes | with the link | yes | no |
-| Anyone with the link | the first video and its newest retake | with any name | with a before and after | no | no |
+| Anyone with the link | the first video and its newest retake | with any name | with steps or a before and after | no | no |
 
 - Whoever has the link sees the name and the photo that the maker chose, never their email address. In a workspace it is the name they have there.
 - A comment from the link can have any name, because nobody checks it.
