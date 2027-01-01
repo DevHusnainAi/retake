@@ -50,9 +50,10 @@ body:has(.page[data-time="noon"]) {
   opacity: 0.4;
 }
 
-/* The sky stays while the page scrolls. */
+/* Part of the page and as long as it is, also when something in it grows. Fixed to the window it would end
+   where the first window ends, in a picture of the whole page and behind the bars of a phone's browser. */
 .sky {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   overflow: clip;
@@ -82,6 +83,8 @@ body:has(.page[data-time="noon"]) {
   background-size: 100% 100%;
   /* Calmer than on the home page: here the video is what counts. */
   opacity: 0.5;
+  /* A longer page goes on in the plain color at the end of the sky, without an edge. */
+  mask: linear-gradient(#000 55%, transparent 98%);
 }
 /* The sun, between the logo and the buttons, clear of a long title. While it records, it goes across the top of the window as the time runs out. */
 .sky b {
@@ -198,6 +201,11 @@ body:has(.page[data-time="noon"]) {
 .quiet:active,
 .solid:active {
   transform: scale(0.97);
+}
+/* With only an icon in it. */
+.round {
+  width: 40px;
+  padding: 0;
 }
 
 /* A small round picture of a person, or their first letter. */
