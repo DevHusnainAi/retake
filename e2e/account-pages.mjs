@@ -82,7 +82,7 @@ try {
   await page.getByRole("heading", { name: "Welcome back." }).waitFor();
   assert.equal(await email.inputValue(), "nobody@example.com");
   await at("/sign-in?new=1&next=/settings");
-  assert.equal(page.url(), `${BASE}/sign-up?next=/settings`);
+  assert.equal(decodeURIComponent(page.url()), `${BASE}/sign-up?next=/settings`);
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.waitForURL(`${BASE}/sign-in?next=/settings`);
   console.log("OK sign up has its own address, Back works, the old one leads there, and the email goes along");
