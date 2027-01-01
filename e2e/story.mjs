@@ -149,7 +149,7 @@ await withServer("story", async (person) => {
   assert.ok((await outsider.call("replyToReport", own.id, reply("Hello", { name: " " }))).error);
   assert.deepEqual(await outsider.call("replyToReport", own.id, reply("Hi")), saved);
   assert.deepEqual(await outsider.call("replyToReport", own.id, reply("Hello", { name: "", step: null, seconds: null })), saved);
-  assert.deepEqual((await rows("replies", own.id)).map((r) => [r.name, r.from_link, r.seconds]), [["Sam", false, 0.5], ["Sam", false, null]]);
+  assert.deepEqual((await rows("replies", own.id)).map((r) => [r.name, r.text, r.from_link, r.seconds]).sort(), [["Sam", "Hello", false, null], ["Sam", "Hi", false, 0.5]]);
 
   // The link off, and on again.
   await maker.call("setLink", report.id, false);
