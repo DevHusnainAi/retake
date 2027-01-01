@@ -2,7 +2,7 @@
 
 Say it once. Record your screen and yourself, and send one link. People answer on the exact second they mean. When something has changed, record it again: the same link then shows before and after.
 
-**The first version is live: https://retake-eosin.vercel.app** (no sign-up; to record, use Chrome on a computer). It still has the old look. The design described here is not published yet.
+**It is live: https://retake-sky.vercel.app** (no sign-up; to record, use Chrome on a computer). The first version, with the old look, stays at https://retake-eosin.vercel.app.
 
 ![A video on its page. Under it is the play bar, with a mark for each person on the second they wrote about. Beside it are their comments.](docs/video.webp)
 
@@ -76,7 +76,7 @@ A coding agent can find open bugs, fix them in your code and ask a person to che
 3. Copy the command and run it in a terminal. For Claude Code it looks like this:
 
 ```sh
-claude mcp add --transport http retake https://retake-eosin.vercel.app/mcp --header "Authorization: Bearer <key>"
+claude mcp add --transport http retake https://retake-sky.vercel.app/mcp --header "Authorization: Bearer <key>"
 ```
 
 Other agents that can use a remote MCP server (streamable HTTP) with a header need the same address and header. There is nothing to install.
