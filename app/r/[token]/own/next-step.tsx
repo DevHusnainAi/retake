@@ -15,7 +15,7 @@ const WORDS: Record<Step, [title: string, about: string]> = {
   result: ["Is this one better?", "Drag the line to see before and after."],
   changed: ["Something has changed", "Same link. People see before and after."],
   notYet: ["Not yet? Try once more.", "Same link. People see before and after."],
-  done: ["Done", "Everyone with the link sees before and after."],
+  done: ["It’s done", "Everyone with the link sees before and after."],
   first: ["Changed something?", "Same link. People see before and after."],
 };
 

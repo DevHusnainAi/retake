@@ -31,7 +31,8 @@ export function MoreMenu({
         {hasText && <CopyForAi bug={forAi} token={report.linkOn ? report.shareToken : null} className={ROW} />}
         {report.canManage && (
           <>
-            <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />
+            {/* While it is off, the button to turn it on is on the page. */}
+            {report.linkOn && <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />}
             <button
               type="button"
               className={ROW}
