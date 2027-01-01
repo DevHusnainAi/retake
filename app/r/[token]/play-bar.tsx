@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/app/icons";
 import { Portrait } from "@/app/light/frame";
-import { AiName } from "@/app/report/[id]/ai-name";
 import { formatTime } from "@/lib/steps";
 import type { Segment } from "@/lib/sync";
+import { AiName } from "./ai-name";
 import { colored, groupMarks, REACTIONS } from "./people";
 import type { Placed } from "./watch";
 import css from "./watch.module.css";

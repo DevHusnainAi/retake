@@ -12,7 +12,8 @@ export function LightPage({
   above,
   children,
 }: {
-  time: "dawn" | "noon";
+  /** "rise" is for a page with a form: the sun comes up while it is filled in. */
+  time: "dawn" | "noon" | "rise";
   /** While it records: how much of the time is gone, from 0 to 1. The sun goes that far across. */
   gone?: number;
   /** Drops the link home, so a stray click cannot end a recording. */

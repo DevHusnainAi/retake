@@ -69,7 +69,7 @@ try {
   await replay(() => button(annPage, "Turn link off").click());
   await annPage.getByText("That did not work.").waitFor();
   await annPage.keyboard.press("Escape");
-  await replay(() => button(annPage, "Fixed").click());
+  await replay(() => button(annPage, "Yes, it's done").click());
   await button(annPage, "More").focus();
   await annPage.keyboard.press("Enter");
   await button(annPage, "Delete").click();

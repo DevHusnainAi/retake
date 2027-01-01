@@ -1,4 +1,4 @@
-// A bug on its own: its steps, "I fixed it" and "Copy for AI". Then before and after in one player: the line with a mouse, the keys and a finger, both videos in step, one sound,
+// A bug on its own: its steps, "I changed it" and "Copy for AI". Then before and after in one player: the line with a mouse, the keys and a finger, both videos in step, one sound,
 // and side by side when they do not fit on top of each other.
 // Start the app first, then run this with the variables of a local Supabase.
 import assert from "node:assert/strict";
@@ -125,13 +125,13 @@ async function mouseAndKeys(report) {
   console.log("OK one sound at a time, the speed and the steps are for both");
 
   await fixIt(page, report);
-  console.log("OK I fixed it");
+  console.log("OK I changed it");
 }
 
 async function fixIt(page, report) {
-  await button(page, "I fixed it").click();
-  await page.getByText("Fix is in", { exact: true }).waitFor();
-  assert.equal(await button(page, "I fixed it").count(), 0);
+  await button(page, "I changed it").click();
+  await page.getByText("Changed", { exact: true }).waitFor();
+  assert.equal(await button(page, "I changed it").count(), 0);
   // It shows before it is saved.
   const isSaved = async () =>
     check(await admin.from("reports").select("fix_claimed_at").eq("id", report.id).single()).fix_claimed_at !== null;
@@ -146,7 +146,7 @@ async function bugAlone(report, plain) {
   const context = await open({ viewport: { width: 1440, height: 790 }, permissions: ["clipboard-read", "clipboard-write"] });
   const page = await openPage(context, report, 1);
   await fits(page);
-  await page.getByText("Open", { exact: true }).waitFor();
+  await page.getByText("Waiting", { exact: true }).waitFor();
   await page.locator("[data-steps] button").nth(1).click();
   await page.waitForFunction(() => !document.querySelector("video").seeking);
   const [time] = await times(page);
@@ -157,14 +157,14 @@ async function bugAlone(report, plain) {
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Status: Open[^]*2\. 0:03 Step number 2/);
   await fixIt(page, report);
   await page.reload();
-  await page.getByText("Fix is in", { exact: true }).waitFor();
+  await page.getByText("Changed", { exact: true }).waitFor();
 
   const clean = await openPage(context, plain, 1);
   assert.equal(await clean.locator("[data-steps]").count(), 0);
-  for (const name of ["I fixed it", "Copy for AI"]) assert.equal(await button(clean, name).count(), 0, name);
-  assert.equal(await clean.getByText("Open", { exact: true }).count(), 0);
+  for (const name of ["I changed it", "Copy for AI"]) assert.equal(await button(clean, name).count(), 0, name);
+  assert.equal(await clean.getByText("Waiting", { exact: true }).count(), 0);
   await context.close();
-  console.log("OK a bug on its own has its steps, I fixed it and Copy for AI, and a plain video has none of them");
+  console.log("OK a bug on its own has its steps, I changed it and Copy for AI, and a plain video has none of them");
 }
 
 async function finger(report) {

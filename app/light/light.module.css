@@ -3,7 +3,7 @@
 body:has(.page) {
   background: #e6eaf2;
 }
-body:has(.page[data-time="dawn"]) {
+body:has(.page:is([data-time="dawn"], [data-time="rise"])) {
   background: #3d4fb4;
 }
 body:has(.page[data-time="noon"]) {
@@ -50,9 +50,10 @@ body:has(.page[data-time="noon"]) {
   opacity: 0.4;
 }
 
-/* The sky stays while the page scrolls. */
+/* Part of the page and as long as it is, also when something in it grows. Fixed to the window it would end
+   where the first window ends, in a picture of the whole page and behind the bars of a phone's browser. */
 .sky {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   overflow: clip;
@@ -82,7 +83,42 @@ body:has(.page[data-time="noon"]) {
   background-size: 100% 100%;
   /* Calmer than on the home page: here the video is what counts. */
   opacity: 0.5;
+  /* A longer page goes on in the plain color at the end of the sky, without an edge. */
+  mask: linear-gradient(#000 55%, transparent 98%);
 }
+/* Before sunrise, until the fields of the form are filled in. Each one brings the sun up, and the last one the day. */
+.page[data-time="rise"] {
+  --up: 0;
+  --day: 0;
+}
+.page[data-time="rise"]:has(input:required:valid) {
+  --up: 0.5;
+}
+.page[data-time="rise"]:has(form:valid input:required) {
+  --up: 1;
+  --day: 1;
+}
+.page[data-time="rise"] .sky {
+  --clouds: url("/landing/day/dawn-near.webp"), url("/landing/day/dawn-far.webp");
+  background: linear-gradient(#3d4fb4, #7a66b4 46vh, #ffd3b4 70vh);
+}
+.page[data-time="rise"] .sky::before,
+.page[data-time="rise"] .sky i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#1862d4, #2a74d8 42vh, #cfeaff 70vh);
+  opacity: var(--day);
+  transition: opacity 1.2s;
+}
+.page[data-time="rise"] .sky i::after {
+  background: url("/landing/day/noon-near.webp"), url("/landing/day/noon-far.webp");
+  background-size: 100% 100%;
+}
+.page[data-time="rise"] .sky i {
+  opacity: 1;
+}
+
 /* The sun, between the logo and the buttons, clear of a long title. While it records, it goes across the top of the window as the time runs out. */
 .sky b {
   position: absolute;
@@ -103,6 +139,14 @@ body:has(.page[data-time="noon"]) {
 }
 .page[data-time="noon"] .sky b {
   background: radial-gradient(closest-side, #fff 60%, #f2f9ff);
+}
+.page[data-time="rise"] .sky b {
+  --size: clamp(110px, 17vmin, 220px);
+  top: 64vh;
+  right: 6vw;
+  width: var(--size);
+  translate: 0 calc(var(--up) * (-64vh + 120px));
+  transition: translate 1.4s var(--ease);
 }
 .sky[data-gone] b {
   top: 12px;
@@ -159,6 +203,7 @@ body:has(.page[data-time="noon"]) {
 }
 .actions {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 .quiet,
@@ -199,6 +244,11 @@ body:has(.page[data-time="noon"]) {
 .solid:active {
   transform: scale(0.97);
 }
+/* With only an icon in it. */
+.round {
+  width: 40px;
+  padding: 0;
+}
 
 /* A small round picture of a person, or their first letter. */
 .face {
@@ -221,6 +271,16 @@ body:has(.page[data-time="noon"]) {
 }
 
 @media (width < 1024px) {
+  /* No room halfway: behind the card, and then between the logo and the button. */
+  .page[data-time="rise"]:has(input:required:valid):not(:has(form:valid)) {
+    --up: 0;
+    --day: 0.4;
+  }
+  .page[data-time="rise"] .sky b {
+    right: calc(50% - 26px);
+    width: 52px;
+    translate: 0 calc(var(--up) * (-64vh + 12px));
+  }
   /* The title is there. */
   .page[data-time="noon"] .sky b {
     display: none;
@@ -232,5 +292,12 @@ body:has(.page[data-time="noon"]) {
   }
   .wideOnly {
     display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page[data-time="rise"] .sky *,
+  .page[data-time="rise"] .sky::before,
+  .page[data-time="rise"] .sky i::after {
+    transition: none;
   }
 }

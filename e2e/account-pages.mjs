@@ -1,5 +1,5 @@
 // The pages for signing in and signing up: what the form says before it asks the server, "Show", and the
-// picture that is moved with a mouse, the arrow keys and a finger. Makes no users.
+// sun that comes up with it. Then the home page's picture that is moved with a mouse, the arrow keys and a finger. Makes no users.
 import assert from "node:assert/strict";
 import { BASE, button, launch, PHONE } from "./cloud.mjs";
 
@@ -35,6 +35,19 @@ try {
   assert.equal(await password.getAttribute("type"), "password");
   console.log("OK the form says what is wrong, keeps what was typed, and shows the password");
 
+  // The sun comes up with each field, and the last one makes it day.
+  const sun = async () => Number(await page.locator("[data-time=rise]").evaluate((sky) => getComputedStyle(sky).getPropertyValue("--up")));
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await sun(), 0);
+  await email.fill("nobody@example.com");
+  assert.equal(await sun(), 0.5);
+  await password.fill("long enough");
+  assert.equal(await sun(), 1);
+  console.log("OK the sun comes up while the form is filled in");
+
+  // The picture on the home page.
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.locator("#again").scrollIntoViewIfNeeded();
   await near(page, 54);
   const slider = page.getByRole("slider", { name: "Compare before and after" });
   await slider.focus();
@@ -58,10 +71,10 @@ try {
   console.log("OK the picture moves with the keys and the mouse, and stands still with reduced motion");
 
   const phone = await (await open({ ...PHONE, viewport: { width: 390, height: 600 }, ...stands })).newPage();
-  await phone.goto(`${BASE}/sign-in`, { waitUntil: "networkidle" });
+  await phone.goto(BASE, { waitUntil: "networkidle" });
   await near(phone, 49);
-  await phone.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  const picture = await phone.getByRole("slider").boundingBox();
+  await phone.evaluate(() => document.querySelector("[class*=_proof]").scrollIntoView({ block: "center", behavior: "instant" }));
+  const picture = await phone.getByRole("slider", { name: "Compare before and after" }).boundingBox();
   const [x, y] = [picture.x + picture.width / 2, picture.y + picture.height / 2];
   const cdp = await phone.context().newCDPSession(phone);
   const before = await phone.evaluate(() => scrollY);
@@ -79,19 +92,21 @@ try {
   };
   await swipe(0, 120);
   assert.ok((await phone.evaluate(() => scrollY)) < before - 60, "the picture stops the page from scrolling");
-  await phone.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await phone.evaluate(() => document.querySelector("[class*=_proof]").scrollIntoView({ block: "center", behavior: "instant" }));
   await swipe(-100, 0);
   assert.ok((await cut(phone)) < 35, "a finger does not move the line");
   console.log("OK a finger moves the line sideways and scrolls the page up and down");
 
   const moving = await (await open()).newPage();
-  await moving.goto(`${BASE}/sign-in`);
-  await near(moving, 96);
+  await moving.goto(BASE);
+  await moving.waitForTimeout(1500);
+  await near(moving, 96); // it waits until it is seen
+  await moving.evaluate(() => document.querySelector("[class*=_proof]").scrollIntoView({ block: "center", behavior: "instant" }));
   await moving.waitForTimeout(3000);
   await near(moving, 20);
   await moving.waitForTimeout(2200);
   await near(moving, 54);
-  console.log("OK the line crosses once by itself");
+  console.log("OK the line crosses once by itself, when it is seen");
 } finally {
   await browser.close();
 }

@@ -1,27 +1,28 @@
 import Link from "next/link";
-import { Logo } from "@/app/marks";
+import { LightPage } from "@/app/light/frame";
+import light from "@/app/light/light.module.css";
 import styles from "./account-pages.module.css";
-import { Proof } from "./proof";
 
-/** The layout of the account pages: the words and the form on the left, the proof beside them. */
-export function Frame({ children, below }: { children: React.ReactNode; /** At the bottom. */ below?: React.ReactNode }) {
-  return (
-    <div className={styles.page}>
-      <div className={styles.left}>
-        <Link href="/" className={styles.logo}>
-          <Logo />
-          Retake
-        </Link>
-        <main className={styles.main}>{children}</main>
-        {below && <p className={styles.guest}>{below}</p>}
-      </div>
-      <div className={styles.stage}>
-        <p>Say it once.</p>
-        <Proof />
-      </div>
-    </div>
-  );
-}
+/** The layout of the account pages: one sky before sunrise. Every field that is filled in brings the sun up, in CSS. */
+export const Frame = ({ children }: { children: React.ReactNode }) => (
+  <LightPage
+    time="rise"
+    actions={
+      <Link href="/record" className={light.quiet}>
+        <span>
+          Record<span className={light.wideOnly}> without an account</span>
+        </span>
+      </Link>
+    }
+  >
+    <main className={styles.page}>{children}</main>
+  </LightPage>
+);
+
+/** The white card with the form. */
+export const Sheet = ({ children }: { children: React.ReactNode }) => (
+  <div className={styles.sheet}>{children}</div>
+);
 
 export const Top = ({ title, about }: { title: string; about: string }) => (
   <div className={styles.top}>
@@ -31,7 +32,13 @@ export const Top = ({ title, about }: { title: string; about: string }) => (
 );
 
 /** For a guest with bugs who is about to go to another account. */
-export function LoseBugs({ count, children }: { count: number; /** What to do about it. */ children?: string }) {
+export function LoseBugs({
+  count,
+  children,
+}: {
+  count: number;
+  /** What to do about it. */ children?: string;
+}) {
   if (count === 0) return null;
   const [bugs, are, them] = count === 1 ? ["video", "is", "it"] : [`${count} videos`, "are", "them"];
   return (

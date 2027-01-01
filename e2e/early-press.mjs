@@ -36,10 +36,10 @@ try {
   const account = { Email: "early@example.com", Password: "early-secret-1" };
   await press("/sign-in", account, "Sign in", "Welcome back.");
   await press("/sign-in?new=1", account, "Create account", "Keep every video.");
-  await press("/forgot-password", { Email: "early@example.com" }, "Send the link", "Forgot password");
+  await press("/forgot-password", { Email: "early@example.com" }, "Send the link", "It happens.");
   const { properties } = check(await admin.auth.admin.generateLink({ type: "recovery", email: ann.email }));
   const link = `/new-password#${properties.hashed_token}`;
-  await press(link, { "New password": "early-secret-4" }, "Save and sign in", "Choose a new password");
+  await press(link, { "New password": "early-secret-4" }, "Save and sign in", "A new password.");
 
   // Scripts that only come after the typing: it is still there, and the link works.
   const slow = await (await open()).newPage();

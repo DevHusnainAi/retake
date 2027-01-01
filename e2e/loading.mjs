@@ -30,12 +30,12 @@ async function check([width, height]) {
   await page.goto(BASE);
   await page.waitForLoadState("networkidle");
 
-  for (const [id, title, video] of [[one.id, "One video", "section[aria-label='The first video'] .frame"], [two.id, "Two videos", ".view"]]) {
+  for (const [id, title, video] of [[one.id, "One video", "section[aria-label=Video] [class*=frame]"], [two.id, "Two videos", "section[aria-label='Before and after'] [class*=frame]"]]) {
     let release = await hold(page, `/report/${id}`);
     await page.getByRole("link", { name: title }).first().click();
     await page.locator("[aria-busy]").waitFor({ timeout: 1000 });
     await page.getByRole("heading", { name: title }).waitFor();
-    const before = await box(page, id === one.id ? "[aria-busy] .frame" : ".view");
+    const before = await box(page, "[aria-busy] [class*=frame]");
     await shot(title.replace(" ", "-"));
     release();
     await page.locator("[aria-busy]").waitFor({ state: "detached" });

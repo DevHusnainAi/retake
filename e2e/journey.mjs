@@ -43,10 +43,10 @@ try {
   await page.waitForURL("**/report/**", { timeout: 40_000 });
   // The page says it at once, and saves it behind that.
   const saved = page.waitForResponse((response) => response.request().method() === "POST" && "next-action" in response.request().headers());
-  await page.getByRole("button", { name: /^Fixed/ }).first().click();
-  await page.getByText("The retake shows it.").first().waitFor();
+  await page.getByRole("button", { name: "Yes, it's done" }).click();
+  await page.getByText("Done", { exact: true }).waitFor();
   await (await saved).finished();
-  console.log("OK recorded again and fixed");
+  console.log("OK recorded again and done");
 
   const stranger = await (await open()).newPage();
   await stranger.goto(link);

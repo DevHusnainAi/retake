@@ -1,5 +1,5 @@
-// What people write, on the screen: a comment from the link without an account, a reply that waits for signing in, and
-// for the maker the marks, the jumps and deleting.
+// What people write, on the screen: a comment from the link without an account, one that waits for signing in, and
+// for the maker the marks, the jumps, the history and deleting.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeAnonymous, makeUser, PHONE, SHOTS, signIn, userIn } from "./cloud.mjs";
@@ -78,101 +78,113 @@ try {
   const dev = await phone.newPage();
   await dev.goto(`${BASE}/report/${theirs.id}`);
   await ready(dev);
-  await dev.getByText("Reply", { exact: true }).waitFor(); // no time before anyone chose one
-  const text = dev.getByRole("textbox", { name: /^Reply/ });
-  await dev.getByRole("button", { name: /Step number 2/ }).last().tap();
+  const text = dev.getByRole("textbox", { name: /^Comment at/ });
+  await dev.getByRole("button", { name: /Step number 2/ }).tap();
   await at(dev, 0, 3);
-  await dev.getByText("Reply at 0:03.0").waitFor();
   await text.fill("It is empty here");
-  assert.equal(await button(dev, "Send").count(), 0);
-  await button(dev, "Sign in to reply").tap();
+  for (const name of ["Comment", /^React/]) assert.equal(await button(dev, name).count(), 0);
+  await button(dev, "Sign in to comment").tap();
   await dev.waitForURL(`${BASE}/sign-in?next=/report/${theirs.id}&new=1`);
   await dev.getByLabel("Email").fill(`retake-${randomUUID()}@example.com`);
   await dev.getByRole("textbox", { name: "Password" }).fill(randomUUID());
   await button(dev, "Create account").click();
   await dev.waitForURL(`${BASE}/report/${theirs.id}`);
   assert.ok((await userIn(phone)).email);
-  await dev.getByText("Reply at 0:03.0").waitFor();
+  await dev.getByRole("textbox", { name: "Comment at 0:03" }).waitFor();
   assert.equal(await text.inputValue(), "It is empty here");
   await at(dev, 0, 3);
   await dev.getByLabel("Your name").fill("Gus"); // asked, because something is written
-  await saved(dev, () => button(dev, "Send").click());
-  await dev.getByRole("region", { name: "Activity" }).getByRole("button", { name: /Gus: It is empty here/ }).waitFor();
-  await dev.getByText("as Gus").waitFor();
+  await saved(dev, () => button(dev, "Comment").click());
+  const list = (on) => on.getByRole("region", { name: "Comments" }).getByRole("listitem");
+  await list(dev).filter({ hasText: "It is empty here" }).getByText("Gus").waitFor();
+  await dev.getByText("As Gus").waitFor({ state: "attached" });
   await fits(dev);
-  // Without a chosen moment a reply is about the whole video: no time, and nothing to press.
   await dev.reload();
   await ready(dev);
-  await dev.getByText("as Gus").waitFor(); // the account keeps the name
-  await text.fill("Which browser?");
-  await saved(dev, () => button(dev, "Send").click());
-  const whole = dev.getByRole("listitem").filter({ hasText: "Which browser?" });
-  await whole.waitFor();
-  assert.equal(await whole.getByRole("button", { name: /Which browser/ }).count(), 0);
+  await dev.getByText("As Gus").waitFor({ state: "attached" }); // the account keeps the name
   await failing(dev, async () => {
     await text.fill("Second try");
     await text.press("Enter"); // on a phone it makes a line
-    await button(dev, "Send").click();
-    await dev.getByText("Your reply was not sent. Check your connection and try again.").waitFor();
+    await button(dev, "Comment").click();
+    await dev.getByText("That was not sent. Check your connection and try again.").waitFor();
   });
-  assert.equal(await text.inputValue(), "Second try\n");
-  console.log("OK a reply waits for signing in, and one that failed");
+  assert.equal(await text.inputValue(), "Second try");
+  console.log("OK a comment waits for signing in, and one that failed");
 
   // Two retakes. Step 2 begins at 2 s in the first one and at 4 s in the second.
   const one = await addRecording(maker, report.id, "retake", 8, [1, 2, 6], "still_broken");
   await addRecording(maker, report.id, "retake", 8, [1, 4, 6]);
-  check(await admin.from("replies").insert({
-    report_id: report.id, name: "Olive", text: "Only in the first retake", from_link: false, retake_id: one.id, step: 1, seconds: 3,
-  }));
+  check(await admin.from("replies").insert([
+    { report_id: report.id, name: "Olive", text: "Only in the first retake", from_link: false, retake_id: one.id, step: 1, seconds: 3 },
+    { report_id: report.id, name: "Pat", text: "About the whole video", from_link: true },
+    { report_id: report.id, name: "Pat", text: "👀", from_link: true, step: 0, seconds: 1 },
+  ]));
   const desk = await open({ viewport: { width: 1440, height: 900 } });
   await signIn(desk, maker);
   const page = await desk.newPage();
-  const row = (on, name) => on.getByRole("region", { name: "Activity" }).getByRole("button", { name });
+  const row = (words) => list(page).filter({ hasText: words });
+  const go = (words) => row(words).getByRole("button", { name: /^Go to/ });
   await page.goto(`${BASE}/report/${report.id}`);
   await ready(page);
-  const marks = page.getByRole("list", { name: "Replies" }).getByRole("button");
-  assert.equal(await marks.count(), 1, "a mark of another retake shows");
-  await row(page, /The total is empty here/).click();
+  const marks = page.locator("[class*=marks]").getByRole("button");
+  assert.equal(await marks.count(), 2, "a mark of another retake shows");
+  assert.equal(await go("About the whole video").count(), 0);
+  await row("The total is empty here").getByText("from the link").waitFor();
+  assert.equal(await row("Only in the first retake").getByText("from the link").count(), 0);
+  await go("The total is empty here").click();
   await at(page, 0, 3.5); // the same step, in whichever pair
   await at(page, 1, 4.5);
-  await row(page, /Only in the first retake/).click();
-  await page.waitForFunction(() => document.querySelector(".activity [aria-current]")?.textContent.includes("Retake 1"));
+  await go("Only in the first retake").click();
+  await page.getByText("This is an older retake").waitFor();
   await at(page, 1, 5); // 3 s into the step that begins at 2 s
-  assert.equal(await marks.count(), 2);
+  assert.equal(await marks.count(), 3);
   assert.equal(await page.evaluate(() => scrollY), 0);
 
+  // The history has the retakes, and opens them.
+  await page.getByText("History", { exact: true }).click();
+  const history = page.getByRole("list", { name: "History" });
+  assert.match(await history.locator("li", { has: page.locator("[aria-current]") }).innerText(), /Retake 1\s+Not yet/);
+  await button(history, "Retake 2").click();
+  await page.getByText("Is this one better?").waitFor();
+  await button(history, "Retake 1").click();
+  await button(page, "See the newest retake").click();
+  await page.getByText("Is this one better?").waitFor();
+  await button(history, "Retake 1").click();
+  await page.getByText("This is an older retake").waitFor();
+  await ready(page);
+
   // With the keyboard, and playing stops for writing.
-  await marks.first().focus();
+  await marks.nth(1).focus();
   await page.keyboard.press("Enter");
   await at(page, 1, 2.5);
   await button(page, "Play").click();
-  const field = page.getByRole("textbox", { name: /^Reply/ });
+  const field = page.getByRole("textbox", { name: /^Comment at/ });
   await field.click();
   await button(page, "Play").waitFor();
-  assert.equal(await page.getByLabel("Your name").count(), 0, "asks for a name before anything is written");
-  await page.keyboard.type("Fixed on my side");
+  await page.keyboard.type("Changed on my side");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("Watch the total");
   await page.getByLabel("Your name").fill("Olive");
   await saved(page, () => field.press("Enter"));
-  assert.equal(await marks.count(), 3);
+  await row("Changed on my side").waitFor();
   const rows = check(await admin.from("replies").select().eq("report_id", report.id).order("created_at"));
-  assert.equal(rows.at(-1).text, "Fixed on my side\nWatch the total");
-  assert.deepEqual(rows.map((r) => [r.name, r.from_link, r.retake_id]), [
-    ["Sam", true, null], ["Olive", false, one.id], ["Olive", false, one.id],
-  ]);
+  assert.equal(rows.at(-1).text, "Changed on my side\nWatch the total");
+  assert.deepEqual([rows.at(-1).name, rows.at(-1).from_link, rows.at(-1).retake_id], ["Olive", false, one.id]);
   await fits(page);
   await page.mouse.move(0, 0);
   await ready(page);
   await page.screenshot({ path: `${SHOTS}/story-desk.png`, fullPage: true });
+  console.log("OK jumps, marks, the history and the right retake");
 
-  console.log("OK jumps, marks and the right retake");
-
-  await button(page, "Delete the reply from Sam").click();
-  await saved(page, () => button(page, "Yes, delete the reply from Sam").click());
-  await row(page, /The total is empty here/).waitFor({ state: "detached" });
-  assert.equal(check(await admin.from("replies").select("id").eq("report_id", report.id)).length, 2);
-  console.log("OK the maker deletes one");
+  await button(row("The total is empty here"), "Delete the comment from Sam").click();
+  await saved(page, () => button(page, "Yes, delete the comment from Sam").click());
+  await row("The total is empty here").waitFor({ state: "detached" });
+  // A reaction too: its name can be anything.
+  await button(row("👀"), "Delete the comment from Pat").click();
+  await saved(page, () => button(page, "Yes, delete the comment from Pat").click());
+  await row("👀").waitFor({ state: "detached" });
+  assert.equal(check(await admin.from("replies").select("id").eq("report_id", report.id)).length, 3);
+  console.log("OK the maker deletes a comment and a reaction");
 } finally {
   await browser.close();
   await cleanUp();

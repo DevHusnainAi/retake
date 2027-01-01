@@ -116,7 +116,7 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
 }
 
 /** Retakes are oldest first, so a retake's number never changes. */
-export type FullReport = { report: Report; bug: Recording; retakes: Recording[] };
+export type FullReport = { report: Report; bug: Recording; retakes: Recording[]; /** Who recorded it. */ sender: Sender | null };
 
 /** A report the signed-in user may see, or null. */
 export async function getReport(id: string): Promise<FullReport | null> {
@@ -133,7 +133,10 @@ export async function getReport(id: string): Promise<FullReport | null> {
     .maybeSingle();
   if (error) throw error;
   if (!data?.recordings.some((r) => r.kind === "bug")) return null;
-  const recordings = await withVideos(data.recordings);
+  const [recordings, sender] = await Promise.all([
+    withVideos(data.recordings),
+    senderOf(data.owner, data.maker_name),
+  ]);
   return {
     report: {
       id: data.id,
@@ -149,6 +152,7 @@ export async function getReport(id: string): Promise<FullReport | null> {
     },
     bug: recordings.find((r) => r.kind === "bug")!,
     retakes: recordings.filter((r) => r.kind === "retake"),
+    sender,
   };
 }
 

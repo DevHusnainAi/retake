@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LocalTime } from "@/app/local-time";
-import { CopyLink } from "@/app/report/[id]/share";
+import { CopyLink } from "@/app/r/[token]/copy-link";
 import type { Bug } from "@/lib/library-rules";
 import { setOpened } from "@/lib/opened";
 import { formatTime } from "@/lib/steps";
@@ -23,7 +23,7 @@ export function BugCard({ bug }: { bug: Bug }) {
       </p>
       {bug.link && (
         <div className={styles.copy}>
-          <CopyLink token={bug.link} look="second" />
+          <CopyLink token={bug.link} look="card" />
         </div>
       )}
     </article>

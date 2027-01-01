@@ -20,8 +20,7 @@ class HoldStill extends Component<Version> {
   getSnapshotBeforeUpdate(): Held {
     const active = document.activeElement;
     const middle = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-    // A list that scrolls by itself shows its newest row by itself, and the page stays.
-    const element = active?.matches("input, textarea") ? active : (middle?.closest(".newest") ?? middle);
+    const element = active?.matches("input, textarea") ? active : middle;
     return element && { element, top: element.getBoundingClientRect().top, room: roomForMessage() };
   }
   componentDidUpdate(before: Version, _: unknown, held: Held) {
@@ -35,7 +34,7 @@ class HoldStill extends Component<Version> {
   }
 }
 
-/** Keeps an open bug up to date. Replies, "I fixed it" and results come by themselves. A new retake
+/** Keeps an open bug up to date. Replies, "I changed it" and results come by themselves. A new retake
  * changes the player, so it waits for a press, and everything after it waits too. */
 export function LiveUpdates({ path, gone, version, retakes }: Version & {
   /** Of the page. */

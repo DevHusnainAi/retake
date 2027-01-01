@@ -60,7 +60,7 @@ export default async function SettingsPage() {
           </Part>
           <Part
             title="Connect your AI"
-            about="A coding agent can read the videos you can open, reply, and say “I fixed it”. Only a person can say that it is fixed."
+            about="A coding agent can read the videos you can open, reply, and say “I changed it”. Only a person can say that it is done."
           >
             <Keys keys={keys} />
           </Part>
