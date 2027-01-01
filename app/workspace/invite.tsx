@@ -29,10 +29,12 @@ export function Invite({ token }: { token: string | null }) {
       {state === "failed" && <p role="alert">Your browser did not let us copy. Copy the link from the field.</p>}
       <Ask
         label="Reset link"
-        question="Make a new invite link?"
+        title="Make a new invite link?"
         text="The old one stops working at once. Everyone who joined stays."
-        yes="Yes, reset it"
-        action={resetInvite}
+        yes="Make a new link"
+        busyText="Making it…"
+        icon="link"
+        onYes={resetInvite}
       />
     </div>
   );

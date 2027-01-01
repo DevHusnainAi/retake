@@ -85,21 +85,12 @@
   font-size: 16px;
 }
 
-/* The button is beside the field, and the answer below it, where it moves nothing. */
-.save {
-  position: relative;
-}
-.save button {
+.profile .save {
   height: 52px;
-  padding-inline: 32px;
   min-width: 116px;
+  padding-inline: 32px;
   font-size: 16px;
   font-weight: 600;
-}
-.save p {
-  position: absolute;
-  inset: calc(100% + 10px) 0 auto;
-  text-align: center;
 }
 .problem {
   grid-column: 2 / -1;
@@ -125,18 +116,8 @@
   .words input {
     height: 60px;
   }
-  .save {
+  .profile .save {
     margin-top: -8px;
-  }
-  .save button {
-    width: 100%;
-  }
-  .save p {
-    position: static;
-    margin-top: 12px;
-  }
-  .save p:empty {
-    display: none;
   }
   .problem {
     grid-column: 1;

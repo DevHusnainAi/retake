@@ -35,10 +35,12 @@ export function Members({
             <Ask
               label="Remove"
               name={`Remove ${name}`}
-              question={`Remove ${name}?`}
+              title={`Remove ${name}?`}
               text="They can no longer open this workspace. The videos they made stay, and the invite link changes."
-              yes="Yes, remove"
-              action={() => removeMember(id)}
+              yes="Remove"
+              busyText="Removing…"
+              icon="person"
+              onYes={() => removeMember(id)}
             />
           )}
         </li>

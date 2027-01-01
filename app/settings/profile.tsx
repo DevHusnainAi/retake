@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { Face } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
+import { say } from "@/app/message";
 import { MAX_NAME, shownName } from "@/lib/report-rules";
 import { smallPhoto } from "@/lib/small-photo";
 import { changeProfile } from "./actions";
@@ -14,11 +15,14 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
   const id = useId();
   const [chosen, setChosen] = useState<{ file: File; url: string } | null>(null);
   const [noPhoto, setNoPhoto] = useState(false);
-  const { busy, answer, send, clear } = useAnswer((form) => {
-    form.delete("photo");
-    if (chosen) form.set("photo", chosen.file);
-    return changeProfile(form);
-  });
+  const { busy, answer, send, clear } = useAnswer(
+    (form) => {
+      form.delete("photo");
+      if (chosen) form.set("photo", chosen.file);
+      return changeProfile(form);
+    },
+    () => say("Saved"),
+  );
   useEffect(() => () => void (chosen && URL.revokeObjectURL(chosen.url)), [chosen]);
 
   async function choose(file?: File) {
@@ -57,12 +61,9 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
         />
         <p className={styles.email}>{email}</p>
       </div>
-      <div className={styles.save}>
-        <button type="submit" className={light.solid} disabled={busy}>
-          {busy ? "Saving…" : "Save"}
-        </button>
-        <p role="status">{!noPhoto && answer && "saved" in answer && "Saved."}</p>
-      </div>
+      <button type="submit" className={`${light.solid} ${styles.save}`} disabled={busy}>
+        {busy ? "Saving…" : "Save"}
+      </button>
       {problem && (
         <p role="alert" className={styles.problem}>
           {problem}

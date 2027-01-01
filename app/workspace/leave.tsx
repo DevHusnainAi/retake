@@ -16,10 +16,11 @@ export function Leave({ name, isOwner, videos }: { name: string; isOwner: boolea
       {isOwner ? (
         <Ask
           label="Delete this workspace"
-          question={`Delete ${name}?`}
+          title={`Delete ${name}?`}
           text="Everyone in it loses it, and the invite link stops working. There are no videos in it."
-          yes="Yes, delete it"
-          action={async () => {
+          yes="Delete workspace"
+          busyText="Deleting…"
+          onYes={async () => {
             const answer = await deleteWorkspace();
             if (!answer) router.replace("/");
             return answer;
@@ -28,10 +29,12 @@ export function Leave({ name, isOwner, videos }: { name: string; isOwner: boolea
       ) : (
         <Ask
           label="Leave this workspace"
-          question={`Leave ${name}?`}
+          title={`Leave ${name}?`}
           text="You can no longer open its videos, also not the ones you made here. They stay for the others. To come back you need an invite link."
-          yes="Yes, leave"
-          action={async () => {
+          yes="Leave"
+          busyText="Leaving…"
+          icon="signOut"
+          onYes={async () => {
             await leaveWorkspace();
             router.replace("/");
           }}
