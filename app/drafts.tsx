@@ -29,7 +29,16 @@ async function loadDrafts(): Promise<Draft[]> {
 export function useDrafts() {
   const [drafts, setDrafts] = useState(known);
   useEffect(() => {
+    const stop = new AbortController();
     void loadDrafts().then(setDrafts);
+    // Another tab may still record, or this one stores the last second of what it did. Look again when that is over.
+    void navigator.locks?.query().then(({ held = [] }) => {
+      for (const { name = "" } of held) {
+        if (!name.startsWith(draftLock(""))) continue;
+        navigator.locks.request(name, { signal: stop.signal }, () => {}).then(loadDrafts).then(setDrafts, () => {});
+      }
+    });
+    return () => stop.abort();
   }, []);
 
   return { drafts, remove: (id: string) => deleteDraft(id).then(loadDrafts).then(setDrafts) };
@@ -44,7 +53,7 @@ export const DraftList = ({ drafts, onDelete }: { drafts: Draft[]; onDelete(id: 
 );
 
 export const draftTitle = ({ kind, title }: Pick<Draft, "kind" | "title">) =>
-  kind === "retake" ? `Unfinished retake of ${title}` : title || "Unfinished recording";
+  kind === "retake" ? `${title}, recorded again` : title || "Unfinished recording";
 
 function DraftRow({ draft, onDelete }: { draft: Draft; onDelete(): Promise<void> }) {
   const [state, setState] = useState<"idle" | "asking" | "deleting" | "failed">("idle");

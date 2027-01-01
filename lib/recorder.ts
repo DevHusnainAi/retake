@@ -82,7 +82,8 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
       });
       writes = Promise.all([writes, write]);
     };
-    rec.onerror = () => void end("stopped");
+    // Without the webcam the rest goes on.
+    if (track !== "cam") rec.onerror = () => void end("stopped");
     return rec;
   }
 
