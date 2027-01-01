@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { Face } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
 import { say } from "@/app/message";
+import { cleanLine } from "@/lib/reply-rules";
 import { MAX_NAME, shownName } from "@/lib/report-rules";
 import { smallPhoto } from "@/lib/small-photo";
 import { changeProfile } from "./actions";
@@ -67,7 +68,7 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
         />
         <p className={styles.email}>{email}</p>
       </div>
-      <button type="submit" className={`${light.solid} ${styles.save}`} data-changed={chosen !== null || typed.trim() !== name} disabled={busy}>
+      <button type="submit" className={`${light.solid} ${styles.save}`} data-changed={chosen !== null || cleanLine(typed, MAX_NAME) !== name} disabled={busy}>
         {busy ? "Saving…" : "Save"}
       </button>
       {problem && (
