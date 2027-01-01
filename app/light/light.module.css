@@ -20,6 +20,7 @@ body:has(.page) {
   --rail: 356px;
   --rail-gap: 28px;
   color-scheme: light;
+  display: flow-root; /* the space above the bar is inside */
   position: relative;
   isolation: isolate;
   overflow-x: clip;
@@ -64,6 +65,11 @@ html:has(.page [data-video] [data-steps]) {
 
 .page:is([data-rises], [data-light]) {
   background: none;
+}
+/* The bar of a page with a form goes away with the page: over a short window it would cover a field. */
+.page[data-rises] > header {
+  position: relative;
+  top: 0;
 }
 /* While it records, a small sun goes across the top of the window as the time runs out, and the big one is away. */
 .timer {

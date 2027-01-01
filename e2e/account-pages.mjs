@@ -116,6 +116,12 @@ try {
         const all = [...range.getClientRects(), ...[...document.querySelectorAll("header a, form button[type=submit]")].map((el) => el.getBoundingClientRect())];
         return Math.round(Math.min(...all.map(away)));
       });
+      // The samples rest beside the form, never behind the line.
+      const over = await page.evaluate(() => {
+        const line = document.querySelector("h1").getBoundingClientRect();
+        return [...document.querySelectorAll("main figure")].filter((card) => card.checkVisibility() && card.getBoundingClientRect().top < line.bottom).length;
+      });
+      assert.equal(over, 0, `${path} at ${width}: a sample is behind the line`);
       const gaps = [await near()];
       for (const field of await page.locator("form input:visible").all()) {
         await field.fill("nobody@example.com");
@@ -144,6 +150,7 @@ try {
     for (const part of [first, hand.locator("form button[type=submit]")]) {
       const { y, height } = await part.boundingBox();
       assert.ok(y >= 0 && y + height <= 480, `${path}: ${Math.round(y)} to ${Math.round(y + height)} is not above the keyboard`);
+      assert.ok(await part.evaluate((el) => { const box = el.getBoundingClientRect(); return el === document.elementFromPoint(box.x + 20, box.y + box.height / 2); }), `${path}: something covers the form`);
     }
   }
   console.log("OK on a phone the form and its button stay above the keyboard");
