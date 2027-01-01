@@ -22,7 +22,7 @@ const play = async (page, path) => {
   for (const answer of answers) assert.equal(answer.status(), 200);
   return sent[0] ?? null;
 };
-const words = (page) => page.getByText(/(person|people) watched/);
+const words = (page) => page.getByText(/(person|people|\d\+?) watched/); // also "4 watched" on a small card
 
 try {
   const [ann, bob] = [await makeUser(), await makeUser()]; // the owner of the workspace goes last in cleanUp()
@@ -37,7 +37,8 @@ try {
   const shows = async (address, text) => {
     await owner.page.goto(`${BASE}${address}`);
     await owner.page.getByRole("heading", { name: "Watch me" }).waitFor();
-    if (text) await owner.page.getByText(text, { exact: true }).waitFor();
+    // In the library it stands in one line after other words.
+      if (text) await owner.page.getByText(new RegExp(`(^|· )${text.replace("+", "\\+")}$`)).waitFor();
     else assert.equal(await words(owner.page).count(), 0, `${address} shows a count`);
   };
   const visitor = await as(null);
