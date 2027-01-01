@@ -1,0 +1,137 @@
+// What the recorder and the editor do with what people give them: a webcam that stays in step with the screen, a retake
+// of an older video that has steps, the time bar without steps, and a browser that says no.
+// Start the app first, then: node --env-file=.env.local e2e/recording.mjs
+import assert from "node:assert/strict";
+import { addReport, BASE, button, cleanUp, launch, makeUser, savedBy, SHOTS, signIn, videoUrl } from "./cloud.mjs";
+import { begin, clockScreen, readClock, sleep } from "./helpers.mjs";
+
+const { browser, open } = await launch();
+
+/** The camera is white on every even second of the screen's clock, and black on odd ones. */
+async function webcam() {
+  const ann = await makeUser();
+  const context = await open();
+  await signIn(context, ann);
+  await clockScreen(context);
+  await context.addInitScript(() => {
+    if (!navigator.mediaDevices) return;
+    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (want) => {
+      if (!want.video) return real(want);
+      const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 480 });
+      const ctx = canvas.getContext("2d");
+      setInterval(() => {
+        ctx.fillStyle = Math.floor(performance.now() / 1000) % 2 ? "#000" : "#fff";
+        ctx.fillRect(0, 0, 640, 480);
+      }, 33);
+      return canvas.captureStream(30);
+    };
+  });
+  const page = await context.newPage();
+  await begin(page);
+  await sleep(6000);
+  await button(page, "Stop recording").click();
+  await page.getByLabel("From", { exact: true }).fill("Ann");
+  await button(page, "Get the link").click();
+  await page.waitForURL("**/r/**", { timeout: 40_000 });
+  const [saved] = await savedBy(context);
+  const address = await videoUrl(page, saved);
+  const flips = await page.evaluate(async (src) => {
+    const video = Object.assign(document.createElement("video"), { src, muted: true });
+    await new Promise((ok) => (video.onloadeddata = ok));
+    const canvas = Object.assign(document.createElement("canvas"), { width: video.videoWidth, height: video.videoHeight });
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const out = [];
+    let last;
+    for (let t = 0; t < video.duration - 0.05; t += 1 / 24) {
+      await new Promise((ok) => ((video.onseeked = ok), (video.currentTime = t + 0.005)));
+      ctx.drawImage(video, 0, 0);
+      const white = ctx.getImageData(canvas.height * 0.15, canvas.height * 0.85, 1, 1).data[0] > 127;
+      if (last !== undefined && white !== last) out.push(t);
+      last = white;
+    }
+    return out;
+  }, address);
+  const { clock } = await readClock(page, address, [0.02]);
+  const first = 1 - (clock[0] % 1);
+  assert.ok(flips.length >= 4, "the webcam froze");
+  for (const t of flips) assert.ok(Math.abs(((((t - first + 0.5) % 1) + 1) % 1) - 0.5) < 0.12, `the webcam is out of step at ${t}`);
+  console.log("OK the webcam stays in step with the screen");
+}
+
+/** One step is marked while recording, and one in the editor. */
+async function steps() {
+  const ann = await makeUser();
+  const report = await addReport(ann, "Made with steps", 8, [1.5, 3]);
+  const context = await open();
+  await signIn(context, ann);
+  await clockScreen(context);
+  const page = await context.newPage();
+  await begin(page, `/report/${report.id}/retake`);
+  await sleep(1200);
+  await button(page, "Mark: Step number 1").click();
+  await sleep(1800);
+  await button(page, "Stop").click();
+  await page.waitForURL("**/edit/**");
+  await button(page, "Save retake").click();
+  await page.getByText("Mark “Step number 2” first.").waitFor();
+  await button(page, "Mark: Step number 2").click(); // at 0:00, before step 1
+  await page.getByText("This has to come after “Step number 1”").first().waitFor();
+  await page.screenshot({ path: `${SHOTS}/retake-steps.png` });
+  await page.getByRole("slider", { name: "Position in the recording" }).fill("2.4");
+  await page.getByRole("button", { name: /^Move to 0:02/ }).click();
+  await button(page, "Save retake").click();
+  await page.waitForURL("**/report/**", { timeout: 40_000 });
+  const retake = (await savedBy(context)).find((row) => row.kind === "retake");
+  assert.deepEqual(retake.steps.map((step) => step.label), ["Step number 1", "Step number 2"]);
+  assert.ok(retake.steps[0].t > 1 && retake.steps[0].t < retake.steps[1].t);
+  console.log("OK a retake marks the steps of the first video");
+}
+
+/** A new video has no steps, so its time bar is one piece as wide as there is room. */
+async function bar() {
+  const ann = await makeUser();
+  const report = await addReport(ann, "Made without steps", 8, []);
+  const context = await open();
+  await signIn(context, ann);
+  const page = await context.newPage();
+  await page.goto(`${BASE}/report/${report.id}`);
+  const line = page.locator("[data-timeline]");
+  await line.waitFor();
+  const [whole, part] = await Promise.all([line, line.locator("> *")].map((place) => place.boundingBox()));
+  assert.ok(part.width > 200 && part.width === whole.width, `the bar is ${part.width} of ${whole.width} px`);
+  await page.mouse.click(part.x + part.width / 2, part.y + part.height / 2);
+  const time = await page.locator("video").evaluate((video) => video.currentTime);
+  assert.ok(Math.abs(time - 4) < 0.2, `half of the bar is ${time}`);
+  console.log("OK the time bar of a video without steps");
+}
+
+async function denied() {
+  const context = await open();
+  await context.addInitScript(() => {
+    if (!navigator.mediaDevices) return;
+    const no = async () => {
+      throw new DOMException("Permission denied", "NotAllowedError");
+    };
+    navigator.mediaDevices.getUserMedia = navigator.mediaDevices.getDisplayMedia = no;
+    if (location.hash === "#phone") navigator.mediaDevices.getDisplayMedia = undefined;
+  });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/record`);
+  for (const input of ["camera", "microphone"]) await page.getByText(`Your browser is blocking the ${input}.`).waitFor();
+  await page.getByText("Your video: only your screen").waitFor();
+  await button(page, "Choose a screen").click();
+  await page.getByText("No screen was shared").waitFor();
+  await page.screenshot({ path: `${SHOTS}/denied.png` });
+  await page.goto("about:blank");
+  await page.goto(`${BASE}/record#phone`);
+  await page.getByText("Recording needs a computer").waitFor();
+  console.log("OK a browser that says no, and one that cannot record");
+}
+
+try {
+  for (const check of [webcam, steps, bar, denied]) await check();
+} finally {
+  await browser.close();
+  await cleanUp();
+}

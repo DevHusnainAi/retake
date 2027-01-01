@@ -114,8 +114,9 @@ export function VideoFailed({ onRetry }: { onRetry(): void }) {
 export const gaps = ({ length }: Segment[]) =>
   `flex ${length > 20 ? "gap-0.5" : length > 9 ? "gap-1 md:gap-1.5" : "gap-1.5 md:gap-2"}`;
 
+/** What comes before the first step is short. In a video without steps it is everything. */
 export const barWidth = ({ step }: Segment) =>
-  step === null ? "w-4 flex-none md:w-6" : "min-w-0 flex-1";
+  step === null ? "w-4 flex-none only:flex-1 md:w-6" : "min-w-0 flex-1";
 
 /** One bar for each step, to press or drag along with a mouse or a finger.
  * Buttons elsewhere do the same for keyboards and screen readers. */
