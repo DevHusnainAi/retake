@@ -72,8 +72,8 @@ try {
   await replay(() => button(annPage, "Yes, it’s done").click());
   await button(annPage, "More").focus();
   await annPage.keyboard.press("Enter");
-  await button(annPage, "Delete").click();
-  await replay(() => button(annPage, "Yes, delete").click());
+  await button(annPage, "Delete video").click();
+  await replay(() => annPage.getByRole("dialog").getByRole("button", { name: "Delete video" }).click());
   assert.equal((await filesOf(ann.id)).length, 2);
   assert.equal(check(await admin.from("recordings").select().eq("id", retake.id).single()).verdict, null);
   console.log("OK bob's copies of ann's requests are refused");
@@ -109,9 +109,9 @@ try {
 
   // Delete, with its files.
   await button(annPage, "More").click();
-  await button(annPage, "Delete").click();
+  await button(annPage, "Delete video").click();
   await annPage.screenshot({ path: `${SHOTS}/delete.png` });
-  await button(annPage, "Yes, delete").click();
+  await annPage.getByRole("dialog").getByRole("button", { name: "Delete video" }).click();
   await annPage.waitForURL(`${BASE}/`);
   assert.deepEqual(await filesOf(ann.id), []);
   assert.deepEqual(check(await admin.from("reports").select("id").eq("id", report.id)), []);

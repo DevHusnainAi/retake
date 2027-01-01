@@ -166,11 +166,11 @@ try {
   console.log("OK jumps, marks, the history and the right retake");
 
   await button(row("The total is empty here"), "Delete the comment from Sam").click();
-  await saved(page, () => button(page, "Yes, delete the comment from Sam").click());
+  await saved(page, () => button(page, "Delete comment").click());
   await row("The total is empty here").waitFor({ state: "detached" });
   // A reaction too: its name can be anything.
   await button(row("👀"), "Delete the comment from Pat").click();
-  await saved(page, () => button(page, "Yes, delete the comment from Pat").click());
+  await saved(page, () => button(page, "Delete comment").click());
   await row("👀").waitFor({ state: "detached" });
   assert.equal(check(await admin.from("replies").select("id").eq("report_id", report.id)).length, 3);
   console.log("OK the maker deletes a comment and a reaction");

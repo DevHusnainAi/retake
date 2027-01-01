@@ -57,7 +57,7 @@ async function guest(open, path, name) {
   await page.getByRole("link", { name: "Continue" }).click();
   await page.getByRole("heading", { name: "Ready to share" }).waitFor();
   await button(page, "Delete and record again").click();
-  await button(page, "Press again to delete it").click();
+  await button(page, "Delete recording").click();
   await page.waitForURL(BASE + path);
 
   // The camera is unplugged, and there is no connection at the end.
@@ -81,7 +81,7 @@ async function guest(open, path, name) {
   await other.goto(`${BASE}/edit/${id}`);
   await other.getByRole("heading", { name: "Ready to share" }).waitFor();
   await button(page, "Delete and record again").click();
-  await button(page, "Press again to delete it").click();
+  await button(page, "Delete recording").click();
   await page.waitForURL(BASE + path);
   if (path === "/record") await other.getByLabel("Title").fill("Typed too late");
   await sleep(300);
@@ -160,7 +160,7 @@ try {
   assert(seen.duration > 2.5);
 
   await button(page, "Delete and record again").click();
-  await button(page, "Press again to delete it").click();
+  await button(page, "Delete recording").click();
   await page.waitForURL("**/record");
   assert.equal((await dbAll(page, "chunks")).length, 0);
   console.log("delete: draft and chunks gone");
