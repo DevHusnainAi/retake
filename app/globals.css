@@ -247,62 +247,6 @@
   }
 }
 
-/* A thin grey line that a thicker green one covers: the timeline, the upload, and the position in a
-   recording. Green on that grey is hard to tell apart, so the thickness shows it too. */
-@layer components {
-  .track,
-  .progress,
-  .slider {
-    --line: linear-gradient(var(--color-track) 0 0) center / 100% 0.1875rem no-repeat;
-    appearance: none;
-    height: 0.375rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--line);
-  }
-
-  .progress {
-    overflow: hidden;
-  }
-
-  .progress::-webkit-progress-bar {
-    background: none;
-  }
-
-  .progress::-webkit-progress-value {
-    background: var(--color-accent);
-  }
-
-  .progress::-moz-progress-bar {
-    background: var(--color-accent);
-  }
-
-  /* The fill ends in the middle of the thumb, which is 0.75rem wide. */
-  .slider {
-    background: linear-gradient(var(--color-accent) 0 0) left / calc(0.375rem + var(--share) * (100% - 0.75rem)) no-repeat,
-      var(--line);
-  }
-
-  .slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 0.75rem;
-    height: 1.25rem;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-ink);
-  }
-
-  .slider::-moz-range-thumb {
-    width: 0.75rem;
-    height: 1.25rem;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-ink);
-  }
-}
-
-/* The time and the buttons below a video that is recorded or edited. On a narrow window the timeline
-   has the first row for itself, and what to do the last one. */
 @layer components {
   /* Says that an AI wrote something. */
   .chip {
@@ -318,50 +262,5 @@
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
-  }
-
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem 0.75rem;
-    padding-top: 0.25rem;
-  }
-
-  .timeline,
-  .actions {
-    width: 100%;
-  }
-
-  .timeline {
-    order: -1;
-  }
-
-  @media (width >= 48rem) {
-    .bar {
-      margin-top: 0.75rem;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius-2xl);
-      background: var(--color-soft);
-      padding: 0.5rem 0.75rem;
-      column-gap: 1rem;
-    }
-  }
-
-  @media (width >= 64rem) {
-    .bar {
-      flex-wrap: nowrap;
-    }
-
-    .timeline {
-      order: 0;
-      min-width: 10rem;
-      flex: 1;
-    }
-
-    .actions {
-      width: auto;
-      flex: none;
-    }
   }
 }
