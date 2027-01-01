@@ -10,12 +10,13 @@ import { Faces } from "./faces";
 import { Take } from "./take";
 
 /** A video: its picture, its name, who made it when, who commented, and the next step when there is one. */
-export function BugCard({ bug }: { bug: Bug }) {
+export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented since they last looked. */ hasNews: boolean }) {
   const open = { href: `/report/${bug.id}`, onNavigate: () => setOpened(bug) };
   return (
     <article className={styles.card}>
       <Link {...open}>
         <Take before={bug.before} after={bug.after} time={formatTime(bug.duration)} />
+        {hasNews && <span className={styles.news}>New comment</span>}
         <h3 className="line-clamp-2 wrap-anywhere">{bug.title}</h3>
       </Link>
       <p className={styles.made}>

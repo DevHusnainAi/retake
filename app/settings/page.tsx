@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountButton } from "@/app/account-button";
 import { Header } from "@/app/header";
@@ -38,7 +39,7 @@ export default async function SettingsPage() {
           <h1 className="title">Settings</h1>
           <Part
             title="Name"
-            about={`Shown with your videos and replies${membership ? ", and to everyone in your workspace" : ""}.`}
+            about={`Shown with your videos and comments${membership ? ", and to everyone in your workspace" : ""}.`}
           >
             <SettingsForm name="Name" action={changeName} label="Save name" done="Name saved.">
               <label className="font-bold">
@@ -59,14 +60,18 @@ export default async function SettingsPage() {
             <PasswordForm email={user.email} />
           </Part>
           <Part
-            id="ai"
             title="Connect your AI"
-            about="A coding agent can read the videos you can open, reply, and say “I changed it”. Only a person can say that it is done."
+            about="A coding agent can read the videos you can open, comment, and say “I changed it”. Only a person can say that it is done."
           >
             <Keys keys={keys} />
           </Part>
-          <Part title="Storage" about="Deleting a video makes room. In a workspace, a retake counts for whoever made the first video.">
+          <Part title="Storage" about="Deleting a video makes room. In a workspace, recording a video again counts for whoever made the first one.">
             <p>{usedText(used)}</p>
+          </Part>
+          <Part title="Workspace" about="A list of videos that you share with a team. To join one, open the link you were sent.">
+            <Link href="/workspace" className="btn btn-secondary">
+              {membership ? "Members and invite" : "Create a workspace"}
+            </Link>
           </Part>
           <Part title="Sign out" about={`You are signed in as ${user.email}.`}>
             <SignOut />

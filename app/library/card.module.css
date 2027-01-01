@@ -95,39 +95,6 @@
   color: #fff;
 }
 
-/* After one or two videos: the rest of the row, for the next one. */
-.another {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  height: 100%;
-  min-height: 132px;
-  border-radius: 18px;
-  background: linear-gradient(#eaf2ff, #f8fbff);
-  color: #3d4560;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  transition: background 0.2s, scale 0.1s;
-}
-.another svg {
-  box-sizing: content-box;
-  padding: 12px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 8px 20px -8px rgb(13 19 48 / 0.3);
-  color: #ff4b2b;
-  transition: scale 0.22s var(--ease);
-}
-.another:hover svg {
-  scale: 1.08;
-}
-.another:active {
-  scale: 0.99;
-}
-
 .chip {
   position: absolute;
   bottom: 10px;
@@ -153,6 +120,40 @@
   right: 10px;
   bottom: auto;
   left: auto;
+}
+
+/* The only light one on a picture, so it is seen first. */
+.news {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(13 19 48 / 0.1), 0 6px 16px -4px rgb(13 19 48 / 0.35);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.news::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4b2b;
+}
+@media (hover: hover) {
+  .news {
+    transition: transform 0.22s var(--ease);
+  }
+  .card:hover .news {
+    transform: translateY(-4px);
+  }
 }
 
 .card h3 {
@@ -260,5 +261,52 @@
   }
   .card:is(:hover, :focus-within) .copy {
     opacity: 1;
+  }
+}
+
+/* The only video of the library: its words stand beside the picture. */
+@media (50rem <= width) {
+  [data-few="1"] .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: clamp(28px, 4vw, 64px);
+  }
+  /* The link is as big as the card, and its two parts lie on the card's own columns and rows. */
+  [data-few="1"] .card > a:first-child {
+    display: grid;
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
+  }
+  [data-few="1"] .card > a:first-child::before {
+    display: none;
+  }
+  [data-few="1"] .card .take {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+  [data-few="1"] .card > :not(a, .copy, .take),
+  [data-few="1"] .card h3 {
+    grid-column: 2;
+    margin-left: 0;
+  }
+  [data-few="1"] .card h3 {
+    grid-row: 2;
+    margin-right: 0;
+    font-size: clamp(28px, 3vw, 44px);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+  [data-few="1"] .card .made {
+    grid-row: 3;
+    margin-top: 12px;
+    font-size: 17px;
+  }
+  [data-few="1"] .card .foot {
+    justify-self: start;
+    grid-row: 4;
+    margin-top: 20px;
+  }
+  [data-few="1"] .card .copy {
+    display: none;
   }
 }

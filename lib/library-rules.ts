@@ -24,8 +24,8 @@ export type Bug = {
   people: Commenter[];
 };
 
-/** `agent` is the name of their key when an AI wrote it. */
-export type Commenter = { name: string; agent: string | null };
+/** `agent` is the name of their key when an AI wrote it. `last` is their newest comment: null for only reactions. */
+export type Commenter = { name: string; agent: string | null; last: number | null };
 
 export type Filter = "all" | "needs-you" | "retaken";
 /** What the library can show: some of the videos, or the recordings that are not saved yet. */

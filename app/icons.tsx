@@ -13,13 +13,10 @@ import { LinkBreakIcon } from "@phosphor-icons/react/dist/ssr/LinkBreak";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
 import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
-import { PlugsIcon } from "@phosphor-icons/react/dist/ssr/Plugs";
-import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { RecordIcon } from "@phosphor-icons/react/dist/ssr/Record";
 import { SignOutIcon } from "@phosphor-icons/react/dist/ssr/SignOut";
 import { SpeakerHighIcon } from "@phosphor-icons/react/dist/ssr/SpeakerHigh";
 import { SpeakerSlashIcon } from "@phosphor-icons/react/dist/ssr/SpeakerSlash";
-import { SquareSplitHorizontalIcon } from "@phosphor-icons/react/dist/ssr/SquareSplitHorizontal";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
 import { UserIcon } from "@phosphor-icons/react/dist/ssr/User";
 import { UsersThreeIcon } from "@phosphor-icons/react/dist/ssr/UsersThree";
@@ -27,9 +24,7 @@ import { UsersThreeIcon } from "@phosphor-icons/react/dist/ssr/UsersThree";
 // Every icon of the app, by what it means here. All are from Phosphor.
 
 const ICONS = {
-  add: PlusIcon,
   again: ArrowCounterClockwiseIcon,
-  ai: PlugsIcon,
   check: CheckIcon,
   choose: CaretUpDownIcon,
   delete: TrashIcon,
@@ -40,7 +35,6 @@ const ICONS = {
   linkOff: LinkBreakIcon,
   more: DotsThreeIcon,
   open: CaretDownIcon,
-  pair: SquareSplitHorizontalIcon,
   pause: PauseIcon,
   people: UsersThreeIcon,
   person: UserIcon,

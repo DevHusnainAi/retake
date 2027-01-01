@@ -8,8 +8,8 @@ import { addressOf } from "./tabs";
 
 export type Place = { id: string; name: string; /** How many people are in it. */ members: number };
 
-/** "My videos" or the workspace, and the way to the other one. */
-export function SpaceMenu({ workspace, workspaceId }: { /** Missing until it is known. */ workspace?: Place | null; workspaceId: string | null }) {
+/** Their own videos or the ones of the workspace, and the way to the other one. Only for someone who is in a workspace. */
+export function SpaceMenu({ workspace, workspaceId }: { workspace: Place; workspaceId: string | null }) {
   const menu = useRef<HTMLDivElement>(null);
   const close = () => menu.current?.hidePopover();
   const mine = { id: null, name: "My videos" };
@@ -18,16 +18,16 @@ export function SpaceMenu({ workspace, workspaceId }: { /** Missing until it is 
     <Menu
       ref={menu}
       id="space"
-      label={`Workspace: ${open?.name ?? "loading"}. Switch or create`}
+      label={`Workspace: ${open.name}. Switch`}
       button={styles.space}
       picture={
         <>
-          <span className="truncate">{open?.name}</span>
+          <span className="truncate">{open.name}</span>
           <Icon name="choose" className="size-4" />
         </>
       }
     >
-      {[mine, ...(workspace ? [workspace] : [])].map(({ id, name }) => (
+      {[mine, workspace].map(({ id, name }) => (
         <Link key={id} href={addressOf("all", id)} aria-current={id === workspaceId ? "page" : undefined} className={ROW} onClick={close}>
           <span className={styles.letter} data-mine={id === null || undefined}>
             {id === null ? <Icon name="videos" className="size-4.5" /> : <Initial name={name} />}
@@ -36,24 +36,11 @@ export function SpaceMenu({ workspace, workspaceId }: { /** Missing until it is 
           {id === workspaceId && <Icon name="check" className="ml-auto" />}
         </Link>
       ))}
-      {workspace === null && (
-        <>
-          <Line />
-          <Link href="/workspace" className={ROW} onClick={close}>
-            <Icon name="add" />
-            Create a workspace
-          </Link>
-        </>
-      )}
-      {workspaceId && (
-        <>
-          <Line />
-          <Link href="/workspace" className={ROW} onClick={close}>
-            <Icon name="people" />
-            Members and invite
-          </Link>
-        </>
-      )}
+      <Line />
+      <Link href="/workspace" className={ROW} onClick={close}>
+        <Icon name="people" />
+        Members and invite
+      </Link>
     </Menu>
   );
 }

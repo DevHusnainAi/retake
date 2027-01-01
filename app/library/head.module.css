@@ -49,6 +49,20 @@
 .people:hover {
   background: rgb(13 19 48 / 0.5);
 }
+.guest a {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.6);
+  text-underline-offset: 4px;
+}
+.guest a::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+.guest a:hover {
+  text-decoration-color: #fff;
+}
 .tools {
   display: flex;
   gap: 10px;
@@ -155,7 +169,13 @@
   h1:not(:has(.name)) + .row {
     row-gap: 22px;
   }
+  .guest {
+    width: 100%;
+  }
   .record {
     padding: 0 18px 0 15px;
+  }
+  .tools .record:only-child {
+    flex: 1;
   }
 }

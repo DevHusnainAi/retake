@@ -25,6 +25,8 @@ const addRetake = (page) =>
 try {
   const ann = await makeUser();
   await addReport(ann, "Pay does nothing", 2, [0.2, 0.8]);
+  // Enough for a search.
+  for (const title of ["One", "Two", "Three", "Four", "Five"]) await addReport(ann, title, 2, [0.2, 0.8]);
   const context = await open({ viewport: { width: 1440, height: 900 } });
   await signIn(context, ann);
   await clockScreen(context);
@@ -32,7 +34,7 @@ try {
   await page.goto(BASE);
   await page.getByText("Pay does nothing").waitFor();
   await sleep(500); // drafts are read after the page shows
-  assert.match(await entry(page).innerText(), /Drafts\s*0/, "Drafts without a draft");
+  assert.equal(await entry(page).count(), 0, "Drafts without a draft");
 
   await begin(page);
   await sleep(1200);
@@ -65,17 +67,17 @@ try {
     await entry(page).click();
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  console.log("OK Drafts has a count, and is there on every screen");
+  console.log("OK Drafts is only there with drafts, with a count, on every screen");
 
   const search = page.getByRole("searchbox");
-  await search.fill("retake pay");
+  await search.fill("again pay");
   assert.equal(await page.locator("main li").count(), 1);
   await search.fill("zzz");
   await page.getByRole("status").getByText("No drafts found.", { exact: true }).waitFor();
   await search.fill("");
   assert.equal(await page.locator("main li").count(), 2);
 
-  const retake = page.locator("main li").filter({ hasText: "Unfinished retake of Pay does nothing" });
+  const retake = page.locator("main li").filter({ hasText: "Pay does nothing, recorded again" });
   await button(retake, "Delete").dblclick();
   await sleep(300);
   assert.equal(await page.locator("main li").count(), 2, "a double click deletes");
@@ -93,10 +95,10 @@ try {
   await page.goBack();
   await button(page, "Delete").click();
   await button(page, "Yes, delete").click();
-  await page.getByRole("heading", { name: "No drafts." }).waitFor();
-  await entry(page).filter({ hasText: /Drafts\s*0$/ }).waitFor();
+  await page.getByRole("status").getByText("Six videos.", { exact: true }).waitFor();
+  assert.equal(await entry(page).count(), 0);
   assert.equal((await dbAll(page, "drafts")).length + (await dbAll(page, "chunks")).length, 0);
-  console.log("OK search, continue, delete after a question, and then nothing is left");
+  console.log("OK search, continue, delete after a question, and then the videos again");
 } finally {
   await browser.close();
   await cleanUp();

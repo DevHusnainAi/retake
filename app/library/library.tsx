@@ -1,19 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AccountButton } from "@/app/account-button";
 import { DraftList, draftTitle, useDrafts } from "@/app/drafts";
 import { Panel, Shell } from "@/app/light/shell";
 import { hasWords, headline, lookThrough, type Bug } from "@/lib/library-rules";
+import { isNew, markSeen, readSeen } from "@/lib/seen";
 import { BugCard } from "./bug-card";
-import { Another, Empty, First } from "./empty";
+import { First, NotFound } from "./empty";
 import { Head } from "./head";
-import { KeepThem } from "./keep-them";
 import styles from "./library.module.css";
 import { SpaceMenu, type Place } from "./space-menu";
+import { fewOf, remember } from "./shape";
 import { Tabs } from "./tabs";
 import { useView } from "./use-filter";
 
+/** With fewer videos everything is on the screen anyway. */
+const ENOUGH_TO_SEARCH = 7;
 export function Library({
   bugs,
   email,
@@ -34,53 +37,55 @@ export function Library({
 }) {
   const workspaceId = inWorkspace && workspace ? workspace.id : null;
   const { drafts, remove } = useDrafts();
-  const view = useView(workspaceId);
+  const seen = useSyncExternalStore(() => () => {}, readSeen, () => "{}");
   const [search, setSearch] = useState("");
   const searching = search.trim() !== "";
-  const { counts, shown } = lookThrough(bugs, view === "drafts" ? "all" : view, search);
+  const asked = useView(workspaceId);
+  const counts = { ...lookThrough(bugs, "all", "").counts, drafts: drafts?.length ?? 0 };
+  // An old address, or the last one in it was just dealt with. The drafts are first read.
+  const view = counts[asked] === 0 && (asked !== "drafts" || drafts) ? "all" : asked;
+  useEffect(() => markSeen(), []);
+  useEffect(() => remember({ counts, workspace }));
+  const { shown } = lookThrough(bugs, view === "drafts" ? "all" : view, search);
   const shownDrafts = drafts?.filter((draft) => hasWords(draftTitle(draft), search));
   /** Missing until the drafts are read. */
   const amount = view === "drafts" ? shownDrafts?.length : shown.length;
-  const isNew = view === "all" && bugs.length === 0;
+  const isFirst = view === "all" && bugs.length === 0;
 
   return (
     <Shell
-      place={<SpaceMenu workspace={workspace} workspaceId={workspaceId} />}
+      place={workspace && <SpaceMenu workspace={workspace} workspaceId={workspaceId} />}
       account={<AccountButton user={{ email }} name={name} photo={photo} onSky />}
     >
       <main>
         <Head
           name={name}
           says={amount === undefined ? "" : headline({ view, searching, shown: amount, total: bugs.length })}
+          isGuest={!email}
           place={workspaceId ? workspace : null}
           search={search}
+          onSearch={bugs.length + counts.drafts >= ENOUGH_TO_SEARCH ? setSearch : undefined}
           // The one thing to do is then in the panel.
-          onSearch={isNew ? undefined : setSearch}
+          withRecord={!isFirst}
           workspaceId={workspaceId}
         />
         <Panel aria-label="Videos" className={styles.panel}>
-          {!email && <KeepThem />}
-          <Tabs current={view} counts={{ ...counts, drafts: drafts?.length }} workspaceId={workspaceId} />
+          <Tabs current={view} counts={counts} workspaceId={workspaceId} />
           {/* Another tab is another list, which fades in as a whole. */}
           <div key={view} className={styles.in}>
-            {isNew ? (
+            {isFirst ? (
               <First workspaceId={workspaceId} />
             ) : amount === 0 ? (
-              <Empty view={view} search={searching ? search.trim() : undefined} onClear={() => setSearch("")} />
+              <NotFound view={view} search={search.trim()} onClear={() => setSearch("")} />
             ) : view === "drafts" ? (
               shownDrafts && <DraftList drafts={shownDrafts} onDelete={remove} />
             ) : (
-              <ul className={styles.grid}>
+              <ul className={styles.grid} data-few={fewOf(bugs.length)}>
                 {shown.map((bug) => (
                   <li key={bug.id}>
-                    <BugCard bug={bug} />
+                    <BugCard bug={bug} hasNews={isNew(bug, name, seen)} />
                   </li>
                 ))}
-                {view === "all" && !searching && shown.length < 3 && (
-                  <li className={styles.rest}>
-                    <Another workspaceId={workspaceId} />
-                  </li>
-                )}
               </ul>
             )}
           </div>

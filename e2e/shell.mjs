@@ -2,6 +2,7 @@
 // at every hour, a sun that is never behind them, and the menus with the keys.
 // Start the app first, then: node --env-file=.env.local e2e/shell.mjs
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { addReport, BASE, check, cleanUp, launch, makeUser, admin, PHONE, signIn } from "./cloud.mjs";
 
 const { browser, open } = await launch();
@@ -44,7 +45,7 @@ async function readable(user, [width, height], sky) {
   await page.clock.setFixedTime(day);
   await page.goto(BASE, { waitUntil: "networkidle" });
   const what = `${sky} ${width}x${height}`;
-  const words = { line: "h1", count: "main [role=status]", search: "input[type=search]", bar: "header" };
+  const words = { line: "h1", count: "main [role=status]", bar: "header" };
   const boxes = await page.evaluate((words) => Object.fromEntries(Object.entries({ ...words, sun: "[class*=sun]", panel: "main section", record: "main a[href^='/record']" })
     .map(([name, selector]) => {
       const element = document.querySelector(selector);
@@ -110,7 +111,7 @@ async function menus(user) {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
   const press = (key) => page.keyboard.press(key);
-  for (const [id, rows] of [["account", ["Your videos", "Connect your AI", "Settings", "Sign out"]], ["space", ["My videos", "Create a workspace"]]]) {
+  for (const [id, rows] of [["account", ["Settings", "Sign out"]], ["space", ["My videos", "Mug shop", "Members and invite"]]]) {
     const button = page.locator(`[popovertarget=${id}]`);
     const menu = page.locator(`#${id}`);
     await button.focus();
@@ -142,6 +143,7 @@ try {
   const user = await makeUser();
   check(await admin.auth.admin.updateUserById(user.id, { user_metadata: { name: "Bartholomew Ashworth" } }));
   await addReport(user, "One video", 2, [0.2]);
+  check(await admin.rpc("create_workspace", { for_user: user.id, workspace_name: "Mug shop", member_name: "Bartholomew Ashworth", invite_token: randomBytes(24).toString("base64url") }));
   for (const zone of ["Asia/Tokyo", "America/Los_Angeles", "Europe/Lisbon"]) await firstPaint(user, zone);
   console.log("OK the sky of the right hour is there from the first paint, on a slow computer, without errors");
   await menus(user);

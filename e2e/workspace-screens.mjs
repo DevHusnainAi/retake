@@ -53,7 +53,7 @@ try {
   await owner.goto(BASE);
   await says(owner, "One video.");
   await shot(owner, "library-no-workspace");
-  await link(await places(owner), "Create a workspace").click();
+  await owner.goto(`${BASE}/workspace`); // the way for someone with an account is in Settings
   await owner.waitForURL("**/sign-in?next=/workspace&new=1");
   await signUp(owner);
   await owner.waitForURL("**/workspace");

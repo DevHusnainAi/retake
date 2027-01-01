@@ -56,7 +56,7 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   const isSaved = report?.recordings.some((r) => r.id === recording.id) ?? false;
   const bug = report?.recordings.find((r) => r.kind === "bug");
   if (!isBug && bug?.steps.length !== recording.steps.length) {
-    return { error: "A retake needs the same number of steps as the first video." };
+    return { error: "The new video needs the same number of steps as the first one." };
   }
   const owner = report?.owner ?? user.id;
   const path = `${folderOf(owner, recording.reportId)}/${recording.id}`;

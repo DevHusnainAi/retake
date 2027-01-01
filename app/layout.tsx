@@ -3,6 +3,7 @@ import { SET_SKY } from "@/lib/sky";
 import "./globals.css";
 import { Sky } from "./light/sky";
 import { siteFonts } from "./site-fonts";
+import { Visits } from "./visits";
 
 export const metadata: Metadata = {
   title: "Retake",
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="font-sans">
         <script dangerouslySetInnerHTML={{ __html: SET_SKY }} />
         <Sky />
+        <Visits />
         {children}
       </body>
     </html>

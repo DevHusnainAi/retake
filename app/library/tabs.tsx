@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
-import type { Filter, View } from "@/lib/library-rules";
+import type { View } from "@/lib/library-rules";
 import styles from "./tabs.module.css";
 import { goToFilter } from "./use-filter";
 
@@ -20,22 +20,24 @@ export function addressOf(view: View, workspaceId: string | null) {
   return query.size > 0 ? `/?${query}` : "/";
 }
 
+/** Only the ones with something in them, and none when that is one. */
 export function Tabs({
   current,
   counts,
   workspaceId,
 }: {
   current: View;
-  /** Without the ones that are not known yet. */
-  counts: Partial<Record<Filter | "drafts", number>>;
+  counts: Record<View, number>;
   workspaceId: string | null;
 }) {
   const row = useRef<HTMLElement>(null);
   const last = useRef<{ view: View; left: number; width: number }>(null);
-  const hasDrafts = Boolean(counts.drafts);
+  const hasDrafts = counts.drafts > 0;
+  const views = VIEWS.filter((view) => counts[view] > 0 || view === current);
 
   useLayoutEffect(() => {
-    const tab = row.current!.querySelector<HTMLElement>("[aria-current]")!;
+    const tab = row.current?.querySelector<HTMLElement>("[aria-current]");
+    if (!tab) return;
     // On a phone the row is wider than the window: show the chosen one, and a bit of its neighbors.
     const { offsetLeft: left, offsetWidth: width } = tab;
     const from = last.current;
@@ -50,25 +52,25 @@ export function Tabs({
     );
   }, [current, hasDrafts]); // with drafts, their tab has another place on a phone
 
+  if (views.length < 2) return null;
   return (
     <nav ref={row} aria-label="Filters" className={styles.tabs}>
-      {VIEWS.map((view) => {
+      {views.map((view) => {
         const href = addressOf(view, workspaceId);
-        const count = counts[view];
         return (
           <Link
             key={view}
             href={href}
             prefetch={false}
             aria-current={view === current ? "page" : undefined}
-            data-count={view === "drafts" && count ? "drafts" : count}
+            data-view={view}
             onNavigate={(event) => {
               event.preventDefault();
               goToFilter(href);
             }}
           >
             {view === current && <i />}
-            {VIEW_TEXT[view]} <span>{count}</span>
+            {VIEW_TEXT[view]} <span>{counts[view]}</span>
           </Link>
         );
       })}

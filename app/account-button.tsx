@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useTransition } from "react";
 import { shownName } from "@/lib/report-rules";
 import type { User } from "@/lib/supabase/server";
-import { CreateAccountDialog, useSignOut } from "./account";
+import { useSignOut } from "./account";
 import css from "./account-button.module.css";
 import { Icon } from "./icons";
 import { Face } from "./light/frame";
@@ -26,7 +26,6 @@ export function AccountButton({
   onSky?: boolean;
 }) {
   const menu = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   const close = () => menu.current?.hidePopover();
   const email = user?.email;
@@ -40,79 +39,43 @@ export function AccountButton({
   );
 
   return (
-    <>
-      <Menu
-        ref={menu}
-        id="account"
-        label={onSky && shown ? `${shown}, Account` : "Account"}
-        button={onSky ? css.onSky : css.button}
-        picture={
-          <>
+    <Menu
+      ref={menu}
+      id="account"
+      label={onSky && shown ? `${shown}, Account` : "Account"}
+      button={onSky ? css.onSky : css.button}
+      picture={
+        <>
+          {face}
+          {onSky && shown && (
+            <span dir="auto" className={css.name}>
+              {shown}
+            </span>
+          )}
+        </>
+      }
+    >
+      {shown ? (
+        <>
+          <div className={css.who}>
             {face}
-            {onSky && shown && (
-              <span dir="auto" className={css.name}>
-                {shown}
-              </span>
-            )}
-          </>
-        }
-      >
-        {shown ? (
-          <>
-            <div className={css.who}>
-              {face}
-              <div>
-                <p dir="auto">{shown}</p>
-                <p>{email}</p>
-              </div>
-            </div>
-            <Link href="/" className={ROW} onClick={close}>
-              <Icon name="videos" />
-              Your videos
-            </Link>
-            <Link href="/settings#ai" className={ROW} onClick={close}>
-              <Icon name="ai" />
-              Connect your AI
-            </Link>
-            <Link href="/settings" className={ROW} onClick={close}>
-              <Icon name="settings" />
-              Settings
-            </Link>
-            <Line />
-            <SignOutRow />
-          </>
-        ) : (
-          <>
-            {user && (
-              <p className={css.guest}>Your videos are only in this browser. With an account you can open them anywhere.</p>
-            )}
-            {user ? (
-              <button
-                type="button"
-                className={ROW}
-                onClick={() => {
-                  close();
-                  dialog.current?.showModal();
-                }}
-              >
-                <Icon name="add" />
-                Create an account
-              </button>
-            ) : (
-              <Link href={`/sign-in?next=${path}&new=1`} className={ROW} onClick={close}>
-                <Icon name="add" />
-                Create an account
-              </Link>
-            )}
-            <Link href={`/sign-in?next=${path}`} className={ROW} onClick={close}>
-              <Icon name="person" />
-              Sign in
-            </Link>
-          </>
-        )}
-      </Menu>
-      {user && !email && <CreateAccountDialog ref={dialog} />}
-    </>
+            <p dir="auto">{shown}</p>
+          </div>
+          <Link href="/settings" className={ROW} onClick={close}>
+            <Icon name="settings" />
+            Settings
+          </Link>
+          <Line />
+          <SignOutRow />
+        </>
+      ) : (
+        // Someone who never gave an email loses their videos when they sign out, so they cannot.
+        <Link href={`/sign-in?next=${path}${user ? "&new=1" : ""}`} className={ROW} onClick={close}>
+          <Icon name="person" />
+          {user ? "Keep your videos" : "Sign in"}
+        </Link>
+      )}
+    </Menu>
   );
 }
 
@@ -126,7 +89,7 @@ function SignOutRow() {
         {busy ? "Signing out…" : "Sign out"}
       </button>
       {problem && (
-        <p role="alert" className={css.guest}>
+        <p role="alert" className={css.problem}>
           {problem}
         </p>
       )}

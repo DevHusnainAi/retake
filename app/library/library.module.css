@@ -1,13 +1,12 @@
-/* The panel with the videos. What is in it has its own file: tabs, card, empty, keep-them. */
+/* The panel with the videos. What is in it has its own file: tabs, card, empty. */
 
 .panel {
-  padding: 16px 24px 30px;
+  padding: 24px 24px 30px;
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 34px 24px;
-  margin-top: 18px;
 }
 /* Only what is near the window is drawn. */
 .grid > li {
@@ -17,15 +16,13 @@
   margin: -24px;
   padding: 24px;
 }
-/* The place for the next video takes the rest of its row. */
+/* One or two videos fill the panel: two beside each other, and one with its words beside the picture. */
 @media (50rem <= width) {
-  .grid > .rest:nth-child(2) {
-    grid-column: 2 / -1;
+  .grid[data-few="2"] {
+    grid-template-columns: 1fr 1fr;
   }
-}
-@media (72rem <= width) {
-  .grid > .rest:nth-child(3) {
-    grid-column: 3 / -1;
+  .grid[data-few="1"] {
+    grid-template-columns: 1fr;
   }
 }
 .in {
@@ -61,18 +58,19 @@
 
 @media (width < 40rem) {
   .panel {
-    padding: 10px 14px 20px;
+    padding: 14px 14px 20px;
   }
   /* The row of tabs goes to the edges of the panel. */
-  .panel > nav {
-    margin-inline: -14px;
+  .panel nav {
+    margin: -4px -14px 10px;
     padding-inline: 10px;
-  }
-  .grid {
-    margin-top: 10px;
   }
   .grid > li {
     margin-inline: -14px;
     padding-inline: 14px;
   }
+}
+/* The numbers of the last time may be wrong by now. */
+.waiting span {
+  color: transparent;
 }

@@ -8,20 +8,25 @@ import type { Place } from "./space-menu";
 export function Head({
   name,
   says,
+  isGuest = false,
   place,
-  search,
+  search = "",
   onSearch,
+  withRecord,
   workspaceId,
 }: {
   /** Their whole name. */
   name?: string;
   /** What the list shows, in a few words. Empty while that is on its way. */
   says: string;
+  /** Their videos are only in this browser. */
+  isGuest?: boolean;
   /** The open workspace. */
   place?: Place | null;
-  search: string;
-  /** Missing when there is nothing to look through yet. */
+  search?: string;
+  /** Missing when there is too little to look through. */
   onSearch?(search: string): void;
+  withRecord: boolean;
   workspaceId: string | null;
 }) {
   const first = name?.trim().split(/\s+/)[0];
@@ -43,18 +48,25 @@ export function Head({
             {people}
           </Link>
         )}
-        {onSearch && (
+        {isGuest && (
+          <p className={styles.guest}>
+            Only in this browser. <Link href="/sign-in?new=1">Keep them</Link>
+          </p>
+        )}
+        {withRecord && (
           <div className={styles.tools}>
-            <label className={styles.find}>
-              <Icon name="search" className="size-4.5" />
-              <input
-                type="search"
-                aria-label="Search videos and steps"
-                placeholder="Search videos"
-                value={search}
-                onChange={(event) => onSearch(event.target.value)}
-              />
-            </label>
+            {onSearch && (
+              <label className={styles.find}>
+                <Icon name="search" className="size-4.5" />
+                <input
+                  type="search"
+                  aria-label="Search videos and steps"
+                  placeholder="Search videos"
+                  value={search}
+                  onChange={(event) => onSearch(event.target.value)}
+                />
+              </label>
+            )}
             <RecordLink workspaceId={workspaceId} className={styles.record} />
           </div>
         )}
@@ -64,10 +76,8 @@ export function Head({
 }
 
 /** Without a workspace the video goes to their own. */
-export const recordAt = (workspaceId: string | null) => (workspaceId ? `/record?workspace=${workspaceId}` : "/record");
-
 export const RecordLink = ({ workspaceId, className }: { workspaceId: string | null; className: string }) => (
-  <Link href={recordAt(workspaceId)} className={className}>
+  <Link href={workspaceId ? `/record?workspace=${workspaceId}` : "/record"} className={className}>
     <i aria-hidden="true" />
     Record a video
   </Link>

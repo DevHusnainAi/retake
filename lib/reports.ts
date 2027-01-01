@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
+import { REACTIONS } from "@/app/r/[token]/people";
 import { accessTo, type Person } from "./access-rules";
 import type { Commenter } from "./library-rules";
 import { isId, isToken, needOf, statusOf, type Need, type Status } from "./report-rules";
@@ -84,7 +85,7 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
   const all = db
     .from("reports")
     .select(
-      "id, owner, workspace_id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, duration, storage_path, created_at), replies(name, agent)",
+      "id, owner, workspace_id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, duration, storage_path, created_at), replies(name, agent, text, created_at)",
     );
   const reports = person && workspaceId === null ? all.eq("owner", person.id) : all;
   const { data, error } = await (
@@ -112,9 +113,19 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
       retakePath: newest?.storage_path ?? null,
       link: row.link_on ? row.share_token : null,
       duration: bug.duration,
-      people: [...new Map(row.replies.map((reply) => [reply.name, reply])).values()],
+      people: peopleOf(row.replies),
     };
   });
+}
+
+/** Who wrote these comments, which are oldest first. */
+function peopleOf(replies: { name: string; agent: string | null; text: string; created_at: string }[]): Commenter[] {
+  const people = new Map<string, Commenter>();
+  for (const { name, agent, text, created_at } of replies) {
+    const last = REACTIONS.includes(text) ? (people.get(name)?.last ?? null) : time(created_at);
+    people.set(name, { name, agent, last });
+  }
+  return [...people.values()];
 }
 
 /** Retakes are oldest first, so a retake's number never changes. */

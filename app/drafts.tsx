@@ -47,7 +47,7 @@ export const DraftList = ({ drafts, onDelete }: { drafts: Draft[]; onDelete(id: 
 );
 
 export const draftTitle = ({ kind, title }: Pick<Draft, "kind" | "title">) =>
-  kind === "retake" ? `Unfinished retake of ${title}` : title || "Unfinished recording";
+  kind === "retake" ? `${title}, recorded again` : title || "Unfinished recording";
 
 function DraftRow({ draft, onDelete }: { draft: Draft; onDelete(): Promise<void> }) {
   const [state, setState] = useState<"idle" | "asking" | "deleting" | "failed">("idle");

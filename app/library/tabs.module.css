@@ -4,6 +4,7 @@
   isolation: isolate;
   display: flex;
   gap: 2px;
+  margin-bottom: 16px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -55,15 +56,12 @@
 .tabs [aria-current] span {
   background: #fff;
 }
-.tabs [data-count="0"] span {
-  background: none;
-}
 /* On a phone nobody would see, at the end of the row, that there are any. */
 @media (width < 40rem) {
   .tabs a {
     order: 2;
   }
-  .tabs a:is(:first-child, [data-count="drafts"]) {
+  .tabs a:is(:first-child, [data-view="drafts"]) {
     order: 1;
   }
 }
