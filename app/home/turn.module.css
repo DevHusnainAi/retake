@@ -8,7 +8,7 @@
   text-align: center;
 }
 .turn h2 {
-  font-size: clamp(50px, min(6.2vw, 11.5vh), 112px);
+  font-size: var(--title-part);
 }
 .sunButton {
   position: relative;

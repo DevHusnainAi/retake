@@ -13,7 +13,7 @@
 }
 .wall h2 {
   max-width: 7.2em;
-  font-size: clamp(46px, min(6.4vw, 11.5vh), 130px);
+  font-size: var(--title-story);
 }
 .wall p {
   margin-top: 2vh;
