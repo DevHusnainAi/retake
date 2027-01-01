@@ -101,7 +101,7 @@ export function LiveUpdates({ path, gone, version, retakes }: Version & {
       <HoldStill version={version} retakes={retakes} />
       {hasMessage && (
         <div className="flex min-h-13 items-center justify-center gap-4 border-b border-line bg-raised px-4 py-1.5">
-          <p>{latest ? "There is a new recording." : gone}</p>
+          <p>{latest ? "It was recorded again." : gone}</p>
           {latest && (
             <button type="button" className="btn btn-primary" onClick={() => router.refresh()}>
               Show it
