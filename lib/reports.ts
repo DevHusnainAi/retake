@@ -238,3 +238,10 @@ export async function getSharedReport(token: string): Promise<SharedReport | nul
     retake: retake && playable(retake),
   };
 }
+
+/** Whether this browser has a library to go back to. */
+export async function hasVideos(): Promise<boolean> {
+  const { count, error } = await (await userClient()).from("reports").select("id", { count: "exact", head: true });
+  if (error) console.error(error);
+  return !!count;
+}

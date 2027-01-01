@@ -22,10 +22,60 @@
 html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
   --sun: 0px;
 }
-/* Ready to share is all in the window: less air, and the video is no higher than there is room for. */
+/* A short window: less air under the title, so the main button is in it, also when recording again. */
+@media (height < 50rem) and (width >= 1024px) {
+  html:has(.main[data-phase="setup"]) {
+    --line-row: 22px;
+    --sun: 3.5rem;
+  }
+}
+/* The card comes up higher here, and the sun stays clear of it. */
+html:has(.main[data-phase="review"]) {
+  --line-row: 34px;
+}
+/* On a phone it is small enough as it is, and larger it would touch the video. */
+@media (width >= 40rem) {
+  html:has(.main[data-phase="review"]) {
+    --line-row: 22px;
+    --sun: 3.5rem;
+  }
+}
+/* Before and after recording, the title, the video and the card start and end where the bar does. */
+.main:is([data-phase="setup"], [data-phase="review"]) {
+  width: var(--bar);
+  max-width: none;
+  margin-inline: calc(50vw - var(--bar) / 2) 0;
+  padding-inline: 0;
+}
+html:has(.main:is([data-phase="setup"], [data-phase="review"])) {
+  --wide: var(--bar);
+}
+@media (width >= 40rem) {
+  html:has(.main:is([data-phase="setup"], [data-phase="review"])) {
+    --sun-right: 2rem;
+  }
+}
+/* The ring around the video is 8px outside its box, and it is the ring that lines up. On a phone the player of
+   Ready to share is as on the video page. */
+.main[data-phase="setup"] .player {
+  padding-left: 8px;
+}
+@media (width >= 40rem) {
+  .main[data-phase="review"] > section {
+    padding-left: 8px;
+  }
+}
+@media (width < 1024px) {
+  .main[data-phase="setup"] .player {
+    padding-right: 8px;
+  }
+}
+@media (40rem <= width < 1024px) {
+  .main[data-phase="review"] > section {
+    padding-right: 8px;
+  }
+}
 .main[data-phase="review"] {
-  row-gap: 22px;
-  max-width: min(var(--wide), max(1000px, (100dvh - 300px) * 16 / 9 + 464px));
   padding-bottom: 20px;
 }
 .title {
@@ -154,11 +204,9 @@ html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
 }
 @keyframes count {
   from {
-    opacity: 0;
     transform: scale(1.25);
   }
   30% {
-    opacity: 1;
     transform: none;
   }
 }
@@ -273,18 +321,6 @@ html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
     margin-top: -8px;
   }
 }
-.panel h2 {
-  padding: 0 10px 8px;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-.note {
-  padding: 0 10px;
-  color: var(--soft);
-  font-size: 14px;
-  text-wrap: pretty;
-}
 .row {
   display: flex;
   align-items: center;
@@ -398,16 +434,12 @@ html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
 
 /* Naming it */
 .field {
-  display: block;
   padding: 0 10px 12px;
-  color: var(--soft);
-  font-size: 14px;
 }
 .field textarea,
 .field input {
   display: block;
   width: 100%;
-  margin-top: 6px;
   padding: 11px 14px;
   border-radius: 14px;
   background: #fff;

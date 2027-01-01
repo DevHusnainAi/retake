@@ -7,11 +7,9 @@ import { saveDraft } from "@/lib/local";
 import { useMyName } from "@/lib/my-name";
 import { LEFT_WORKSPACE, MAX_NAME, MAX_TEXT } from "@/lib/report-rules";
 import { smallPhoto } from "@/lib/small-photo";
-import { finalSteps } from "@/lib/steps";
 import type { Draft, Sender } from "@/lib/types";
 import type { Clip } from "./clip";
 import { Finish } from "./finish";
-import { LinkCard } from "./link-card";
 import { useShare } from "./use-share";
 
 /** A first video: name it, and get the link. */
@@ -19,12 +17,14 @@ export function Review({
   draft: saved,
   clip,
   sender,
+  videos,
   ended,
 }: {
   draft: Draft;
   clip: Clip;
   /** Who the videos of this account are from. Null for someone new. */
   sender: Sender | null;
+  videos: boolean;
   ended?: string;
 }) {
   const [cut, setCut] = useState(saved.cut);
@@ -61,6 +61,7 @@ export function Review({
       draft={draft}
       clip={clip}
       name="Share it"
+      videos={videos}
       ended={ended}
       busy={busy}
       problem={problem ?? (photoProblem ? "This photo did not open. Try another one." : null)}
@@ -68,11 +69,10 @@ export function Review({
       onSave={() => save()}
       onSaveFull={cutFailed ? () => save(true) : undefined}
     >
-      <h2>Details</h2>
-      <label className={css.field}>
-        Title
+      <div className={css.field}>
         <textarea
           rows={1}
+          aria-label="Title"
           placeholder={usual}
           value={title}
           maxLength={MAX_TEXT}
@@ -83,7 +83,7 @@ export function Review({
             event.currentTarget.form?.requestSubmit();
           }}
         />
-      </label>
+      </div>
       <div className={css.from}>
         <label className={css.photo} title="Choose a photo">
           <Face name={mine} photo={photo?.url ?? sender?.photo} />
@@ -105,20 +105,18 @@ export function Review({
           />
           <span aria-hidden="true">+</span>
         </label>
-        <label className={css.field}>
-          From
+        <div className={css.field}>
           <input
+            aria-label="From"
             value={mine}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Your name"
-            required
-            pattern=".*\S.*"
+            // Left empty, a video is from nobody, or from the name the account already has.
+            placeholder={sender?.name ?? "Your name (optional)"}
             maxLength={MAX_NAME}
             autoComplete="name"
           />
-        </label>
+        </div>
       </div>
-      <LinkCard clip={clip} cut={cut} steps={finalSteps(draft.steps)} title={title.trim() || usual} name={mine.trim()} />
     </Finish>
   );
 }

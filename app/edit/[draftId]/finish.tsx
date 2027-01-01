@@ -2,6 +2,7 @@ import { LightPage } from "@/app/light/frame";
 import { Player, type PlayerRef } from "@/app/r/[token]/player";
 import css from "@/app/record/record.module.css";
 import { useLeaveWarning } from "@/app/record/use-leave-warning";
+import { YourVideos } from "@/app/record/your-videos";
 import { MIN_KEPT, realCut, type Cut } from "@/lib/cut";
 import { pairSteps } from "@/lib/sync";
 import type { Draft } from "@/lib/types";
@@ -20,6 +21,7 @@ export function Finish({
   title = "Ready to share",
   about,
   name,
+  videos,
   ended,
   busy,
   problem,
@@ -36,6 +38,8 @@ export function Finish({
   about?: string;
   /** Of the card. */
   name: string;
+  /** They have some, to go back to. */
+  videos: boolean;
   /** Why the recording stopped by itself. */
   ended?: string;
   busy: Busy | null;
@@ -53,7 +57,7 @@ export function Finish({
   const cut = draft.cut ?? { from: 0, to: duration };
 
   return (
-    <LightPage locked={busy !== null}>
+    <LightPage locked={busy !== null} actions={videos && busy === null && <YourVideos />}>
       <main className={css.main} data-phase="review">
         <div className={css.title}>
           <h1>{title}</h1>
@@ -80,15 +84,13 @@ export function Finish({
           }}
           note={
             <div className={line.note}>
-              <p role="status">
-                {draft.cut
-                  ? `${(duration - (cut.to - cut.from)).toFixed(1)} seconds are cut off.${onSaveFull ? "" : " The video is made again while you finish here."}`
-                  : take.steps.length > 0 ? "Drag an end to cut it off. The steps always stay." : "Drag an end to cut it off."}
-              </p>
               {draft.cut && (
-                <button type="button" disabled={busy !== null} onClick={() => onCut(undefined)}>
-                  Undo
-                </button>
+                <>
+                  <p role="status">{(duration - (cut.to - cut.from)).toFixed(1)} seconds cut off</p>
+                  <button type="button" disabled={busy !== null} onClick={() => onCut(undefined)}>
+                    Undo
+                  </button>
+                </>
               )}
             </div>
           }

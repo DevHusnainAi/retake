@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PlayerRef } from "@/app/r/[token]/player";
 import { FirstVideo } from "@/app/record/first-video";
-import css from "@/app/record/record.module.css";
 import { saveDraft } from "@/lib/local";
 import { markStep, stepProblem } from "@/lib/steps";
 import type { Draft, Playable } from "@/lib/types";
@@ -53,6 +52,7 @@ export function RetakeReview({ draft: saved, clip, ended }: { draft: Draft; clip
       title={steps.some((step) => step.t === null) ? "Mark the steps" : undefined}
       about={`“${draft.title}”, recorded again`}
       name="Share it"
+      videos // it has a first video
       ended={ended}
       busy={busy}
       problem={notice ?? problem}
@@ -68,8 +68,6 @@ export function RetakeReview({ draft: saved, clip, ended }: { draft: Draft; clip
         void share({ title: draft.title });
       }}
     >
-      <h2>Is it the same again?</h2>
-      <p className={css.note}>It goes next to the first video, on the same page.</p>
       {first && <FirstVideo video={first} />}
       {steps.length > 0 && (
         <StepList

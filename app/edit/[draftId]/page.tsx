@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { senderOf } from "@/lib/sender";
 import { getUser } from "@/lib/supabase/server";
 import type { Sender } from "@/lib/types";
+import { hasVideos } from "@/lib/reports";
 import { membershipOf } from "@/lib/workspaces";
 import { Editor } from "./editor";
 
@@ -26,6 +27,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/edi
       key={draftId}
       draftId={draftId}
       sender={await readSender()}
+      videos={await hasVideos()}
       ended={typeof ended === "string" ? ended : undefined}
     />
   );

@@ -112,7 +112,8 @@ try {
   assert.equal(await page.getByRole("switch", { name: "Microphone" }).getAttribute("aria-checked"), "false");
   await plug("audioinput", "m1", "Built-in microphone");
   await page.getByRole("switch", { name: "Microphone" }).click();
-  await page.getByText("Say something to test it").or(page.getByText("is not connected")).first().waitFor();
+  await page.getByRole("switch", { name: "Microphone", checked: true }).waitFor();
+  await page.getByText("Allow it in your browser").waitFor({ state: "hidden" });
   console.log("OK a device that is gone: another one, in words, and it comes back");
 
   // While it records nothing else is opened.

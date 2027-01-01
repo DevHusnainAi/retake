@@ -9,7 +9,6 @@ import light from "@/app/light/light.module.css";
 import { StepRow } from "@/app/r/[token]/step-row";
 import { formatTime, LIMIT } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
-import { FinalLook } from "./final-look";
 import { FirstVideo } from "./first-video";
 import { canFloat } from "./floating";
 import css from "./record.module.css";
@@ -20,11 +19,21 @@ import { StreamVideo } from "./stream-video";
 import { useRecorder, type Original } from "./use-recorder";
 import { Waiting } from "./waiting";
 import { Wave } from "./wave";
+import { YourVideos } from "./your-videos";
 
 const WARN_AT = 30;
 
 /** Records a video: the screen, and the person beside it when they want. With an original it is a retake of that one. */
-export function Studio({ workspaceId, original }: { workspaceId?: string; original?: Original }) {
+export function Studio({
+  workspaceId,
+  original,
+  videos = original !== undefined,
+}: {
+  workspaceId?: string;
+  original?: Original;
+  /** They have some, to go back to. */
+  videos?: boolean;
+}) {
   const supported = useSyncExternalStore(() => () => {}, canRecord, () => true);
   const { phase, busy, notice, mic, cam, blocked, taken, session, preview, floating, float, start, openEditor, cancel, stop } =
     useRecorder(original, workspaceId);
@@ -98,7 +107,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
   );
 
   return (
-    <LightPage locked={busy}>
+    <LightPage locked={busy || !ready} actions={videos && phase.name === "setup" && <YourVideos />}>
       {floating &&
         createPortal(
           <div className={`${light.page} ${css.floating}`}>
@@ -120,7 +129,6 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
         {ready && (
           <div className={css.title}>
             <h1>{original ? "Record again" : "Record a video"}</h1>
-            {original && <p>Show “{original.title}” the same way as in the first video.</p>}
             <Waiting reportId={original?.reportId} />
           </div>
         )}
@@ -140,7 +148,6 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
               <div className={css.blank}>
                 <p>
                   <b>{cam.on ? "Allow your camera" : "Just your screen"}</b>
-                  {cam.on ? "Your browser is asking. You can also record without it." : "Turn the camera on to be in the corner of your video."}
                 </p>
               </div>
             )}
@@ -162,7 +169,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
             {!preview && live && (
               <div className={css.away} aria-hidden="true">
                 <p>{formatTime(live.elapsed)}</p>
-                <span>Go to what you want to show. This page keeps recording.</span>
+                <span>This page keeps recording.</span>
               </div>
             )}
           </div>
@@ -206,11 +213,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
             blocked={blocked}
             onStart={start}
           >
-            {original ? (
-              <FirstVideo ref={first} video={original.video} onTime={setFirstTime} />
-            ) : (
-              <FinalLook cam={cam.stream} />
-            )}
+            {original && <FirstVideo ref={first} video={original.video} onTime={setFirstTime} />}
           </Setup>
         )}
       </main>
