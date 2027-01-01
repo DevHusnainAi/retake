@@ -8,18 +8,18 @@ import { Wave } from "./wave";
 export function Setup({
   picking,
   notice,
+  blocked,
   mic,
   cam,
-  until,
   onStart,
   children,
 }: {
   picking: boolean;
   notice: string | null;
+  /** Nothing can be stored in this browser. */
+  blocked: boolean;
   mic: MediaInput;
   cam: MediaInput;
-  /** Nobody sees the video before they do this. */
-  until: "share" | "save";
   onStart(): void;
   /** The video in small. */
   children: React.ReactNode;
@@ -41,13 +41,26 @@ export function Setup({
       )}
       {children}
       <div className={css.go}>
-        {notice && <p role="alert">{notice}</p>}
-        <button type="button" className={css.record} disabled={picking} onClick={onStart}>
-          <span />
-          {picking ? "Waiting for your screen…" : "Choose a screen"}
-        </button>
+        {blocked ? (
+          <p role="alert">
+            This browser does not let Retake store anything, so a recording would be lost. Leave private browsing, or
+            allow this site to store data.
+          </p>
+        ) : (
+          notice && <p role="alert">{notice}</p>
+        )}
+        {blocked ? (
+          <button type="button" className={css.record} onClick={() => location.reload()}>
+            Try again
+          </button>
+        ) : (
+          <button type="button" className={css.record} disabled={picking} onClick={onStart}>
+            <span />
+            {picking ? "Waiting for your screen…" : "Choose a screen"}
+          </button>
+        )}
         <small>
-          Up to {LIMIT / 60} minutes. Nobody sees it until you {until} it.
+          Up to {LIMIT / 60} minutes. Nobody sees it until you share it.
         </small>
       </div>
     </section>

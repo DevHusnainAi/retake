@@ -8,7 +8,7 @@ export function MarkButton({ steps, onMark }: { steps: DraftStep[]; onMark(): vo
   const next = steps.findIndex((step) => step.t === null);
   if (next < 0) return null;
   return (
-    <button type="button" className={`${light.solid} ${css.mark}`} onClick={onMark}>
+    <button type="button" className={`${light.quiet} ${css.mark}`} onClick={onMark}>
       <span>Mark: {stepName(steps[next], next)}</span>
     </button>
   );

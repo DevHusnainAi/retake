@@ -18,6 +18,7 @@ import { Setup } from "./setup";
 import { MarkButton, StepLine } from "./steps";
 import { StreamVideo } from "./stream-video";
 import { useRecorder, type Original } from "./use-recorder";
+import { Waiting } from "./waiting";
 import { Wave } from "./wave";
 
 const WARN_AT = 30;
@@ -25,7 +26,7 @@ const WARN_AT = 30;
 /** Records a video: the screen, and the person beside it when they want. With an original it is a retake of that one. */
 export function Studio({ workspaceId, original }: { workspaceId?: string; original?: Original }) {
   const supported = useSyncExternalStore(() => () => {}, canRecord, () => true);
-  const { phase, busy, notice, mic, cam, session, preview, floating, float, start, cancel, stop } =
+  const { phase, busy, notice, mic, cam, blocked, taken, session, preview, floating, float, start, openEditor, cancel, stop } =
     useRecorder(original, workspaceId);
   const first = useRef<HTMLVideoElement>(null);
   const [firstTime, setFirstTime] = useState(0);
@@ -39,6 +40,20 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
           <Link href="/" className={light.solid}>
             Back to the home page
           </Link>
+        </main>
+      </LightPage>
+    );
+  }
+
+  if (phase.name === "offline") {
+    return (
+      <LightPage time="dawn">
+        <main className={light.message} role="alert">
+          <h1>{phase.again ? "Still offline" : "You are offline"}</h1>
+          <p>Your recording is safe in this browser. Connect to the internet, and it opens by itself.</p>
+          <button type="button" className={light.solid} onClick={() => openEditor(phase.editor, true)}>
+            Open my recording
+          </button>
         </main>
       </LightPage>
     );
@@ -69,6 +84,15 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
       </p>
     </>
   );
+  // Unplugged, or taken away by the browser. The rest goes on.
+  const sound = taken.mic && mic.stream === taken.mic ? taken.mic : null;
+  const face = ready || phase.name === "countdown" || cam.stream === taken.cam ? cam.stream : null;
+  const lost = [taken.mic && !sound && "microphone", taken.cam && !face && "camera"].filter(Boolean).join(" and the ");
+  const warning = live && lost && (
+    <p role="alert" className={css.lost}>
+      The {lost} stopped. Your recording goes on without it.
+    </p>
+  );
   const pause = live && (
     <button type="button" className={light.quiet} onClick={() => session.current?.togglePause()}>
       <Icon name={live.paused ? "recorded" : "pause"} className="size-4" />
@@ -86,6 +110,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
                 {buttons}
                 {pause}
                 {mark}
+                {warning}
               </>
             ) : (
               <p>{phase.name === "countdown" ? `Starting in ${phase.left}` : "Your controls stay here while you record."}</p>
@@ -99,15 +124,16 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
           <div className={css.title}>
             <h1>{original ? "Record again" : "Record a video"}</h1>
             {original && <p>Show “{original.title}” the same way as in the first video.</p>}
+            <Waiting reportId={original?.reportId} />
           </div>
         )}
 
         <section aria-label="Recorder" className={css.player}>
           <div className={css.stage} data-calm={(!preview && !ready) || undefined}>
             {preview && !ready && <StreamVideo stream={preview} aria-label="The screen you are recording" className={css.screen} />}
-            {cam.stream && (
+            {face && (
               <StreamVideo
-                stream={cam.stream}
+                stream={face}
                 aria-label="Your camera"
                 className={css.cam}
                 data-small={!ready || undefined}
@@ -147,8 +173,8 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
           {live && (
             <div className={css.controls}>
               {buttons}
-              {mic.stream ? (
-                <Wave stream={mic.stream} still={live.paused} />
+              {sound ? (
+                <Wave stream={sound} still={live.paused} />
               ) : (
                 <p className={css.silent}>Microphone off</p>
               )}
@@ -159,6 +185,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
               )}
               {pause}
               {mark}
+              {warning}
               {steps.length > 0 && <StepLine steps={steps} />}
             </div>
           )}
@@ -179,7 +206,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
             notice={notice}
             mic={mic}
             cam={cam}
-            until={original ? "save" : "share"}
+            blocked={blocked}
             onStart={start}
           >
             {original ? (

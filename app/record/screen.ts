@@ -38,7 +38,7 @@ export function explainScreen(error: unknown): string {
   if (error instanceof DOMException && error.name === "NotAllowedError") {
     return /system/i.test(error.message)
       ? "Your computer is blocking screen recording. Allow it for this browser in your system settings, then try again."
-      : "No screen was shared, so nothing was recorded.";
+      : "No screen was shared, so nothing was recorded. Press “Choose a screen” to try again.";
   }
   return "The screen could not be shared. Try again, or pick another window.";
 }

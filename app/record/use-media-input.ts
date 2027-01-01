@@ -9,11 +9,13 @@ const CONSTRAINTS = {
 
 const NAMES = { mic: "microphone", cam: "camera" };
 
+/** What happened, and what to do. Recording works without either. */
 function explain(kind: keyof typeof NAMES, error: unknown): string {
   const name = error instanceof DOMException ? error.name : "";
-  if (name === "NotAllowedError") return `Your browser is blocking the ${NAMES[kind]}. You can record without it.`;
-  if (name === "NotFoundError") return `No ${NAMES[kind]} found. You can record without it.`;
-  return `The ${NAMES[kind]} did not start. Another app may be using it. You can record without it.`;
+  const it = NAMES[kind];
+  if (name === "NotAllowedError") return `Your browser is blocking the ${it}. Allow it next to the address, then switch it on again. Or record without it.`;
+  if (name === "NotFoundError") return `No ${it} found. Connect one, then switch it on again. Or record without it.`;
+  return `The ${it} did not start. Close other programs that use it, then switch it on again. Or record without it.`;
 }
 
 export type MediaInput = {

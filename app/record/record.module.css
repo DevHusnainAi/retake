@@ -36,6 +36,16 @@
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+.waiting p {
+  margin: 0;
+}
 .player {
   grid-area: player;
   display: flex;
@@ -163,7 +173,7 @@
   box-shadow: 0 30px 60px -30px rgb(14 14 60 / 0.5);
 }
 /* With steps below them. */
-.controls:has(ol) {
+.controls:has(ol, .lost) {
   flex-wrap: wrap;
 }
 .stop {
@@ -221,6 +231,12 @@
   border-radius: 3px;
   background: var(--accent);
   transform: scaleY(0.1);
+}
+.lost {
+  flex-basis: 100%;
+  color: #b3270b;
+  font-size: 14px;
+  text-wrap: balance;
 }
 .silent {
   flex: 1;
@@ -315,6 +331,9 @@
   color: #b3270b;
   font-size: 14px;
   text-wrap: pretty;
+}
+.go > p[role="status"] {
+  color: var(--soft);
 }
 .go small {
   color: var(--soft);
@@ -449,9 +468,14 @@
   font-weight: 500;
 }
 .discard {
+  text-align: center;
+  line-height: 32px;
   height: 32px;
   color: var(--soft);
   font-size: 14px;
+}
+main[role="alert"] .discard {
+  color: #fff;
 }
 .discard:hover {
   color: var(--accent);
