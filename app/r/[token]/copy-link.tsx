@@ -31,7 +31,7 @@ export function CopyLink({ token, look }: { token: string; look: keyof typeof LO
   }
   const copied = state === "copied";
   return (
-    <button type="button" title={look === "card" ? "Copy link" : undefined} className={LOOK[look]} onClick={() => copy(location.origin + path)}>
+    <button type="button" title={look === "card" ? "Copy link" : undefined} className={LOOK[look]} data-copied={copied || undefined} onClick={() => copy(location.origin + path)}>
       <Icon name={copied ? "check" : "link"} className={look === "card" ? "size-5" : "size-4"} />
       <span aria-live="polite" className={look === "card" ? "sr-only" : undefined}>{!copied ? "Copy link" : look === "card" ? "Copied" : "Link copied"}</span>
     </button>
