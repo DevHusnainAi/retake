@@ -105,7 +105,6 @@ export function PairPlayer({
       <div className={css.screen}>
         <Compare
           className={css.frame}
-          // Only before the start: a paused comparison is there to be looked at.
           data-paused={(!started && !playing && !failed) || undefined}
           step={2}
           before={picture("before", before)}

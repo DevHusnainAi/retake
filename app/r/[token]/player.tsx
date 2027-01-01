@@ -116,7 +116,7 @@ export function Player({
   return (
     <section ref={box} aria-label="Video" className={css.player}>
       <div className={css.screen}>
-        <div className={css.frame} data-paused={(!playing && !ended && !failed) || undefined}>
+        <div className={css.frame} data-paused={(!started && !playing && !failed) || undefined}>
           <video
             ref={element}
             muted={!sound}
