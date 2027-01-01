@@ -336,6 +336,15 @@
   }
 }
 
+/* Right below one field. */
+.under {
+  --gap: 0px;
+}
+
+.under:not(:empty) {
+  margin-top: 6px;
+}
+
 .done {
   font-size: 14px;
   text-wrap: pretty;
