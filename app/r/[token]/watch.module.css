@@ -86,7 +86,7 @@
 .arrival {
   display: flex;
   gap: 8px;
-  max-width: 460px;
+  width: min(460px, 100vw - 32px);
   margin-top: 10px;
   color: #fff;
   font-weight: 500;
@@ -659,8 +659,11 @@
 .stepsGhost {
   height: 38px;
 }
+.ask:empty {
+  height: 74px;
+}
 
-/* What to do next, above the comments */
+/* What to do next, below the video */
 .ask {
   grid-area: ask;
   display: flex;

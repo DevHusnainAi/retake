@@ -175,7 +175,7 @@ async function endings() {
   assert.deepEqual([...new Set(asked)], [`/r/${bug.token}/version`]);
   assert.ok(asked.length <= 2);
 
-  await owner.goto(`${BASE}/report/${bug.id}`);
+  await owner.goto(`${BASE}/r/${bug.token}`);
   check(await admin.from("reports").delete().eq("id", bug.id));
   await comeBack(owner);
   await owner.getByText("This video was deleted, or you can’t open it any more.").waitFor();

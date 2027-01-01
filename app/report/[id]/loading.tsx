@@ -9,7 +9,7 @@ import type { Bug } from "@/lib/library-rules";
 import { openedAt } from "@/lib/opened";
 import { showsStatus } from "@/lib/report-rules";
 
-/** A video before it is there: the title and the pictures of the card that was pressed, or plain shapes. */
+/** Your video before it is there: the title and the pictures of the card that was pressed, or plain shapes. */
 export default function Loading() {
   const path = usePathname();
   // This file also covers the recorder of a retake.
@@ -36,6 +36,7 @@ export default function Loading() {
           )}
         </section>
         <section className={css.panel} />
+        <section className={css.ask} data-next />
       </Watch>
     </div>
   );

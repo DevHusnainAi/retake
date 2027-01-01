@@ -51,7 +51,7 @@ body:has(.page[data-time="noon"]) {
 }
 /* A line below the title. */
 .page:has([data-note]) {
-  --note: 40px;
+  --note: 50px;
 }
 .page button {
   cursor: pointer;

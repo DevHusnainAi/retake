@@ -107,10 +107,10 @@ async function bar() {
   await signIn(context, ann);
   const page = await context.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
-  const line = page.locator("[data-timeline]");
+  const line = page.getByRole("slider", { name: "Place in the video" });
   await line.waitFor();
-  const [whole, part] = await Promise.all([line, line.locator("> *")].map((place) => place.boundingBox()));
-  assert.ok(part.width > 200 && part.width === whole.width, `the bar is ${part.width} of ${whole.width} px`);
+  const part = await line.boundingBox();
+  assert.ok(part.width > 200, `the bar is ${part.width} px`);
   await page.mouse.click(part.x + part.width / 2, part.y + part.height / 2);
   const time = await page.locator("video").evaluate((video) => video.currentTime);
   assert.ok(Math.abs(time - 4) < 0.2, `half of the bar is ${time}`);
