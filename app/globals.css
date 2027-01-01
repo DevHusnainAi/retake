@@ -109,7 +109,14 @@
     }
   }
 
+  /* Pages are centred in the whole window, as the bar is (--bar), so that a scroll bar moves nothing. It lies
+     over the space at their right side. */
+  html {
+    overflow-x: hidden;
+  }
+
   body {
+    width: 100vw;
     background: var(--color-background);
     color: var(--color-ink);
   }
