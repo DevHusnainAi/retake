@@ -74,6 +74,7 @@ export function OwnView({
   function judge(verdict: Verdict) {
     const { id } = open!;
     setFailedId(undefined);
+    setArrival(null); // the status is there again, and it just changed
     setFills(verdict === "fixed");
     startSaving(async () => {
       showResult({ id, verdict, verdictAt: Date.now() });
