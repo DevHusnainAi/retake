@@ -140,6 +140,7 @@
 
 @media (width < 62rem) {
   .tools {
+    order: 1;
     width: 100%;
   }
   .find {
