@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkRecording, isToken, needOf, statusOf } from "./report-rules.ts";
+import { checkRecording, isToken, needOf, showsStatus, statusOf } from "./report-rules.ts";
 
 const id = "0b2f6a52-3f0c-4a4e-9d55-0f6f4a1f7a10";
 const step = (t: number, label = "Click save") => ({ id: "x", label, t });
@@ -12,6 +12,13 @@ const good = {
   steps: [step(1), step(2.5)],
   duration: 4,
 };
+
+test("a plain video has no status to show, until something happens to it", () => {
+  assert.equal(showsStatus("open", 0, false), false);
+  assert.equal(showsStatus("open", 2, false), true);
+  assert.equal(showsStatus("open", 0, true), true);
+  assert.equal(showsStatus("fix_in", 0, false), true);
+});
 
 test("a claim wins over an old result, and a result stands until the next claim", () => {
   assert.equal(statusOf(null, undefined), "open");

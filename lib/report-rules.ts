@@ -3,12 +3,25 @@ import type { Recording, Step } from "./types";
 
 export type Status = "open" | "fix_in" | "fixed" | "still_broken";
 
+/** For agents and in the text of "Copy for AI". These words stay, because agents know them. */
 export const STATUS_TEXT: Record<Status, string> = {
   open: "Open",
   fix_in: "Fix is in",
   fixed: "Fixed",
   still_broken: "Still broken",
 };
+
+/** For people, and for any kind of video. */
+export const STATUS_WORDS: Record<Status, string> = {
+  open: "Waiting",
+  fix_in: "Changed",
+  fixed: "Done",
+  still_broken: "Not yet",
+};
+
+/** A plain video is only to watch and comment on. One with steps, a retake or a claim has a status to show. */
+export const showsStatus = (status: Status, steps: number, hasRetake: boolean) =>
+  hasRetake || steps > 0 || status !== "open";
 
 /**
  * A result clears the developer's claim, so a claim is always newer than the last result.

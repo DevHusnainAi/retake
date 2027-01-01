@@ -4,7 +4,7 @@ import { LiveUpdates } from "@/app/live-updates";
 import { size } from "@/app/preview/frame";
 import { accountName } from "@/lib/account-name";
 import { EXAMPLE } from "@/lib/example";
-import { STATUS_TEXT } from "@/lib/report-rules";
+import { STATUS_WORDS } from "@/lib/report-rules";
 import { findShared, getSharedReport } from "@/lib/reports";
 import { getSharedStory, versionOf } from "@/lib/story";
 import { getUser } from "@/lib/supabase/server";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
 
   const { title, status, retake, retakes } = shared;
   const description = retake
-    ? `${STATUS_TEXT[status]}. Watch before and after in one player.`
+    ? `${STATUS_WORDS[status]}. Watch before and after in one player.`
     : "Watch the video and leave a comment. No account needed.";
   // Slack keeps a picture by its address, so a new status or retake needs a new one.
   const url = `/r/${token}/preview?v=${status}-${retakes.length}`;

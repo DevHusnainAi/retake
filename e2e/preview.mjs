@@ -53,27 +53,27 @@ try {
 
   const retake = await addRecording(ann, report.id, "retake", 8, [1, 2, 3]);
   addStills(report.token);
-  const again = await step("retake", /^Open\. Watch before and after/);
+  const again = await step("retake", /^Waiting\. Watch before and after/);
   assert.notEqual(again.image, opened.image, "Slack would show the old picture");
   await judge(retake.id, "still_broken");
-  await step("still-broken", /^Still broken\./);
+  await step("still-broken", /^Not yet\./);
   await judge(retake.id, "fixed");
-  const fixed = await step("fixed", /^Fixed\./);
+  const fixed = await step("fixed", /^Done\./);
   console.log("OK open, retake, still broken and fixed");
 
   check(await admin.storage.from("videos").upload(stillPath(retake.path), Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]), { contentType: STILL_TYPE, upsert: true }));
-  await step("broken-picture", /^Fixed\./);
+  await step("broken-picture", /^Done\./);
   check(await admin.from("reports").update({ title: NAME, fix_claimed_at: new Date() }).eq("id", report.id));
-  await step("long-name", /^Fix is in\./);
+  await step("long-name", /^Changed\./);
   check(await admin.from("reports").update({ title: "W".repeat(120) }).eq("id", report.id));
-  await step("long-word", /^Fix is in\./);
+  await step("long-word", /^Changed\./);
   console.log("OK a broken picture, and long names");
 
   check(await admin.from("reports").update({ link_on: false, title: "Secret" }).eq("id", report.id));
   const unknown = "a".repeat(32);
   const [off, none] = [await tags(report.token), await tags(unknown)];
   assert.deepEqual([off.status, none.status], [404, 404]);
-  assert.ok(!/Secret|Fix is in|side by side\.<|\/preview/.test(off.html), "the page says something about the bug");
+  assert.ok(!/Secret|Changed|side by side\.<|\/preview/.test(off.html), "the page says something about the bug");
   assert.deepEqual([off.title, off.description, off.image], [none.title, none.description, none.image]);
   const neutral = await picture(`${BASE}/r/${unknown}/preview`, "off");
   for (const address of [here(fixed.image), `${BASE}/r/${report.token}/preview`, `${BASE}/r/x/preview`]) {

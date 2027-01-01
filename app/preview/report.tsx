@@ -1,4 +1,4 @@
-import { STATUS_TEXT } from "@/lib/report-rules";
+import { STATUS_WORDS } from "@/lib/report-rules";
 import type { Preview } from "@/lib/preview";
 import { COLOR, Logo } from "./frame";
 import { VideoPreview } from "./video";
@@ -30,7 +30,7 @@ export function ReportPreview({ title, status, sender, before, after }: Preview)
           }}
         >
           <Dot color={status === "fixed" ? COLOR.ink : pill} />
-          {STATUS_TEXT[status]}
+          {STATUS_WORDS[status]}
         </div>
       </div>
       <div style={{ display: "block", paddingRight: 32, lineClamp: 2, fontSize: 48, lineHeight: 1.15, wordBreak: "break-word" }}>
