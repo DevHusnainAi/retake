@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/app/icons";
+import { Grows } from "@/app/light/grows";
 import { LocalTime } from "@/app/local-time";
 import { CopyLink } from "@/app/r/[token]/copy-link";
 import type { Bug } from "@/lib/library-rules";
@@ -15,7 +16,9 @@ export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented sinc
   return (
     <article className={styles.card}>
       <Link {...open}>
-        <Take before={bug.before} after={bug.after} time={formatTime(bug.duration)} />
+        <Grows id={bug.id}>
+          <Take before={bug.before} after={bug.after} time={formatTime(bug.duration)} />
+        </Grows>
         {hasNews && <span className={styles.news}>New comment</span>}
         <h3 className="line-clamp-2 wrap-anywhere">{bug.title}</h3>
       </Link>

@@ -123,6 +123,16 @@
     scroll-padding-top: calc(var(--room) + 0.5rem);
   }
 
+  /* The picture of a card on its way into the player, see app/light/grows.tsx. The sky behind it stays. */
+  ::view-transition-group(.grow) {
+    animation-duration: 0.32s;
+    animation-timing-function: var(--ease);
+  }
+  ::view-transition-image-pair(.grow) {
+    overflow: clip;
+    border-radius: 1.25rem;
+  }
+
   ::selection {
     background: var(--color-accent);
     color: #fff;
@@ -142,6 +152,11 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
     }
   }
 }
