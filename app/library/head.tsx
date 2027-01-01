@@ -55,6 +55,8 @@ export function Head({
         )}
         {withRecord && (
           <div className={styles.tools}>
+            {/* First, so that it does not move when the search comes. */}
+            <RecordLink workspaceId={workspaceId} className={styles.record} />
             {onSearch && (
               <label className={styles.find}>
                 <Icon name="search" className="size-4.5" />
@@ -67,7 +69,6 @@ export function Head({
                 />
               </label>
             )}
-            <RecordLink workspaceId={workspaceId} className={styles.record} />
           </div>
         )}
       </div>

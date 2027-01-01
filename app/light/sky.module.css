@@ -86,12 +86,13 @@
   overflow: clip;
   pointer-events: none;
 }
-/* The sun or the moon, at the end of the big line of the page. It scrolls away with that line, so that no text and no
-   panel ever comes over it. The line leaves this room free: see .line in shell.module.css. */
+/* The sun or the moon, alone at the end of the sky between the bar and the panel, in the middle of its height. It
+   scrolls away with the page. The words beside it leave this room free: --sun-room in globals.css. */
 .sun {
   position: absolute;
-  top: calc(var(--line-top) + (var(--line-size) - var(--sun)) / 2);
-  right: calc((100% - var(--wide)) / 2 + 0.5rem);
+  /* The bar ends at 68px, and the row below the line is 98px high with its space. */
+  top: calc((68px + var(--line-top) + var(--line-size) + 98px - var(--sun)) / 2);
+  right: calc((100% - var(--wide)) / 2 + 2rem);
   width: var(--sun);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -115,7 +116,7 @@
 @media (width < 40rem) {
   .sun {
     top: calc(var(--line-top) + var(--line-size) + 0.6rem);
-    right: 0.9rem;
+    right: 1.75rem;
   }
   .sun::after {
     opacity: 0.3;

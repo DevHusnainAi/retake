@@ -88,7 +88,8 @@
     --wide: min(100% - clamp(2rem, 8vw, 8rem), 27.25rem + 55.8vw, 97.5rem);
     --line-top: 6.75rem;
     --line-size: clamp(2.75rem, 5.85vw, 6.5rem);
-    --sun: clamp(3.25rem, 6.4vw, 7rem);
+    --sun: clamp(3.25rem, 7vw, 8rem);
+    --sun-room: calc(var(--sun) + 5rem);
   }
 
   @media (width < 40rem) {

@@ -83,7 +83,7 @@
 /* The big line in the sky, as on the home page. The sun has its place at the end of it. */
 .line {
   padding-top: var(--line-top);
-  padding-right: calc(var(--sun) * 1.75);
+  padding-right: var(--sun-room);
   color: #fff;
   font-size: var(--line-size);
   font-weight: 600;
