@@ -99,12 +99,14 @@ try {
 
   const moving = await (await open()).newPage();
   await moving.goto(BASE);
-  await near(moving, 96);
+  await moving.waitForTimeout(1500);
+  await near(moving, 96); // it waits until it is seen
+  await moving.evaluate(() => document.querySelector("[class*=_proof]").scrollIntoView({ block: "center", behavior: "instant" }));
   await moving.waitForTimeout(3000);
   await near(moving, 20);
   await moving.waitForTimeout(2200);
   await near(moving, 54);
-  console.log("OK the line crosses once by itself");
+  console.log("OK the line crosses once by itself, when it is seen");
 } finally {
   await browser.close();
 }
