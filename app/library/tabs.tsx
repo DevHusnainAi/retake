@@ -1,24 +1,16 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
-import type { View } from "@/lib/library-rules";
+import { addressOf, type Sort, type View } from "@/lib/library-rules";
 import styles from "./tabs.module.css";
 import { goToFilter } from "./use-filter";
 
 export const VIEW_TEXT: Record<View, string> = {
   all: "All videos",
-  retaken: "Before and after",
   "needs-you": "Needs you",
+  retaken: "Before and after",
   drafts: "Drafts",
 };
 const VIEWS = Object.keys(VIEW_TEXT) as View[];
-
-/** The address of a view in "My videos", or in the workspace. */
-export function addressOf(view: View, workspaceId: string | null) {
-  const query = new URLSearchParams();
-  if (workspaceId) query.set("in", workspaceId);
-  if (view !== "all") query.set("show", view);
-  return query.size > 0 ? `/?${query}` : "/";
-}
 
 /** Only the ones with something in them, and none when that is one, or when there is one video to choose from.
  * With a draft they are always there: it is the way to a recording that is not shared yet. */
@@ -26,10 +18,15 @@ export function Tabs({
   current,
   counts,
   workspaceId,
+  sort,
+  search,
 }: {
   current: View;
   counts: Record<View, number>;
   workspaceId: string | null;
+  /** They stay when another filter is chosen. */
+  sort?: Sort;
+  search?: string;
 }) {
   const row = useRef<HTMLElement>(null);
   const last = useRef<{ view: View; left: number; width: number }>(null);
@@ -57,7 +54,7 @@ export function Tabs({
   return (
     <nav ref={row} aria-label="Filters" className={styles.tabs}>
       {views.map((view) => {
-        const href = addressOf(view, workspaceId);
+        const href = addressOf(view, workspaceId, { sort, search });
         return (
           <Link
             key={view}

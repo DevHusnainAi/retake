@@ -1,10 +1,10 @@
+import { addressOf } from "@/lib/library-rules";
 import Link from "next/link";
 import { useRef } from "react";
 import { Icon } from "@/app/icons";
 import { Initial } from "@/app/marks";
 import { Line, Menu, ROW } from "@/app/menu";
 import styles from "./space-menu.module.css";
-import { addressOf } from "./tabs";
 
 export type Place = { id: string; name: string; /** How many people are in it. */ members: number };
 

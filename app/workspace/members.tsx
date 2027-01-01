@@ -19,12 +19,12 @@ export function Members({
   you: string;
   canRemove: boolean;
 }) {
-  const hues = colorsOf(members.map(({ id }, i) => ({ name: id, createdAt: i })));
+  const hues = colorsOf(members);
   return (
     <ul className={styles.members}>
       {members.map(({ id, name, isOwner }) => (
         <li key={id}>
-          <span aria-hidden="true" className={styles.face} style={colored(hues.get(id)!)}>
+          <span aria-hidden="true" className={styles.face} style={colored(hues.get(name)!)}>
             <Portrait name={name} photo={photos[id]} />
           </span>
           <div className={styles.who}>

@@ -80,12 +80,6 @@
 .take:not([data-held]) .cut {
   transition: transform 0.5s var(--ease);
 }
-.noStill > svg {
-  box-sizing: content-box;
-  padding: 13px;
-  border-radius: 50%;
-  background: rgb(13 19 48 / 0.5);
-}
 .noStill {
   position: absolute;
   inset: 0;
@@ -122,32 +116,28 @@
   left: auto;
 }
 
-/* The only light one on a picture, so it is seen first. Beside the time: the names have the corners at the top, and the
-   face of who recorded it the one at the bottom left. */
+/* What is new or waiting, in one place: the top left. */
 .news {
   position: absolute;
-  top: 0;
-  right: 64px;
-  margin-top: calc(62.5% - 37px); /* the picture is as high as 10/16 of the card */
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  top: 10px;
+  left: 10px;
   height: 28px;
-  padding: 0 11px 0 9px;
+  padding: 0 11px;
   border-radius: 99px;
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(13 19 48 / 0.1), 0 6px 16px -4px rgb(13 19 48 / 0.35);
+  box-shadow: 0 6px 16px -4px rgb(13 19 48 / 0.35);
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 28px;
 }
-.news::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.news[data-new] {
   background: #ff4b2b;
+  color: #fff;
+}
+/* On two takes their names go below it. */
+a:has(.news) .take .chip:not(.time) {
+  top: 46px;
 }
 @media (hover: hover) {
   .news {
@@ -182,12 +172,17 @@
   font: inherit;
 }
 
-.foot {
+/* At the end of the title. */
+.who {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  margin-top: calc(62.5% + 14px);
+}
+.count {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 30px;
-  margin: 10px 0 0 2px;
+  gap: 4px;
 }
 .faces {
   display: flex;
@@ -214,47 +209,13 @@
 .face + :not(.face) {
   margin-left: 7px;
 }
-.next {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px 0 13px;
-  border-radius: 99px;
-  background: #ffede6;
-  color: #a8290f;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  transition: background 0.2s, scale 0.1s;
-}
-.next::after {
-  content: "";
-  position: absolute;
-  inset: -7px 0;
-}
-.next:hover {
-  background: #ffdfd3;
-}
-.next:active {
-  scale: 0.97;
-}
-
-/* At the end of the title. It waits for a mouse or the keyboard, and where there is no mouse it is always there. */
+/* On the picture. It waits for a mouse or the keyboard, and where there is no mouse it is always there. */
 .copy {
+  display: flex;
+  gap: 8px;
   position: absolute;
-  /* Below the picture, which is as high as 10/16 of the card. */
-  top: 0;
-  right: 0;
-  width: 100%;
-  padding-top: calc(62.5% + 7px);
-  pointer-events: none;
-}
-.copy > * {
-  margin-left: auto;
-  margin-right: -10px;
-  pointer-events: auto;
+  top: 10px;
+  right: 10px;
 }
 @media (hover: hover) {
   .copy {
@@ -265,56 +226,36 @@
     opacity: 1;
   }
 }
-
-/* The only video of the library: its words stand beside the picture. */
-@media (50rem <= width) {
-  [data-few="1"] .card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto auto 1fr;
-    column-gap: clamp(28px, 4vw, 64px);
-  }
-  /* The link is as big as the card, and its two parts lie on the card's own columns and rows. */
-  [data-few="1"] .card > a:first-child {
-    display: grid;
-    grid-area: 1 / 1 / -1 / -1;
-    grid-template: subgrid / subgrid;
-  }
-  [data-few="1"] .card > a:first-child::before {
-    display: none;
-  }
-  [data-few="1"] .card .take {
-    grid-area: 1 / 1 / -1 / 2;
-  }
-  [data-few="1"] .card .news {
-    top: auto;
-    bottom: 9px;
-    grid-area: 1 / 1 / -1 / 2;
-    margin: 0;
-  }
-  [data-few="1"] .card > :not(a, .copy, .take),
-  [data-few="1"] .card h3 {
-    grid-column: 2;
-    margin-left: 0;
-  }
-  [data-few="1"] .card h3 {
-    grid-row: 2;
-    margin-right: 0;
-    font-size: clamp(28px, 3vw, 44px);
-    letter-spacing: -0.045em;
-    line-height: 1.05;
-  }
-  [data-few="1"] .card .made {
-    grid-row: 3;
-    margin-top: 12px;
-    font-size: 17px;
-  }
-  [data-few="1"] .card .foot {
-    justify-self: start;
-    grid-row: 4;
-    margin-top: 20px;
-  }
-  [data-few="1"] .card .copy {
-    display: none;
-  }
+/* On two takes the corners at the top have their names. */
+.copy[data-after] {
+  top: 0;
+  right: auto;
+  left: 10px;
+  margin-top: calc(62.5% - 50px);
+}
+.rename input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+.take[data-large] .time {
+  right: auto;
+  left: 10px;
+}
+.play {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 10px 24px -8px rgb(13 19 48 / 0.5);
+  color: #0d1330;
 }

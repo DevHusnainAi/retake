@@ -154,14 +154,14 @@ async function readable(user, [width, height], sky) {
   await page.clock.setFixedTime(day);
   await page.goto(BASE, { waitUntil: "networkidle" });
   const what = `${sky} ${width}x${height}`;
-  const words = { line: "h1", count: "main [role=status]", bar: "header" };
-  const boxes = await page.evaluate((words) => Object.fromEntries(Object.entries({ ...words, sun: "[class*=sun]", panel: "main section", record: "main a[href^='/record']" })
+  const words = { line: "h1", bar: "header" };
+  const boxes = await page.evaluate((words) => Object.fromEntries(Object.entries({ ...words, sun: "[class*=sun]", panel: "main section", record: "header a[href^='/record']" })
     .map(([name, selector]) => {
       const element = document.querySelector(selector);
       const range = document.createRange();
       range.selectNodeContents(element);
       // Of the words, not of the block that they are in.
-      const { x, y, width, height } = (["line", "count"].includes(name) ? range : element).getBoundingClientRect();
+      const { x, y, width, height } = (name === "line" ? range : element).getBoundingClientRect();
       return [name, { x, y, width, height }];
     })), words);
   // Where the letters of the big line are. Its block is wider.
@@ -180,7 +180,7 @@ async function readable(user, [width, height], sky) {
     for (const line of name === "line" ? letters : [box]) {
       const { sun } = boxes;
       const gap = gapTo(sun, line);
-      const needed = name === "line" || name === "count" ? 0 : 24; // it stands alone, not on a button or under the bar
+      const needed = name === "line" ? 0 : 24; // it stands alone, not on a button or under the bar
       assert.ok(gap > needed, `${what}: the sun is ${Math.round(gap)} px from "${name}"`);
     }
   }

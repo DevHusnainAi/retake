@@ -7,7 +7,7 @@ const MOST = 4;
 
 /** Who commented. Each in the color that they have beside the video. */
 export function Faces({ people }: { people: Commenter[] }) {
-  const hues = colorsOf(people.map(({ name }, i) => ({ name, createdAt: i })));
+  const hues = colorsOf(people);
   const more = people.length - MOST;
   return (
     <p className={styles.faces}>

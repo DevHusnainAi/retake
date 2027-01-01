@@ -41,11 +41,13 @@ const look = async (user, name) => {
     await context.close();
   }));
 };
-const titles = (page) => page.locator("main article h3").allTextContents();
+/** The newest, which is large, and then the cards. */
+const titles = (page) => page.locator("main article h2:not(dialog h2), main article h3").allTextContents();
+const CARDS = "main li:has(article)";
 /** Said below the greeting, and by a screen reader when it changes. */
 const headline = (page, words) => page.getByRole("status").getByText(words, { exact: true }).waitFor();
 const filter = (page, name) => page.getByRole("navigation", { name: "Filters" }).getByRole("link", { name });
-/** All, before and after, needs you. One with nothing in it is not there, and one alone is not a choice. */
+/** All, needs you, before and after. One with nothing in it is not there, and one alone is not a choice. */
 const counts = async (page) => (await page.getByRole("navigation", { name: "Filters" }).getByRole("link").allInnerTexts())
   .map((words) => Number(words.match(/\d+/) ?? 0));
 
@@ -105,22 +107,22 @@ async function filters() {
   const page = await context.newPage();
   await page.goto(BASE);
   await headline(page, "Eight videos.");
-  assert.deepEqual(await counts(page), [8, 4, 2]);
+  assert.deepEqual(await counts(page), [8, 2, 4]);
   assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
-  await page.getByRole("heading", { name: /^Good (morning|afternoon|evening) ?\.$/, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: /^Good (morning|afternoon|evening|night) ?\.$/, level: 1 }).waitFor();
   // The newest comes first.
   const all = await titles(page);
   assert.deepEqual(all, BUGS.map(([title]) => title).reverse());
-  const boxes = await Promise.all((await page.locator("main li").all()).map((card) => card.boundingBox()));
+  const boxes = await Promise.all((await page.locator(CARDS).all()).map((card) => card.boundingBox()));
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const card = (title) => page.locator("main article", { hasText: title });
   await card("Pay does nothing").hover();
   await button(card("Pay does nothing"), "Copy link").click();
-  await button(page, "Copied").waitFor();
+  await button(page, "Link copied").waitFor();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/r\/[\w-]{32}$/);
-  await card("discount code").getByText("Record it again", { exact: true }).waitFor();
+  await card("discount code").getByText("Needs you", { exact: true }).waitFor();
   const big = card("Photos load sideways");
-  await big.getByText("Is this one better?", { exact: true }).waitFor();
+  await big.getByText("Needs you", { exact: true }).waitFor();
   // The line follows the mouse and goes back. The bug without a retake has none.
   const middle = () => big.locator("[data-held]").count();
   const picture = await big.getByRole("link").first().boundingBox();
@@ -130,8 +132,9 @@ async function filters() {
   assert.ok(Math.abs(cut.x - picture.x - picture.width / 4) < 3, "the line is not under the mouse");
   await page.mouse.move(2, 2);
   assert.equal(await middle(), 0);
-  assert.equal(new Set(boxes.map((b) => b.x)).size, 3, "not 3 cards across");
-  assert.equal(await page.locator("main li").getByText("After", { exact: true }).count(), 4);
+  assert.equal(new Set(boxes.map((b) => b.x)).size, 4, "not 4 cards across");
+  assert.equal(boxes.length, 7, "the newest is there twice, or a video is missing");
+  assert.equal(await page.locator("main article").getByText("After", { exact: true }).count(), 4);
 
   let asked = 0;
   page.on("request", (request) => request.url().startsWith(`${BASE}/?show`) && asked++);
@@ -168,9 +171,9 @@ async function filters() {
 
   const search = page.getByRole("searchbox");
   await search.fill("pay");
-  await page.getByText("names of videos and steps in “Before and after”").waitFor();
+  await page.getByRole("heading", { name: "Nothing with “pay”." }).waitFor();
   await page.screenshot({ path: `${SHOTS}/library-no-matches.png` });
-  assert.deepEqual(await counts(page), [8, 4, 2]);
+  assert.deepEqual(await counts(page), [8, 2, 4]);
   await filter(page, "All").click();
   await search.fill("burger");
   await page.getByText("Menu covers the logo").waitFor();
@@ -185,7 +188,7 @@ async function filters() {
   await headline(page, "Two videos need you.");
   await filter(page, "All").click();
   await headline(page, "Eight videos.");
-  await page.locator("main li").first().click();
+  await page.locator(CARDS).first().getByRole("link").first().click();
   await page.waitForURL("**/r/**");
   await page.goBack();
   await headline(page, "Eight videos.");
@@ -329,12 +332,13 @@ async function news() {
   const user = await makeUser();
   check(await admin.auth.admin.updateUserById(user.id, { user_metadata: { name: "Ann" } }));
   const { id } = await addBug(user, "Pay does nothing");
+  await addBug(user, "A newer one"); // so that the first is a card
   const write = async (name, text = "Nice") => check(await admin.from("replies").insert({ report_id: id, name, text, seconds: 0, from_link: name !== "Ann" }));
   await write("Lena"); // from before this browser came here
   const context = await open();
   await signIn(context, user);
   const page = await context.newPage();
-  const card = page.locator("main article");
+  const card = page.locator("main li article", { hasText: "Pay does nothing" });
   const isNew = card.getByText("New comment");
   const look = async () => {
     await page.goto(BASE);

@@ -5,7 +5,7 @@ import styles from "./card.module.css";
 type Pictures = { before: string | null; after: { still: string | null } | null };
 
 /** Before and After as one picture. The line follows the mouse, and goes back to the middle. */
-export function Take({ before, after, time }: Pictures & { /** How long it is, like 1:05. */ time: string }) {
+export function Take({ before, after, time, large }: Pictures & { /** How long it is, like 1:05. */ time: string; /** With a button to play it. */ large?: boolean }) {
   function follow({ pointerType, currentTarget, clientX }: React.PointerEvent<HTMLElement>) {
     if (pointerType !== "mouse") return;
     const { left, width } = currentTarget.getBoundingClientRect();
@@ -23,6 +23,7 @@ export function Take({ before, after, time }: Pictures & { /** How long it is, l
     <span
       aria-hidden="true"
       className={styles.take}
+      data-large={large || undefined}
       onPointerMove={after ? follow : undefined}
       onPointerLeave={after ? letGo : undefined}
     >
@@ -38,6 +39,11 @@ export function Take({ before, after, time }: Pictures & { /** How long it is, l
         </>
       )}
       <span className={`${styles.chip} ${styles.time}`}>{time}</span>
+      {large && (
+        <span className={styles.play}>
+          <Icon name="play" className="size-6" />
+        </span>
+      )}
     </span>
   );
 }
@@ -46,11 +52,7 @@ export function Take({ before, after, time }: Pictures & { /** How long it is, l
 function Still({ address }: { address: string | null }) {
   const [broken, setBroken] = useState<string | null>(null);
   if (!address || address === broken) {
-    return (
-      <span className={styles.noStill}>
-        <Icon name="play" className="size-5" />
-      </span>
-    );
+    return <span className={styles.noStill} />;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- already small, and its address changes every time
