@@ -3,7 +3,6 @@ import { Player, type PlayerRef } from "@/app/r/[token]/player";
 import css from "@/app/record/record.module.css";
 import { useLeaveWarning } from "@/app/record/use-leave-warning";
 import { MIN_KEPT, realCut, type Cut } from "@/lib/cut";
-import { formatTime } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
 import type { Draft } from "@/lib/types";
 import type { Clip } from "./clip";
@@ -83,7 +82,7 @@ export function Finish({
           <div className={line.note}>
             <p role="status">
               {draft.cut
-                ? `${formatTime(duration - (cut.to - cut.from), true)} is cut off. The video is made again while you finish here.`
+                ? `${(duration - (cut.to - cut.from)).toFixed(1)} seconds are cut off.${onSaveFull ? "" : " The video is made again while you finish here."}`
                 : take.steps.length > 0 ? "Drag an end to cut it off. The steps always stay." : "Drag an end to cut it off."}
             </p>
             {draft.cut && (
