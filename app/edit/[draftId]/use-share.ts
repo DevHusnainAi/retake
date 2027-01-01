@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
-import { ARRIVED } from "@/app/r/[token]/own/arrival";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { ARRIVED } from "@/app/r/[token]/own/arrival";
 import { linkOf, setSender } from "@/app/sender-actions";
 import { realCut, stepsIn, type Cut } from "@/lib/cut";
 import { deleteDraft, saveDraft } from "@/lib/local";

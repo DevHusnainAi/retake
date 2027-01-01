@@ -40,7 +40,7 @@
 .cut::after {
   content: "";
   position: absolute;
-  top: 26%;
+  top: var(--knob, 26%);
   left: 50%;
   width: 44px;
   height: 44px;
@@ -198,7 +198,6 @@
 
   .compare[data-apart] :is(.before, .after) {
     max-height: 52svh;
-    border-radius: 0;
   }
 
   .compare[data-apart] :is(.after, [data-tag="after"]) {

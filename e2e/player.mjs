@@ -149,7 +149,8 @@ async function bugAlone(report, plain) {
   const context = await open({ viewport: { width: 1440, height: 790 }, permissions: ["clipboard-read", "clipboard-write"] });
   const page = await openPage(context, report, 1);
   await fits(page);
-  await page.getByText("Waiting", { exact: true }).waitFor();
+  await page.locator("[data-steps]").waitFor();
+  assert.equal(await page.getByText("Waiting", { exact: true }).count(), 0, "it says Waiting");
   await page.locator("[data-steps] button").nth(1).click();
   await page.waitForFunction(() => !document.querySelector("video").seeking);
   const [time] = await times(page);
