@@ -169,6 +169,10 @@
   .wordmark {
     bottom: 17vh;
   }
+  /* The name is well below the sun here: all of it shows. */
+  .sunButton span {
+    translate: none;
+  }
   /* Here it lies on the white clouds. */
   .turn[data-time="noon"] .wordmark {
     background-image: linear-gradient(#1862d4, #3f8bee);

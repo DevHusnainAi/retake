@@ -371,7 +371,19 @@
   }
 }
 
+/* On a big screen the first window comes nearer to the buttons above it. */
+@media (width >= 1440px) {
+  .moment:first-child .thing {
+    margin-top: -5vh;
+  }
+}
+
 @media (width < 760px) {
+  /* Small and high, so that it is never on the words. */
+  .sky:not(.now) .sun {
+    width: 44px;
+    margin-top: -22px;
+  }
   .thing {
     inset-block-start: 46vh;
   }
