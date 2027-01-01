@@ -57,7 +57,7 @@ The tables, the Supabase settings, going live and the browser checks: [docs/setu
 
 ## The design
 
-The home page follows one video through one day, and scrolling moves the day. The portraits are free photos from [Unsplash](https://unsplash.com), with made-up names, except the one of Husnain, who made Retake. The screens in the examples are drawn. [archive](archive) keeps the designs that were replaced.
+The home page follows one video through one day, and scrolling moves the day. The portraits are free photos from [Unsplash](https://unsplash.com), with made-up names, except the one of Husnain, who made Retake. The screens in the examples are drawn. The designs that were replaced are kept in the git tag `old-designs`.
 
 ## How it was built
 
