@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { addRecording, addReport, admin, BASE, check, makeAnonymous, makeUser, stranger } from "./cloud.mjs";
-import { withServer } from "./server.mjs";
+import { recording, withServer } from "./server.mjs";
 
 await withServer("story", async (person) => {
   const maker = await person(await makeUser()); // first, so that cleanUp() takes them last
@@ -36,14 +36,14 @@ await withServer("story", async (person) => {
   assert.equal(claims[1], fix_claimed_at);
   console.log("OK every claim is kept, and the old column works as before");
 
-  // The name is asked for once, and then it is in the account.
-  assert.match((await outsider.call("replyToLink", report.token, reply("x", { name: "" }))).error, /Enter a name/);
+  // With only the link the name is asked for each time.
+  assert.match((await outsider.call("commentOnLink", report.token, reply("x", { name: "" }))).error, /Enter a name/);
   // Replies from the link, a member and the maker.
-  assert.deepEqual(await outsider.call("replyToLink", report.token, reply(" Which\nbrowser? ")), saved);
+  assert.deepEqual(await outsider.call("commentOnLink", report.token, reply(" Which\nbrowser? ")), saved);
   assert.deepEqual(await member.call("replyToReport", report.id, reply("Chrome", { name: "Olive", retake: 1, step: 2, seconds: 1 })), saved);
   assert.deepEqual(await maker.call("replyToReport", report.id, reply("Safari too", { retake: 1, step: null, seconds: 99 })), saved);
   for (const bad of [null, reply(""), reply("x".repeat(301)), reply("x", { name: " " }), reply("x", { retake: 2 }), reply("x", { step: 9 })]) {
-    assert.ok((await outsider.call("replyToLink", report.token, bad)).error);
+    assert.ok((await outsider.call("commentOnLink", report.token, bad)).error);
   }
   const { story, sharedStory } = await maker.see({ report: report.id, link: report.token });
   const ids = story.replies.map((r) => r.id);
@@ -70,16 +70,30 @@ await withServer("story", async (person) => {
   }
   console.log("OK replies from the link, a member and the maker, and no ids on the link");
 
-  // Without an account nobody replies, also not an anonymous user to their own report.
-  const anonymous = await person(await makeAnonymous());
+  // The browser that made a video without an account does everything with it. The session says so, and nothing that
+  // is sent can: with the right id, every other browser gets a no.
+  const [anonymous, otherGuest] = await Promise.all([makeAnonymous().then(person), makeAnonymous().then(person)]);
   const theirs = await addReport(anonymous, "Made without an account");
-  for (const who of [visitor, anonymous]) {
-    for (const { token } of [report, theirs]) await who.refused("replyToLink", token, reply("Hello"));
-    for (const { id } of [report, theirs]) await who.refused("replyToReport", id, reply("Hello"));
+  const newer = await addRecording(anonymous, theirs.id, "retake", 8, [1, 2, 3]);
+  assert.deepEqual(await anonymous.call("replyToReport", theirs.id, reply("Mine", { name: "Gus" })), saved);
+  const [mine] = await rows("replies", theirs.id);
+  assert.deepEqual([mine.name, mine.from_link], ["Gus", false]);
+  for (const who of [visitor, otherGuest, outsider]) {
+    const fake = reply("Hello", { owner: anonymous.id, user: anonymous.id, from_link: false });
+    for (const { id } of [report, theirs]) await who.refused("replyToReport", id, fake);
+    await who.refused("deleteReply", theirs.id, mine.id);
+    await who.refused("setVerdict", theirs.id, newer.id, "fixed");
+    await who.refused("setLink", theirs.id, false);
+    await who.refused("linkOf", theirs.id);
+    await who.refused("deleteReport", theirs.id);
+    await who.refused("startUpload", recording("retake", theirs.id));
   }
-  assert.match((await anonymous.call("replyToReport", theirs.id, reply("Hello"))).error, /Sign in/);
-  assert.equal((await rows("replies", theirs.id)).length, 0);
+  await anonymous.refused("replyToReport", report.id, reply("Hello"));
+  assert.equal((await rows("recordings", theirs.id)).find((r) => r.id === newer.id).verdict, null);
+  assert.equal(check(await admin.from("reports").select("link_on").eq("id", theirs.id).single()).link_on, true);
+  assert.equal((await rows("replies", theirs.id)).length, 1);
   assert.equal((await rows()).length, 3);
+  await anonymous.call("deleteReply", theirs.id, mine.id);
   await visitor.call("claimFix", theirs.token);
 
   // A comment on the video page needs only the link and a name.
@@ -89,7 +103,7 @@ await withServer("story", async (person) => {
     assert.ok((await visitor.call("commentOnLink", theirs.token, bad)).error);
   }
   await maker.refused("commentOnLink", "a".repeat(32), reply("Hello"));
-  console.log("OK no replies without an account, but comments with the link, and I fixed it still works");
+  console.log("OK a guest owns only what their browser made, others comment with the link, and I fixed it still works");
 
   // Deleting is for the maker of this report only.
   for (const who of [member, outsider, visitor]) await who.refused("deleteReply", report.id, ids[0]);
@@ -131,15 +145,16 @@ await withServer("story", async (person) => {
   await getsNothing(member);
   console.log("OK the outsider and the removed member get nothing");
 
-  // Without a workspace, a signed-in person types a name too, or has it in the account already.
+  // Without a workspace, a signed-in person types a name once, and then it is in the account.
   assert.ok((await outsider.call("replyToReport", own.id, reply("Hello", { name: " " }))).error);
+  assert.deepEqual(await outsider.call("replyToReport", own.id, reply("Hi")), saved);
   assert.deepEqual(await outsider.call("replyToReport", own.id, reply("Hello", { name: "", step: null, seconds: null })), saved);
-  assert.deepEqual((await rows("replies", own.id)).map((r) => [r.name, r.from_link, r.seconds]), [["Sam", false, null]]);
+  assert.deepEqual((await rows("replies", own.id)).map((r) => [r.name, r.from_link, r.seconds]), [["Sam", false, 0.5], ["Sam", false, null]]);
 
   // The link off, and on again.
   await maker.call("setLink", report.id, false);
   for (const link of [report.token, randomUUID(), null]) {
-    for (const action of ["replyToLink", "commentOnLink"]) await outsider.refused(action, link, reply("Hello"));
+    await outsider.refused("commentOnLink", link, reply("Hello"));
   }
   assert.equal((await visitor.see({ link: report.token })).sharedStory, null);
   assert.equal((await maker.see({ report: report.id })).story.replies.length, 2);
@@ -153,7 +168,7 @@ await withServer("story", async (person) => {
     const page = await outsider.context.newPage();
     await page.goto(`${BASE}/e2e-story`);
     await page.waitForFunction(() => window.calls);
-    return page.evaluate(([token, reply]) => window.calls.replyToLink(token, reply), [report.token, reply("Me too")]);
+    return page.evaluate(([token, reply]) => window.calls.commentOnLink(token, reply), [report.token, reply("Me too")]);
   }));
   assert.equal(pressed.filter((r) => r.saved).length, 2);
   assert.match(pressed.find((r) => r.error).error, /is full/);
@@ -161,7 +176,7 @@ await withServer("story", async (person) => {
   await visitor.refused("commentOnLink", report.token, reply("Me too"));
   await maker.see();
   await maker.call("deleteReply", report.id, ids[0]);
-  assert.deepEqual(await outsider.call("replyToLink", report.token, reply("Room again")), saved);
+  assert.deepEqual(await outsider.call("commentOnLink", report.token, reply("Room again")), saved);
   console.log("OK the link off, and the limit");
 
   await maker.call("deleteReport", report.id);

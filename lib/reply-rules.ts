@@ -42,7 +42,7 @@ export function checkReply(
   const cleanName = knownName ?? cleanLine(name, MAX_NAME);
   if (!cleanName) return `Enter a name of up to ${MAX_NAME} characters.`;
   const reply = cleanLine(text, MAX_REPLY, true);
-  if (!reply) return `Write a reply of up to ${MAX_REPLY} characters.`;
+  if (!reply) return `Write a comment of up to ${MAX_REPLY} characters.`;
 
   const bug = recordings.find((r) => r.kind === "bug");
   const open =
