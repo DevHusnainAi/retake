@@ -96,6 +96,7 @@ export function Room({
           burst={burst}
           onNow={setNow}
           isSample={isSample}
+          withSteps={!isSample}
         />
       )}
       <Comments

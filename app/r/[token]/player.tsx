@@ -7,6 +7,7 @@ import type { Playable } from "@/lib/types";
 import { usePlayerKeys } from "@/lib/use-player-keys";
 import { Failed, Floats, Start } from "./over-video";
 import { PlayBar, SKIP } from "./play-bar";
+import { StepRow } from "./step-row";
 import { useFull } from "./use-full";
 import type { Placed } from "./watch";
 import css from "./watch.module.css";
@@ -25,6 +26,7 @@ export function Player({
   burst = false,
   onNow,
   isSample = false,
+  withSteps = false,
 }: {
   ref?: React.Ref<PlayerRef>;
   video: Playable;
@@ -37,6 +39,8 @@ export function Player({
   onNow?(time: number): void;
   /** On the home page: silent, again and again, and the keys belong to the page. */
   isSample?: boolean;
+  /** Shows the steps below it, to go to one. */
+  withSteps?: boolean;
 }) {
   // Kept, so a page refresh that brings a new address does not restart the video.
   const [source] = useState(video);
@@ -172,6 +176,15 @@ export function Player({
         onSound={() => setSound(!sound)}
         onFull={toggleFull}
       />
+      {withSteps && (
+        <StepRow
+          segments={segments}
+          index={Math.max(0, segments.findLastIndex(({ start }) => start <= time))}
+          disabled={failed}
+          // A hair later, or rounding shows the end of the step before it.
+          onStep={(i) => seek(segments[i].start + 0.001)}
+        />
+      )}
     </section>
   );
 }

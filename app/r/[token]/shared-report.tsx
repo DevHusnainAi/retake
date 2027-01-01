@@ -32,6 +32,8 @@ export function SharedReportView({
   const [status, showStatus] = useOptimistic(savedStatus);
   const [failed, setFailed] = useState(false);
   const isExample = token === EXAMPLE;
+  /** A plain video without steps is only to watch and comment on. */
+  const isBug = retake !== undefined || bug.steps.length > 0 || status !== "open";
 
   function fix() {
     setFailed(false);
@@ -53,14 +55,14 @@ export function SharedReportView({
       sender={sender}
       video={bug}
       retake={retake && { video: retake, number: story.retakes.length }}
-      status={retake && status}
+      status={isBug ? status : undefined}
       createdAt={story.createdAt}
       saved={story.replies}
       name={name}
       isClosed={isExample}
       above={children}
     >
-      {retake && (
+      {isBug && (
         <DevNext
           token={token}
           bug={{ title, status, steps: bug.steps, retakes: story.retakes, replies: story.replies }}

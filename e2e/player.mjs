@@ -1,4 +1,4 @@
-// Before and after in one player: the line with a mouse, the keys and a finger, both videos in step, one sound,
+// A bug on its own: its steps, "I fixed it" and "Copy for AI". Then before and after in one player: the line with a mouse, the keys and a finger, both videos in step, one sound,
 // and side by side when they do not fit on top of each other.
 // Start the app first, then run this with the variables of a local Supabase.
 import assert from "node:assert/strict";
@@ -9,14 +9,21 @@ import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, m
 const MARKS = [[1.5, 3, 5], [1, 3.4, 4.6]];
 const { browser, open } = await launch();
 
-const openPage = async (context, { token }) => {
+const openPage = async (context, { token }, count = 2) => {
   const page = await context.newPage();
   await page.goto(`${BASE}/r/${token}`);
-  await page.waitForFunction(() => {
+  await page.waitForFunction((count) => {
     const videos = [...document.querySelectorAll("video")];
-    return videos.length === 2 && videos.every((v) => v.readyState >= 2);
-  });
+    return videos.length === count && videos.every((v) => v.readyState >= 2);
+  }, count);
   return page;
+};
+/** The whole player is in the window. */
+const fits = async (page) => {
+  for (const item of await page.locator("video, [class*=controls], [data-steps] button").all()) {
+    const { y, height } = await item.boundingBox();
+    assert.ok(y >= 0 && y + height <= page.viewportSize().height, "a part of the player is not in the window");
+  }
 };
 const line = (page) => page.getByRole("slider", { name: "Compare before and after" });
 const compare = (page) => page.locator("[class*=compare]").first();
@@ -41,10 +48,7 @@ async function apart(page) {
 
 async function mouseAndKeys(report) {
   const page = await openPage(await open({ viewport: { width: 1440, height: 790 } }), report);
-  for (const item of await page.locator("video, [class*=controls], [data-steps] button").all()) {
-    const { y, height } = await item.boundingBox();
-    assert.ok(y >= 0 && y + height <= 790, "a part of the player is not in the window");
-  }
+  await fits(page);
   await page.evaluate(() => {
     window.__jumps = 0;
     for (const v of document.querySelectorAll("video"))
@@ -120,8 +124,14 @@ async function mouseAndKeys(report) {
   assert.match(await page.locator("[data-steps] [aria-current=step]").textContent(), /Step number 3/);
   console.log("OK one sound at a time, the speed and the steps are for both");
 
+  await fixIt(page, report);
+  console.log("OK I fixed it");
+}
+
+async function fixIt(page, report) {
   await button(page, "I fixed it").click();
   await page.getByText("Fix is in", { exact: true }).waitFor();
+  assert.equal(await button(page, "I fixed it").count(), 0);
   // It shows before it is saved.
   const isSaved = async () =>
     check(await admin.from("reports").select("fix_claimed_at").eq("id", report.id).single()).fix_claimed_at !== null;
@@ -129,7 +139,32 @@ async function mouseAndKeys(report) {
     assert.ok(tries < 20, "the press was not saved");
     await page.waitForTimeout(250);
   }
-  console.log("OK I fixed it");
+}
+
+/** Before there is a retake. */
+async function bugAlone(report, plain) {
+  const context = await open({ viewport: { width: 1440, height: 790 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await openPage(context, report, 1);
+  await fits(page);
+  await page.getByText("Open", { exact: true }).waitFor();
+  await page.locator("[data-steps] button").nth(1).click();
+  await page.waitForFunction(() => !document.querySelector("video").seeking);
+  const [time] = await times(page);
+  assert.ok(Math.abs(time - MARKS[0][1]) < 0.1, `step 2 is at ${time}`);
+  assert.match(await page.locator("[data-steps] [aria-current=step]").textContent(), /Step number 2/);
+  await button(page, "Copy for AI").click();
+  await button(page, "Copied").waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Status: Open[^]*2\. 0:03 Step number 2/);
+  await fixIt(page, report);
+  await page.reload();
+  await page.getByText("Fix is in", { exact: true }).waitFor();
+
+  const clean = await openPage(context, plain, 1);
+  assert.equal(await clean.locator("[data-steps]").count(), 0);
+  for (const name of ["I fixed it", "Copy for AI"]) assert.equal(await button(clean, name).count(), 0, name);
+  assert.equal(await clean.getByText("Open", { exact: true }).count(), 0);
+  await context.close();
+  console.log("OK a bug on its own has its steps, I fixed it and Copy for AI, and a plain video has none of them");
 }
 
 async function finger(report) {
@@ -191,6 +226,8 @@ try {
   execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=390x844:r=24:d=7", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tall]);
   check(await admin.storage.from("videos").upload(shape.retake.path, readFileSync(tall), { contentType: "video/mp4", upsert: true }));
 
+  const title = "The save button does nothing";
+  await bugAlone(await addReport(user, title, 8, MARKS[0]), await addReport(user, title, 8, []));
   await mouseAndKeys(first);
   await finger(second);
   await sideBySide(steps, "the retake has other steps");

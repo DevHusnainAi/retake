@@ -19,7 +19,7 @@ function whatNext(status: BugForAi["status"], newest: Story["retakes"][number] |
     : { title: "Did you fix it?", about: "Press the button when your fix is live.", canFix: true };
 }
 
-/** The quiet row below before and after: what someone with the link does next, and the bug as text for their AI. */
+/** The quiet row below the video: what someone with the link does next, and the bug as text for their AI. */
 export function DevNext({
   token,
   bug,
