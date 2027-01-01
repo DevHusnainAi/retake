@@ -50,10 +50,11 @@ export function Keys({ keys }: { keys: AgentKey[] }) {
               <Ask
                 label="Remove"
                 name={`Remove ${name}`}
-                question={`Remove ${name}?`}
+                title={`Remove ${name}?`}
                 text="An agent with this key is locked out at once. What it wrote stays."
-                yes="Yes, remove"
-                action={() => removeKey(id)}
+                yes="Remove key"
+                busyText="Removing…"
+                onYes={() => removeKey(id)}
               />
             </li>
           ))}

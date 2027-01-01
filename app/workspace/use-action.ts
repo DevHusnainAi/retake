@@ -17,5 +17,5 @@ export function useAction() {
       }
     });
 
-  return { busy, problem, run };
+  return { busy, problem, run, clear: () => setProblem(null) };
 }

@@ -1,0 +1,57 @@
+/* Every small message: what was done, or what is new. */
+
+.message {
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 18px 4px 14px;
+  border: 1px solid rgb(13 19 48 / 0.08);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(13 19 48 / 0.06), 0 20px 44px -14px rgb(13 19 48 / 0.42);
+  color: #0d1330;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+.message > svg {
+  flex: none;
+  color: #545b74;
+}
+/* As far from the end as from the top. */
+.message:has(button) {
+  padding-right: 4px;
+}
+.message button {
+  margin-left: 6px;
+  border-radius: 16px;
+}
+
+/* Below what someone just did, and gone by itself. */
+.said {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 30;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: 0.14s var(--ease);
+  transition-property: opacity, transform, visibility;
+}
+.said[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%);
+  transition-duration: 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .said {
+    transform: translate(-50%);
+  }
+}
