@@ -52,14 +52,14 @@ try {
   // Bob sends exactly what Ann's page sends. Every action must refuse him.
   const replay = async (act) => {
     const waiting = annPage.waitForRequest((r) => r.method() === "POST" && !!r.headers()["next-action"]);
-    await annPage.route("**/report/**", (route) =>
+    await annPage.route("**/r/**", (route) =>
       route.request().method() === "POST" ? route.abort() : route.fallback());
     await act();
     const request = await waiting;
     const headers = Object.fromEntries(Object.entries(request.headers()).filter(([k]) =>
       ["next-action", "content-type", "accept", "next-router-state-tree", "origin"].includes(k)));
     const answer = await bobContext.request.post(request.url(), { headers: { ...headers, origin: BASE }, data: request.postDataBuffer() });
-    await annPage.unroute("**/report/**");
+    await annPage.unroute("**/r/**");
     assert.equal(answer.status(), 500, "the action did not refuse");
     assert.deepEqual(await row(), before);
   };
@@ -69,7 +69,7 @@ try {
   await replay(() => button(annPage, "Turn link off").click());
   await annPage.getByText("That did not work.").waitFor();
   await annPage.keyboard.press("Escape");
-  await replay(() => button(annPage, "Yes, it's done").click());
+  await replay(() => button(annPage, "Yes, it’s done").click());
   await button(annPage, "More").focus();
   await annPage.keyboard.press("Enter");
   await button(annPage, "Delete").click();

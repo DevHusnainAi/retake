@@ -1,8 +1,7 @@
-// What people write, on the screen: a comment from the link without an account, one that waits for signing in, and
+// What people write, on the screen: a comment from the link and one from a guest who made the video, and
 // for the maker the marks, the jumps, the history and deleting.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeAnonymous, makeUser, PHONE, SHOTS, signIn, userIn } from "./cloud.mjs";
+import { addRecording, addReport, admin, BASE, button, check, cleanUp, launch, makeAnonymous, makeUser, PHONE, SHOTS, signIn } from "./cloud.mjs";
 
 const { browser, open } = await launch();
 const isAction = (request) => request.method() === "POST" && !!request.headers()["next-action"];
@@ -70,31 +69,21 @@ try {
   check(await admin.from("replies").delete().eq("id", first[1].id));
   console.log("OK a comment from the link without an account, and one that failed");
 
-  // A guest on the page of their own video signs in first. The text and the moment are still there after it.
+  // A guest comments on their own video without an account. Their browser says that it is theirs.
   const guest = await makeAnonymous();
   const theirs = await addReport(guest, "Made without an account");
   const phone = await open({ ...PHONE, viewport: { width: 390, height: 664 } });
   await signIn(phone, guest);
   const dev = await phone.newPage();
-  await dev.goto(`${BASE}/report/${theirs.id}`);
+  await dev.goto(`${BASE}/r/${theirs.token}`);
   await ready(dev);
   const text = dev.getByRole("textbox", { name: /^Comment at/ });
   await dev.getByRole("button", { name: /Step number 2/ }).tap();
   await at(dev, 0, 3);
   await text.fill("It is empty here");
-  for (const name of ["Comment", /^React/]) assert.equal(await button(dev, name).count(), 0);
-  await button(dev, "Sign in to comment").tap();
-  await dev.waitForURL(`${BASE}/sign-in?next=/report/${theirs.id}&new=1`);
-  await dev.getByLabel("Email").fill(`retake-${randomUUID()}@example.com`);
-  await dev.getByRole("textbox", { name: "Password" }).fill(randomUUID());
-  await button(dev, "Create account").click();
-  await dev.waitForURL(`${BASE}/report/${theirs.id}`);
-  assert.ok((await userIn(phone)).email);
-  await dev.getByRole("textbox", { name: "Comment at 0:03" }).waitFor();
-  assert.equal(await text.inputValue(), "It is empty here");
-  await at(dev, 0, 3);
   await dev.getByLabel("Your name").fill("Gus"); // asked, because something is written
   await saved(dev, () => button(dev, "Comment").click());
+  assert.equal(await dev.getByText(/Sign in/).count(), 0);
   const list = (on) => on.getByRole("region", { name: "Comments" }).getByRole("listitem");
   await list(dev).filter({ hasText: "It is empty here" }).getByText("Gus").waitFor();
   await dev.getByText("As Gus").waitFor({ state: "attached" });
@@ -109,7 +98,7 @@ try {
     await dev.getByText("That was not sent. Check your connection and try again.").waitFor();
   });
   assert.equal(await text.inputValue(), "Second try");
-  console.log("OK a comment waits for signing in, and one that failed");
+  console.log("OK a guest comments on their own video, and one that failed");
 
   // Two retakes. Step 2 begins at 2 s in the first one and at 4 s in the second.
   const one = await addRecording(maker, report.id, "retake", 8, [1, 2, 6], "still_broken");
@@ -135,7 +124,7 @@ try {
   await at(page, 0, 3.5); // the same step, in whichever pair
   await at(page, 1, 4.5);
   await go("Only in the first retake").click();
-  await page.getByText("This is an older retake").waitFor();
+  await page.getByText("This is an earlier recording").waitFor();
   await at(page, 1, 5); // 3 s into the step that begins at 2 s
   assert.equal(await marks.count(), 3);
   assert.equal(await page.evaluate(() => scrollY), 0);
@@ -143,14 +132,14 @@ try {
   // The history has the retakes, and opens them.
   await page.getByText("History", { exact: true }).click();
   const history = page.getByRole("list", { name: "History" });
-  assert.match(await history.locator("li", { has: page.locator("[aria-current]") }).innerText(), /Retake 1\s+Not yet/);
-  await button(history, "Retake 2").click();
+  assert.match(await history.locator("li", { has: page.locator("[aria-current]") }).innerText(), /Recording 2\s+Not yet/);
+  await button(history, "Recording 3").click();
   await page.getByText("Is this one better?").waitFor();
-  await button(history, "Retake 1").click();
-  await button(page, "See the newest retake").click();
+  await button(history, "Recording 2").click();
+  await button(page, "See the newest").click();
   await page.getByText("Is this one better?").waitFor();
-  await button(history, "Retake 1").click();
-  await page.getByText("This is an older retake").waitFor();
+  await button(history, "Recording 2").click();
+  await page.getByText("This is an earlier recording").waitFor();
   await ready(page);
 
   // With the keyboard, and playing stops for writing.

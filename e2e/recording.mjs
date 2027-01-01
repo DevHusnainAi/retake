@@ -92,7 +92,7 @@ async function steps() {
   });
   await button(page, "Move here").click();
   await button(page, "Save retake").click();
-  await page.waitForURL("**/report/**", { timeout: 40_000 });
+  await page.waitForURL("**/r/**", { timeout: 40_000 });
   const retake = (await savedBy(context)).find((row) => row.kind === "retake");
   assert.deepEqual(retake.steps.map((step) => step.label), ["Step number 1", "Step number 2"]);
   assert.ok(retake.steps[0].t > 1 && retake.steps[0].t < retake.steps[1].t);

@@ -181,7 +181,7 @@ async function filters() {
   await filter(page, "All").click();
   await headline(page, "Eight videos.");
   await page.locator("main li").first().click();
-  await page.waitForURL("**/report/**");
+  await page.waitForURL("**/r/**");
   await page.goBack();
   await headline(page, "Eight videos.");
   console.log("OK counts, filters, search, reload and back");

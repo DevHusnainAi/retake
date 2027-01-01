@@ -182,7 +182,7 @@ try {
   };
   await page.goto(`${BASE}/report/${report.id}`);
   await page.getByText("History", { exact: true }).click();
-  await page.getByRole("list", { name: "History" }).getByRole("listitem").filter({ hasText: "Marked as changed" }).getByText("AI, through Syed").waitFor();
+  await page.getByRole("list", { name: "History" }).getByRole("listitem").filter({ hasText: "Said to be changed" }).getByText("AI, through Syed").waitFor();
   await page.getByText("Changed", { exact: true }).first().waitFor();
   await shown("maker", page, page.getByRole("region", { name: "Comments" }), 3); // two replies and the note of the claim
   await visitor.goto(`${BASE}/r/${report.token}`);

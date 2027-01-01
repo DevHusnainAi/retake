@@ -114,7 +114,7 @@ async function updates() {
   const before = await topOf(typing, field(typing));
   const retake = await addRecording(maker, bug.id, "retake", 6, [1, 2, 4]);
   await Promise.all([owner, developer, typing].map(comeBack));
-  await Promise.all([owner, developer, typing].map((page) => page.getByText("There is a new retake.").waitFor()));
+  await Promise.all([owner, developer, typing].map((page) => page.getByText("There is a new recording.").waitFor()));
   await Promise.all([owner, developer].map(stillPlays));
   for (const page of [owner, developer]) assert.deepEqual(await covered(page), [], "the message covers something");
   // Someone who types keeps their place, and gets the message when they are done.
@@ -129,13 +129,13 @@ async function updates() {
   await owner.getByText("Is this one better?").waitFor();
   assert.equal(await field(typing).inputValue(), "Half a rep");
   await typing.getByRole("textbox", { name: "Comment at 0:03" }).waitFor();
-  assert.equal(await owner.getByText("There is a new retake.").count(), 0);
+  assert.equal(await owner.getByText("There is a new recording.").count(), 0);
   console.log("OK a new retake waits for a press, and the text and its moment are still there");
 
   check(await admin.from("recordings").update({ verdict: "fixed", verdict_at: new Date().toISOString() }).eq("id", retake.id));
   await play(developer);
   await comeBack(developer);
-  await developer.getByText("The retake shows it.").first().waitFor();
+  await developer.getByText("Before and after are in the video.").first().waitFor();
   assert.ok(await developer.evaluate(() => window.__video.isConnected && window.__video.src === window.__src));
   console.log("OK the result appears");
 }

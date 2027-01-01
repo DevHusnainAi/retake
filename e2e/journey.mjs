@@ -51,17 +51,17 @@ try {
   await page.unroute(UPLOAD);
   await page.reload(); // it is still there
   await button(page, "Save retake").click();
-  await page.waitForURL("**/report/**", { timeout: 40_000 });
+  await page.waitForURL("**/r/**", { timeout: 40_000 });
   // The page says it at once, and saves it behind that.
   const saved = page.waitForResponse((response) => response.request().method() === "POST" && "next-action" in response.request().headers());
-  await page.getByRole("button", { name: "Yes, it's done" }).click();
+  await page.getByRole("button", { name: "Yes, it’s done" }).click();
   await page.getByText("Done", { exact: true }).waitFor();
   await (await saved).finished();
   console.log("OK recorded again and done");
 
   const stranger = await (await open()).newPage();
   await stranger.goto(link);
-  await stranger.getByText("The retake shows it.").waitFor();
+  await stranger.getByText("Before and after are in the video.").waitFor();
   await stranger.waitForFunction(() => {
     const videos = [...document.querySelectorAll("video")];
     return videos.length === 2 && videos.every((video) => video.readyState >= 2 && video.videoWidth > 0);

@@ -1,12 +1,11 @@
-// What Retake is for: someone records and sends a link, a stranger on a phone watches it and comments without an
-// account, and the comment comes to the two open tabs of the sender by itself: the link's page and their own page.
+// What Retake is for, without an account: someone records and gets a link, a stranger on a phone watches it and
+// comments, the answer comes back, and the next recording is on the same link, as before and after.
 // Start the app first, then: node --env-file=.env.local e2e/core.mjs
 import assert from "node:assert/strict";
 import { cleanUp, launch, PHONE, SHOTS, userIn } from "./cloud.mjs";
-import { BASE, begin, button, clockScreen } from "./helpers.mjs";
+import { begin, button, clockScreen } from "./helpers.mjs";
 
 const TITLE = "New year check";
-const TEXT = "Looks good to me";
 
 const { browser, open } = await launch();
 const errors = [];
@@ -21,70 +20,120 @@ const person = async (who, options) => {
   });
   return context;
 };
-const heading = (page) => page.getByRole("heading", { name: TITLE }).first();
-const comment = (page) => page.getByRole("listitem").filter({ hasText: TEXT });
-/** The comment is there, with who said it and the second that it is about. Going there goes to that second. */
-const hasComment = async (page, second, timeout) => {
-  await comment(page).waitFor({ timeout });
-  await comment(page).getByText("Ben", { exact: true }).waitFor();
-  await comment(page).getByRole("button", { name: `Go to ${second.clock}` }).click();
-  await page.waitForFunction((at) => Math.abs(document.querySelector("video").currentTime - at) < 0.5, second.at);
+const record = async (page, path) => {
+  await begin(page, path);
+  await page.getByRole("timer").filter({ hasText: "0:05" }).waitFor();
+  await button(page, "Stop recording").click();
+};
+const ready = (page, count) => page.waitForFunction((count) => {
+  const videos = [...document.querySelectorAll("video")];
+  return videos.length === count && videos.every((video) => video.readyState >= 2 && video.videoWidth > 0);
+}, count);
+/** Writes where the video is now, and says where that is. Without a name, when the page has it already. */
+const say = async (page, text, name) => {
+  const field = page.getByRole("textbox", { name: /^Comment at/ });
+  await field.click(); // the video stops there
+  await page.waitForFunction(() => document.querySelector("video").paused);
+  await field.fill(text);
+  if (name) await page.getByRole("textbox", { name: "Your name" }).fill(name);
+  const at = await page.evaluate(() => document.querySelector("video").currentTime);
+  await button(page, "Comment").and(page.locator("[type=submit]")).click();
+  return at;
+};
+/** The comment is there, with who said it. Pressing its second goes there. */
+const hears = async (page, text, name, at, timeout) => {
+  const comment = page.getByRole("listitem").filter({ hasText: text });
+  await comment.waitFor({ timeout });
+  await comment.getByText(name, { exact: true }).waitFor();
+  await comment.getByRole("button", { name: `Go to 0:${String(Math.floor(at)).padStart(2, "0")}` }).click();
+  await page.waitForFunction((at) => Math.abs(document.querySelector("video").currentTime - at) < 0.5, at);
+};
+/** The line follows the mouse from the middle to a quarter. */
+const drags = async (page) => {
+  const line = page.getByRole("slider", { name: "Compare before and after" });
+  const frame = await page.locator("video").first().boundingBox();
+  const y = frame.y + frame.height / 4;
+  await page.mouse.move(frame.x + frame.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(frame.x + frame.width / 4, y, { steps: 5 });
+  await page.mouse.up();
+  const now = Number(await line.inputValue());
+  assert.ok(Math.abs(now - 25) < 4, `the line is at ${now}`);
+};
+/** Only the browser that made the video gets these. */
+const ownersOnly = (page) => [
+  page.getByRole("link", { name: "Record again" }), button(page, "More"), page.getByRole("link", { name: "Your videos" }),
+  page.getByText(/^(Delete|Turn link off|Not yet|Yes, it’s done)$/), button(page, /^Delete the comment/),
+];
+const strangerHasNoneOfIt = async (page) => {
+  for (const thing of ownersOnly(page)) assert.equal(await thing.count(), 0, `the stranger has ${thing}`);
 };
 
 try {
-  const sender = await person("sender", { viewport: { width: 1440, height: 790 } });
-  await clockScreen(sender);
-  const linkTab = await sender.newPage();
-  await begin(linkTab);
-  await linkTab.getByRole("timer").filter({ hasText: "0:05" }).waitFor();
-  await button(linkTab, "Stop recording").click();
-  await linkTab.getByLabel("Title").fill(TITLE);
-  await linkTab.getByLabel("From").fill("Ann");
-  await button(linkTab, "Get the link").click();
-  await linkTab.waitForURL("**/r/**", { timeout: 40_000 });
-  await userIn(sender);
-  await heading(linkTab).waitFor();
-  const link = linkTab.url().split("?")[0];
+  const maker = await person("maker", { viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  await clockScreen(maker);
+  const own = await maker.newPage();
+  await record(own);
+  await own.getByLabel("Title").fill(TITLE);
+  await own.getByLabel("From").fill("Ann");
+  await button(own, "Get the link").click();
+  await own.waitForURL("**/r/**", { timeout: 40_000 });
+  assert.ok(!(await userIn(maker)).email, "the maker has an account");
+  await own.getByText("Link copied. Paste it anywhere.").waitFor();
+  const link = await own.evaluate(() => navigator.clipboard.readText());
+  await own.waitForURL(link); // the address is the link itself
+  for (const thing of ownersOnly(own).slice(0, 3)) await thing.waitFor();
+  await own.getByRole("link", { name: "Record again" }).and(own.locator(":visible")).waitFor();
+  const again = await own.getByRole("link", { name: "Record again" }).boundingBox();
+  assert.ok(again.y + again.height <= 900, "Record again is below the fold");
+  console.log("OK a guest recorded, and the link is copied and is the address of the page");
 
-  const ownTab = await sender.newPage();
-  await ownTab.goto(BASE);
-  await ownTab.getByRole("link", { name: TITLE }).first().click();
-  await ownTab.waitForURL("**/report/**");
-  await heading(ownTab).waitFor();
-  for (const tab of [linkTab, ownTab]) {
-    assert.equal(await comment(tab).count(), 0);
-    await tab.evaluate(() => (window.__sameLoad = true));
-  }
-  console.log("OK recorded and shared, and open in two tabs");
-
-  const stranger = await (await person("stranger", PHONE)).newPage();
+  const phone = await person("stranger", PHONE);
+  const stranger = await phone.newPage();
   await stranger.goto(link);
-  await heading(stranger).waitFor();
+  await stranger.getByRole("heading", { name: TITLE }).waitFor();
   await stranger.getByText("Ann", { exact: true }).first().waitFor();
+  await ready(stranger, 1);
+  await strangerHasNoneOfIt(stranger);
   await button(stranger, /^Play/).first().click();
   await stranger.waitForFunction(() => {
     const video = document.querySelector("video");
-    return !video.paused && video.videoWidth > 0 && video.currentTime > 1.5 && video.getVideoPlaybackQuality().totalVideoFrames > 10;
+    return !video.paused && video.currentTime > 1.5 && video.getVideoPlaybackQuality().totalVideoFrames > 10;
   });
-  console.log("OK a stranger on a phone sees who sent it, and it plays");
+  const asked = await say(stranger, "The button is too small", "Ben");
+  await hears(stranger, "The button is too small", "Ben", asked);
+  console.log("OK a stranger on a phone watches and comments, and has no buttons of the maker");
 
-  const field = stranger.getByRole("textbox", { name: /^Comment at/ });
-  await field.click(); // the video stops there
-  await stranger.waitForFunction(() => document.querySelector("video").paused);
-  await field.fill(TEXT);
-  await stranger.getByRole("textbox", { name: /name/i }).fill("Ben");
-  const at = await stranger.evaluate(() => document.querySelector("video").currentTime);
-  const second = { at, clock: `0:${String(Math.floor(at)).padStart(2, "0")}` };
-  await button(stranger, "Comment").and(stranger.locator("[type=submit]")).click();
-  // The sender does nothing. Each tab asks every ten seconds.
-  await Promise.all([hasComment(stranger, second), hasComment(linkTab, second, 25_000), hasComment(ownTab, second, 25_000)]);
-  for (const tab of [linkTab, ownTab]) assert.ok(await tab.evaluate(() => window.__sameLoad), "a tab of the sender was loaded again");
-  await Promise.all(Object.entries({ linkTab, ownTab, stranger }).map(([name, page]) => page.screenshot({ path: `${SHOTS}/core-${name}.png` })));
-  console.log("OK the comment is at its second, and came to both tabs of the sender by itself");
+  // Both pages ask for what is new every ten seconds.
+  await hears(own, "The button is too small", "Ben", asked, 25_000);
+  const answered = await say(own, "I make it bigger"); // she gave her name with the video
+  await hears(own, "I make it bigger", "Ann", answered);
+  await hears(stranger, "I make it bigger", "Ann", answered, 25_000);
+  console.log("OK the comment comes to the maker by itself, and the answer to the stranger");
 
+  await own.getByRole("link", { name: "Record again" }).click();
+  await own.waitForURL("**/retake");
+  await record(own, new URL(own.url()).pathname);
+  await button(own, "Save retake").click();
+  await own.waitForURL("**/r/**", { timeout: 40_000 });
+  await own.getByText("Link copied. Paste it anywhere.").waitFor();
+  assert.equal(await own.evaluate(() => navigator.clipboard.readText()), link);
+  await own.getByText("Is this one better?").waitFor();
+  await ready(own, 2);
+  await drags(own);
+
+  await button(stranger, "Show it").click({ timeout: 25_000 });
+  await ready(stranger, 2);
+  await strangerHasNoneOfIt(stranger);
+  await drags(stranger);
+  await Promise.all(Object.entries({ own, stranger }).map(([name, page]) => page.screenshot({ path: `${SHOTS}/core-${name}.png` })));
+  console.log("OK recorded again on the same link, and both drag the line between before and after");
+
+  await button(own, "Yes, it’s done").click();
+  await stranger.getByText("Done", { exact: true }).first().waitFor({ timeout: 25_000 });
   await stranger.reload();
-  await hasComment(stranger, second);
-  console.log("OK the stranger still sees it after a reload");
+  await hears(stranger, "The button is too small", "Ben", asked);
+  console.log("OK the stranger sees that it is done, and everything is there after a reload");
 
   assert.deepEqual(errors, []);
 } finally {

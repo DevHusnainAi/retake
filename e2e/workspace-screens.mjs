@@ -136,7 +136,7 @@ try {
   const retake = await addRecording(guest, bug.id, "retake", 2, [0.2, 0.8]);
   await member.reload();
   await member.getByText("I see it too").waitFor();
-  await saves(member, "Yes, it's done");
+  await saves(member, "Yes, it’s done");
   await member.getByText("Done", { exact: true }).waitFor();
   assert.equal(check(await admin.from("recordings").select("verdict").eq("id", retake.id).single()).verdict, "fixed");
   assert.equal(await button(member, "More").count(), 0, "a member can manage");
