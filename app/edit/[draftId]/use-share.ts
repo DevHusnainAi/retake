@@ -83,7 +83,12 @@ export function useShare(draft: Draft, clip: Clip) {
     setCutFailed(false);
     // So that the title is still there if the tab closes before the end.
     void saveDraft({ ...draft, title }).catch(console.error); // not awaited: copying needs this press
-    const { video, cut, stop, share: done } = (making.current ??= make(full ? whole : { from, to }));
+    if (full) {
+      // The cut can be on its way again by itself.
+      making.current?.stop.abort();
+      making.current = make(whole);
+    }
+    const { video, cut, stop, share: done } = (making.current ??= make({ from, to }));
     const isCut = realCut(cut, clip.duration) !== undefined;
     waits.current = true;
     setBusy({ doing: "Getting it ready", share: done / 2 });

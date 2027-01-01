@@ -223,9 +223,9 @@ async function rest() {
       throw new Error("No encoder");
     };
   });
-  await press(page, start(page), 10);
   await page.getByLabel("From", { exact: true }).fill("Ann");
-  await button(page, "Get the link").click();
+  await press(page, start(page), 10);
+  await button(page, "Get the link").click(); // before the cut is made by itself, half a second later
   await page.getByText("Cutting the video did not work. Your recording is safe in this browser.").waitFor({ timeout: 20_000 });
   assert.equal((await dbAll(page, "drafts")).length, 1);
   await pictures(page, "cut-failed");
