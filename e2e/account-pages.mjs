@@ -18,7 +18,9 @@ try {
    * against each other, and push the button down. With reduced motion at once. */
   const says = async (name, words, fields) => {
     const room = async () => {
-      const [last, below] = [await password.boundingBox(), await button(page, name).boundingBox()];
+      // What is above the words: the last field, with its hint if it has one.
+      const field = page.locator("form:has(button) > div:has(input)").last();
+      const [last, below] = [await field.boundingBox(), await button(page, name).boundingBox()];
       return [below.y - last.y - last.height, last.y - (await email.boundingBox()).y];
     };
     // Typing takes the last words away.
@@ -60,7 +62,8 @@ try {
   // Without reduced motion it opens softly. The empty place for the words is there before, for a screen reader.
   const soft = await (await open()).newPage();
   await soft.goto(`${BASE}/sign-in`, { waitUntil: "networkidle" });
-  const alert = soft.locator("form [role=alert]");
+  // The one for the whole form, above the button. Each field has its own too.
+  const alert = soft.locator("form [role=alert]").last();
   assert.equal(await alert.innerText(), "");
   await soft.getByRole("textbox", { name: "Email" }).fill("nobody");
   await button(soft, "Sign in").click();
