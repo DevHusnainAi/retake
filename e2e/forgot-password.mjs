@@ -65,6 +65,7 @@ try {
   const times = [];
   const error = (error_code) => ({ error_code, msg: error_code });
   for (const [answer, says, takes = 0] of [
+    [[200, {}], same], // not timed: a dev server builds the page's code for the first one
     [[200, {}], same],
     [[200, {}], same, 3000], // an email that is really sent takes longer
     // These two only happen to an email with an account.
@@ -84,6 +85,7 @@ try {
     assert.ok(await button(page, /^Send again in \d+ s$/).isDisabled(), "it can be sent again at once");
     await button(page, "Use another email").click();
   }
+  times.shift();
   assert.ok(Math.max(...times) - Math.min(...times) < 700, `the time tells who has an account: ${times}`);
   assert.ok(asked.length >= 6 && asked.every((email) => email === ann.email));
   console.log("OK the same words after the same time with and without an account, and when sending fails");
