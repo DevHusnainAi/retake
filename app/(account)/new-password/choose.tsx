@@ -33,7 +33,12 @@ export function ChoosePassword({ children }: { /** Above the form. */ children: 
   if (state || token === "") {
     return (
       <>
-        <Top title="This link is over." about={state ? state.problem : "Part of this link is missing. Open it from the email again, or get a new one."} />
+        {/* Supabase gives one answer for an old, a used and a wrong code, so this cannot claim that it expired. */}
+        {state ? (
+          <Top title="This link no longer works." about={state.problem} />
+        ) : (
+          <Top title="This link is incomplete." about="Part of it is missing. Open it from the email again, or get a new one." />
+        )}
         <Sheet>
           <AskLink label="Send a new link" />
         </Sheet>

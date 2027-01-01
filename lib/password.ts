@@ -21,7 +21,7 @@ export function explain(error: { code?: string }): { error: string; field?: stri
     case "invalid_credentials":
       return { error: "Your current password is not right.", field: "current" };
     case "otp_expired":
-      return { error: "It is too old, or it was already used. Get a new one.", field: "link" };
+      return { error: "It may be too old, already used or cut short. Get a new one.", field: "link" };
     case "same_password":
       return { error: "The new password is the same as the current one.", field: "new" };
     case "weak_password":
