@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { LightPage, Face } from "@/app/light/frame";
 import { Player } from "@/app/r/[token]/player";
 import css from "@/app/record/record.module.css";
@@ -13,6 +13,7 @@ import { pairSteps } from "@/lib/sync";
 import type { Draft, Sender } from "@/lib/types";
 import type { Clip } from "./clip";
 import { ENDED } from "./ended";
+import { LinkCard } from "./link-card";
 import { useShare } from "./use-share";
 
 /** What was just recorded: watch it, name it, and get the link. */
@@ -35,7 +36,7 @@ export function Review({
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [photoProblem, setPhotoProblem] = useState(false);
   const [asks, setAsks] = useState(false);
-  const title = useRef<HTMLTextAreaElement>(null);
+  const [title, setTitle] = useState(draft.title);
   const take = { steps: draft.steps.flatMap((s) => (s.t === null ? [] : [{ ...s, t: s.t }])), duration: clip.duration };
   const usual = `Video from ${new Date(draft.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
   const mine = name ?? sender?.name ?? kept;
@@ -58,7 +59,7 @@ export function Review({
             event.preventDefault();
             keep(mine.trim());
             void share({
-              title: title.current!.value.trim() || usual,
+              title: title.trim() || usual,
               name: mine.trim(),
               photo: photo?.file,
               workspaceId: left ? undefined : draft.workspaceId,
@@ -69,11 +70,11 @@ export function Review({
           <label className={css.field}>
             Title
             <textarea
-              ref={title}
               rows={1}
               placeholder={usual}
-              defaultValue={draft.title}
+              value={title}
               maxLength={MAX_TEXT}
+              onChange={(event) => setTitle(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
                 event.preventDefault();
@@ -115,6 +116,7 @@ export function Review({
               />
             </label>
           </div>
+          <LinkCard clip={clip} steps={take.steps} title={title.trim() || usual} name={mine.trim()} />
           <div className={css.go}>
             {ended && ENDED[ended] && <p role="status">{ENDED[ended]}</p>}
             {(problem || photoProblem) && <p role="alert">{problem ?? "This photo did not open. Try another one."}</p>}

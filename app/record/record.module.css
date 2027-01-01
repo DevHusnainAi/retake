@@ -281,7 +281,7 @@
   display: grid;
   gap: 10px;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 12px;
 }
 .go > p {
   padding: 0 10px;
@@ -335,7 +335,7 @@
 /* Naming it */
 .field {
   display: block;
-  padding: 0 10px 16px;
+  padding: 0 10px 12px;
   color: var(--soft);
   font-size: 14px;
 }
@@ -373,7 +373,7 @@
 .photo {
   position: relative;
   flex-shrink: 0;
-  margin: 0 0 16px 10px;
+  margin: 0 0 12px 10px;
   border-radius: 50%;
   cursor: pointer;
 }
@@ -422,7 +422,7 @@
   font-weight: 500;
 }
 .discard {
-  height: 40px;
+  height: 32px;
   color: var(--soft);
   font-size: 14px;
 }

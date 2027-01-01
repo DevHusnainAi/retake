@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CAM } from "@/lib/steps";
+import { camCorner } from "@/app/record/cam-corner";
 import type { Clip } from "./clip";
 
 /** The recording with the webcam in its corner, as the finished video will look. */
@@ -67,12 +67,7 @@ export function ClipVideo({
             preload="auto"
             aria-hidden="true"
             className="pointer-events-none absolute rounded-full object-cover"
-            style={{
-              height: `${CAM.size * 100}%`,
-              aspectRatio: 1,
-              bottom: `${CAM.margin * 100}%`,
-              left: `${(CAM.margin * 100) / ratio}%`,
-            }}
+            style={camCorner(ratio)}
           />
         )}
       </div>

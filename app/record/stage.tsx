@@ -1,4 +1,5 @@
-import { CAM, formatTime } from "@/lib/steps";
+import { formatTime } from "@/lib/steps";
+import { camCorner } from "./cam-corner";
 import { CamPreview } from "./inputs";
 import { Count } from "./live";
 import { StreamVideo } from "./stream-video";
@@ -46,10 +47,7 @@ export function Stage({
         <StreamVideo stream={preview} aria-label="The screen you are recording" className="size-full object-contain" />
       )}
       {cam && (
-        <div
-          className="absolute overflow-hidden rounded-full"
-          style={{ height: `${CAM.size * 100}%`, aspectRatio: 1, bottom: `${CAM.margin * 100}%`, left: "1rem" }}
-        >
+        <div className="absolute overflow-hidden rounded-full" style={camCorner()}>
           <CamPreview stream={cam} />
         </div>
       )}

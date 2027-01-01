@@ -7,6 +7,7 @@ import { Icon } from "@/app/icons";
 import { LightPage } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
 import { formatTime, LIMIT } from "@/lib/steps";
+import { FinalLook } from "./final-look";
 import { canFloat } from "./floating";
 import type { MediaInput } from "./inputs";
 import css from "./record.module.css";
@@ -163,6 +164,7 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
                 <Wave stream={mic.stream} onQuiet={setQuiet} />
               </div>
             )}
+            <FinalLook cam={cam.stream} />
             <div className={css.go}>
               {notice && <p role="alert">{notice}</p>}
               <button type="button" className={css.record} disabled={phase.name === "picking"} onClick={start}>
