@@ -47,7 +47,7 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
   const shown = chosen?.url ?? photo;
   return (
     // Pressed before React is there, the browser sends the form itself. Never in the address.
-    <form method="post" aria-label="Profile" className={styles.profile} onSubmit={send} onChange={clear}>
+    <form method="post" noValidate aria-label="Profile" className={styles.profile} onSubmit={send} onChange={clear}>
       <label className={styles.photo}>
         <Face name={shownName(email, name)} photo={shown} />
         <span className={styles.change}>{shown ? "Change photo" : "Add a photo"}</span>

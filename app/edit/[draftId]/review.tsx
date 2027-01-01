@@ -110,15 +110,14 @@ export function Review({
           <input
             value={mine}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Your name"
-            required
-            pattern=".*\S.*"
+            // Left empty, a video is from nobody, or from the name the account already has.
+            placeholder={sender?.name ?? "Your name (optional)"}
             maxLength={MAX_NAME}
             autoComplete="name"
           />
         </label>
       </div>
-      <LinkCard clip={clip} cut={cut} steps={finalSteps(draft.steps)} title={title.trim() || usual} name={mine.trim()} />
+      <LinkCard clip={clip} cut={cut} steps={finalSteps(draft.steps)} title={title.trim() || usual} name={mine.trim() || (sender?.name ?? "")} />
     </Finish>
   );
 }

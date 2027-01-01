@@ -18,6 +18,7 @@ export function NameForm({ yourName, invite }: { yourName?: string; invite?: { t
     <form
       // Pressed before React is there, the browser sends the form itself. Never in the address.
       method="post"
+      noValidate // the server says what is missing, under the fields
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault();

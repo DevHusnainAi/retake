@@ -47,7 +47,7 @@ export function AnswerForm({
   return (
     <WrongContext value={{ wrong, id }}>
       {/* Pressed before React is there, the browser sends the form itself. Never in the address. */}
-      <form ref={form} method="post" aria-label={name} className={styles.form} onSubmit={send} onChange={clear}>
+      <form ref={form} method="post" noValidate aria-label={name} className={styles.form} onSubmit={send} onChange={clear}>
         <Fragment key={times}>{children}</Fragment>
         <Says />
         <Go busy={busy} disabled={disabled}>

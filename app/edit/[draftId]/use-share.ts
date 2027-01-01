@@ -102,6 +102,8 @@ export function useShare(draft: Draft, clip: Clip) {
       if (sender) {
         // First who it is from: a video in a workspace keeps the name its maker has at that moment.
         await answered(ensureUser());
+      }
+      if (sender?.name) {
         const form = new FormData();
         form.set("name", sender.name);
         if (sender.photo) form.set("photo", sender.photo);
