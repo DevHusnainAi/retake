@@ -20,6 +20,7 @@ const inputs = () => {
       return canvas.captureStream(30);
     }
     const audio = new AudioContext();
+    addEventListener("click", () => audio.resume(), true); // Chrome keeps it silent until the first press
     const [tone, gain, end] = [audio.createOscillator(), audio.createGain(), audio.createMediaStreamDestination()];
     tone.connect(gain).connect(end);
     tone.start();
@@ -138,7 +139,8 @@ async function sync() {
   near(cut.clock[0], whole.clock[1], 0.05, "the clock at the start");
   near(cut.clock[1], whole.clock[2], 0.05, "the clock at the end");
   const after = await changes(page, url);
-  assert.ok(after.tones.length >= 3 && after.flips.length >= 3, "there is too little to measure");
+  const found = JSON.stringify({ before, after });
+  assert.ok(before.tones.length >= 3 && after.tones.length >= 3 && after.flips.length >= 3, `there is too little to measure: ${found}`);
   const toneBefore = mean(offsets(before.tones, whole.clock[0] - 0.02));
   const toneAfter = offsets(after.tones, cut.clock[0] - 0.02);
   near(toneAfter[0], toneBefore, 0.06, "the sound beside the clock, at the start");
