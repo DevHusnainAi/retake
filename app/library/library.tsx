@@ -61,7 +61,7 @@ export function Library({
         <Head
           name={name}
           says={amount === undefined ? "" : headline({ view, searching, shown: amount, total: bugs.length })}
-          isGuest={!email}
+          onlyHere={email ? undefined : bugs.length}
           place={workspaceId ? workspace : null}
           search={search}
           onSearch={bugs.length + counts.drafts >= ENOUGH_TO_SEARCH ? setSearch : undefined}
