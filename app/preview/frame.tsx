@@ -8,28 +8,27 @@ import type { ReactNode } from "react";
 
 export const size = { width: 1200, height: 630 };
 
-/** The same values as in globals.css. */
+/** The night sky of the home page. */
 export const COLOR = {
-  background: "#070709",
-  soft: "#0f0f12",
-  ink: "#fafafa",
-  muted: "#9a9aa5",
-  track: "#3c3c46",
-  accent: "#2b5bff",
-  open: "#f5a524",
-  claimed: "#8fabff",
-  broken: "#ff8a80",
+  background: "#0b1638",
+  soft: "#182552",
+  ink: "#ffffff",
+  muted: "#b9c5ec",
+  track: "#3c4a80",
+  accent: "#12794a",
+  open: "#ffc46b",
+  claimed: "#c5ceff",
+  broken: "#ffa598",
 };
 
-const [text, logo, icon] = await Promise.all([
+const [text, icon] = await Promise.all([
   readFile(join(process.cwd(), "assets/geist-semibold.ttf")),
-  readFile(join(process.cwd(), "assets/anybody-logo.ttf")),
   readFile(join(process.cwd(), "app/icon.svg"), "base64"),
 ]);
 
 export function Logo({ height }: { height: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: height * 0.2, fontFamily: "Logo", fontSize: height * 0.68 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: height * 0.2, fontFamily: "Text", letterSpacing: "-0.035em", fontSize: height * 0.76 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- there is no browser here */}
       <img src={`data:image/svg+xml;base64,${icon}`} width={height} height={height} alt="" />
       Retake
@@ -57,10 +56,7 @@ export async function drawPreview(children: ReactNode, headers?: Record<string, 
     {
       ...size,
       headers,
-      fonts: [
-        { name: "Text", data: text, weight: 600 },
-        { name: "Logo", data: logo, weight: 800 },
-      ],
+      fonts: [{ name: "Text", data: text, weight: 600 }],
     },
   );
   return new Response(await image.arrayBuffer(), { headers: image.headers });

@@ -1,0 +1,232 @@
+/* White things in the sky of the home page. Shared by the watch page and the recorder. */
+
+body:has(.page) {
+  background: #e6eaf2;
+}
+body:has(.page[data-time="dawn"]) {
+  background: #3d4fb4;
+}
+body:has(.page[data-time="noon"]) {
+  background: #1862d4;
+}
+
+.page {
+  --ink: #171a23;
+  --soft: #59607a;
+  --hair: rgb(28 36 66 / 0.09);
+  --accent: #dc3b1a;
+  --lift: 0 1px 1px rgb(28 36 66 / 0.05), 0 6px 20px -6px rgb(28 36 66 / 0.12);
+  /* The shared parts that show here, in this page's colors. */
+  --color-ink: var(--ink);
+  --color-muted: var(--soft);
+  --color-raised: #fff;
+  --color-line: var(--hair);
+  --color-claimed: var(--accent);
+  /* No wider than leaves the whole player in the window. */
+  --wide: clamp(1000px, (100dvh - 290px) * 16 / 9 + 464px, 1720px);
+  /* The comments beside a video, the same wherever a video is. */
+  --rail: 356px;
+  --rail-gap: 28px;
+  color-scheme: light;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  min-height: 100dvh;
+  background: radial-gradient(90% 60% at 20% 0, #f6f8fc, transparent), linear-gradient(#dfe5ef, #e6eaf2);
+  color: var(--ink);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.page button {
+  cursor: pointer;
+}
+.page button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* The sky stays while the page scrolls. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+.page[data-time] {
+  background: none;
+}
+.page[data-time="dawn"] .sky {
+  --clouds: url("/landing/day/dawn-near.webp"), url("/landing/day/dawn-far.webp");
+  background: linear-gradient(#3d4fb4, #7a66b4 46vh, #ffd3b4 70vh);
+}
+.page[data-time="noon"] .sky {
+  --clouds: url("/landing/day/noon-near.webp"), url("/landing/day/noon-far.webp");
+  background: linear-gradient(#1862d4, #2a74d8 42vh, #cfeaff 70vh);
+}
+/* The horizon is at 46.6% of the picture, and here at 68% of the window. */
+.sky i {
+  --tall: max(100vh, 62.5vw);
+  position: absolute;
+  top: calc(68vh - var(--tall) * 0.466);
+  left: 50%;
+  width: calc(var(--tall) * 1.6);
+  height: var(--tall);
+  margin-left: calc(var(--tall) * -0.8);
+  background: var(--clouds);
+  background-size: 100% 100%;
+  /* Calmer than on the home page: here the video is what counts. */
+  opacity: 0.5;
+}
+/* The sun, between the logo and the buttons, clear of a long title. While it records, it goes across the top of the window as the time runs out. */
+.sky b {
+  position: absolute;
+  top: 12px;
+  right: calc(50% - 26px);
+  width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 40%, #ffe9c9);
+  transition: translate 1s linear;
+}
+.sky b::after {
+  content: "";
+  position: absolute;
+  inset: -130%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 233 201 / 0.3) 20%, rgb(255 233 201 / 0.08) 52%, transparent);
+}
+.page[data-time="noon"] .sky b {
+  background: radial-gradient(closest-side, #fff 60%, #f2f9ff);
+}
+.sky[data-gone] b {
+  top: 12px;
+  right: auto;
+  left: 0;
+  width: 32px; /* clear of the stage, also where it is low */
+  translate: calc(180px + (100vw - 260px) * var(--gone-by)) calc((1 - sin(var(--gone-by) * 180deg)) * 20px);
+}
+
+/* A page that only says something. */
+.message {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 13vh 20px;
+  color: #fff;
+  font-size: 18px;
+  text-align: center;
+  text-wrap: balance;
+}
+.message h1 {
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+.message p {
+  margin-bottom: 10px;
+}
+
+/* Top */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--wide);
+  height: 76px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+.logo {
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+.logo svg {
+  width: 23px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.quiet,
+.solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding-inline: 17px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: transform 0.15s var(--ease), background 0.2s, box-shadow 0.2s;
+}
+.quiet {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgb(28 36 66 / 0.06);
+}
+.quiet:hover,
+.solid:hover {
+  transform: translateY(-1px);
+}
+.quiet:hover {
+  box-shadow: 0 0 0 1px rgb(28 36 66 / 0.16), 0 2px 6px rgb(28 36 66 / 0.08);
+}
+.solid {
+  background: linear-gradient(#2b3040, #171a23);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(23 26 35 / 0.3);
+  color: #fff;
+}
+.solid:hover {
+  background: linear-gradient(#383e51, #20242f);
+}
+.quiet:active,
+.solid:active {
+  transform: scale(0.97);
+}
+
+/* A small round picture of a person, or their first letter. */
+.face {
+  display: grid;
+  flex-shrink: 0;
+  overflow: hidden;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #dfe4f0;
+  color: #3d4560;
+  font-size: 13px;
+  font-weight: 600;
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (width < 1024px) {
+  /* The title is there. */
+  .page[data-time="noon"] .sky b {
+    display: none;
+  }
+}
+@media (width < 640px) {
+  .top {
+    height: 64px;
+  }
+  .wideOnly {
+    display: none;
+  }
+}

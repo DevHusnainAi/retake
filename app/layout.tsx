@@ -4,10 +4,10 @@ import { siteFonts } from "./site-fonts";
 
 export const metadata: Metadata = {
   title: "Retake",
-  description: "Record a bug, record it again after the fix, and watch both side by side.",
+  description: "Record your screen and yourself, then send one link.",
 };
 
-export const viewport: Viewport = { colorScheme: "dark", themeColor: "#111112" };
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#e9edf4" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
