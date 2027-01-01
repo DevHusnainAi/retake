@@ -30,7 +30,8 @@ export async function replyToReport(reportId: string, input: NewReply): Promise<
   if (typeof reply === "string") return { error: reply };
   const full = await insert(report, reply, false);
   if (full) return full;
-  if (name === undefined) {
+  // Who gave none is asked again the next time.
+  if (name === undefined && reply.name !== "Guest") {
     // The comment is saved. At worst the name is asked once more.
     await saveAccountName(user, reply.name).catch(console.error);
   }

@@ -8,16 +8,19 @@ import css from "@/app/r/[token]/watch.module.css";
 /** Right after "Get the link": whether it is on the clipboard. Null on every later visit. */
 export type Arrival = "copied" | "failed" | null;
 
-/** The recorder says in the address how the copying went. */
+/** Where the recorder leaves how the copying went. It is read once. Not in the address: a browser offers an
+ * address again from its history, and then the message would be back. */
+export const ARRIVED = "retake:arrived";
+
+
 export function useArrival(path: string) {
   const [arrival, setArrival] = useState<Arrival>(null);
 
   useEffect(() => {
-    const how = new URLSearchParams(location.search);
-    if (!how.has("copied") && !how.has("copy")) return;
     const timer = setTimeout(() => {
-      history.replaceState(null, "", location.pathname);
-      setArrival(how.has("copied") ? "copied" : "failed");
+      const how = sessionStorage.getItem(ARRIVED) as Arrival;
+      sessionStorage.removeItem(ARRIVED);
+      if (how) setArrival(how);
     });
     return () => clearTimeout(timer);
   }, []);

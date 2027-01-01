@@ -93,21 +93,19 @@ export function Comments({
     event.preventDefault();
     const words = text.trim();
     if (!words) return field.current?.focus();
-    keepName(name);
+    if (name) keepName(name);
     setText("");
-    if (!(await post(words, name))) setText((now) => now || words); // unless the next one is already being written
+    if (!(await post(words, name || "Guest"))) setText((now) => now || words); // unless the next one is already being written
   }
 
   return (
     <section aria-label="Comments" className={css.panel}>
       <h2>
         Comments {comments.length > 0 && <span>{comments.length}</span>}
-        {onPost && !known && !isTeam && <small>No account needed</small>}
       </h2>
       {comments.length === 0 ? (
         <p className={css.empty}>
           <b>No comments yet</b>
-          {onPost && "Pause anywhere and write what you think. It stays on that moment."}
         </p>
       ) : (
         <ol ref={list} className={css.list}>
@@ -211,8 +209,6 @@ export function Comments({
                   placeholder="Your name"
                   value={typed ?? kept}
                   onChange={(event) => setTyped(event.target.value)}
-                  required
-                  pattern=".*\S.*"
                   maxLength={MAX_NAME}
                   autoComplete="name"
                 />

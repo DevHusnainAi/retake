@@ -17,26 +17,42 @@ import { LinkSwitch } from "./link-switch";
 export function MoreMenu({
   report,
   forAi,
+  onNotYet,
 }: {
   report: Report;
   /** Missing for a plain video. */
   forAi: BugForAi | false;
+  /** Says that the newest recording is not it yet. Missing when that is not the question. */
+  onNotYet?(): void;
 }) {
   const menu = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
 
   const hasText = forAi && forAi.status !== "fixed";
-  if (!hasText && !report.canManage) return null;
+  if (!hasText && !report.canManage && !onNotYet) return null;
   return (
     <>
       <Menu ref={menu} id="more" label="More" button={`${light.quiet} ${light.round}`} picture={<Icon name="more" />}>
+        {onNotYet && (
+          <button
+            type="button"
+            className={ROW}
+            onClick={() => {
+              menu.current?.hidePopover();
+              onNotYet();
+            }}
+          >
+            <Icon name="again" />
+            Not yet
+          </button>
+        )}
         {hasText && <CopyForAi bug={forAi} token={report.linkOn ? report.shareToken : null} className={ROW} />}
         {report.canManage && (
           <>
             {/* While it is off, the button to turn it on is on the page. */}
             {report.linkOn && <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />}
-            {(hasText || report.linkOn) && <Line />}
+            {(onNotYet || hasText || report.linkOn) && <Line />}
             <button
               type="button"
               className={ROW_RED}
