@@ -27,7 +27,7 @@ export function DeleteAccount({ bugs, videos, own }: Contents & { own?: Own }) {
       </div>
     );
   }
-  const goes = bugs > 0 ? `your ${count(bugs, "video")} (${count(videos, "recording")}) with their links and comments, ` : "";
+  const goes = bugs > 0 ? `your ${count(bugs, "video")} (${count(videos, "recording")}) with all links and comments, ` : "";
   return (
     <Ask
       label="Delete account"
