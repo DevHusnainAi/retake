@@ -22,7 +22,7 @@ export function Invite({ token }: { token: string | null }) {
   return (
     <div className={styles.link}>
       <input ref={field} readOnly aria-label="Invite link" value={link} onFocus={(event) => event.target.select()} />
-      <button type="button" className={light.solid} onClick={copyLink}>
+      <button type="button" className={light.solid} data-copied={state === "copied" || undefined} onClick={copyLink}>
         <Icon name={state === "copied" ? "check" : "link"} className="size-5" />
         <span aria-live="polite">{state === "copied" ? "Link copied" : "Copy invite link"}</span>
       </button>

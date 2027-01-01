@@ -162,6 +162,16 @@ html:has(.timer) {
 .page > header > div > .solid:hover {
   background: #e9edf7;
 }
+/* "Link copied" slides in. */
+:is(.quiet, .solid, .small)[data-copied] > * {
+  animation: copied 0.28s var(--ease);
+}
+@keyframes copied {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
 /* With only an icon in it. */
 .round {
   width: 40px;
