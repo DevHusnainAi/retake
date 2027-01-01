@@ -60,7 +60,6 @@ test("bad recordings are refused", () => {
     { ...good, duration: "4" },
     { ...good, duration: 3600 },
     { ...good, steps: "none" },
-    { ...good, steps: [] },
     { ...good, steps: [null] },
     { ...good, steps: [step(1, "")] },
     { ...good, steps: [step(1, "x".repeat(121))] },
@@ -78,4 +77,10 @@ test("only the shape of a real token is looked up", () => {
   for (const token of ["", "short", "a".repeat(33), `${"a".repeat(31)}%`, undefined]) {
     assert.ok(!isToken(token));
   }
+});
+
+test("a video needs no steps", () => {
+  const checked = checkRecording({ ...good, steps: [] });
+  assert.ok(typeof checked !== "string");
+  assert.deepEqual(checked.steps, []);
 });

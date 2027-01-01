@@ -41,7 +41,7 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   const found = await findReport(user, recording.reportId);
   // A bug that already has a report is an earlier try to save it.
   const allowed = found ? found.access[isBug ? "manage" : "see"] : isBug;
-  if (!allowed) return { error: "This bug was deleted, or it belongs to another account." };
+  if (!allowed) return { error: "This video was deleted, or it belongs to another account." };
 
   let home: Checked["home"] = null;
   if (!found && recording.workspaceId) {
@@ -56,7 +56,7 @@ async function checkSave(input: unknown): Promise<Checked | Failed> {
   const isSaved = report?.recordings.some((r) => r.id === recording.id) ?? false;
   const bug = report?.recordings.find((r) => r.kind === "bug");
   if (!isBug && bug?.steps.length !== recording.steps.length) {
-    return { error: "A retake needs the same number of steps as the bug." };
+    return { error: "A retake needs the same number of steps as the first video." };
   }
   const owner = report?.owner ?? user.id;
   const path = `${folderOf(owner, recording.reportId)}/${recording.id}`;

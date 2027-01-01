@@ -22,10 +22,10 @@ export function Setup({
   const [quiet, setQuiet] = useState(false);
   return (
     <section aria-label="Recorder" className="w-full max-w-md">
-      <h1 className="title">{title !== undefined ? "Record the retake" : "Record a bug"}</h1>
+      <h1 className="title">{title !== undefined ? "Record the retake" : "Record a video"}</h1>
       <p className="mt-2 text-pretty wrap-anywhere text-muted">
         {title !== undefined
-          ? `Do the same steps again for “${title}”.`
+          ? `Show “${title}” again, the same way as before.`
           : "Show what goes wrong. Mark the steps while you record, or right after."}
       </p>
 

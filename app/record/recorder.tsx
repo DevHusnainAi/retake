@@ -28,7 +28,7 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
             title="Recording needs a computer"
             action={
               <Link href="/" className="btn btn-primary">
-                See your bugs
+                See your videos
               </Link>
             }
           >
@@ -87,7 +87,7 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
               cam={cam}
               onStart={start}
             />
-            {original && (
+            {steps.length > 0 && (
               <div className="w-full max-w-md lg:max-w-72 lg:pt-1">
                 <Steps title="Do these steps again" steps={steps} />
               </div>

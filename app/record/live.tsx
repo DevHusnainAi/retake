@@ -33,16 +33,20 @@ export function LiveStatus({ phase, inputs }: Pick<LiveProps, "phase" | "inputs"
 }
 
 export function LiveButtons({ phase, markLabel, session, onStop }: Omit<LiveProps, "inputs">) {
+  const hasSteps = markLabel !== null || phase.draft.steps.length > 0;
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-secondary max-w-64 min-w-0"
-        disabled={markLabel === null}
-        onClick={() => session.current?.mark()}
-      >
-        <span className="truncate">{markLabel ?? "All steps marked"}</span>
-      </button>
+      {/* Nothing to mark in the retake of a video without steps. */}
+      {hasSteps && (
+        <button
+          type="button"
+          className="btn btn-secondary max-w-64 min-w-0"
+          disabled={markLabel === null}
+          onClick={() => session.current?.mark()}
+        >
+          <span className="truncate">{markLabel ?? "All steps marked"}</span>
+        </button>
+      )}
       <button type="button" className="btn btn-secondary" onClick={() => session.current?.togglePause()}>
         {phase.paused ? "Resume" : "Pause"}
       </button>

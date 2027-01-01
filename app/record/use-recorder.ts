@@ -2,7 +2,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { startRecording, type EndReason, type RecorderState, type Session } from "@/lib/recorder";
 import type { Draft, Step } from "@/lib/types";
-import { closeFloating, openFloating } from "./floating";
+import { closeFloating, floatWhenAway, openFloating } from "./floating";
 import { useMediaInput } from "./inputs";
 import { explainScreen, pickScreen, showsThisPage } from "./screen";
 
@@ -32,7 +32,7 @@ export function useRecorder(original?: Original, workspaceId?: string) {
   const [phase, setPhase] = useState<Phase>({ name: "setup" });
   const [notice, setNotice] = useState<string | null>(null);
   const mic = useMediaInput("mic", true);
-  const cam = useMediaInput("cam", false);
+  const cam = useMediaInput("cam", !original);
   const session = useRef<Session>(null);
   const screen = useRef<MediaStream>(null);
   /** What the page shows of the screen. Null when that would be the page itself. */
@@ -58,6 +58,14 @@ export function useRecorder(original?: Original, workspaceId?: string) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [busy]);
+
+  // Someone who records a tab and comes back here has the controls on the page, and the window would lie over it.
+  const recording = phase.name === "recording";
+  useEffect(() => {
+    if (recording && screen.current?.getVideoTracks()[0]?.getSettings().displaySurface === "browser") {
+      return floatWhenAway(setFloating);
+    }
+  }, [recording]);
 
   function onEnd(draft: Draft, reason: EndReason) {
     session.current = null;

@@ -7,7 +7,7 @@ const MB = 1024 * 1024;
 test("a recording fits up to the limit and not a byte more", () => {
   assert.equal(noRoom(LIMIT - 5, 5, true), null);
   assert.match(noRoom(LIMIT - 5, 6, true)!, /^You have no room left: 250 of 250 MB used, and this recording needs 1 MB\. Delete/);
-  assert.match(noRoom(LIMIT, 12 * MB, false)!, /^Whoever made this bug has no room left.*needs 12 MB\. Ask them/);
+  assert.match(noRoom(LIMIT, 12 * MB, false)!, /^Whoever made this video has no room left.*needs 12 MB\. Ask them/);
 });
 
 test("the line in the settings", () => {
