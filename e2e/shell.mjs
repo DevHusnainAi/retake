@@ -56,7 +56,7 @@ async function alone(user, { id, token }, [width, height]) {
       range.selectNodeContents(document.querySelector("h1"));
       return {
         sun: box(document.querySelector("[class*=sun]")),
-        boxes: [...document.querySelectorAll("header a, header button, main section, main form")].filter((e) => e.checkVisibility()).map(box).concat([...range.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height }))),
+        boxes: [...document.querySelectorAll("header, main section, main form")].filter((e) => e.checkVisibility()).map(box).concat([...range.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height }))),
         player: document.querySelector("main section")?.getBoundingClientRect().width,
         // The player, the row below it and the comments.
         parts: ["main section", "[aria-label='Next step']", "[aria-label=Comments]"].map((s) => document.querySelector(s)?.getBoundingClientRect().toJSON()),

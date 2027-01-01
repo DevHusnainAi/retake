@@ -1049,7 +1049,7 @@
   /* The sun is beside it, and ends before the player. */
   .title {
     align-content: start;
-    min-height: calc(var(--sun) + 12px);
+    min-height: calc(var(--sun) + 18px);
   }
   .yours {
     padding-inline: 10px;
