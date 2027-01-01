@@ -57,6 +57,12 @@ html:has(.page [data-video]) {
 html:has(.page [data-video] [data-steps]) {
   --more: 176px;
 }
+/* A low window: the comments begin higher still, see app/r/[token]/watch.module.css. */
+@media (width >= 1024px) and (height < 850px) {
+  html:has(.page [data-video]) {
+    --sun: 2.75rem;
+  }
+}
 .page button {
   cursor: pointer;
 }
@@ -223,5 +229,20 @@ html:has(.page [data-video] [data-steps]) {
   }
   .wideOnly {
     display: none;
+  }
+}
+
+/* On a phone the bar of a video has no room for the words of "Copy link": its icon alone, as big to press. */
+@media (width < 640px) {
+  .page > header .short {
+    width: 40px;
+    padding: 0;
+  }
+  .short > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }

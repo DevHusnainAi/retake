@@ -268,13 +268,12 @@
   background: #fff;
   box-shadow: 0 30px 60px -30px rgb(14 14 60 / 0.5);
 }
-.controls:has(.barNote) {
-  flex-wrap: wrap;
-  row-gap: 2px;
-}
+/* Just below the bar, in the space that is there anyway: it takes no height, so nothing jumps. */
 .barNote {
-  flex-basis: 100%;
-  order: 1;
+  position: absolute;
+  inset: 100% 0 auto;
+  display: flex;
+  justify-content: center;
 }
 .play {
   display: grid;
