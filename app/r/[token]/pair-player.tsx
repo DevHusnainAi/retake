@@ -117,7 +117,7 @@ export function PairPlayer({
           onTap={player.toggle}
         >
           {/* Side by side it would cover their names. */}
-          {!started && !playing && !apart && <Start duration={duration} onStart={player.toggle} />}
+          {!started && !playing && !apart && <Start onStart={player.toggle} />}
           <Floats marks={marks} time={time} on={playing || burst} />
         </Compare>
       </div>

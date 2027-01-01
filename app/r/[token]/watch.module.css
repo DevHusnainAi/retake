@@ -189,35 +189,26 @@
 .frame[data-paused]::after {
   opacity: 0.12;
 }
-/* Low in the middle, where it covers the least of what was recorded. */
+/* In the middle, until the video plays. */
 .start {
   position: absolute;
-  bottom: clamp(12px, 3.4%, 26px);
-  left: 50%;
+  inset: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding-inline: 20px 22px;
-  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: auto;
+  padding-left: 3px; /* the triangle looks centered */
+  border-radius: 50%;
   background: rgb(255 255 255 / 0.9);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 12px 32px -8px rgb(23 26 35 / 0.5);
   backdrop-filter: blur(18px) saturate(1.6);
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  font-variant-numeric: tabular-nums;
-  transform: translateX(-50%);
-  transition: transform 0.3s var(--ease), background 0.2s;
+  transition: scale 0.3s var(--ease), background 0.2s;
 }
 .start:hover {
   background: #fff;
-  transform: translateX(-50%) scale(1.04);
-}
-.start span {
-  color: var(--soft);
-  font-weight: 400;
+  scale: 1.06;
 }
 .failed {
   position: absolute;
@@ -1075,9 +1066,6 @@
 .player:is(:fullscreen, [data-covers]) .frame::after {
   display: none;
 }
-.player:is(:fullscreen, [data-covers]) .start {
-  bottom: 124px; /* above the controls */
-}
 .player:is(:fullscreen, [data-covers]) .controls {
   position: absolute;
   inset: auto 0 0;
@@ -1237,9 +1225,8 @@
     border-radius: 0;
   }
   .start {
-    height: 42px;
-    padding-inline: 15px 17px;
-    font-size: 14px;
+    width: 58px;
+    height: 58px;
   }
   .controls {
     flex-wrap: wrap;

@@ -1,6 +1,5 @@
 import { Icon } from "@/app/icons";
 import light from "@/app/light/light.module.css";
-import { formatTime } from "@/lib/steps";
 import { REACTIONS } from "./people";
 import type { Placed } from "./watch";
 import css from "./watch.module.css";
@@ -8,10 +7,9 @@ import css from "./watch.module.css";
 // What lies over the picture of a player.
 
 /** Until the first play. */
-export const Start = ({ duration, onStart }: { duration: number; onStart(): void }) => (
+export const Start = ({ onStart }: { onStart(): void }) => (
   <button type="button" className={css.start} onClick={onStart} aria-label="Play video">
-    <Icon name="play" className="size-5" />
-    Play <span>{formatTime(duration)}</span>
+    <Icon name="play" className="size-7" />
   </button>
 );
 

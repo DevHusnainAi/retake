@@ -187,7 +187,7 @@ export function Player({
             // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
             <img src={still} alt="" />
           )}
-          {!started && !failed && <Start duration={to - from} onStart={toggle} />}
+          {!started && !failed && <Start onStart={toggle} />}
           <Floats marks={marks} time={time} on={playing || burst} />
           {failed && <Failed onRetry={() => retryVideo(element.current!, source)} />}
         </div>
