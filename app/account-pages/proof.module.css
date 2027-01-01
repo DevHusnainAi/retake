@@ -4,16 +4,16 @@
 @property --proof-cut {
   syntax: "<percentage>";
   inherits: true;
-  initial-value: 28%;
+  initial-value: 54%;
 }
 
 .proof {
-  --proof-cut: 28%;
+  --proof-cut: 54%;
   position: relative;
-  min-height: 520px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 22px;
-  background: #f4f3ea;
+  background: #0d1330;
   cursor: ew-resize;
   /* A finger that goes up or down scrolls the page. */
   touch-action: pan-y;
@@ -32,7 +32,6 @@
   }
 }
 
-.proof picture,
 .proof img {
   position: absolute;
   inset: 0;
@@ -41,8 +40,6 @@
 }
 
 .proof img {
-  object-fit: cover;
-  object-position: 50% 100%;
   user-select: none;
 }
 
@@ -55,7 +52,7 @@
   inset: 0 auto 0 var(--proof-cut);
   width: 2px;
   margin-left: -1px;
-  background: #2b5bff;
+  background: #fff;
   pointer-events: none;
 }
 
@@ -68,8 +65,8 @@
   height: 44px;
   margin: -22px;
   border-radius: 50%;
-  background: #2b5bff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d1330' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
     center / 22px no-repeat;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
 }
@@ -85,21 +82,21 @@
 }
 
 .proof:has(.range:focus-visible) {
-  outline: 2px solid #8fabff;
+  outline: 2px solid #fff;
   outline-offset: 3px;
 }
 
 .tag {
   position: absolute;
-  top: 18px;
+  bottom: 18px;
   display: flex;
   align-items: center;
   gap: 8px;
   height: 32px;
   padding: 0 13px;
   border-radius: 9px;
-  background: #111112;
-  color: #fff;
+  background: #fff;
+  color: #0d1330;
   font-size: 14px;
   font-weight: 500;
   pointer-events: none;
@@ -125,7 +122,7 @@
 }
 
 .tagAfter::before {
-  background: #2b5bff;
+  background: #12794a;
 }
 
 @keyframes appear {
@@ -147,14 +144,10 @@
 @media (max-width: 900px) {
   .proof {
     --proof-cut: 49%;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    margin: 0 14px 14px;
-    border-radius: 18px;
+    border-radius: 16px;
   }
 
   .tag {
-    top: auto;
     bottom: 12px;
     height: 28px;
     padding: 0 10px;
@@ -173,12 +166,6 @@
     width: 36px;
     height: 36px;
     margin: -18px;
-  }
-}
-
-@media (max-height: 720px) and (min-width: 901px) {
-  .proof {
-    min-height: 0;
   }
 }
 

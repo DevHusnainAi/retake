@@ -58,7 +58,7 @@ async function Join({ token }: { token: string }) {
     );
   }
 
-  const about = "You can watch its bugs, reply and record retakes. Everyone in it sees the bugs you record there.";
+  const about = "You can watch its videos, reply and record retakes. Everyone in it sees the videos you record there.";
   if (user?.email) {
     return (
       <Card title={`Join ${workspaceName}`} about={about}>

@@ -63,7 +63,7 @@ export function PasswordField({
           <svg
             viewBox="0 0 16 16"
             fill="none"
-            stroke="#8fabff"
+            stroke="#12794a"
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"

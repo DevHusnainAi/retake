@@ -35,14 +35,14 @@ export function AccountButton({ user, name }: { user: Pick<User, "email"> | null
           <AccountRows email={user.email} name={name} onClose={close}>
             <Link href="/" className={ROW} onClick={close}>
               <Icon name="recorded" className="size-4.5" />
-              Your bugs
+              Your videos
             </Link>
           </AccountRows>
         ) : (
           <>
             {user && (
               <p className="px-3 py-2 text-sm text-pretty text-muted">
-                Your bugs are only in this browser. With an account you can open them anywhere.
+                Your videos are only in this browser. With an account you can open them anywhere.
               </p>
             )}
             {user ? (

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import styles from "./proof.module.css";
 
-/** The same page before and after a fix, with a line to drag across it. It moves once by itself, in CSS. */
+/** The same page before and after a change, with a line to drag across it. It moves once by itself, in CSS. */
 export function Proof() {
   const box = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
@@ -39,8 +39,8 @@ export function Proof() {
       onPointerMove={(event) => event.currentTarget.hasPointerCapture(event.pointerId) && drag(event)}
       onDragStart={(event) => event.preventDefault()}
     >
-      <Picture name="before" alt="Before the fix: three guests, and the total says $NaN" />
-      <Picture name="after" alt="After the fix: the total says $412" className={styles.after} />
+      <Picture name="before" alt="Before: a small grey page for a train ticket" />
+      <Picture name="after" alt="After: the same page in green, with a big ticket" className={styles.after} />
       <span className={`${styles.tag} ${styles.tagBefore}`}>Before</span>
       <span className={`${styles.tag} ${styles.tagAfter}`}>After</span>
       <input
@@ -49,7 +49,7 @@ export function Proof() {
         min="0"
         max="100"
         step="0.1"
-        defaultValue="28"
+        defaultValue="54"
         aria-label="Compare before and after"
         className={styles.range}
         onFocus={catchUp}
@@ -62,8 +62,6 @@ export function Proof() {
 }
 
 const Picture = ({ name, alt, className }: { name: string; alt: string; className?: string }) => (
-  <picture className={className}>
-    <source media="(max-width: 900px)" srcSet={`/landing/${name}-big.webp`} />
-    <img src={`/landing/${name}-tall.webp`} alt={alt} />
-  </picture>
+  // eslint-disable-next-line @next/next/no-img-element -- one fixed size, already small
+  <img src={`/landing/train-${name}.webp`} alt={alt} width={1440} height={810} className={className} />
 );

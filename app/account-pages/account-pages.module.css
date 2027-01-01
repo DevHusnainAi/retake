@@ -1,20 +1,20 @@
-/* The pages for signing in, signing up and a forgotten password. Not the night look of the app: they
-   belong to the landing page. Everything is under .page, so nothing gets into the app. */
+/* The pages for signing in, signing up and a forgotten password, beside the morning sky of the home page.
+   Everything is under .page, so nothing gets into the app. */
 
 .page {
-  --bg: #111112;
-  --text: #f0f0f0;
-  --quiet: #a9a9b0;
-  --blue: #2b5bff;
-  --sky: #8fabff;
+  --bg: #f3f6ff;
+  --text: #0d1330;
+  --quiet: #545b74;
+  --blue: #2560d8;
+  --sky: #2560d8;
   --move: cubic-bezier(0.2, 0.7, 0.2, 1);
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(420px, 1fr) minmax(0, 1.25fr);
   padding: 14px;
-  background: var(--bg) url("/landing/grain.png");
+  background: var(--bg);
   color: var(--text);
-  font: 400 16px/1.5 var(--font-dm), system-ui, sans-serif;
+  font: 400 16px/1.5 var(--font-geist), system-ui, sans-serif;
   letter-spacing: normal;
 }
 
@@ -25,6 +25,35 @@
 .page :focus-visible {
   outline: 2px solid var(--sky);
   outline-offset: 3px;
+}
+
+.stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(28px, 6vh, 60px);
+  overflow: hidden;
+  min-height: 520px;
+  padding: 40px clamp(28px, 4vw, 72px);
+  border-radius: 28px;
+  background:
+    url("/landing/day/dawn-near.webp") center / cover,
+    url("/landing/day/dawn-far.webp") center / cover,
+    linear-gradient(#3d4fb4, #7a66b4 30%, #ffd3b4 48%);
+}
+
+.stage > p {
+  color: #fff;
+  font-size: clamp(48px, 7.4vw, 136px);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.075em;
+  text-align: center;
+}
+
+.stage > div {
+  width: 100%;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.4), 0 50px 90px -30px rgb(14 14 60 / 0.8);
 }
 
 .left {
@@ -38,8 +67,9 @@
   align-items: center;
   align-self: start;
   gap: 9px;
-  font: 750 16px/1 var(--font-site-wide), sans-serif;
-  font-stretch: 130%;
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.035em;
 }
 
 .logo svg {
@@ -50,10 +80,6 @@
 
 .logo:hover svg {
   transform: rotate(90deg);
-}
-
-.logo rect:first-child {
-  stroke: var(--text);
 }
 
 .main {
@@ -75,8 +101,10 @@
 }
 
 .title {
-  font: 400 50px/1.02 var(--font-serif), serif;
-  letter-spacing: -0.015em;
+  font-size: 58px;
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.06em;
   text-wrap: balance;
 }
 
@@ -90,7 +118,7 @@
   margin-top: 26px;
   padding: 13px 15px;
   border-radius: 10px;
-  background: rgb(245 165 36 / 0.1);
+  background: rgb(245 165 36 / 0.16);
   box-shadow: inset 0 0 0 1px rgb(245 165 36 / 0.32);
   font-size: 14px;
   line-height: 1.45;
@@ -124,9 +152,9 @@
   width: 100%;
   height: 48px;
   padding: 0 14px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 10px;
-  background: #19191b;
+  border: 1px solid rgb(28 36 90 / 0.28);
+  border-radius: 14px;
+  background: #fff;
   transition:
     border-color 0.2s,
     background-color 0.2s,
@@ -138,14 +166,14 @@
 }
 
 .input:hover {
-  border-color: rgb(255 255 255 / 0.34);
+  border-color: rgb(28 36 90 / 0.5);
 }
 
 .page .input:focus {
   outline: 0;
   border-color: var(--blue);
-  background: #151517;
-  box-shadow: 0 0 0 4px rgb(43 91 255 / 0.24);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(37 96 216 / 0.2);
 }
 
 .show {
@@ -167,7 +195,7 @@
 }
 
 .show:hover {
-  background: rgb(255 255 255 / 0.07);
+  background: rgb(28 36 90 / 0.07);
   color: var(--text);
 }
 
@@ -212,9 +240,9 @@
 .go {
   height: 48px;
   margin-top: 4px;
-  border-radius: 10px;
+  border-radius: 99px;
   background: var(--text);
-  color: #111;
+  color: #fff;
   font-weight: 600;
   transition:
     background-color 0.2s,
@@ -222,7 +250,7 @@
 }
 
 .go:hover {
-  background: #fff;
+  background: #27305c;
 }
 
 .go:active {
@@ -238,7 +266,7 @@
   color: var(--quiet);
   font-size: 14px;
   text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-decoration-color: rgb(28 36 90 / 0.35);
   text-underline-offset: 4px;
   transition:
     color 0.2s,
@@ -251,7 +279,7 @@
 }
 
 .bad {
-  color: #ff9d94;
+  color: #b3200f;
   font-size: 14px;
   font-weight: 500;
   text-wrap: pretty;
@@ -292,6 +320,12 @@
     padding: 0;
   }
 
+  .stage {
+    min-height: 0;
+    margin: 0 14px 14px;
+    padding: 36px 20px 40px;
+  }
+
   .left {
     padding: 20px 20px 28px;
   }
@@ -301,17 +335,21 @@
   }
 
   .title {
-    font-size: 42px;
+    font-size: 50px;
   }
 }
 
 @media (max-height: 720px) and (min-width: 901px) {
+  .stage {
+    min-height: 0;
+  }
+
   .main {
     padding: 20px 0;
   }
 
   .title {
-    font-size: 44px;
+    font-size: 50px;
   }
 
   .form {

@@ -64,7 +64,7 @@ export default async function SettingsPage() {
           >
             <Keys keys={keys} />
           </Part>
-          <Part title="Storage" about="Deleting a bug makes room. In a workspace, a retake counts for whoever made the bug.">
+          <Part title="Storage" about="Deleting a video makes room. In a workspace, a retake counts for whoever made the first video.">
             <p>{usedText(used)}</p>
           </Part>
           <Part title="Sign out" about={`You are signed in as ${user.email}.`}>
