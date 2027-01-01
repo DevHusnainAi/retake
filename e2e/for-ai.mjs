@@ -25,6 +25,7 @@ try {
   const pages = [[maker, `${BASE}/report/${report.id}`, "maker"], [visitor, link, "visitor"]];
   const copied = async (page) => {
     await page.evaluate(() => navigator.clipboard.writeText(""));
+    if (page === maker) await button(page, "More").click();
     await button(page, "Copy for AI").click();
     await button(page, "Copied").waitFor();
     return page.evaluate(() => navigator.clipboard.readText());

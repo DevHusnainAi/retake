@@ -102,7 +102,6 @@ try {
   const unknown = await visitor.goto(`${BASE}/r/${"a".repeat(32)}`);
   assert.deepEqual([off.status(), unknown.status()], [404, 404]);
   assert.equal(await visitor.locator("body").innerText(), offText);
-  await button(annPage, "More").click();
   await button(annPage, "Turn link on").click();
   await button(annPage, "Copy link").waitFor();
   assert.equal((await visitor.goto(link)).status(), 200);
