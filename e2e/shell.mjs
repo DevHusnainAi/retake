@@ -79,7 +79,7 @@ async function alone(user, { id, token }, [width, height]) {
  * window really has: they are on a long page and not on a short one, and must not move anything. */
 async function oneBar(user, video) {
   const real = await launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
-  for (const [width, height] of [[1440, 900], [1920, 1080], [390, 844]]) {
+  for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080], [390, 844]]) {
     const options = { ...(width < 500 && PHONE), viewport: { width, height } };
     const [own, other] = [await real.open(options), await real.open(options)];
     await signIn(own, user);
@@ -87,6 +87,15 @@ async function oneBar(user, video) {
     let scrollBars = 0;
     const measure = async (page, what) => {
       await page.locator("header [class*=logo]").first().waitFor();
+      // The page is centred as the bar is, and on the pages with a sky their left edges are one line.
+      const off = await page.evaluate(() => {
+        const box = (selector) => document.querySelector(selector)?.getBoundingClientRect();
+        const [header, main] = [box("header"), box("main")];
+        const centre = (b) => b.x + b.width / 2;
+        const lefts = document.querySelector("[data-shell]") ? ["main h1", "main section"].map((s) => box(s)?.left ?? header.left) : [];
+        return [main ? centre(main) - centre(header) : 0, ...lefts.map((left) => left - header.left)];
+      });
+      assert.ok(off.every((d) => Math.abs(d) <= 0.5), `${what} ${width}x${height}: bar, title and panel are not in one line: ${off}`);
       const [left, right, bar] = await page.evaluate(() => [
         document.querySelector("header [class*=logo]").getBoundingClientRect().left,
         document.querySelector("header").getBoundingClientRect().right,

@@ -12,9 +12,8 @@
   animation: cross 4.7s cubic-bezier(0.65, 0, 0.35, 1) backwards;
 }
 
-/* It ends where the rule above puts it. */
+/* It starts and ends where the rule above puts it: in the middle, also while it waits to be seen. */
 @keyframes cross {
-  0%,
   19.15% {
     --proof-cut: 96%;
   }

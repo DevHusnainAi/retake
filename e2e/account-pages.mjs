@@ -237,7 +237,7 @@ try {
   const moving = await (await open()).newPage();
   await moving.goto(BASE);
   await moving.waitForTimeout(1500);
-  await near(moving, 96); // it waits until it is seen
+  await near(moving, 54); // it waits in the middle until it is seen
   await moving.evaluate(() => document.querySelector("[class*=_proof]").scrollIntoView({ block: "center", behavior: "instant" }));
   await moving.waitForTimeout(3000);
   await near(moving, 20);
