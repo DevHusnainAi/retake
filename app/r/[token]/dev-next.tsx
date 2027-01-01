@@ -10,7 +10,7 @@ import css from "./watch.module.css";
 type Said = { title: string; about: string; /** When that happened. */ at?: number; canFix?: boolean };
 
 function whatNext(status: BugForAi["status"], newest: Story["retakes"][number] | undefined): Said {
-  if (status === "fixed") return { title: "Done", at: newest?.verdictAt, about: "The retake shows it." };
+  if (status === "fixed") return { title: "Done", at: newest?.verdictAt, about: "Before and after are in the video." };
   // Also when "I changed it" was pressed before it: now the result is the next thing to happen.
   if (newest && !newest.verdict) return { title: "There is a new recording", about: "The result comes next." };
   if (status === "fix_in") return { title: "Thank you", about: "The result will be on this same link." };

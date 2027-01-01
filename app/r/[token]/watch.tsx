@@ -39,8 +39,6 @@ export type Team = {
   /** Puts this retake on the screen. */
   show(retake: Retake): void;
   remove(id: string): Promise<void>;
-  /** They have no account yet, and need one to write. */
-  signIn: boolean;
 };
 
 /** The video, next to its retake when there is one, and what people say about it. */
@@ -139,7 +137,6 @@ export function Room({
         known={name}
         player={player}
         isTeam={!!team}
-        signIn={team?.signIn}
         onGo={goTo}
         onDelete={team && remove}
         onPost={isClosed ? undefined : post}
@@ -155,6 +152,7 @@ export function Watch({
   fills,
   createdAt,
   sender,
+  note,
   actions,
   above,
   children,
@@ -168,6 +166,8 @@ export function Watch({
   createdAt?: number;
   /** Who recorded it. Null when they never gave a name. */
   sender?: Sender | null;
+  /** Below the title. */
+  note?: React.ReactNode;
   /** At the right end of the top bar. */
   actions?: React.ReactNode;
   /** Above the page. */
@@ -179,7 +179,10 @@ export function Watch({
     <LightPage time="noon" above={above} actions={actions}>
       <main className={css.main}>
         <div className={css.title}>
-          <h1 data-long={title.length > 44 || undefined}>{title}</h1>
+          <div>
+            <h1 data-long={title.length > 44 || undefined}>{title}</h1>
+            {note}
+          </div>
           <div className={css.about}>
             {status && (
               <div role="status" className={css.status}>

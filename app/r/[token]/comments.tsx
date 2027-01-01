@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Icon } from "@/app/icons";
 import { Portrait } from "@/app/light/frame";
@@ -13,7 +12,6 @@ import { AiName } from "./ai-name";
 import { DeleteButton } from "./delete-button";
 import { colored, REACTIONS } from "./people";
 import type { PlayerRef } from "./player";
-import { keepComment, takeComment } from "./waiting-comment";
 import type { Placed } from "./watch";
 import css from "./watch.module.css";
 
@@ -28,7 +26,6 @@ export function Comments({
   known,
   player,
   isTeam = false,
-  signIn = false,
   onGo,
   onDelete,
   onPost,
@@ -42,8 +39,6 @@ export function Comments({
   player: React.RefObject<PlayerRef | null>;
   /** The reader knows who is in the team, so a name that only came with the link says so. */
   isTeam?: boolean;
-  /** Writing takes an account, and they have none yet. */
-  signIn?: boolean;
   /** To the moment of a comment. */
   onGo(comment: Placed): void;
   /** For comments with an id. Resolves as onPost does. */
@@ -69,20 +64,6 @@ export function Comments({
     list.current!.scrollTo({ top: row.offsetTop - 40, behavior: "smooth" });
   }, [litAt, comments.length]);
 
-  const router = useRouter();
-  const restore = useEffectEvent(() => {
-    const waiting = takeComment();
-    if (!waiting) return;
-    setText(waiting.text);
-    player.current?.seek(waiting.time);
-    field.current?.focus();
-  });
-  useEffect(() => {
-    // Later, because the player has to be there.
-    const timer = setTimeout(restore);
-    return () => clearTimeout(timer);
-  }, []);
-
   // Another retake is another player, which starts at 0. What someone is typing keeps its moment.
   const keepMoment = useEffectEvent(() => {
     if (text && now > 0) player.current?.seek(now);
@@ -105,10 +86,6 @@ export function Comments({
     event.preventDefault();
     const words = text.trim();
     if (!words) return field.current?.focus();
-    if (signIn) {
-      keepComment({ text, time: player.current?.time() ?? 0 });
-      return router.push(`/sign-in?next=${location.pathname}&new=1`);
-    }
     keepName(name);
     setText("");
     if (!(await post(words, name))) setText((now) => now || words); // unless the next one is already being written
@@ -152,10 +129,10 @@ export function Comments({
                   {comment.time !== null && (
                     <button
                       type="button"
-                      aria-label={`Go to ${formatTime(comment.time)}${comment.away ? ` in retake ${comment.away.number}` : ""}`}
+                      aria-label={`Go to ${formatTime(comment.time)}${comment.away ? ` in recording ${comment.away.number + 1}` : ""}`}
                       onClick={() => onGo(comment)}
                     >
-                      {comment.away && `Retake ${comment.away.number} · `}
+                      {comment.away && `Recording ${comment.away.number + 1} · `}
                       {formatTime(comment.time)}
                     </button>
                   )}
@@ -168,19 +145,17 @@ export function Comments({
       )}
       {onPost && (
         <div className={css.write}>
-          {!signIn && (
-            <div className={css.reactions} role="group" aria-label="React to this moment">
-              {REACTIONS.map((emoji) => {
-                const count = reactions.filter((reaction) => reaction.text === emoji).length;
-                return (
-                  <button key={emoji} type="button" aria-label={`React ${emoji}, ${count} so far`} onClick={() => post(emoji, name || "Guest")}>
-                    <span>{emoji}</span>
-                    {count > 0 && <small>{count}</small>}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <div className={css.reactions} role="group" aria-label="React to this moment">
+            {REACTIONS.map((emoji) => {
+              const count = reactions.filter((reaction) => reaction.text === emoji).length;
+              return (
+                <button key={emoji} type="button" aria-label={`React ${emoji}, ${count} so far`} onClick={() => post(emoji, name || "Guest")}>
+                  <span>{emoji}</span>
+                  {count > 0 && <small>{count}</small>}
+                </button>
+              );
+            })}
+          </div>
           <form onSubmit={submit} aria-label="Write a comment" data-open={writing || text !== "" || undefined}>
             <textarea
               ref={field}
@@ -203,7 +178,7 @@ export function Comments({
               }}
             />
             <div className={css.send}>
-              {(writing || text) && !known && !signIn ? (
+              {(writing || text) && !known ? (
                 <input
                   aria-label="Your name"
                   placeholder="Your name"
@@ -218,7 +193,7 @@ export function Comments({
                 <span>{known && `As ${known}`}</span>
               )}
               <button type="submit" className={light.solid} data-ready={text.trim() !== "" || undefined}>
-                {signIn ? "Sign in to comment" : "Comment"}
+                Comment
               </button>
             </div>
           </form>

@@ -119,16 +119,22 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
 export type FullReport = { report: Report; bug: Recording; retakes: Recording[]; /** Who recorded it. */ sender: Sender | null };
 
 /** A report the signed-in user may see, or null. */
-export async function getReport(id: string): Promise<FullReport | null> {
+export const getReport = async (id: string) => (isId(id) ? readOwn({ id }) : null);
+
+/** The same by the token of its link, also while that is off. Null for everyone who only has the link. */
+export const getOwnByToken = async (token: string) => (isToken(token) ? readOwn({ share_token: token }) : null);
+
+/** Row level security decides who finds it. */
+async function readOwn(by: { id: string } | { share_token: string }): Promise<FullReport | null> {
   const user = await getUser();
-  if (!user || !isId(id)) return null;
+  if (!user) return null;
   const { data, error } = await (await userClient())
     .from("reports")
     .select(
       `id, title, created_at, fix_claimed_at, share_token, link_on, owner, workspace_id, maker_name,
        recordings(${RECORDING})`,
     )
-    .eq("id", id)
+    .match(by)
     .order("created_at", { referencedTable: "recordings" })
     .maybeSingle();
   if (error) throw error;

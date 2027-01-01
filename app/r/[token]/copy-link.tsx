@@ -13,16 +13,7 @@ const LOOK = {
 };
 
 /** Copies the share link with this token. Only for a link that is on. */
-export function CopyLink({
-  token,
-  look,
-  copied: already = false,
-}: {
-  token: string;
-  look: keyof typeof LOOK;
-  /** It was copied for them just now. */
-  copied?: boolean;
-}) {
+export function CopyLink({ token, look }: { token: string; look: keyof typeof LOOK }) {
   const { state, copy } = useCopy();
   const path = `/r/${token}`;
 
@@ -38,7 +29,7 @@ export function CopyLink({
       />
     );
   }
-  const copied = already || state === "copied";
+  const copied = state === "copied";
   return (
     <button type="button" className={LOOK[look]} onClick={() => copy(location.origin + path)}>
       {look !== "card" && <Icon name={copied ? "check" : "link"} className="size-4" />}

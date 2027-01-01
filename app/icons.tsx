@@ -13,6 +13,7 @@ import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
 import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
 import { RecordIcon } from "@phosphor-icons/react/dist/ssr/Record";
 import { SignOutIcon } from "@phosphor-icons/react/dist/ssr/SignOut";
+import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
 import { SpeakerHighIcon } from "@phosphor-icons/react/dist/ssr/SpeakerHigh";
 import { SpeakerSlashIcon } from "@phosphor-icons/react/dist/ssr/SpeakerSlash";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
@@ -22,6 +23,7 @@ import { UserIcon } from "@phosphor-icons/react/dist/ssr/User";
 
 const ICONS = {
   again: ArrowCounterClockwiseIcon,
+  ai: SparkleIcon,
   check: CheckIcon,
   choose: CaretUpDownIcon,
   delete: TrashIcon,

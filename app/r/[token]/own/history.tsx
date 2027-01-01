@@ -25,7 +25,7 @@ export function History({
       at,
       text: (
         <>
-          Marked as changed
+          Said to be changed
           {agent && <AiName name={agent} />}
         </>
       ),
@@ -35,10 +35,10 @@ export function History({
       text: (
         <>
           {retakes.length === 1 ? (
-            `Retake ${i + 1}`
+            `Recording ${i + 2}`
           ) : (
             <button type="button" aria-current={id === open?.id || undefined} onClick={() => onOpen(id)}>
-              Retake {i + 1}
+              Recording {i + 2}
             </button>
           )}
           <span>{verdict ? STATUS_WORDS[verdict] : "No result yet"}</span>

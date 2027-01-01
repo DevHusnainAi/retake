@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useEffect, useOptimistic, useState } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import { claimFix } from "@/app/actions";
 import light from "@/app/light/light.module.css";
 import { commentOnLink } from "@/app/reply-actions";
@@ -12,24 +12,6 @@ import type { Story } from "@/lib/story";
 import { CopyLink } from "./copy-link";
 import { DevNext } from "./dev-next";
 import { Room, Watch } from "./watch";
-
-/** Straight from the recorder, which copied the link already. */
-function useFresh() {
-  const [fresh, setFresh] = useState(false);
-  useEffect(() => {
-    if (!new URLSearchParams(location.search).has("copied")) return;
-    const show = setTimeout(() => {
-      history.replaceState(null, "", location.pathname);
-      setFresh(true);
-    });
-    const hide = setTimeout(() => setFresh(false), 6000);
-    return () => {
-      clearTimeout(show);
-      clearTimeout(hide);
-    };
-  }, []);
-  return fresh;
-}
 
 /** What someone with the link sees: the video, and next to its retake as soon as there is one. It is one
  * page for both, so what someone is typing stays when a retake comes in. */
@@ -55,7 +37,6 @@ export function SharedReportView({
   const [status, showStatus] = useOptimistic(savedStatus);
   const [failed, setFailed] = useState(false);
   const isExample = token === EXAMPLE;
-  const fresh = useFresh();
   const hasStatus = showsStatus(status, bug.steps.length, retake !== undefined);
 
   function fix() {
@@ -80,7 +61,7 @@ export function SharedReportView({
       above={children}
       actions={
         <>
-          <CopyLink token={token} look="quiet" copied={fresh} />
+          <CopyLink token={token} look="quiet" />
           <Link href="/record" className={light.solid}>
             <span>
               Record<span className={light.wideOnly}> a video</span>

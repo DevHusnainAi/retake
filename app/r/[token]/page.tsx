@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { LiveUpdates } from "@/app/live-updates";
 import { size } from "@/app/preview/frame";
 import { accountName } from "@/lib/account-name";
 import { EXAMPLE } from "@/lib/example";
 import { STATUS_WORDS } from "@/lib/report-rules";
-import { findShared, getSharedReport } from "@/lib/reports";
+import { findShared, getOwnByToken, getSharedReport } from "@/lib/reports";
 import { getSharedStory, versionOf } from "@/lib/story";
 import { getUser } from "@/lib/supabase/server";
+import { OwnVideo } from "./own/own-video";
 import { SharedReportView } from "./shared-report";
 
 export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
@@ -30,10 +31,15 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
   };
 }
 
-/** What the developer sees. No account, only the link. A reply needs one. */
+/** One video, one page. Whoever made it can do more here, and the session of their browser says who that is. */
 export default async function SharePage({ params }: PageProps<"/r/[token]">) {
   const { token } = await params;
   const user = await getUser();
+  const own = user && (await getOwnByToken(token));
+  // Their link is off. They still have the video, under its other address.
+  if (own && !own.report.linkOn) redirect(`/report/${own.report.id}`);
+  if (own) return <OwnVideo user={user} found={own} />;
+
   const [shared, story, name] = await Promise.all([
     getSharedReport(token),
     getSharedStory(token),

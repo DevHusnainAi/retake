@@ -6,29 +6,45 @@ import { deleteReport } from "@/app/actions";
 import { Icon } from "@/app/icons";
 import light from "@/app/light/light.module.css";
 import { Menu, ROW } from "@/app/menu";
+import { CopyForAi } from "@/app/r/[token]/copy-for-ai";
+import type { BugForAi } from "@/lib/for-ai";
 import type { Report } from "@/lib/types";
 import { LinkSwitch } from "./link-switch";
 
-/** What is rarely needed: the link, and deleting. */
-export function MoreMenu({ report }: { report: Report }) {
+/** What is rarely needed: the video as text for an AI, the link, and deleting. */
+export function MoreMenu({
+  report,
+  forAi,
+}: {
+  report: Report;
+  /** Missing for a plain video. */
+  forAi: BugForAi | false;
+}) {
   const menu = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
+  const hasText = forAi && forAi.status !== "fixed";
+  if (!hasText && !report.canManage) return null;
   return (
     <>
       <Menu ref={menu} id="more" label="More" button={`${light.quiet} ${light.round}`} picture={<Icon name="more" />}>
-        <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />
-        <button
-          type="button"
-          className={ROW}
-          onClick={() => {
-            menu.current?.hidePopover();
-            dialog.current?.showModal();
-          }}
-        >
-          <Icon name="delete" className="size-4.5" />
-          Delete
-        </button>
+        {hasText && <CopyForAi bug={forAi} token={report.linkOn ? report.shareToken : null} className={ROW} />}
+        {report.canManage && (
+          <>
+            <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />
+            <button
+              type="button"
+              className={ROW}
+              onClick={() => {
+                menu.current?.hidePopover();
+                dialog.current?.showModal();
+              }}
+            >
+              <Icon name="delete" className="size-4.5" />
+              Delete
+            </button>
+          </>
+        )}
       </Menu>
       <DeleteDialog ref={dialog} reportId={report.id} />
     </>

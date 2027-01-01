@@ -1,18 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { setVerdict } from "@/app/actions";
 import { CopyLink } from "@/app/r/[token]/copy-link";
 import { Room, Watch, type Team } from "@/app/r/[token]/watch";
+import css from "@/app/r/[token]/watch.module.css";
 import { deleteReply, replyToReport } from "@/app/reply-actions";
 import { showsStatus, statusOf } from "@/lib/report-rules";
 import type { FullReport } from "@/lib/reports";
 import type { Story } from "@/lib/story";
 import type { Recording } from "@/lib/types";
+import { ArrivalNote, useArrival } from "./arrival";
 import { History } from "./history";
 import { MoreMenu } from "./more-menu";
-import { OwnerNext, type Verdict, type Waits } from "./owner-next";
-import { OwnerRow } from "./owner-row";
+import { NextStep, type Step, type Verdict } from "./next-step";
 
 type Judged = { id: string; verdict: Verdict; verdictAt: number };
 
@@ -26,23 +28,18 @@ function withResult(full: FullReport, { id, ...result }: Judged): FullReport {
   };
 }
 
-/** The page of a video for whoever made it, and for their workspace. */
-export function ReportView({
+/** The page of a video for whoever made it, and for their workspace: what a visitor sees, and what only they can do. */
+export function OwnView({
   story,
-  signedIn,
   name,
   above,
-  children,
   ...saved
 }: FullReport & {
   story: Story;
-  signedIn: boolean;
   /** Under their comments, once it is known. */
   name?: string;
   /** Above the page. */
   above: React.ReactNode;
-  /** At the end of the top bar. */
-  children: React.ReactNode;
 }) {
   // A result shows at once and is saved behind that. If saving fails, React goes back to `saved`.
   const [{ report, bug, retakes, sender }, showResult] = useOptimistic(saved, withResult);
@@ -59,12 +56,18 @@ export function ReportView({
   const hasStatus = showsStatus(status, bug.steps.length, newest !== undefined);
   const failed = open !== undefined && failedId === open.id;
 
-  const waits: Waits | null =
-    open && !open.verdict ? "result"
-    : open !== newest ? "newest"
-    : status === "fix_in" ? "retake"
-    : !report.linkOn ? "link"
-    : null;
+  const step: Step =
+    !report.linkOn ? "linkOff"
+    : open !== newest ? "earlier"
+    : open && !open.verdict ? "result"
+    : status === "fix_in" ? "changed"
+    : status === "still_broken" ? "notYet"
+    : status === "fixed" ? "done"
+    : "first";
+  const path = `/r/${report.shareToken}`;
+  const [arrival, setArrival] = useArrival(path);
+  // The page has one main button. Until someone said something, and when it is done, that is the link.
+  const linkIsMain = step === "done" || (step === "first" && story.replies.length === 0);
 
   function judge(verdict: Verdict) {
     const { id } = open!;
@@ -90,7 +93,6 @@ export function ReportView({
       scrollTo(0, 0);
     },
     remove: (id) => deleteReply(report.id, id),
-    signIn: !signedIn,
   };
 
   return (
@@ -101,11 +103,19 @@ export function ReportView({
       createdAt={report.createdAt}
       sender={sender}
       above={above}
+      note={<ArrivalNote arrival={arrival} path={path} onCopied={() => setArrival("copied")} />}
       actions={
         <>
-          {report.linkOn && <CopyLink token={report.shareToken} look={waits ? "quiet" : "solid"} />}
-          {report.canManage && <MoreMenu report={report} />}
-          {children}
+          <Link href="/" className={css.yours}>
+            Your videos
+          </Link>
+          {report.linkOn && arrival !== "failed" && (
+            <CopyLink token={report.shareToken} look={linkIsMain ? "solid" : "quiet"} />
+          )}
+          <MoreMenu
+            report={report}
+            forAi={hasStatus && { title: report.title, status, steps: bug.steps, retakes, replies: story.replies }}
+          />
         </>
       }
     >
@@ -117,38 +127,30 @@ export function ReportView({
         send={(comment) => replyToReport(report.id, comment)}
         team={team}
       >
-        {waits && (
-          <OwnerNext
-            waits={waits}
-            report={report}
-            open={open}
-            saving={saving}
-            failed={failed}
-            onJudge={judge}
-            onNewest={() => setOpenId(undefined)}
-          />
-        )}
-      </Room>
-      <OwnerRow
-        report={report}
-        forAi={hasStatus && { title: report.title, status, steps: bug.steps, retakes, replies: story.replies }}
-        open={open}
-        waits={waits}
-        saving={saving}
-        failed={failed}
-        onJudge={judge}
-      >
-        <History
-          createdAt={story.createdAt}
-          claims={story.claims}
-          retakes={retakes}
-          open={open}
-          onOpen={(id) => {
-            setOpenId(id);
-            scrollTo(0, 0);
-          }}
+        <NextStep
+          step={step}
+          report={report}
+          isMain={!linkIsMain && arrival !== "failed"}
+          saving={saving}
+          failed={failed}
+          onJudge={judge}
+          onNewest={() => setOpenId(undefined)}
         />
-      </OwnerRow>
+      </Room>
+      {(retakes.length > 1 || story.claims.length > 0) && (
+        <section aria-label="More about this video" className={css.next}>
+          <History
+            createdAt={story.createdAt}
+            claims={story.claims}
+            retakes={retakes}
+            open={open}
+            onOpen={(id) => {
+              setOpenId(id);
+              scrollTo(0, 0);
+            }}
+          />
+        </section>
+      )}
     </Watch>
   );
 }
