@@ -96,7 +96,7 @@ async function updates() {
   // Something new right above the field, and then far above it.
   for (const [change, says] of [
     [() => reply(bug.id, "It is Firefox."), "It is Firefox."],
-    [() => update(bug.id, { fix_claimed_at: null }), "Waiting"],
+    [() => update(bug.id, { fix_claimed_at: null }), "Changed something?"],
   ]) {
     const before = await topOf(typing, field(typing));
     await change();
@@ -135,7 +135,7 @@ async function updates() {
   check(await admin.from("recordings").update({ verdict: "fixed", verdict_at: new Date().toISOString() }).eq("id", retake.id));
   await play(developer);
   await comeBack(developer);
-  await developer.getByText("Before and after are in the video.").first().waitFor();
+  await developer.getByRole("heading", { name: /^Done/ }).first().waitFor();
   assert.ok(await developer.evaluate(() => window.__video.isConnected && window.__video.src === window.__src));
   console.log("OK the result appears");
 }

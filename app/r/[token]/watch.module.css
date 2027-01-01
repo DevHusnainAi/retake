@@ -5,9 +5,9 @@
   display: grid;
   grid-template: "title title" auto "player panel" auto / minmax(0, 1fr) var(--rail);
   gap: 20px var(--rail-gap);
-  max-width: var(--wide);
+  width: var(--bar); /* the edges of the top bar, see globals.css */
   margin-inline: auto;
-  padding: 14px clamp(16px, 3vw, 40px) 30px;
+  padding: 14px 0 30px;
 }
 /* The next thing to do is a row below the video. The comments are as high as both. */
 .main:has(.ask) {
@@ -119,6 +119,7 @@
 
 /* Video */
 .player {
+  --knob: 78%; /* of the line of before and after: below the button that plays, which is in the middle */
   grid-area: player;
   display: flex;
   flex-direction: column;
@@ -1216,11 +1217,13 @@
     padding: 16px;
   }
   .player {
-    gap: 12px;
+    gap: 20px; /* from the ring around the video to the bar, as between two cards */
   }
+  /* A card like the others: the ring takes the 6px around it, and ends where they end. */
   .frame {
-    margin-inline: -16px;
-    border-radius: 0;
+    margin: 6px;
+    border-radius: 18px;
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0.32), 0 30px 60px -30px rgb(14 14 60 / 0.65);
   }
   .start {
     width: 58px;
@@ -1241,5 +1244,63 @@
   .write textarea,
   .send input {
     font-size: 16px; /* or an iPhone zooms in */
+  }
+}
+
+/* A low window, as of a small laptop: the comment box and the buttons below the video are still in it. The video
+   gets smaller, not they. */
+@media (width >= 1024px) and (height < 850px) {
+  .main[data-video] {
+    /* The comments take what the video leaves, so both edges stay those of the bar. */
+    grid-template-columns: min((100dvh - 420px) * 16 / 9, 100% - var(--rail) - var(--rail-gap)) minmax(0, 1fr);
+    row-gap: 12px;
+    padding-bottom: 12px;
+  }
+  .title h1 {
+    font-size: 30px;
+  }
+  .player {
+    gap: 12px;
+  }
+  .steps {
+    margin-block: -8px -6px;
+  }
+  .ask {
+    min-height: 60px;
+    padding-block: 8px;
+  }
+  .panel {
+    min-height: 0;
+  }
+  .panel h2 {
+    padding-top: 12px;
+  }
+  .empty {
+    overflow: hidden;
+    min-height: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .by button {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    margin-block: -10px;
+  }
+  .by button::after {
+    content: none;
+  }
+}
+/* A long title takes two lines on a phone, and all of them when it is pressed. */
+@media (width < 640px) {
+  .title h1:not(:focus),
+  .title h1 > button {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 }

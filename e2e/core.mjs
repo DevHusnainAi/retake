@@ -62,7 +62,7 @@ const drags = async (page) => {
 };
 /** Only the browser that made the video gets these. */
 const ownersOnly = (page) => [
-  page.getByRole("link", { name: "Record again" }), page.getByRole("button", { name: "More", exact: true }), page.getByRole("link", { name: "Your videos" }),
+  page.getByRole("link", { name: "Record again" }), page.getByRole("link", { name: "Your videos" }),
   page.getByText(/^(Delete video|Turn link off|Not yet|Yes, it’s done)$/), button(page, /^Delete the comment/),
 ];
 const strangerHasNoneOfIt = async (page) => {

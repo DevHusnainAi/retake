@@ -61,7 +61,7 @@ try {
 
   const stranger = await (await open()).newPage();
   await stranger.goto(link);
-  await stranger.getByText("Before and after are in the video.").waitFor();
+  await stranger.getByRole("heading", { name: /^Done/ }).waitFor();
   await stranger.waitForFunction(() => {
     const videos = [...document.querySelectorAll("video")];
     return videos.length === 2 && videos.every((video) => video.readyState >= 2 && video.videoWidth > 0);

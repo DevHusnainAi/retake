@@ -192,7 +192,12 @@ export function Watch({
     <LightPage above={above} actions={actions}>
       <main className={css.main} data-video onPlayingCapture={onPlay}>
         <div className={css.title}>
-          {heading || <h1 data-long={isLong(title) || undefined}>{title}</h1>}
+          {heading || (
+            // Focus: a press on a phone shows all of a title that was cut short there.
+            <h1 data-long={isLong(title) || undefined} tabIndex={isLong(title) ? 0 : undefined}>
+              {title}
+            </h1>
+          )}
           {note ?? (
             <div className={css.about}>
               {/* "Waiting" says nothing that the row below the video does not. */}

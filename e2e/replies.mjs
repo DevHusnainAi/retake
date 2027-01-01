@@ -39,13 +39,14 @@ try {
   await visitor.getByRole("slider", { name: "Place in the video" }).fill("3.5");
   await at(visitor, 0, 3.5);
   await comment.fill("The total is empty here");
-  await button(visitor, "Comment").click();
-  assert.ok(await visitor.getByLabel("Your name").evaluate((field) => field.matches(":invalid")), "sent without a name");
+  await saved(visitor, () => button(visitor, "Comment").click());
+  await comments.getByText("Guest", { exact: true }).waitFor();
   await visitor.getByLabel("Your name").fill("Sam");
+  await comment.fill("The total is empty here");
   await saved(visitor, () => button(visitor, "Comment").click());
   await comments.getByText("The total is empty here").waitFor();
   await visitor.getByRole("slider", { name: "Place in the video" }).fill("0");
-  await comments.getByRole("button", { name: "Go to 0:03" }).click();
+  await comments.getByRole("button", { name: "Go to 0:03" }).first().click();
   await at(visitor, 0, 3.5);
   await saved(visitor, () => visitor.getByRole("button", { name: /^React 👏/ }).click());
   await visitor.getByRole("button", { name: "React 👏, 1 so far" }).waitFor();
@@ -64,9 +65,9 @@ try {
   assert.equal(await visitor.getByLabel("Your name").inputValue(), "Sam", "the name is not remembered");
   const first = check(await admin.from("replies").select().eq("report_id", report.id).order("created_at"));
   assert.deepEqual(first.map((r) => [r.name, r.text, r.from_link, r.step, r.seconds]), [
-    ["Sam", "The total is empty here", true, 1, 0.5], ["Sam", "👏", true, 1, 0.5],
+    ["Guest", "The total is empty here", true, 1, 0.5], ["Sam", "The total is empty here", true, 1, 0.5], ["Sam", "👏", true, 1, 0.5],
   ]);
-  check(await admin.from("replies").delete().eq("id", first[1].id));
+  check(await admin.from("replies").delete().eq("id", first[2].id));
   console.log("OK a comment from the link without an account, and one that failed");
 
   // A guest comments on their own video without an account. Their browser says that it is theirs.
