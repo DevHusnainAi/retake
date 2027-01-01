@@ -62,24 +62,29 @@
   background: #fff;
 }
 
-/* The way back, on the sky. */
+/* The way back, in the bar. */
 .yours {
-  padding: 10px 8px;
-  color: #fff;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-inline: 14px;
+  border-radius: 99px;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .yours:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: rgb(255 255 255 / 0.14);
+}
+.yours svg {
+  display: none;
 }
 /* Straight from the recorder. */
 .arrival {
   display: flex;
   gap: 8px;
-  width: min(460px, 100vw - 32px);
+  width: min(460px, 100%);
   height: 40px;
   color: #fff;
   font-weight: 500;
@@ -559,7 +564,7 @@
 /* The delay keeps very short waits from flashing. */
 .hear small {
   position: absolute;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 8px);
   left: -28px;
   padding: 2px 9px;
   border-radius: 7px;
@@ -1044,9 +1049,23 @@
   .main {
     padding-top: 12px;
   }
-  /* The sun ends before the line below it. */
-  .title h1 {
+  /* The sun is beside it, and ends before the player. */
+  .title {
+    align-content: start;
     min-height: calc(var(--sun) + 12px);
+  }
+  .yours {
+    padding-inline: 10px;
+  }
+  .yours svg {
+    display: block;
+  }
+  .yours span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .steps {
     margin: -6px -16px -6px;
