@@ -179,10 +179,10 @@ The browser checks in [e2e](e2e) use the installed Chrome and the Supabase proje
 
 ```sh
 npm run dev -- -p 3101
-node --env-file=.env.local e2e/loop.mjs
+node --env-file=.env.local e2e/journey.mjs
 ```
 
-`loop.mjs` goes through the whole product with two people. Some files need more than this, such as `forgot-password.mjs` and `size.mjs`. Their first lines say what. `player.mjs` and `home.mjs` need our example.
+`journey.mjs` goes through the whole product: record, share, retake, fixed. Some files need more than this, such as `forgot-password.mjs` and `size.mjs`. Their first lines say what. `player.mjs` and `home.mjs` need our example.
 
 ## How it was built
 
