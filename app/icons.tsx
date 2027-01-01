@@ -12,6 +12,7 @@ import { LinkIcon } from "@phosphor-icons/react/dist/ssr/Link";
 import { LinkBreakIcon } from "@phosphor-icons/react/dist/ssr/LinkBreak";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
+import { PencilSimpleIcon } from "@phosphor-icons/react/dist/ssr/PencilSimple";
 import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
 import { RecordIcon } from "@phosphor-icons/react/dist/ssr/Record";
 import { SignOutIcon } from "@phosphor-icons/react/dist/ssr/SignOut";
@@ -42,6 +43,7 @@ const ICONS = {
   person: UserIcon,
   play: PlayIcon,
   recorded: RecordIcon,
+  rename: PencilSimpleIcon,
   search: MagnifyingGlassIcon,
   settings: GearSixIcon,
   signOut: SignOutIcon,

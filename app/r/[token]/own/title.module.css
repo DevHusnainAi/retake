@@ -1,0 +1,63 @@
+/* The title that can be changed. As text and as a field it has the same place and the same lines. */
+
+.title {
+  position: relative;
+  margin: -6px -12px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  text-align: left;
+  letter-spacing: inherit;
+  text-wrap: inherit;
+  cursor: text;
+  transition: background 0.2s;
+}
+.title:focus-visible {
+  outline-color: #fff;
+}
+.pencil {
+  display: inline-block;
+  width: 0.52em;
+  min-width: 18px;
+  height: auto;
+  margin-left: 0.3em;
+  vertical-align: 0.04em;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+@media (hover: hover) {
+  .title:hover {
+    background: rgb(13 19 48 / 0.28);
+  }
+  .title:hover .pencil {
+    opacity: 1;
+  }
+}
+
+.form {
+  display: grid;
+  max-width: 36ch;
+  font-size: var(--line-size);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.form[data-long] {
+  max-width: 62ch;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.form textarea {
+  field-sizing: content;
+  min-height: 1lh;
+  margin: -6px -12px;
+  padding: 6px 12px;
+  resize: none;
+  box-sizing: content-box;
+  border-radius: 16px;
+  outline: 0;
+  background: rgb(13 19 48 / 0.4);
+  box-shadow: inset 0 0 0 2px #fff;
+  color: #fff;
+  overflow-wrap: anywhere;
+}

@@ -145,9 +145,13 @@ export function Room({
   );
 }
 
+/** Gets a smaller size. */
+export const isLong = (title: string) => title.length > 44;
+
 /** The page of a video, for whoever has the link and for the people it belongs to. */
 export function Watch({
   title,
+  heading,
   status,
   fills,
   createdAt,
@@ -158,6 +162,8 @@ export function Watch({
   children,
 }: {
   title: string;
+  /** In place of the plain title, for whoever can change it. */
+  heading?: React.ReactNode;
   /** Said beside the title. */
   status?: Status;
   /** "Done" was just pressed. */
@@ -179,7 +185,7 @@ export function Watch({
     <LightPage above={above} actions={actions}>
       <main className={css.main} data-video>
         <div className={css.title}>
-          <h1 data-long={title.length > 44 || undefined}>{title}</h1>
+          {heading || <h1 data-long={isLong(title) || undefined}>{title}</h1>}
           {note ?? (
             <div className={css.about}>
               {status && (

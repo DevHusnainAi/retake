@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { EXAMPLE } from "@/lib/example";
 import { findReport, reportFor } from "@/lib/report-access";
-import { checkRecording, isToken, LEFT_WORKSPACE, type NewRecording } from "@/lib/report-rules";
+import { checkRecording, isToken, LEFT_WORKSPACE, MAX_TEXT, type NewRecording } from "@/lib/report-rules";
+import { cleanLine } from "@/lib/reply-rules";
 import { videos } from "@/lib/reports";
 import { stillPath } from "@/lib/still-rules";
 import { noRoom } from "@/lib/storage-rules";
@@ -146,6 +147,16 @@ export async function setVerdict(
     const cleared = await db.from("reports").update({ fix_claimed_at: null }).eq("id", reportId);
     if (cleared.error) throw cleared.error;
   }
+  refresh();
+}
+
+/** A new title for a shared video. Like the link, only whoever made it can change it. */
+export async function renameReport(reportId: string, title: string): Promise<{ error: string } | void> {
+  await reportFor("manage", reportId);
+  const clean = cleanLine(title, MAX_TEXT);
+  if (!clean) return { error: `A title needs 1 to ${MAX_TEXT} characters.` };
+  const { error } = await admin().from("reports").update({ title: clean }).eq("id", reportId);
+  if (error) throw error;
   refresh();
 }
 

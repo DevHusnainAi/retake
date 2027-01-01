@@ -16,6 +16,7 @@ import { ArrivalNote, useArrival } from "./arrival";
 import { History } from "./history";
 import { MoreMenu } from "./more-menu";
 import { NextStep, type Step, type Verdict } from "./next-step";
+import { Title } from "./title";
 import { useSeen } from "./use-seen";
 
 type Judged = { id: string; verdict: Verdict; verdictAt: number };
@@ -102,6 +103,7 @@ export function OwnView({
   return (
     <Watch
       title={report.title}
+      heading={report.canManage && <Title reportId={report.id} title={report.title} />}
       status={hasStatus ? status : undefined}
       fills={fills}
       createdAt={report.createdAt}

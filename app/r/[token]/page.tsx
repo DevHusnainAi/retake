@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { createHash } from "node:crypto";
 import { LiveUpdates } from "@/app/live-updates";
 import { size } from "@/app/preview/frame";
 import { accountName } from "@/lib/account-name";
@@ -11,6 +12,8 @@ import { getUser } from "@/lib/supabase/server";
 import { OwnVideo } from "./own/own-video";
 import { SharedReportView } from "./shared-report";
 
+const shortHash = (text: string) => createHash("sha256").update(text).digest("base64url").slice(0, 8);
+
 export async function generateMetadata({ params }: PageProps<"/r/[token]">): Promise<Metadata> {
   const { token } = await params;
   const robots = { index: false };
@@ -21,8 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
   const description = retake
     ? `${STATUS_WORDS[status]}. Watch before and after in one player.`
     : "Watch the video and leave a comment. No account needed.";
-  // Slack keeps a picture by its address, so a new status or retake needs a new one.
-  const url = `/r/${token}/preview?v=${status}-${retakes.length}`;
+  // Slack keeps a picture by its address, so a new title, status or retake needs a new one.
+  const url = `/r/${token}/preview?v=${status}-${retakes.length}-${shortHash(title)}`;
   return {
     title: `${title} · Retake`,
     description,
