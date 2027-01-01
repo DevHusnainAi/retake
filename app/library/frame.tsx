@@ -76,8 +76,8 @@ export function Frame({
             <Icon name="search" className="size-4.5" />
             <input
               type="search"
-              aria-label="Search bugs and steps"
-              placeholder="Search bugs"
+              aria-label="Search videos and steps"
+              placeholder="Search videos"
               value={search}
               onChange={(event) => onSearch(event.target.value)}
             />

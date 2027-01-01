@@ -14,7 +14,7 @@ export function LibraryLoading({ email }: { email?: string }) {
   return (
     <>
       <p role="status" className="sr-only">
-        Loading your bugs…
+        Loading your videos…
       </p>
       <div inert>
         <Frame
@@ -25,21 +25,13 @@ export function LibraryLoading({ email }: { email?: string }) {
           search=""
           onSearch={() => {}}
         >
-          {(view === "all" || view === "needs-you") && (
-            <div className={styles.big}>
-              <span className={styles.take} />
-              <div className={`${styles.say} min-h-64`} />
-            </div>
-          )}
           {view !== "drafts" && (
-            <div className={styles.rest}>
-              <div className={styles.grid}>
-                {Array.from({ length: 3 }, (_, i) => (
-                  <span key={i} className={styles.bug}>
-                    <span className={styles.take} />
-                  </span>
-                ))}
-              </div>
+            <div className={styles.grid}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <span key={i} className={styles.bug}>
+                  <span className={styles.take} />
+                </span>
+              ))}
             </div>
           )}
         </Frame>

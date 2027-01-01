@@ -18,21 +18,25 @@ export type Bug = {
   after: { still: string | null } | null;
   /** The token of its share link. Null while the link is off. */
   link: string | null;
+  /** Of its first recording, in seconds. */
+  duration: number;
+  /** How many comments and reactions it has. */
+  replies: number;
 };
 
-export type Filter = "needs-you" | "waiting" | "fixed" | "all";
-/** What the library can show: some of the bugs, or the recordings that are not saved yet. */
+export type Filter = "all" | "needs-you" | "retaken";
+/** What the library can show: some of the videos, or the recordings that are not saved yet. */
 export type View = Filter | "drafts";
 
-/** Every bug is in exactly one group, so these counts add up to "all". */
-export const groupOf = ({ need, status }: Pick<Bug, "need" | "status">): Exclude<Filter, "all"> =>
-  need !== null ? "needs-you" : status === "fixed" ? "fixed" : "waiting";
+const IS_IN: Record<Filter, (bug: Pick<Bug, "need" | "after">) => boolean> = {
+  all: () => true,
+  "needs-you": ({ need }) => need !== null,
+  retaken: ({ after }) => after !== null,
+};
 
 /** The one in the address. Anything unknown is "all". */
-export function viewOf(value: string | null): View {
-  if (value === "open") return "waiting"; // its old name
-  return value === "needs-you" || value === "waiting" || value === "fixed" || value === "drafts" ? value : "all";
-}
+export const viewOf = (value: string | null): View =>
+  value === "needs-you" || value === "retaken" || value === "drafts" ? value : "all";
 
 /** Whether every word of the search is in the text. */
 export const hasWords = (text: string, search: string) =>
@@ -41,42 +45,39 @@ export const hasWords = (text: string, search: string) =>
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 const count = (n: number, what: string) => `${WORDS[n] ?? n} ${what}${n === 1 ? "" : "s"}`;
 
-/** The headline: what is on the screen, in one sentence. */
+/** The headline: what is on the screen, in a few words. */
 export function headline({
   view,
   searching,
   shown,
-  needs,
   total,
 }: {
   view: View;
   searching: boolean;
   /** How many the page shows. */
   shown: number;
-  /** How many need you, and how many there are, whatever the search. */
-  needs: number;
+  /** How many there are, whatever the search. */
   total: number;
 }): string {
   if (view === "drafts") return searching ? `${count(shown, "draft")} found.` : `${count(shown, "draft")}.`;
-  if (searching) return `${count(shown, "bug")} found.`;
-  if (view === "waiting" || view === "fixed") return `${count(shown, "bug")} ${view}.`;
-  if (total === 0 && view === "all") return "Your bugs will show up here.";
-  return needs === 0 ? "Nothing needs you." : `${count(needs, "bug")} ${needs === 1 ? "needs" : "need"} you.`;
+  if (searching) return `${count(shown, "video")} found.`;
+  if (view === "needs-you") return shown === 0 ? "Nothing needs you." : `${count(shown, "video")} ${shown === 1 ? "needs" : "need"} you.`;
+  if (view === "retaken") return `${count(shown, "video")} recorded again.`;
+  return total === 0 ? "Record your first video." : `${count(shown, "video")}.`;
 }
 
 type Library = { counts: Record<Filter, number>; shown: Bug[] };
 
 /**
  * The counts are for the whole list. The search only narrows down what is shown: every word has to be
- * in the title or in a step. What needs you comes first, then the newest.
+ * in the title or in a step. The newest comes first.
  */
 export function lookThrough(bugs: Bug[], filter: Filter, search: string): Library {
-  const counts = { "needs-you": 0, waiting: 0, fixed: 0, all: bugs.length };
-  for (const bug of bugs) counts[groupOf(bug)]++;
+  const amount = (of: Filter) => bugs.filter(IS_IN[of]).length;
   return {
-    counts,
+    counts: { all: bugs.length, "needs-you": amount("needs-you"), retaken: amount("retaken") },
     shown: bugs
-      .filter((bug) => (filter === "all" || groupOf(bug) === filter) && hasWords([bug.title, ...bug.steps].join("\n"), search))
-      .sort((a, b) => Number(b.need !== null) - Number(a.need !== null) || b.createdAt - a.createdAt),
+      .filter((bug) => IS_IN[filter](bug) && hasWords([bug.title, ...bug.steps].join("\n"), search))
+      .sort((a, b) => b.createdAt - a.createdAt),
   };
 }

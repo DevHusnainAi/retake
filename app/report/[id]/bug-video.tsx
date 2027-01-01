@@ -111,7 +111,7 @@ export function BugVideo({
       <div className="min-w-0">
         <section
           ref={box}
-          aria-label="The bug"
+          aria-label="The first video"
           onClick={releaseFocus}
           className="flex min-w-0 flex-col [&:fullscreen]:bg-background [&:fullscreen]:p-4"
         >

@@ -29,7 +29,7 @@ export function eventsOf(
   playedIn: (reply: Reply) => [before: Take, after: Take],
 ): Event[] {
   return [
-    { at: createdAt, text: "Bug recorded", icon: "recorded" as const },
+    { at: createdAt, text: "Recorded", icon: "recorded" as const },
     ...claims.map((claim) => ({ ...claim, text: "Marked as fixed", icon: "check" as const })),
     ...retakes.map(({ id, createdAt, verdict }, i) => ({ at: createdAt, retake: i + 1, verdict, id })),
     ...replies.map((reply) => {
