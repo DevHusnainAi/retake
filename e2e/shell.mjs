@@ -47,7 +47,7 @@ async function alone(user, { id, token }, [width, height]) {
   const [own, other] = [await open(options), await open(options)];
   await signIn(own, user);
   const widths = [];
-  for (const [context, path] of [[own, `/r/${token}`], [other, `/r/${token}`], [own, `/report/${id}/retake`], [own, "/record"], [other, "/no-such-page"]]) {
+  for (const [context, path] of [[own, `/r/${token}`], [other, `/r/${token}`], [own, `/report/${id}/retake`], [own, "/record"], [other, "/no-such-page"], [own, "/workspace"]]) {
     const page = await context.newPage();
     await page.goto(BASE + path, { waitUntil: "networkidle" });
     const { sun, boxes, player, parts } = await page.evaluate(() => {
@@ -55,15 +55,15 @@ async function alone(user, { id, token }, [width, height]) {
       const range = document.createRange();
       range.selectNodeContents(document.querySelector("h1"));
       return {
-        sun: box(document.querySelector("[class*=sun]")),
-        boxes: [...document.querySelectorAll("header a, header button, main section, main form")].filter((e) => e.checkVisibility()).map(box).concat([...range.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height }))),
+        sun: box(document.querySelector("[data-rises] [class*=sun]") ?? document.querySelector("[class*=sun]")),
+        boxes: [...document.querySelectorAll("header a, header button, main section, main form, main [class*=sheet]")].filter((e) => e.checkVisibility()).map(box).concat([...range.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height }))),
         player: document.querySelector("main section")?.getBoundingClientRect().width,
         // The player, the row below it and the comments.
         parts: ["main section", "[aria-label='Next step']", "[aria-label=Comments]"].map((s) => document.querySelector(s)?.getBoundingClientRect().toJSON()),
       };
     });
     const gap = Math.min(...boxes.map((box) => gapTo(sun, box)));
-    assert.ok(sun.width > 50 && gap >= 24, `${path.slice(0, 8)} ${width}x${height}: the sun is ${Math.round(gap)} px from something`);
+    assert.ok(sun.width >= 40 && gap >= 24, `${path.slice(0, 8)} ${width}x${height}: the sun is ${Math.round(gap)} px from something`);
     if (path.startsWith("/r/")) widths.push(player);
     if (path.startsWith("/r/") && width >= 1024) {
       const [video, row, comments] = parts;

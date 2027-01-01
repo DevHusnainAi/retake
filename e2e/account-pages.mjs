@@ -108,7 +108,7 @@ try {
     for (const path of ["/sign-in", "/sign-up", "/forgot-password", "/new-password#x"]) {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
       const near = () => page.evaluate(() => {
-        const sun = document.querySelector("[class*=sun]").getBoundingClientRect();
+        const sun = document.querySelector("[data-rises] [class*=sun]").getBoundingClientRect();
         const range = document.createRange();
         range.selectNodeContents(document.querySelector("h1"));
         const middle = [sun.x + sun.width / 2, sun.y + sun.height / 2];
