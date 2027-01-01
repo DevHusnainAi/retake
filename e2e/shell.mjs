@@ -1,0 +1,167 @@
+// The frame of the signed-in pages: the sky of the right hour before anything is drawn, words on it that can be read
+// at every hour, a sun that is never behind them, and the menus with the keys.
+// Start the app first, then: node --env-file=.env.local e2e/shell.mjs
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { addReport, BASE, check, cleanUp, launch, makeUser, admin, PHONE, signIn } from "./cloud.mjs";
+
+const { browser, open } = await launch();
+const SKIES = { dawn: 7, noon: 14, dusk: 19, night: 22 };
+
+/** Somewhere else in the world, on a slow computer. */
+async function firstPaint(user, zone) {
+  const context = await open({ timezoneId: zone });
+  const errors = [];
+  context.on("weberror", (e) => errors.push(e.error().message));
+  context.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await signIn(context, user);
+  const page = await context.newPage();
+  await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  // What <html> says each time something is added to the page, from the first element under the sky on.
+  await page.addInitScript(() => {
+    window.__skies = new Set();
+    new MutationObserver(() => {
+      if (document.querySelector("[class*=sky]")) window.__skies.add(document.documentElement.dataset.sky ?? "none");
+    }).observe(document, { subtree: true, childList: true, attributes: true });
+  });
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const hour = Number(new Intl.DateTimeFormat("en", { timeZone: zone, hour: "numeric", hourCycle: "h23" }).format());
+  const sky = hour < 5 ? "night" : hour < 9 ? "dawn" : hour < 17 ? "noon" : hour < 20 ? "dusk" : null; // null: 20:30 is in this hour
+  const seen = await page.evaluate(() => [...window.__skies]);
+  assert.equal(seen.length, 1, `${zone}: the sky changed from ${seen}`);
+  if (sky) assert.equal(seen[0], sky, zone);
+  else assert.ok(["dusk", "night"].includes(seen[0]), zone);
+  assert.deepEqual(errors, [], zone);
+  await context.close();
+}
+
+/** The lowest contrast of white with what is behind these words, and whether the sun or a panel is near them. */
+async function readable(user, [width, height], sky) {
+  const context = await open({ ...(width < 500 && PHONE), deviceScaleFactor: 1, viewport: { width, height } });
+  await signIn(context, user);
+  const page = await context.newPage();
+  const day = new Date();
+  day.setHours(SKIES[sky], 0, 0, 0);
+  await page.clock.setFixedTime(day);
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const what = `${sky} ${width}x${height}`;
+  const words = { line: "h1", count: "main [role=status]", bar: "header" };
+  const boxes = await page.evaluate((words) => Object.fromEntries(Object.entries({ ...words, sun: "[class*=sun]", panel: "main section", record: "main a[href^='/record']" })
+    .map(([name, selector]) => {
+      const element = document.querySelector(selector);
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      // Of the words, not of the block that they are in.
+      const { x, y, width, height } = (["line", "count"].includes(name) ? range : element).getBoundingClientRect();
+      return [name, { x, y, width, height }];
+    })), words);
+  // Where the letters of the big line are. Its block is wider.
+  const letters = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.querySelector("h1"), NodeFilter.SHOW_TEXT);
+    const all = [];
+    while (walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(walker.currentNode);
+      all.push(...range.getClientRects());
+    }
+    return all.filter((rect) => rect.width > 0).map(({ x, y, width, height }) => ({ x, y, width, height }));
+  });
+  for (const [name, box] of Object.entries(boxes)) {
+    if (name === "sun") continue;
+    for (const line of name === "line" ? letters : [box]) {
+      const { sun } = boxes;
+      // A round sun: how far its middle is from the nearest point of the words.
+      const gap = Math.hypot(...[["x", "width"], ["y", "height"]].map(([at, size]) => {
+        const middle = sun[at] + sun[size] / 2;
+        return middle - Math.min(Math.max(middle, line[at]), line[at] + line[size]);
+      })) - sun.width / 2;
+      const needed = name === "line" || name === "count" ? 0 : 24; // it stands alone, not on a button or under the bar
+      assert.ok(gap > needed, `${what}: the sun is ${Math.round(gap)} px from "${name}"`);
+    }
+  }
+  // Only what is behind the words is left in the picture.
+  await page.addStyleTag({ content: "h1, [role=status], header *, label *, input, input::placeholder { color: transparent !important; transition: none !important } header svg, header a *, header span, label svg { visibility: hidden !important }" });
+  const picture = (await page.screenshot()).toString("base64");
+  for (const [name, box] of Object.keys(words).flatMap((name) => (name === "line" ? letters : [boxes[name]]).map((box) => [name, box]))) {
+    const contrast = await page.evaluate(async ({ picture, box }) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+      const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      canvas.drawImage(image, 0, 0);
+      // Inside of the edge, which a bar and a field have.
+      const { data } = canvas.getImageData(Math.round(box.x) + 3, Math.round(box.y) + 3, Math.round(box.width) - 6, Math.round(box.height) - 6);
+      const part = (value) => ((value /= 255) <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      const light = [];
+      for (let i = 0; i < data.length; i += 4) light.push(0.2126 * part(data[i]) + 0.7152 * part(data[i + 1]) + 0.0722 * part(data[i + 2]));
+      light.sort((a, b) => a - b);
+      // Without the few brightest pixels: stars.
+      return 1.05 / (light[Math.floor(light.length * 0.995)] + 0.05);
+    }, { picture, box });
+    lowest.push([contrast, `${what} ${name}`]);
+  }
+  await context.close();
+}
+const lowest = [];
+
+/** Both menus: in with the keys, through the rows, and the focus back on the button. */
+async function menus(user) {
+  const page = await (async () => {
+    const context = await open();
+    await signIn(context, user);
+    return context.newPage();
+  })();
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  // Without the letter in the face of a workspace.
+  const focused = () => page.evaluate(() => {
+    const row = document.activeElement.cloneNode(true);
+    row.querySelectorAll("[aria-hidden=true]").forEach((picture) => picture.remove());
+    return row.textContent.trim();
+  });
+  const press = (key) => page.keyboard.press(key);
+  for (const [id, rows] of [["account", ["Your videos", "Settings", "Sign out"]], ["space", ["My videos", "Mug shop", "Members and invite"]]]) {
+    const button = page.locator(`[popovertarget=${id}]`);
+    const menu = page.locator(`#${id}`);
+    await button.focus();
+    await press("ArrowDown");
+    await menu.waitFor();
+    for (const row of [...rows, rows[0]]) {
+      assert.equal(await focused(), row);
+      await press("ArrowDown");
+    }
+    await press("End");
+    assert.equal(await focused(), rows.at(-1));
+    await press("Home");
+    assert.equal(await focused(), rows[0]);
+    await press("ArrowUp");
+    assert.equal(await focused(), rows.at(-1));
+    await press("Escape");
+    await menu.waitFor({ state: "hidden" });
+    assert.ok(await button.evaluate((el) => el === document.activeElement), `${id}: Escape loses the focus`);
+    await button.click();
+    await menu.waitFor();
+    for (const box of await menu.locator("a, button").all()) assert.ok((await box.evaluate((row) => row.offsetHeight)) >= 44, `${id}: a low row`);
+    await page.mouse.click(20, 450); // the sky, because a card would open
+    await menu.waitFor({ state: "hidden" });
+    // The browser tells that a menu closed a moment after it is gone: a focus that stays lost runs into the limit.
+    await page.locator(`[popovertarget=${id}]:focus`).waitFor();
+  }
+}
+
+try {
+  const user = await makeUser();
+  check(await admin.auth.admin.updateUserById(user.id, { user_metadata: { name: "Bartholomew Ashworth" } }));
+  await addReport(user, "One video", 2, [0.2]);
+  check(await admin.rpc("create_workspace", { for_user: user.id, workspace_name: "Mug shop", member_name: "Bartholomew Ashworth", invite_token: randomBytes(24).toString("base64url") }));
+  for (const zone of ["Asia/Tokyo", "America/Los_Angeles", "Europe/Lisbon"]) await firstPaint(user, zone);
+  console.log("OK the sky of the right hour is there from the first paint, on a slow computer, without errors");
+  await menus(user);
+  console.log("OK the menus with the keys, and the focus goes back");
+  for (const size of [[1440, 900], [1870, 1368], [1024, 600], [700, 500], [390, 844], [320, 568]])
+    await Promise.all(Object.keys(SKIES).map((sky) => readable(user, size, sky)));
+  lowest.sort(([a], [b]) => a - b);
+  console.log("lowest:", lowest.slice(0, 4).map(([contrast, where]) => `${contrast.toFixed(2)} ${where}`).join(", "));
+  assert.ok(lowest[0][0] >= 4.5, `too little contrast: ${lowest[0]}`);
+  console.log("OK words on the sky have a contrast of 4.5 at every hour and size, and the sun is clear of them");
+} finally {
+  await browser.close();
+  await cleanUp();
+}

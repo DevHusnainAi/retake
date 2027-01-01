@@ -44,14 +44,16 @@ async function check([width, height]) {
     // Back over the logo, so the library is asked for again.
     release = await hold(page, "/");
     await page.getByRole("link", { name: "Retake", exact: true }).click();
-    await page.locator("[inert] nav").first().waitFor({ timeout: 1000 });
-    const search = await box(page, "input[type=search]");
+    await page.locator("[inert] main").first().waitFor({ timeout: 1000 });
+    const record = await box(page, "main a[href='/record']");
     const card = await box(page, "main [class*=take]");
     await shot("library");
     release();
-    await page.locator("[inert] nav").first().waitFor({ state: "detached" });
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished))); // the cards come in
-    near(search, await box(page, "input[type=search]"), "the search");
+    await page.locator("[inert] main").first().waitFor({ state: "detached" });
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((animation) => animation.timeline === document.timeline) // not the one that follows the scrolling
+      .map((animation) => animation.finished))); // the cards come in
+    near(record, await box(page, "main a[href='/record']"), "the button");
     near(card, await box(page, "main [class*=take]"), "the first picture");
     await page.waitForLoadState("networkidle");
   }
@@ -65,7 +67,7 @@ async function stranger() {
   const page = await context.newPage();
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      if (document.querySelector("nav[aria-label=Filters]")) window.__library = true;
+      if (document.querySelector("[data-shell]")) window.__library = true;
     }).observe(document, { subtree: true, childList: true });
   });
   await page.goto(BASE);

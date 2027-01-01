@@ -1,0 +1,312 @@
+/* One video in the list. The loading page draws the same shapes. */
+
+.card {
+  position: relative;
+}
+.card > a:first-child {
+  display: block;
+  border-radius: 18px;
+}
+
+/* One picture, two takes. --x is where the line is. */
+.take {
+  --x: 50%;
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #e9eefb;
+  transition: transform 0.22s var(--ease);
+}
+.take img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+}
+/* A thin edge, so that a white or a black recording does not run into the panel. */
+.take::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(13 19 48 / 0.13);
+}
+/* The shadow is drawn once and only fades: moving a shadow costs too much with 50 cards. */
+.card > a:first-child {
+  position: relative;
+}
+.card > a:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  box-shadow: 0 22px 40px -18px rgb(13 19 48 / 0.5);
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+@media (hover: hover) {
+  .card:hover .take {
+    transform: translateY(-4px);
+  }
+  .card:hover > a:first-child::before {
+    opacity: 1;
+  }
+}
+.card > a:active .take {
+  transform: scale(0.99);
+}
+
+.after {
+  position: absolute;
+  inset: 0;
+  background: #e9eefb;
+  clip-path: inset(0 0 0 var(--x));
+}
+.cut {
+  position: absolute;
+  inset: 0;
+  margin-left: -1px;
+  border-left: 2px solid #fff;
+  transform: translateX(var(--x));
+}
+.take:not([data-held]) .after {
+  transition: clip-path 0.5s var(--ease);
+}
+.take:not([data-held]) .cut {
+  transition: transform 0.5s var(--ease);
+}
+.noStill > svg {
+  box-sizing: content-box;
+  padding: 13px;
+  border-radius: 50%;
+  background: rgb(13 19 48 / 0.5);
+}
+.noStill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: url("/landing/day/noon-far.webp") 50% 62% / 190%, linear-gradient(#5b9ae8, #cfeaff);
+  color: #fff;
+}
+
+.chip {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: rgb(13 19 48 / 0.78);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+  line-height: 26px;
+}
+.chip + .chip {
+  right: 10px;
+  left: auto;
+}
+.chip.time {
+  top: 10px;
+  right: 10px;
+  bottom: auto;
+  left: auto;
+}
+
+/* The only light one on a picture, so it is seen first. */
+.news {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(13 19 48 / 0.1), 0 6px 16px -4px rgb(13 19 48 / 0.35);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.news::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4b2b;
+}
+@media (hover: hover) {
+  .news {
+    transition: transform 0.22s var(--ease);
+  }
+  .card:hover .news {
+    transform: translateY(-4px);
+  }
+}
+
+.card h3 {
+  margin: 14px 44px 2px 2px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+.made {
+  display: flex;
+  min-width: 0;
+  margin-left: 2px;
+  color: var(--soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.made > * + *::before {
+  content: "·";
+  margin-inline: 7px;
+}
+.made time {
+  font: inherit;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  margin: 10px 0 0 2px;
+}
+.faces {
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: hsl(var(--hue) 62% 90%);
+  box-shadow: 0 0 0 2px #fff;
+  color: hsl(var(--hue) 60% 25%);
+  font-size: 12px;
+  font-weight: 600;
+}
+.face + .face {
+  margin-left: -7px;
+}
+.face + :not(.face) {
+  margin-left: 7px;
+}
+.next {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px 0 13px;
+  border-radius: 99px;
+  background: #ffede6;
+  color: #a8290f;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: background 0.2s, scale 0.1s;
+}
+.next::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.next:hover {
+  background: #ffdfd3;
+}
+.next:active {
+  scale: 0.97;
+}
+
+/* At the end of the title. It waits for a mouse or the keyboard, and where there is no mouse it is always there. */
+.copy {
+  position: absolute;
+  /* Below the picture, which is as high as 10/16 of the card. */
+  top: 0;
+  right: 0;
+  width: 100%;
+  padding-top: calc(62.5% + 7px);
+  pointer-events: none;
+}
+.copy > * {
+  margin-left: auto;
+  margin-right: -10px;
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .copy {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:is(:hover, :focus-within) .copy {
+    opacity: 1;
+  }
+}
+
+/* The only video of the library: its words stand beside the picture. */
+@media (50rem <= width) {
+  [data-few="1"] .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: clamp(28px, 4vw, 64px);
+  }
+  /* The link is as big as the card, and its two parts lie on the card's own columns and rows. */
+  [data-few="1"] .card > a:first-child {
+    display: grid;
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
+  }
+  [data-few="1"] .card > a:first-child::before {
+    display: none;
+  }
+  [data-few="1"] .card .take {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+  [data-few="1"] .card > :not(a, .copy, .take),
+  [data-few="1"] .card h3 {
+    grid-column: 2;
+    margin-left: 0;
+  }
+  [data-few="1"] .card h3 {
+    grid-row: 2;
+    margin-right: 0;
+    font-size: clamp(28px, 3vw, 44px);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+  [data-few="1"] .card .made {
+    grid-row: 3;
+    margin-top: 12px;
+    font-size: 17px;
+  }
+  [data-few="1"] .card .foot {
+    justify-self: start;
+    grid-row: 4;
+    margin-top: 20px;
+  }
+  [data-few="1"] .card .copy {
+    display: none;
+  }
+}

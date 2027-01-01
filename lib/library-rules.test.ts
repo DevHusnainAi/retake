@@ -14,7 +14,7 @@ const bug = (id: string, createdAt: number, more: Partial<Bug> = {}): Bug => ({
   after: null,
   link: null,
   duration: 5,
-  replies: 0,
+  people: [],
   ...more,
 });
 const bugs = [

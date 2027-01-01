@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { skyAt } from "@/lib/sky";
 import { Foot } from "./foot";
 import sky from "./sky.module.css";
 import css from "./turn.module.css";
@@ -13,15 +14,6 @@ const DUSK = 18 * 60 + 45;
 function tick(changed: () => void) {
   const timer = setInterval(changed, 1000);
   return () => clearInterval(timer);
-}
-
-/** What the sky looks like at this time of the day. */
-function skyAt(minutes: number) {
-  if (minutes < 5 * 60) return "night";
-  if (minutes < 9 * 60) return "dawn";
-  if (minutes < 17 * 60) return "noon";
-  if (minutes < 20.5 * 60) return "dusk";
-  return "night";
 }
 
 /** The end of the page, under the sky of the person who is reading, until they drag the sun. The server does not know their time, and says dusk. */

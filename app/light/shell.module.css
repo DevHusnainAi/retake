@@ -1,0 +1,119 @@
+/* The frame of the pages for someone who is signed in. The sky behind it is in sky.module.css. */
+
+.shell {
+  --ink: #0d1330;
+  --soft: #545b74;
+  --hair: rgb(13 19 48 / 0.09);
+  --color-ink: var(--ink);
+  position: relative;
+  min-height: 100dvh;
+  /* The clouds below the last panel. */
+  padding-bottom: max(16vh, 7.5rem);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.shell main {
+  width: var(--wide);
+  margin-inline: auto;
+}
+
+/* Dark glass, like the bar of the home page. Without its blur: on the sky nobody would see it, and over a long list
+   of pictures it takes more time than all the rest of the page. */
+.bar {
+  position: fixed;
+  top: 14px;
+  left: calc((100% - var(--wide)) / 2);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  width: var(--wide);
+  height: 54px;
+  padding: 0 7px 0 20px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+/* Light on the sky, and almost solid when panels go under it. */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(13 19 48 / 0.985);
+}
+@supports (animation-timeline: scroll()) {
+  .bar::before {
+    opacity: 0.3;
+    animation: darker linear both;
+    animation-timeline: scroll();
+    animation-range: 40px 200px;
+  }
+}
+@keyframes darker {
+  to {
+    opacity: 1;
+  }
+}
+.shell .bar :focus-visible,
+.shell .on :focus-visible {
+  outline-color: #fff;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+.logo svg {
+  width: 23px;
+  transition: transform 0.5s var(--ease);
+}
+.logo:hover svg {
+  transform: rotate(90deg);
+}
+.end {
+  margin-left: auto;
+}
+
+/* The big line in the sky, as on the home page. The sun has its place at the end of it. */
+.line {
+  padding-top: var(--line-top);
+  padding-right: var(--sun-room);
+  color: #fff;
+  font-size: var(--line-size);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.062em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.28), 0 50px 90px -30px rgb(14 14 60 / 0.6);
+}
+
+@media (width < 40rem) {
+  .bar {
+    top: 10px;
+    height: 52px;
+    padding-left: 14px;
+  }
+  .line {
+    padding-right: 0;
+  }
+  .panel {
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0.28), 0 40px 70px -30px rgb(14 14 60 / 0.6);
+  }
+}
+@media (width < 23rem) {
+  .logo {
+    font-size: 0;
+  }
+}

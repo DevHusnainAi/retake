@@ -1,0 +1,182 @@
+/* On the sky, above the panel. */
+
+/* One of the three is there. Without scripts it is the middle one. */
+.day {
+  display: none;
+}
+:global(html[data-day="morning"]) .day[data-day="morning"],
+:global(html[data-day="afternoon"]) .day[data-day="afternoon"],
+:global(html[data-day="evening"]) .day[data-day="evening"],
+:global(html:not([data-day])) .day[data-day="afternoon"] {
+  display: inline;
+}
+.name {
+  display: inline-block;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 48px;
+  margin: 20px 0 30px;
+  padding-right: var(--sun-room);
+  color: #fff;
+}
+.says {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.people {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: 99px;
+  background: rgb(13 19 48 / 0.34);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.people::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.people:hover {
+  background: rgb(13 19 48 / 0.5);
+}
+.guest a {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.6);
+  text-underline-offset: 4px;
+}
+.guest a::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+.guest a:hover {
+  text-decoration-color: #fff;
+}
+.tools {
+  display: flex;
+  gap: 10px;
+}
+
+.find {
+  position: relative;
+  display: block;
+}
+.find svg {
+  position: absolute;
+  top: 15px;
+  left: 17px;
+  pointer-events: none;
+}
+.find input {
+  width: 260px;
+  height: 48px;
+  padding: 0 16px 0 44px;
+  border-radius: 99px;
+  background: rgb(13 19 48 / 0.34);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  color: #fff;
+  font-size: 16px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.find input::placeholder {
+  color: #fff;
+  opacity: 0.86;
+}
+.find input::-webkit-search-cancel-button {
+  filter: brightness(0) invert(1);
+}
+.find input:hover {
+  background: rgb(13 19 48 / 0.44);
+}
+.find input:focus {
+  outline: 0;
+  background: rgb(13 19 48 / 0.5);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+/* The one strong button. Its dot is the light of a camera. */
+.record {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 24px 0 20px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 10px 30px -10px rgb(6 11 36 / 0.55);
+  color: #0d1330;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: scale 0.1s;
+}
+.record i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff4b2b;
+  transition: scale 0.3s var(--ease);
+}
+.record:hover i {
+  scale: 1.35;
+}
+.record:active {
+  scale: 0.97;
+}
+
+@media (width < 62rem) {
+  .tools {
+    width: 100%;
+  }
+  .find {
+    flex: 1;
+  }
+  .find input {
+    width: 100%;
+  }
+}
+@media (width < 40rem) {
+  /* The name has the second line, and the sun the end of it. */
+  .name {
+    display: block;
+    padding-right: calc(var(--sun) + 1.75rem);
+  }
+  .row {
+    row-gap: 20px;
+    margin: 10px 0 22px;
+    padding-right: 0;
+  }
+  /* As high as with the button for the people, and while there is nothing to say yet. */
+  .says {
+    min-height: 36px;
+    font-size: 18px;
+    line-height: 36px;
+  }
+  /* The sun then stands beside the count. */
+  h1:not(:has(.name)) + .row {
+    row-gap: 22px;
+  }
+  .guest {
+    width: 100%;
+  }
+  .record {
+    padding: 0 18px 0 15px;
+  }
+  .tools .record:only-child {
+    flex: 1;
+  }
+}

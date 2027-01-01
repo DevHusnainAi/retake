@@ -2,59 +2,45 @@ import Link from "next/link";
 import { useRef } from "react";
 import { Icon } from "@/app/icons";
 import { Initial } from "@/app/marks";
-import { Menu, ROW } from "@/app/menu";
-import type { Place } from "./frame";
-import styles from "./library.module.css";
-import { addressOf } from "./nav";
+import { Line, Menu, ROW } from "@/app/menu";
+import styles from "./space-menu.module.css";
+import { addressOf } from "./tabs";
 
-/** "Mine" or the workspace, and the way to the other one. */
-export function SpaceMenu({ workspace, workspaceId }: { workspace?: Place | null; workspaceId: string | null }) {
+export type Place = { id: string; name: string; /** How many people are in it. */ members: number };
+
+/** Their own videos or the ones of the workspace, and the way to the other one. Only for someone who is in a workspace. */
+export function SpaceMenu({ workspace, workspaceId }: { workspace: Place; workspaceId: string | null }) {
   const menu = useRef<HTMLDivElement>(null);
   const close = () => menu.current?.hidePopover();
-  const name = workspaceId === null ? "Mine" : workspace?.name;
-  const places = [{ id: null, name: "Mine" }, ...(workspace ? [workspace] : [])];
+  const mine = { id: null, name: "My videos" };
+  const open = workspaceId === null ? mine : workspace;
   return (
     <Menu
       ref={menu}
       id="space"
-      label={`Workspace: ${name ?? "loading"}. Switch or create`}
+      label={`Workspace: ${open.name}. Switch`}
       button={styles.space}
-      className="w-60 text-ink"
       picture={
         <>
-          <span className={styles.letter}>{name && <Initial name={name} />}</span>
-          <span className="truncate">{name}</span>
+          <span className="truncate">{open.name}</span>
           <Icon name="choose" className="size-4" />
         </>
       }
     >
-      {places.map((place) => (
-        <Link
-          key={place.id}
-          href={addressOf("all", place.id)}
-          aria-current={place.id === workspaceId ? "page" : undefined}
-          className={`${ROW} font-medium`}
-          onClick={close}
-        >
-          <span className={styles.letter}>
-            <Initial name={place.name} />
+      {[mine, workspace].map(({ id, name }) => (
+        <Link key={id} href={addressOf("all", id)} aria-current={id === workspaceId ? "page" : undefined} className={ROW} onClick={close}>
+          <span className={styles.letter} data-mine={id === null || undefined}>
+            {id === null ? <Icon name="videos" className="size-4.5" /> : <Initial name={name} />}
           </span>
-          <span className="truncate">{place.name}</span>
-          {place.id === workspaceId && <Icon name="check" className="ml-auto size-4" />}
+          <span className="truncate">{name}</span>
+          {id === workspaceId && <Icon name="check" className="ml-auto" />}
         </Link>
       ))}
-      <div className="mt-1 border-t border-line pt-1 empty:hidden">
-        {workspace === null && (
-          <Link href="/workspace" className={ROW} onClick={close}>
-            Create a workspace
-          </Link>
-        )}
-        {workspaceId && (
-          <Link href="/workspace" className={ROW} onClick={close}>
-            Members and invite
-          </Link>
-        )}
-      </div>
+      <Line />
+      <Link href="/workspace" className={ROW} onClick={close}>
+        <Icon name="people" />
+        Members and invite
+      </Link>
     </Menu>
   );
 }

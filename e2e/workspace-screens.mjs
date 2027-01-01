@@ -9,7 +9,7 @@ import { begin, clockScreen, dbAll, sleep } from "./helpers.mjs";
 const { browser, open } = await launch();
 const WIDE = { viewport: { width: 1440, height: 900 } };
 const link = (page, name) => page.getByRole("link", { name });
-/** Opens the menu with "Mine" and the workspace. */
+/** Opens the menu with "My videos" and the workspace. */
 const places = async (page) => {
   await page.getByRole("button", { name: /^Workspace: / }).click();
   return page.locator("#space");
@@ -42,6 +42,8 @@ const saves = async (page, name) => {
   await (await response).finished();
 };
 const title = (page, name) => page.getByRole("heading", { name, exact: true }).waitFor();
+/** What the library says below its greeting. */
+const says = (page, words) => page.getByRole("status").getByText(words, { exact: true }).waitFor();
 
 try {
   // A guest creates an account first, comes back to this step, and keeps their bug.
@@ -49,9 +51,9 @@ try {
   await addReport(guest, "A guest's bug", 2, [0.2, 0.8]);
   const { context: ownerContext, page: owner } = await person(guest);
   await owner.goto(BASE);
-  await title(owner, "One video.");
+  await says(owner, "One video.");
   await shot(owner, "library-no-workspace");
-  await link(await places(owner), "Create a workspace").click();
+  await owner.goto(`${BASE}/workspace`); // the way for someone with an account is in Settings
   await owner.waitForURL("**/sign-in?next=/workspace&new=1");
   await signUp(owner);
   await owner.waitForURL("**/workspace");
@@ -161,7 +163,7 @@ try {
   await phone.getByRole("main").getByRole("link", { name: "2 people in Mug shop. Members and invite" }).tap();
   await title(phone, "Mug shop");
   await phone.goBack();
-  await link(await places(phone), "Mine").tap();
+  await link(await places(phone), "My videos").tap();
   await phone.getByText("A guest's bug").waitFor();
   await owner.goto(`${BASE}/?in=${workspace}`);
   await owner.getByText("Total shows $NaN").waitFor();
@@ -208,7 +210,7 @@ try {
   ]) {
     await page.goto(`${BASE}/?in=${workspace}`);
     await page.waitForURL(`${BASE}/`);
-    await title(page, headline);
+    await says(page, headline);
     assert.equal(await page.getByText("Total shows $NaN").count(), 0, `${who} sees the bug`);
     await page.goto(`${BASE}/report/${bug.id}`);
     await page.getByText("This video is not here").waitFor();

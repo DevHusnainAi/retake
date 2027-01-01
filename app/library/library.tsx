@@ -1,81 +1,96 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { AccountButton } from "@/app/account-button";
 import { DraftList, draftTitle, useDrafts } from "@/app/drafts";
+import { Panel, Shell } from "@/app/light/shell";
 import { hasWords, headline, lookThrough, type Bug } from "@/lib/library-rules";
+import { isNew, markSeen, readSeen } from "@/lib/seen";
 import { BugCard } from "./bug-card";
-import { Empty, First } from "./empty";
-import { Frame, type Place } from "./frame";
+import { First, NotFound } from "./empty";
+import { Head } from "./head";
 import styles from "./library.module.css";
+import { SpaceMenu, type Place } from "./space-menu";
+import { fewOf, remember } from "./shape";
+import { Tabs } from "./tabs";
 import { useView } from "./use-filter";
 
+/** With fewer videos everything is on the screen anyway. */
+const ENOUGH_TO_SEARCH = 7;
 export function Library({
   bugs,
   email,
   name,
+  photo,
   workspace,
   inWorkspace,
 }: {
   bugs: Bug[];
   /** Missing for a guest. */
   email?: string;
+  /** The one they chose, if they did. */
   name?: string;
+  photo?: string | null;
   workspace: Place | null;
-  /** Whether these are the workspace's bugs, or "Mine". */
+  /** Whether these are the workspace's videos, or their own. */
   inWorkspace: boolean;
 }) {
   const workspaceId = inWorkspace && workspace ? workspace.id : null;
   const { drafts, remove } = useDrafts();
-  const asked = useView(workspaceId);
-  // Also after the last draft was saved or deleted.
-  const view = asked === "drafts" && drafts?.length === 0 ? "all" : asked;
+  const seen = useSyncExternalStore(() => () => {}, readSeen, () => "{}");
   const [search, setSearch] = useState("");
   const searching = search.trim() !== "";
-  const { counts, shown } = lookThrough(bugs, view === "drafts" ? "all" : view, search);
+  const asked = useView(workspaceId);
+  const counts = { ...lookThrough(bugs, "all", "").counts, drafts: drafts?.length ?? 0 };
+  // An old address, or the last one in it was just dealt with. The drafts are first read.
+  const view = counts[asked] === 0 && (asked !== "drafts" || drafts) ? "all" : asked;
+  useEffect(() => markSeen(), []);
+  useEffect(() => remember({ counts, workspace }));
+  const { shown } = lookThrough(bugs, view === "drafts" ? "all" : view, search);
   const shownDrafts = drafts?.filter((draft) => hasWords(draftTitle(draft), search));
   /** Missing until the drafts are read. */
   const amount = view === "drafts" ? shownDrafts?.length : shown.length;
+  const isFirst = view === "all" && bugs.length === 0;
 
   return (
-    <Frame
-      view={view}
-      title={
-        amount === undefined
-          ? undefined
-          : headline({ view, searching, shown: amount, total: bugs.length })
-      }
-      counts={counts}
-      drafts={drafts?.length ?? 0}
-      workspace={workspace}
-      workspaceId={workspaceId}
-      email={email}
-      name={name}
-      search={search}
-      onSearch={setSearch}
+    <Shell
+      place={workspace && <SpaceMenu workspace={workspace} workspaceId={workspaceId} />}
+      account={<AccountButton user={{ email }} name={name} photo={photo} onSky />}
     >
-      {view === "all" && bugs.length === 0 && !searching ? (
-        <First workspaceId={workspaceId} />
-      ) : amount === 0 ? (
-        <Empty view={view} searching={searching} />
-      ) : view === "drafts" ? (
-        shownDrafts && (
-          <div className={styles.drafts}>
-            <p>Not saved yet, so nobody else can see these.</p>
-            <DraftList drafts={shownDrafts} onDelete={remove} />
+      <main>
+        <Head
+          name={name}
+          says={amount === undefined ? "" : headline({ view, searching, shown: amount, total: bugs.length })}
+          isGuest={!email}
+          place={workspaceId ? workspace : null}
+          search={search}
+          onSearch={bugs.length + counts.drafts >= ENOUGH_TO_SEARCH ? setSearch : undefined}
+          // The one thing to do is then in the panel.
+          withRecord={!isFirst}
+          workspaceId={workspaceId}
+        />
+        <Panel aria-label="Videos" className={styles.panel}>
+          <Tabs current={view} counts={counts} workspaceId={workspaceId} />
+          {/* Another tab is another list, which fades in as a whole. */}
+          <div key={view} className={styles.in}>
+            {isFirst ? (
+              <First workspaceId={workspaceId} />
+            ) : amount === 0 ? (
+              <NotFound view={view} search={search.trim()} onClear={() => setSearch("")} />
+            ) : view === "drafts" ? (
+              shownDrafts && <DraftList drafts={shownDrafts} onDelete={remove} />
+            ) : (
+              <ul className={styles.grid} data-few={fewOf(bugs.length)}>
+                {shown.map((bug) => (
+                  <li key={bug.id}>
+                    <BugCard bug={bug} hasNews={isNew(bug, name, seen)} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        )
-      ) : (
-        <ul className={styles.grid}>
-          {shown.map((bug, i) => (
-            <li key={bug.id} className={styles.in} style={{ "--i": Math.min(i, MOST_WAITING) } as React.CSSProperties}>
-              <BugCard bug={bug} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Frame>
+        </Panel>
+      </main>
+    </Shell>
   );
 }
-
-/** The cards come in one after the other, but nobody waits for the last one. */
-const MOST_WAITING = 9;

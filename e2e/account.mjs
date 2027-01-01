@@ -20,14 +20,14 @@ try {
   const page = await first.newPage();
   await page.goto(`${BASE}/report/${report.id}`);
   await button(page, "Account").click();
-  await page.getByText("Your videos are only in this browser.").waitFor();
-  assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
-  await button(page, "Create an account").click();
+    assert.equal(await button(page, "Sign out").count(), 0, "a guest can sign out and lose their bugs");
+  await page.getByRole("link", { name: "Keep your videos" }).click();
+  await page.waitForURL("**/sign-in?next=/report/**");
   await fill(page);
-  await button(page.getByRole("dialog"), "Create an account").click();
-  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await button(page, "Create account").click();
+  await page.waitForURL(`${BASE}/report/${report.id}`);
   await button(page, "Account").click();
-  await page.getByText(email).waitFor();
+  await page.getByText(email.split("@")[0], { exact: true }).waitFor();
   assert.equal((await userIn(first)).id, ann.id, "the email went to another user");
 
   await first.setOffline(true);
@@ -55,7 +55,8 @@ try {
   await other.goto(BASE);
   await other.getByRole("link", { name: "Ann's second bug" }).first().waitFor();
   assert.equal(await other.getByRole("main").locator("article h2, li h3").count(), 2, "not all bugs came along");
-  await other.getByRole("region", { name: "Account" }).getByRole("button", { name: email }).click();
+  await other.getByRole("button", { name: /, Account$/ }).click();
+  await other.locator("#account").getByText(email.split("@")[0], { exact: true }).waitFor();
   await other.getByRole("link", { name: "Settings" }).click();
   await other.waitForURL("**/settings");
   console.log("OK signed in from a fresh browser context");
@@ -72,9 +73,9 @@ try {
   await bobPage.getByText("The video you made in this browser is not kept under an email.").waitFor();
   await bobPage.goto(`${BASE}/report/${bobs.id}`);
   await button(bobPage, "Account").click();
-  await button(bobPage, "Create an account").click();
+  await bobPage.getByRole("link", { name: "Keep your videos" }).click();
   await fill(bobPage);
-  await button(bobPage.getByRole("dialog"), "Create an account").click();
+  await button(bobPage, "Create account").click();
   await bobPage.getByText("That email already has an account.").waitFor();
   console.log("OK warned about switching, taken email refused");
 

@@ -33,6 +33,13 @@ export const admin = () =>
 
 export type User = { id: string; /** Missing for an anonymous user. */ email?: string };
 
+/** The name in their token. It can be an old one, so this is only for a page that is still on its way. */
+export async function guessName(): Promise<string | undefined> {
+  const { data } = await (await userClient()).auth.getClaims();
+  const name: unknown = data?.claims.user_metadata?.name;
+  return typeof name === "string" ? name : undefined;
+}
+
 /** Who is signed in. The token's signature is checked, so this can be trusted. */
 export const getUser = cache(async (): Promise<User | null> => {
   const { data } = await (await userClient()).auth.getClaims();

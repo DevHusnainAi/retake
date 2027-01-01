@@ -48,7 +48,7 @@ export default async function WorkspacePage() {
         <div className="mx-auto max-w-3xl">
           <h1 className="title wrap-anywhere">{name}</h1>
           <p className="mt-1 max-w-prose text-pretty text-muted">
-            Everyone here can watch its videos, reply and record retakes. Only the person who made a video can delete it or
+            Everyone here can watch its videos, comment and record them again. Only the person who made a video can delete it or
             turn its link off.
           </p>
           {inviteToken && (

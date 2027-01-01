@@ -1,0 +1,72 @@
+/* Every menu. It grows out of its button, and leaves faster than it came. */
+
+.menu {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  min-width: 15.5rem;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 7px;
+  border: 1px solid rgb(13 19 48 / 0.08);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(13 19 48 / 0.06), 0 28px 64px -16px rgb(13 19 48 / 0.42);
+  color: #0d1330;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.92);
+  transition: 0.14s var(--ease);
+  transition-property: opacity, transform, display, overlay;
+  transition-behavior: allow-discrete;
+}
+.menu:popover-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.22s;
+}
+@starting-style {
+  .menu:popover-open {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+  }
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, scale 0.1s;
+}
+.row:is(:hover, :focus-visible) {
+  background: rgb(13 19 48 / 0.055);
+}
+.row:active {
+  scale: 0.985;
+}
+.row > svg {
+  width: 20px;
+  height: 20px;
+  color: #545b74;
+}
+.row.red,
+.row.red > svg {
+  color: #c0321b;
+}
+.row.red:is(:hover, :focus-visible) {
+  background: rgb(220 59 26 / 0.08);
+}
+
+.line {
+  margin: 7px 12px;
+  border: 0;
+  border-top: 1px solid rgb(13 19 48 / 0.08);
+}
