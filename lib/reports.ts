@@ -67,6 +67,8 @@ export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & 
   duration: number;
   /** Everyone who commented or reacted, the first one first. */
   people: Commenter[];
+  /** Who made it. Not for the browser. */
+  owner: string;
   /** How many comments, without the reactions. */
   comments: number;
   /** The two newest comments, the newest first. */
@@ -118,6 +120,7 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
       link: row.link_on ? row.share_token : null,
       duration: bug.duration,
       people: peopleOf(row.replies),
+      owner: row.owner,
       ...commentsOf(row.replies),
     };
   });

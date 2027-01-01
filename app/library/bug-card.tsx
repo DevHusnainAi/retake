@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useState } from "react";
 import { Icon } from "@/app/icons";
 import { Grows } from "@/app/light/grows";
 import { LocalTime } from "@/app/local-time";
@@ -7,12 +8,15 @@ import type { Bug } from "@/lib/library-rules";
 import { setOpened } from "@/lib/opened";
 import { formatTime } from "@/lib/steps";
 import styles from "./card.module.css";
+import { CardMenu } from "./card-menu";
 import { Faces } from "./faces";
+import { Rename } from "./rename";
 import { Take } from "./take";
 
 /** A video: its picture, its name, who made it when, who commented, and the next step when there is one. */
 export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented since they last looked. */ hasNews: boolean }) {
   const open = { href: `/report/${bug.id}`, onNavigate: () => setOpened(bug) };
+  const [renaming, setRenaming] = useState(false);
   return (
     <article className={styles.card}>
       <Link {...open}>
@@ -24,8 +28,9 @@ export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented sinc
             {hasNews ? "New comment" : "Needs you"}
           </span>
         )}
-        <h3 className="line-clamp-2 wrap-anywhere">{bug.title}</h3>
+        {!renaming && <h3 className="line-clamp-2 wrap-anywhere">{bug.title}</h3>}
       </Link>
+      {renaming && <Rename reportId={bug.id} title={bug.title} onDone={() => setRenaming(false)} />}
       {bug.people.length > 0 && (
         <div className={styles.who}>
           <Faces people={bug.people} />
@@ -43,11 +48,10 @@ export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented sinc
           </span>
         )}
       </p>
-      {bug.link && (
-        <div className={styles.copy} data-after={bug.after ? "" : undefined}>
-          <CopyLink token={bug.link} look="quiet" />
-        </div>
-      )}
+      <div className={styles.copy} data-after={bug.after ? "" : undefined}>
+        {bug.link && <CopyLink token={bug.link} look="quiet" />}
+        <CardMenu bug={bug} onOpen={() => setOpened(bug)} onRename={() => setRenaming(true)} />
+      </div>
     </article>
   );
 }

@@ -24,6 +24,8 @@ export type Bug = {
   people: Commenter[];
   /** How many people watched it. 0 when that is not for this user. */
   watched: number;
+  /** Whether this user may rename and delete it. */
+  manage: boolean;
   /** How many comments, without the reactions. */
   comments: number;
   /** The two newest comments, the newest first. */
