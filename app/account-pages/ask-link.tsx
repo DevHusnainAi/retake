@@ -56,7 +56,7 @@ function Sent({ to, send, onOther }: { to: string; send: Send; onOther(): void }
         Check your email.
       </h2>
       <p>
-        If <b>{to}</b> has an account, a link is on its way. It can also land in your spam folder.
+        If <b>{to}</b> has an account, a link is on its way.
       </p>
       <AnswerForm name="Send again" action={send} label={left > 0 ? `Send again in ${left} s` : "Send again"} busyLabel="Sending…" disabled={left > 0}>
         <input type="hidden" name="email" value={to} />

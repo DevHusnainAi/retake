@@ -66,11 +66,9 @@ export function EnterForm({
   const videos = atRisk === 1 ? "video" : `${atRisk} videos`;
   const about = /^\/(r|report)\//.test(next)
     ? "Then send your reply. You come back to the same moment."
-    : !isNew
-      ? "Sign in to see your videos on any device."
-      : atRisk > 0
-        ? `Create an account to keep the ${videos} you made here, on any device.`
-        : "Create an account and open them on any device.";
+    : isNew && atRisk > 0
+      ? `Create an account to keep the ${videos} you made here.`
+      : undefined;
   const query = next === "/" ? "" : `?next=${next}`;
 
   return (

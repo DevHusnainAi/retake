@@ -4,7 +4,7 @@ import { NameForm } from "./name-form";
 
 export const Create = ({ email, name }: { email: string; name?: string }) => (
   <Frame actions={<AccountButton user={{ email }} name={name} />}>
-    <Top title="Create a workspace" about="A shared list of videos for your team. Next, you invite people with a link." />
+    <Top title="Create a workspace" />
     <Sheet>
       <NameForm yourName={name} />
     </Sheet>

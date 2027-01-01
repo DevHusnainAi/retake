@@ -31,6 +31,12 @@
   height: 100%;
 }
 
+/* At the bottom: at the top is the logo and the menu of the page in the picture. */
+.proof [data-tag] {
+  top: auto;
+  bottom: 18px;
+}
+
 /* When the line has gone past it. */
 .proof [data-tag="after"] {
   animation: appear 0.25s 1.44s backwards;

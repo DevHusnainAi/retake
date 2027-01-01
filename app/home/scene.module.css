@@ -1,7 +1,7 @@
 /* The parts of the page below the day. */
 
 .title {
-  font-size: clamp(42px, min(5.8vw, 11vh), 108px);
+  font-size: var(--title-part);
 }
 .text {
   margin-top: 18px;

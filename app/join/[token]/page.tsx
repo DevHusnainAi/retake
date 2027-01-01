@@ -19,7 +19,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
   if (!invite) {
     return (
       <Says title="This invite link does not work any more" next={{ href: "/", label: user ? "Go to your videos" : "Go to Retake" }}>
-        There is a newer one. Ask the person who sent it for the new link.
+        Ask the person who sent it for the new link.
       </Says>
     );
   }
@@ -33,7 +33,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
         next={{ href: `/?in=${workspace.id}`, label: `Open ${workspace.name}` }}
       >
         {isHere
-          ? "You already joined, so there is nothing left to do here."
+          ? null
           : `You can be in one workspace at a time. To join ${workspaceName}, open this link with another account.`}
       </Says>
     );
@@ -42,7 +42,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
   const name = user?.email ? await accountName(user) : undefined;
   return (
     <Frame actions={user?.email ? <AccountButton user={user} name={name} /> : null}>
-      <Top title={`Join ${workspaceName}`} about={`${from} invites you to watch, comment and record videos together.`} />
+      <Top title={`Join ${workspaceName}`} about={`${from} invites you.`} />
       <Sheet>
         {user?.email ? (
           <NameForm yourName={name} invite={{ token, workspaceName }} />
@@ -69,7 +69,7 @@ const Says = ({ title, next, children }: { title: string; next: { href: string; 
   <LightPage>
     <main className={light.message}>
       <h1 className="wrap-anywhere">{title}</h1>
-      <p className="wrap-anywhere">{children}</p>
+      {children && <p className="wrap-anywhere">{children}</p>}
       <Link href={next.href} className={`${light.solid} max-w-full`}>
         <span className="truncate">{next.label}</span>
       </Link>

@@ -3,7 +3,7 @@
 .end {
   display: block;
   max-width: 5.6em;
-  font-size: clamp(60px, min(12vw, 20vh), 276px);
+  font-size: var(--title-story);
   letter-spacing: -0.07em;
   line-height: 0.86;
 }
@@ -45,9 +45,6 @@
 }
 
 @media (width < 760px) {
-  .end {
-    font-size: 17vw;
-  }
   .last {
     margin-top: 4vh;
     zoom: 1.1;

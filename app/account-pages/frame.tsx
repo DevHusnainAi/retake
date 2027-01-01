@@ -31,12 +31,12 @@ export const Sheet = ({ children }: { children: React.ReactNode }) => (
   <div className={styles.sheet}>{children}</div>
 );
 
-export const Top = ({ title, about }: { title: string; about: React.ReactNode }) => (
+export const Top = ({ title, about }: { title: string; about?: React.ReactNode }) => (
   <div className={styles.top}>
     <h1 className={styles.title} data-long={title.length > 21 || undefined}>
       {title}
     </h1>
-    <p className={styles.about}>{about}</p>
+    {about && <p className={styles.about}>{about}</p>}
   </div>
 );
 

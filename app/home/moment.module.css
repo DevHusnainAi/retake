@@ -98,7 +98,7 @@
 }
 .say h2 {
   margin-top: 1vh;
-  font-size: clamp(46px, min(7vw, 12.5vh), 136px);
+  font-size: var(--title-story);
 }
 .say p {
   margin-top: 1.8vh;
@@ -148,7 +148,6 @@
   }
   .moment[data-side] h2 {
     max-width: 4.4em;
-    font-size: clamp(54px, min(7.4vw, 12.8vh), 206px);
     line-height: 0.88;
   }
   .moment[data-side] .thing {
@@ -372,7 +371,19 @@
   }
 }
 
+/* On a big screen the first window comes nearer to the buttons above it. */
+@media (width >= 1440px) {
+  .moment:first-child .thing {
+    margin-top: -5vh;
+  }
+}
+
 @media (width < 760px) {
+  /* Small and high, so that it is never on the words. */
+  .sky:not(.now) .sun {
+    width: 44px;
+    margin-top: -22px;
+  }
   .thing {
     inset-block-start: 46vh;
   }

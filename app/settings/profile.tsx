@@ -1,5 +1,6 @@
 "use client";
 
+import { useOwnMessage } from "@/app/account-pages/use-own-message";
 import { useEffect, useId, useState } from "react";
 import { Face } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
@@ -43,6 +44,7 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
     }
   }
 
+  const own = useOwnMessage();
   const problem = answer && "error" in answer ? answer.error : noPhoto ? "This photo did not open. Try another one." : null;
   const shown = chosen?.url ?? photo;
   return (
@@ -61,11 +63,13 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
           dir="auto"
           defaultValue={name}
           onChange={(event) => setTyped(event.target.value)}
+          {...own.field}
           required
           pattern=".*\S.*"
           maxLength={MAX_NAME}
           autoComplete="name"
         />
+        {own.said}
         <p className={styles.email}>{email}</p>
       </div>
       <button type="submit" className={`${light.solid} ${styles.save}`} data-changed={chosen !== null || cleanLine(typed, MAX_NAME) !== name} disabled={busy}>

@@ -2,18 +2,20 @@
 
 .questions {
   --from: #1862d4;
-  padding-bottom: 32vh;
-  background: linear-gradient(var(--from), #2a74d8 34%, #cfeaff 58%, #ffd9b0 74%, #ff9658 82%, #8c3a56 91%, var(--last, #2b1450));
+  padding-bottom: 18vh;
+  background: linear-gradient(var(--from), #2a74d8 40%, #cfeaff 62%, #ffd9b0 74%, #b4708c 86%, var(--last, #2b1450));
 }
 /* They stay below the heading, which is as white as they are. */
 .questions > i {
-  bottom: 16vh;
-  height: calc(16vh + 120px);
+  bottom: 6vh;
+  height: calc(12vh + 100px);
 }
 .questions > div {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(28px, 5vw, 90px);
+  grid-template-columns: auto minmax(0, 800px);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(20px, 2.5vw, 40px);
   padding: 11vh max(clamp(20px, 3vw, 40px), 50vw - 660px) 150px;
   margin-bottom: -110px;
 }
@@ -89,6 +91,11 @@
 }
 .questions:has(+ [data-time="dawn"]) {
   --last: #3d4fb4;
+}
+
+/* On two lines, next to the card. */
+.questions h2 {
+  max-width: 4.6em;
 }
 
 @media (width < 760px) {

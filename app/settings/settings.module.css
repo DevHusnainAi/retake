@@ -54,11 +54,6 @@
   border-radius: 99px;
   background: var(--fill);
 }
-.about {
-  color: #545b74;
-  text-wrap: pretty;
-}
-
 .keep {
   display: flex;
   flex-wrap: wrap;

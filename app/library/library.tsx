@@ -76,7 +76,7 @@ export function Library({
             {isFirst ? (
               <First workspaceId={workspaceId} />
             ) : amount === 0 ? (
-              <NotFound view={view} search={search.trim()} onClear={() => setSearch("")} />
+              <NotFound search={search.trim()} onClear={() => setSearch("")} />
             ) : view === "drafts" ? (
               shownDrafts && <DraftList drafts={shownDrafts} onDelete={remove} />
             ) : (

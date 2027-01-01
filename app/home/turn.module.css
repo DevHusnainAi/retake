@@ -8,7 +8,7 @@
   text-align: center;
 }
 .turn h2 {
-  font-size: clamp(50px, min(6.2vw, 11.5vh), 112px);
+  font-size: var(--title-part);
 }
 .sunButton {
   position: relative;
@@ -168,6 +168,10 @@
 @media (width < 760px) {
   .wordmark {
     bottom: 17vh;
+  }
+  /* The name is well below the sun here: all of it shows. */
+  .sunButton span {
+    translate: none;
   }
   /* Here it lies on the white clouds. */
   .turn[data-time="noon"] .wordmark {
