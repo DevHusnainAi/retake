@@ -35,6 +35,40 @@ async function firstPaint(user, zone) {
   await context.close();
 }
 
+/** A round sun: how far its edge is from the nearest point of a box. */
+const gapTo = (sun, box) => Math.hypot(...[["x", "width"], ["y", "height"]].map(([at, size]) => {
+  const middle = sun[at] + sun[size] / 2;
+  return middle - Math.min(Math.max(middle, box[at]), box[at] + box[size]);
+})) - sun.width / 2;
+
+/** On the page of a video and in the recorder it stands alone too, and the player is as wide for everyone. */
+async function alone(user, { id, token }, [width, height]) {
+  const options = { ...(width < 500 && PHONE), viewport: { width, height } };
+  const [own, other] = [await open(options), await open(options)];
+  await signIn(own, user);
+  const widths = [];
+  for (const [context, path] of [[own, `/r/${token}`], [other, `/r/${token}`], [own, `/report/${id}/retake`], [own, "/record"], [other, "/no-such-page"]]) {
+    const page = await context.newPage();
+    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    const { sun, boxes, player } = await page.evaluate(() => {
+      const box = (element) => (({ x, y, width, height }) => ({ x, y, width, height }))(element.getBoundingClientRect());
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector("h1"));
+      return {
+        sun: box(document.querySelector("[class*=sun]")),
+        boxes: [...document.querySelectorAll("header a, header button, main section, main form")].filter((e) => e.checkVisibility()).map(box).concat([...range.getClientRects()].map(({ x, y, width, height }) => ({ x, y, width, height }))),
+        player: document.querySelector("main section")?.getBoundingClientRect().width,
+      };
+    });
+    const gap = Math.min(...boxes.map((box) => gapTo(sun, box)));
+    assert.ok(sun.width > 50 && gap >= 24, `${path.slice(0, 8)} ${width}x${height}: the sun is ${Math.round(gap)} px from something`);
+    if (path.startsWith("/r/")) widths.push(player);
+    await page.close();
+  }
+  assert.equal(widths[0], widths[1], `${width}x${height}: the player is not as wide for a visitor`);
+  await Promise.all([own.close(), other.close()]);
+}
+
 /** The lowest contrast of white with what is behind these words, and whether the sun or a panel is near them. */
 async function readable(user, [width, height], sky) {
   const context = await open({ ...(width < 500 && PHONE), deviceScaleFactor: 1, viewport: { width, height } });
@@ -70,11 +104,7 @@ async function readable(user, [width, height], sky) {
     if (name === "sun") continue;
     for (const line of name === "line" ? letters : [box]) {
       const { sun } = boxes;
-      // A round sun: how far its middle is from the nearest point of the words.
-      const gap = Math.hypot(...[["x", "width"], ["y", "height"]].map(([at, size]) => {
-        const middle = sun[at] + sun[size] / 2;
-        return middle - Math.min(Math.max(middle, line[at]), line[at] + line[size]);
-      })) - sun.width / 2;
+      const gap = gapTo(sun, line);
       const needed = name === "line" || name === "count" ? 0 : 24; // it stands alone, not on a button or under the bar
       assert.ok(gap > needed, `${what}: the sun is ${Math.round(gap)} px from "${name}"`);
     }
@@ -149,12 +179,14 @@ async function menus(user) {
 try {
   const user = await makeUser();
   check(await admin.auth.admin.updateUserById(user.id, { user_metadata: { name: "Bartholomew Ashworth" } }));
-  await addReport(user, "One video", 2, [0.2]);
+  const video = await addReport(user, "One video", 2, [0.2]);
   check(await admin.rpc("create_workspace", { for_user: user.id, workspace_name: "Mug shop", member_name: "Bartholomew Ashworth", invite_token: randomBytes(24).toString("base64url") }));
   for (const zone of ["Asia/Tokyo", "America/Los_Angeles", "Europe/Lisbon"]) await firstPaint(user, zone);
   console.log("OK the sky of the right hour is there from the first paint, on a slow computer, without errors");
   await menus(user);
   console.log("OK the menus with the keys, and the focus goes back");
+  await Promise.all([[1440, 900], [1870, 1368], [1024, 768], [390, 844]].map((size) => alone(user, video, size)));
+  console.log("OK the sun stands alone on the page of a video and in the recorder, and the player is as wide for everyone");
   for (const size of [[1440, 900], [1870, 1368], [1024, 600], [700, 500], [390, 844], [320, 568]])
     await Promise.all(Object.keys(SKIES).map((sky) => readable(user, size, sky)));
   lowest.sort(([a], [b]) => a - b);

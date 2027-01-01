@@ -1056,11 +1056,11 @@
 }
 @media (width < 640px) {
   .main {
-    padding-top: 6px;
+    padding-top: 12px;
   }
   /* The sun ends before the line below it. */
   .title h1 {
-    min-height: var(--sun);
+    min-height: calc(var(--sun) + 12px);
   }
   .steps {
     margin: -6px -16px -6px;

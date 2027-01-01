@@ -15,6 +15,7 @@ import { ArrivalNote, useArrival } from "./arrival";
 import { History } from "./history";
 import { MoreMenu } from "./more-menu";
 import { NextStep, type Step, type Verdict } from "./next-step";
+import { useSeen } from "./use-seen";
 
 type Judged = { id: string; verdict: Verdict; verdictAt: number };
 
@@ -66,6 +67,7 @@ export function OwnView({
     : "first";
   const path = `/r/${report.shareToken}`;
   const [arrival, setArrival] = useArrival(path);
+  useSeen(report.id);
   // The page has one main button. Until someone said something, and when it is done, that is the link.
   const linkIsMain = step === "done" || (step === "first" && story.replies.length === 0);
 
