@@ -1,2165 +1,1937 @@
-/* The whole look of the home page, and only of this page. The app behind it has app/globals.css.
-   ":where" adds no weight, so the plain rules at the top give way to every class below them. */
+/* One video through one day. The clouds are the same four times, drawn in another light. */
 
-.page {
-  --bg: #111112;
-  --panel: #1c1c1e;
-  --up: #29292c;
-  --ink: #f0f0f0;
-  --muted: #a9a9b0;
-  --dim: #7d7d85;
-  --off: #3a3a40;
-  --line: rgb(255 255 255 / 0.08);
-  --blue: #2b5bff;
-  --sky: #8fabff;
-  --amber: #f5a524;
-  --out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --grain: url("/landing/grain.png") 0 0 / 256px;
-  --serif: var(--font-serif), Georgia, serif;
-  --wide: var(--font-site-wide), sans-serif;
-  interpolate-size: allow-keywords;
-  min-height: 100svh;
-  overflow-x: clip;
-  background: var(--grain), var(--bg);
-  color: var(--ink);
-  font: 400 1rem/1.5 var(--font-dm), system-ui, sans-serif;
-  letter-spacing: normal;
-}
-
-/* Only while this page is there. */
-html:has(.page) {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
-}
-
-body:has(.page) {
-  background: #111112;
-}
-
-:where(.page) ::selection {
-  background: var(--blue);
+.page.page {
+  --ink: #0d1330;
+  --night: #060b24;
+  --rec: #ff4b2b;
+  background: var(--night);
   color: #fff;
+  font-size: 16px;
 }
-
-:where(.page) :focus-visible {
-  border-radius: 8px;
-  outline: 2px solid var(--sky);
+.page :is(h1, h2) {
+  font-weight: 600;
+  letter-spacing: -0.062em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+.page p {
+  text-wrap: balance;
+}
+.page :focus-visible {
+  outline: 3px solid #fff;
   outline-offset: 3px;
 }
 
-:where(.page) :is(img, video) {
-  width: 100%;
-}
-
-:where(.page) button {
-  cursor: pointer;
-}
-
-:where(.page) p {
-  text-wrap: pretty;
-}
-
-:where(.page) :is(h1, h2, h3) {
-  text-wrap: balance;
-}
-
-:where(.page) :is(h1, h2) {
-  font-family: var(--serif);
-  font-weight: 400;
-}
-
-:where(.page) h2 {
-  font-size: 42px;
-  letter-spacing: -0.63px;
-  line-height: 1.08;
-}
-
-:where(.page) section {
-  padding-top: 170px;
-}
-
-.column {
-  margin-inline: auto;
-  width: min(812px, 100% - 40px);
-}
-
-.wide {
-  margin-inline: auto;
-  width: min(1072px, 100% - 40px);
-}
-
-.head {
-  margin: 0 auto 48px;
-  max-width: 576px;
-  text-align: center;
-}
-
-.head p {
-  margin-top: 14px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-/* Without scripts everything is there from the start. */
-@media (scripting: enabled) {
-  .page .reveal {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-      opacity 0.8s var(--out),
-      transform 0.9s var(--out);
-  }
-
-  .page .reveal.in {
-    opacity: 1;
-    transform: none;
-  }
-
-  .two .reveal:nth-child(even) {
-    transition-delay: 0.09s;
-  }
-}
-
-/* ---- Buttons ---- */
-
-.button {
-  display: inline-flex;
-  height: 44px;
+/* Top */
+.bar {
+  position: fixed;
+  inset: 18px 0 auto;
+  z-index: 30;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border-radius: 8px;
-  padding: 0 20px;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  height: 54px;
+  margin-inline: auto;
+  padding: 0 7px 0 20px;
+  border-radius: 99px;
+  background: rgb(13 19 48 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(18px) saturate(1.5);
   font-size: 15px;
   font-weight: 500;
+}
+.bar a {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-inline: 14px;
+  border-radius: 99px;
   white-space: nowrap;
-  transition:
-    background 0.15s,
-    transform 0.15s;
+}
+.bar a:hover {
+  background: rgb(255 255 255 / 0.13);
+}
+.bar nav {
+  display: flex;
+  margin-inline: 14px 40px;
+}
+.page .logo {
+  gap: 9px;
+  padding-inline: 0 10px;
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+.page .logo:hover {
+  background: none;
+}
+.bar a.white {
+  margin-left: 4px;
+  padding-inline: 20px;
+  background: #fff;
+  color: var(--ink);
+}
+.bar a.white {
+  transition: background 0.25s, color 0.25s;
+}
+.bar a.white:hover {
+  background: var(--rec);
+  color: #fff;
 }
 
-.button:active {
-  transform: scale(0.98);
+/* The sky */
+.page [data-time="dawn"] {
+  --top: #3d4fb4;
+  --mid: #7a66b4;
+  --low: #ffd3b4;
+  --light: #ffe9c9;
+  --far: url("/landing/day/dawn-far.webp");
+  --near: url("/landing/day/dawn-near.webp");
 }
-
-.primary {
+.page [data-time="noon"] {
+  --top: #1862d4;
+  --mid: #2a74d8;
+  --low: #cfeaff;
+  --light: #fff;
+  --far: url("/landing/day/noon-far.webp");
+  --near: url("/landing/day/noon-near.webp");
+}
+.page [data-time="dusk"] {
+  --top: #2b1450;
+  --mid: #8c3a56;
+  --low: #ff9658;
+  --light: #ff6a3a;
+  --far: url("/landing/day/dusk-far.webp");
+  --near: url("/landing/day/dusk-near.webp");
+}
+.page [data-time="night"] {
+  --top: #04071c;
+  --mid: #101f4c;
+  --low: #223c78;
+  --light: #dfe8ff;
+  --far: url("/landing/day/night-far.webp");
+  --near: url("/landing/day/night-near.webp");
+}
+.moment,
+.turn {
+  /* Where the clouds meet the sky. */
+  --line: 65vh;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  background: #f0f0f0;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -1px 0 rgb(0 0 0 / 0.14),
-    0 1px 2px rgb(0 0 0 / 0.4);
-  color: #1c1c21;
+  overflow: clip;
+  height: 100vh;
+  min-height: 620px;
+  background: linear-gradient(var(--top), var(--mid) 48vh, var(--low) var(--line));
 }
-
-/* The red dot. Under the mouse it fills the button, and a white one blinks in its place. */
-.dot {
-  z-index: -1;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #e5484d;
-  transition:
-    transform 0.55s var(--out),
-    background-color 0.2s;
-}
-
-.primary::before {
-  content: "";
+.sky {
   position: absolute;
-  top: 50%;
-  left: 20px;
-  margin-top: -4.5px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0;
+  inset: 0;
+  z-index: -1;
 }
-
-.secondary {
-  gap: 0;
-  background: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09);
-}
-
-.secondary:hover {
-  background: rgb(255 255 255 / 0.15);
-}
-
-.small {
-  height: 34px;
-  border-radius: 9px;
-  padding: 0 12px;
-  font-size: 13.5px;
-}
-
-.small::before {
-  left: 12px;
-}
-
-.go {
-  width: 0;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    width 0.3s var(--out),
-    opacity 0.2s,
-    transform 0.3s var(--out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .primary:is(:hover, :focus-visible) {
-    box-shadow: 0 10px 30px -10px rgb(207 48 54 / 0.8);
-    color: #fff;
-  }
-
-  .primary:is(:hover, :focus-visible) .dot {
-    background: #cf3036;
-    transform: scale(48);
-  }
-
-  .primary:is(:hover, :focus-visible)::before {
-    opacity: 1;
-    animation: blink 1.1s steps(2, jump-none) 0.35s infinite;
-  }
-
-  .secondary:is(:hover, :focus-visible) .go {
-    margin-left: 8px;
-    width: 15px;
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes blink {
-  to {
-    opacity: 0.25;
-  }
-}
-
-/* ---- The top ---- */
-
-.top {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  padding: 10px 0;
+.far,
+.near {
+  position: absolute;
+  /* The horizon is at 46.6% of the picture. */
+  --tall: max(100vh, 62.5vw);
+  top: calc(var(--line) - var(--tall) * 0.466);
+  left: 50%;
+  width: calc(var(--tall) * 1.6);
+  height: var(--tall);
+  margin-left: calc(var(--tall) * -0.8);
+  background: var(--far) center / 100% 100%;
   pointer-events: none;
 }
-
-/* What scrolls away fades out under it. */
-.top::before {
+.near {
+  z-index: 3;
+  background-image: var(--near);
+}
+.sun {
+  position: absolute;
+  top: calc(var(--line) - 15vh);
+  left: 74%;
+  width: clamp(56px, 6.4vw, 110px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 40%, var(--light));
+}
+.sun::after {
   content: "";
   position: absolute;
-  inset: 0 0 -14px;
-  background: linear-gradient(var(--bg) 45%, transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
+  inset: -260%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--light) 14%,
+    color-mix(in srgb, var(--light) 48%, transparent) 24%,
+    color-mix(in srgb, var(--light) 16%, transparent) 52%,
+    transparent
+  );
+  opacity: 0.45;
+  z-index: -1;
+}
+.moment[data-time="night"] .sun::after {
+  opacity: 0.22;
+}
+/* Calm below: the clouds lose themselves in their own color. */
+.moment .sky::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 32vh;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--low) 75%, transparent));
+}
+.moment .near {
+  opacity: 0.72;
+}
+/* The night goes on below. */
+.moment[data-time="night"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  height: 46vh;
+  background: linear-gradient(transparent, #0b1638);
+}
+/* The night that the page opens with. */
+.sky.now {
+  background: linear-gradient(var(--top), var(--mid) 48vh, var(--low) var(--line));
+}
+.now .sun {
+  top: 17vh;
+  left: 80%;
+}
+.stars {
+  position: absolute;
+  inset: 0 0 42vh;
+  background-image: radial-gradient(1.4px 1.4px at 22px 34px, #fff, transparent),
+    radial-gradient(1px 1px at 91px 122px, #cfdcff, transparent),
+    radial-gradient(1.8px 1.8px at 164px 71px, #fff, transparent),
+    radial-gradient(1px 1px at 207px 183px, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 262px 21px, #bccbff, transparent),
+    radial-gradient(1px 1px at 48px 205px, #fff, transparent);
+  background-size: 293px 241px;
+  mask-image: linear-gradient(#000 30%, transparent);
 }
 
-.away::before {
-  opacity: 1;
+.page.waiting {
+  background: linear-gradient(#04071c, #101f4c 42vh, #223c78 58vh, #0b1638);
 }
 
-.top .topRow {
+/* The words */
+.words {
   position: relative;
+  z-index: 2;
   display: grid;
-  height: 52px;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  border: 1px solid transparent;
-  border-radius: 15px;
-  padding: 0 0 0 2px;
-  pointer-events: auto;
-  transition:
-    width 0.55s var(--out),
-    padding 0.55s var(--out),
-    background-color 0.3s,
-    border-color 0.3s,
-    box-shadow 0.3s;
-}
-
-.away .topRow {
-  width: min(860px, 100% - 24px);
-  border-color: rgb(255 255 255 / 0.09);
-  background: #1c1c1f;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 14px 40px -12px rgb(0 0 0 / 0.75);
-  padding: 0 9px 0 16px;
-}
-
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  justify-self: start;
-  font: 750 16px/1 var(--wide);
-  font-stretch: 130%;
-}
-
-.logo svg {
-  width: 22px;
-  height: 22px;
-  transition: transform 0.5s var(--out);
-}
-
-.logo:hover svg {
-  transform: rotate(90deg);
-}
-
-.nav {
-  position: relative;
-  display: flex;
-  gap: 2px;
-}
-
-.nav a,
-.quiet {
-  border-radius: 8px;
-  color: var(--muted);
-  font-size: 13.5px;
-  white-space: nowrap;
-  transition: color 0.15s;
-}
-
-.nav a {
-  position: relative;
-  z-index: 1;
-  padding: 7px 13px;
-  font-weight: 500;
-}
-
-.quiet {
-  padding: 6px 12px;
-}
-
-.nav a:is(:hover, [aria-current]),
-.quiet:hover {
-  color: var(--ink);
-}
-
-.spot {
-  position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-  width: 0;
-  border-radius: 9px;
-  background: rgb(255 255 255 / 0.08);
-  opacity: 0;
-  transition:
-    transform 0.45s var(--out),
-    width 0.45s var(--out),
-    opacity 0.25s;
-}
-
-.spot.on {
-  opacity: 1;
-}
-
-.spot u {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--sky);
-  transform: scaleX(var(--read, 0));
-  transform-origin: left;
-}
-
-.topRight {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: end;
-}
-
-@media (width < 901px) {
-  .nav a {
-    padding: 7px 9px;
-  }
-
-  .quiet {
-    padding: 6px 8px;
-  }
-}
-
-/* ---- Recordings that were never saved ---- */
-
-/* The rows are the ones of the app, in the colors of this page. */
-.page .unfinished {
-  --color-soft: transparent;
-  --color-line: transparent;
-  --color-muted: var(--muted);
-  padding-top: 14px;
-  animation: rise 0.9s var(--out) backwards;
-}
-
-.unfinished li {
-  border-radius: 12px;
-  background: var(--grain), var(--panel);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
-  padding: 8px 8px 8px 16px;
-}
-
-.unfinished li > :first-child {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 12px;
-}
-
-.unfinished p {
-  margin: 0;
-  font-size: 13.5px;
-  font-weight: 400;
-}
-
-.unfinished p:first-child {
-  font-weight: 500;
-}
-
-.unfinished p * {
-  font: inherit;
-}
-
-.unfinished :is(a, button) {
-  min-height: 34px;
-  border: 0;
-  border-radius: 9px;
-  background: rgb(255 255 255 / 0.1);
-  padding: 0 12px;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-
-.unfinished :is(a, button):hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.15);
-}
-
-@media (pointer: coarse) {
-  .unfinished :is(a, button) {
-    min-height: 44px;
-  }
-}
-
-/* ---- The first screen ---- */
-
-.hero {
-  padding-top: 78px;
+  justify-items: center;
+  padding: 0 20px;
   text-align: center;
 }
-
-.hero > * {
-  animation: rise 0.9s var(--out) backwards;
+.words > * {
+  grid-area: 1 / 1;
 }
-
-.hero > :nth-child(2) {
-  animation-delay: 0.07s;
+.hero {
+  position: relative;
+  z-index: 1; /* over the words of 09:00, which wait here unseen */
+  padding-top: 13vh;
 }
-
-.hero > :nth-child(3) {
-  animation-delay: 0.15s;
-}
-
-.hero > :nth-child(4) {
-  animation-delay: 0.22s;
-}
-
-.hero > :nth-child(5) {
-  animation-delay: 0.28s;
-}
-
-.hero > :nth-child(n + 6) {
-  animation-delay: 0.36s;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(18px);
-  }
-}
-
-.pill {
-  display: inline-flex;
-  min-width: 246px;
-  height: 30px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 99px;
-  background: var(--panel);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
-  padding: 0 14px 0 11px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.pill i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  transition: background 0.4s;
-}
-
-.pill span {
-  transition:
-    opacity 0.25s,
-    filter 0.25s,
-    transform 0.25s;
-}
-
-.changing span {
-  opacity: 0;
-  filter: blur(3px);
-  transform: translateY(4px);
-}
-
 .hero h1 {
-  margin-top: 25px;
-  font-size: 60px;
-  letter-spacing: -1.2px;
-  line-height: 1.02;
+  font-size: clamp(64px, min(11.4vw, 21vh), 300px);
+  letter-spacing: -0.075em;
+  line-height: 0.84;
 }
-
-.hero h1 span,
-.last p span {
-  display: block;
-  color: #86868d;
+.hero p {
+  max-width: 34ch;
+  margin: 2.6vh auto 0;
+  font-size: clamp(18px, min(3vh, 2vw), 38px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
 }
-
-.lede {
-  margin: 20px auto 0;
-  max-width: 480px;
-  color: var(--muted);
-  font-size: 16.5px;
-  line-height: 1.6;
-}
-
-.actions {
+.buttons {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-top: 28px;
+  margin-top: 2.6vh;
 }
-
-.facts {
-  margin-top: 16px;
-  color: var(--dim);
-  font-size: 13px;
-}
-
-.facts span + span::before {
-  content: "·";
-  margin: 0 8px;
-}
-
-/* ---- The five views ---- */
-
-.stage {
-  position: relative;
-  overflow: hidden;
-  margin-top: 54px;
-  aspect-ratio: 1072 / 672;
-  border-radius: 16px;
-  background:
-    radial-gradient(90% 90% at 78% 100%, #22397f 0, transparent 62%),
-    radial-gradient(70% 80% at 12% 0, #30323f 0, transparent 70%),
-    #1a1b20;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.05),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
-}
-
-.stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.4px) 0 0 / 22px 22px;
-  mask: radial-gradient(75% 75% at 50% 50%, transparent 45%, #000);
-}
-
-.view {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.35s,
-    visibility 0.35s;
-}
-
-.view.on {
-  opacity: 1;
-  visibility: visible;
-}
-
-.view > * {
-  transform: scale(0.975);
-  transition: transform 0.6s var(--out);
-}
-
-.view.on > * {
-  transform: perspective(1500px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.5s var(--out);
-}
-
-.window {
-  overflow: hidden;
-  border-radius: 12px;
-  background: #0b0b0e;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.1),
-    0 30px 70px -20px rgb(0 0 0 / 0.75);
-}
-
-.view .window {
-  width: 84%;
-}
-
-.dots {
+.buttons a {
   display: flex;
-  height: 32px;
   align-items: center;
-  gap: 8px;
-  background: #212125;
-  padding: 0 13px;
-}
-
-.dots i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #ff5f57;
-}
-
-.dots i:nth-child(2) {
-  background: #febc2e;
-}
-
-.dots i:nth-child(3) {
-  background: #28c840;
-}
-
-.arrow {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  display: grid;
-  margin-top: -22px;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 50%;
-  background: #ececf0;
-  color: #1c1c21;
-  transition: background 0.15s;
-}
-
-.arrow:hover,
-.pause:hover {
-  background: #fff;
-}
-
-.arrow svg {
-  width: 18px;
-  transition: transform 0.25s var(--out);
-}
-
-.previous {
-  left: 16px;
-}
-
-.next {
-  right: 16px;
-}
-
-.previous:hover svg {
-  transform: translateX(-3px);
-}
-
-.next:hover svg {
-  transform: translateX(3px);
-}
-
-.pause {
-  position: absolute;
-  z-index: 2;
-  right: 16px;
-  bottom: 16px;
-  height: 36px;
+  gap: 10px;
+  height: clamp(56px, min(7.6vh, 4.6vw), 92px);
+  padding-inline: 1.5em;
   border-radius: 99px;
-  background: #ececf0;
-  padding: 0 15px;
-  color: #1c1c21;
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: clamp(17px, min(2.4vh, 1.6vw), 30px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  transition: transform 0.2s var(--ease);
 }
-
-.caption {
-  margin-top: 20px;
-  color: var(--muted);
-  font-size: 14.5px;
-}
-
-.caption b {
-  margin-right: 4px;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.strip {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.strip button {
-  position: relative;
-  aspect-ratio: 1.6;
-  width: 104px;
-  border-radius: 9px;
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  background: var(--panel);
-  padding: 1px 6px;
-  opacity: 0.65;
-  transition:
-    opacity 0.25s,
-    outline-color 0.25s,
-    transform 0.25s var(--out);
-}
-
-.strip button:hover {
-  opacity: 0.85;
+.buttons a:hover {
   transform: translateY(-3px);
 }
-
-.strip button[aria-pressed="true"] {
-  outline-color: var(--blue);
-  opacity: 1;
+.buttons a:active {
+  transform: scale(0.97);
 }
-
-.strip button:focus-visible {
-  outline-color: var(--sky);
-}
-
-.strip img {
-  height: 100%;
-  border-radius: 9px;
-  object-fit: cover;
-  object-position: top;
-}
-
-/* How far its video is. */
-.strip u {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  border-radius: 9px;
-  background: var(--sky);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.name {
-  position: absolute;
-  top: calc(100% + 9px);
-  left: 50%;
-  border-radius: 7px;
-  background: #ececf0;
-  padding: 4px 9px;
-  color: #1c1c21;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -5px);
-  transition:
-    opacity 0.18s,
-    transform 0.25s var(--out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .strip button:hover {
-    opacity: 1;
-  }
-
-  .strip button:is(:hover, :focus-visible) .name {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  .window:hover .dots i {
-    transform: scale(1.18);
-  }
-
-  .dots i {
-    transition: transform 0.3s var(--out);
-  }
-
-  .window:hover .dots i:nth-child(2) {
-    transition-delay: 0.05s;
-  }
-
-  .window:hover .dots i:nth-child(3) {
-    transition-delay: 0.1s;
-  }
-}
-
-.phones {
-  display: flex;
-  height: 100%;
-  gap: 44px;
-  padding-top: 52px;
-}
-
-.phone {
-  width: 270px;
-  align-self: flex-start;
-  border-radius: 38px;
-  background: #0a0a0b;
-  box-shadow:
-    inset 0 0 0 7px #2b2b30,
-    0 0 0 1px rgb(255 255 255 / 0.14),
-    0 30px 70px -20px #000;
-  padding: 26px 8px 8px;
-}
-
-.phone + .phone {
-  margin-top: 44px;
-}
-
-.phones img {
-  border-radius: 31px;
-}
-
-/* ---- Before and After ---- */
-
-.card {
-  position: relative;
+.record {
+  isolation: isolate;
   overflow: hidden;
-  border-radius: 16px;
-  background: var(--grain), var(--panel);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.035),
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  background: #fff;
+  box-shadow: 0 20px 40px -16px rgb(20 24 80 / 0.6);
+  color: var(--ink);
+}
+.buttons .record {
+  transition: transform 0.2s var(--ease), color 0.25s;
+}
+.record i {
+  z-index: -1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rec);
+  transition: scale 0.5s var(--ease);
+}
+/* The red dot fills the button. */
+.record:hover {
+  color: #fff;
+}
+.record:hover i {
+  scale: 50;
+}
+.glass:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.glass {
+  background: rgb(20 28 90 / 0.3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.say {
+  padding-top: 13vh;
+}
+.say time {
+  display: block;
+  font-size: clamp(17px, min(1.6vw, 2.6vh), 36px);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+/* The minutes of the day, written as a time. */
+@property --now {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --hour {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --minute {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.say time::before {
+  --hour: round(down, var(--now) / 60, 1);
+  --minute: mod(var(--now), 60);
+  content: counter(hour, decimal-leading-zero) ":" counter(minute, decimal-leading-zero);
+  counter-reset: hour var(--hour) minute var(--minute);
+}
+.say h2 {
+  margin-top: 1vh;
+  font-size: clamp(46px, min(7vw, 12.5vh), 136px);
+}
+.say p {
+  margin-top: 1.8vh;
+  font-size: clamp(17px, min(1.6vw, 2.6vh), 36px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
-/* Only its edge: the middle is cut out. */
-.card::after {
+/* Everything that could be a video. Without movement it is one more night, with it the night of the first scene. */
+.day {
+  position: relative;
+}
+.lead,
+.run {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+.run {
+  top: 200vh;
+}
+.wall {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100vh;
+  min-height: 620px;
+  overflow: clip;
+  background: linear-gradient(#04071c, #101f4c);
+  text-align: center;
+}
+.wall h2 {
+  max-width: 7.2em;
+  font-size: clamp(46px, min(6.4vw, 11.5vh), 130px);
+}
+.wall p {
+  margin-top: 2vh;
+  font-size: clamp(17px, min(1.6vw, 2.6vh), 36px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+/* In front of the words, which are as white as the cards. */
+.wall > div {
+  position: absolute;
+  inset: 0;
+}
+.wall figure {
+  position: absolute;
+  inset: var(--wide);
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 40px 60px -24px rgb(2 4 24 / 0.8);
+  color: var(--ink);
+}
+.wall figure {
+  pointer-events: auto;
+  transition: scale 0.35s var(--ease), rotate 0.35s var(--ease);
+}
+.wall figure:hover {
+  z-index: 1;
+  scale: 1.09;
+  rotate: -1.5deg;
+}
+.wall figure:nth-child(even):hover {
+  rotate: 1.5deg;
+}
+.wall figure > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+}
+.wall em {
+  margin-left: auto;
+  color: #59607a;
+  font-style: normal;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.wall figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px 3px;
+  overflow: hidden;
+  font-size: clamp(13px, 1.05vw, 20px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.wall figcaption img {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+}
+
+@property --passed {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* What stands in the clouds */
+.thing {
+  position: absolute;
+  inset: 42vh 0 auto;
+  z-index: 2;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+}
+.window {
+  position: relative;
+  width: min(76vw, 78vh);
+  padding: 9px;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.4);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 50px 90px -30px rgb(14 14 60 / 0.65);
+}
+.window > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.pill {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 56px;
+  padding: 14px 22px 14px 18px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 18px 40px -14px rgb(14 14 60 / 0.6);
+  color: var(--ink);
+  translate: -50% 0;
+}
+.pill b {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--rec);
+}
+.pill i {
+  width: 3px;
+  border-radius: 3px;
+  background: var(--rec);
+}
+@property --at {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 48;
+}
+.clock {
+  min-width: 48px;
+  margin-inline: 9px;
+  counter-reset: min 1 s var(--at);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.clock::before {
+  content: counter(min) ":" counter(s, decimal-leading-zero);
+}
+.phone {
+  width: min(320px, 66vw, 36vh);
+  height: auto;
+  border: 10px solid #0d1330;
+  border-radius: 54px;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.5), 0 50px 90px -26px rgb(8 40 110 / 0.75);
+  rotate: -5deg;
+}
+.face {
+  position: absolute;
+  bottom: 7%;
+  left: -9%;
+  width: 25%;
+  aspect-ratio: 1;
+}
+.face video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: #b0a696 url("/landing/face.webp") center / cover;
+  box-shadow: 0 26px 46px -14px rgb(14 14 60 / 0.75);
+  object-fit: cover;
+}
+/* It speaks. */
+.face::before {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(280px at var(--mx, 50%) var(--my, 50%), rgb(143 171 255 / 0.75), transparent);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.55);
+}
+.chat {
+  position: relative;
+  display: grid;
+  gap: 9px;
+  width: min(440px, 88vw, 48vh);
+  padding: 34px 18px 18px;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.35), 0 50px 90px -30px rgb(8 40 110 / 0.75);
+  color: var(--ink);
+  font-size: clamp(14px, 1.9vh, 17px);
+  letter-spacing: -0.015em;
+}
+.chat header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.chat > :is(span, em) {
+  justify-self: start;
+  padding: 9px 16px;
+  border-radius: 20px 20px 20px 6px;
+  background: #edf1fa;
+  font-style: normal;
+  font-weight: 500;
+}
+.chat > em {
+  justify-self: end;
+  border-radius: 20px 20px 6px 20px;
+  background: #2560d8;
+  color: #fff;
+}
+.chat > div:not(.pill) {
+  justify-self: end;
+  width: 82%;
+  padding: 8px 8px 14px;
+  border-radius: 20px;
+  background: #edf1fa;
+}
+.chat img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.chat header img {
+  width: 2.5em;
+  border-radius: 50%;
+}
+.chat header small {
+  margin: 0;
+}
+.chat header time {
+  margin-left: auto;
+  align-self: start;
+  color: #59607a;
+  font-size: 0.86em;
+  font-weight: 450;
+}
+.chat header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgb(28 36 66 / 0.1);
+}
+/* The link shows the video. */
+.film {
+  position: relative;
+}
+.film svg {
+  position: absolute;
+  inset: 0;
+  width: 2.7em;
+  height: 2.7em;
+  margin: auto;
+  padding: 0.75em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 10px 24px -8px rgb(14 14 60 / 0.7);
+}
+.film b {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgb(13 19 48 / 0.8);
+  color: #fff;
+  font-size: 0.8em;
+  font-weight: 550;
+}
+.chat > u {
+  position: absolute;
+  bottom: -16px;
+  left: 14%;
+  padding: 7px 13px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 12px 26px -10px rgb(8 40 110 / 0.7);
+  font-weight: 600;
+  text-decoration: none;
+}
+.chat :is(strong, small) {
+  display: block;
+  margin: 9px 8px 0;
+  font-weight: 600;
+}
+.chat small {
+  margin-top: 1px;
+  color: #59607a;
+  font-size: 0.86em;
+  font-weight: 450;
+}
+.chat .pill {
+  gap: 9px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.page .note {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 11px;
+  padding: 11px 20px 12px 12px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 22px 44px -16px rgb(50 10 60 / 0.7);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+.note img {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.note span {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.note em {
+  font-style: normal;
+}
+.note q {
+  display: none;
+  quotes: none;
+  animation: said 0.45s var(--ease);
+}
+.page:has([value="orange"]:checked) [data-for="orange"],
+.page:has([value="pink"]:checked) [data-for="pink"],
+.page:has([value="green"]:checked) [data-for="green"] {
+  display: block;
+}
+@keyframes said {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+/* The visitor picks the poster. */
+.board {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  aspect-ratio: 16 / 9;
+  padding: 6.4% 6.6% 0;
+  border-radius: 20px;
+  background: #fdf8ec;
+  color: var(--ink);
+}
+.board > span {
+  position: absolute;
+  top: 3.4%;
+  left: 2.8%;
+  font-size: clamp(9px, 1.4vh, 16px);
+  font-weight: 600;
+}
+.board > span + span {
+  right: 2.8%;
+  left: auto;
+  opacity: 0.55;
+}
+.board label {
+  position: relative;
+  width: 31.6%;
+  height: max-content;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: scale 0.4s var(--ease), translate 0.4s var(--ease);
+}
+.board input {
+  position: absolute;
   opacity: 0;
-  padding: 1px;
-  pointer-events: none;
+}
+.board img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 18px 26px -14px rgb(13 19 48 / 0.55);
+  opacity: 0.5;
   transition: opacity 0.4s;
 }
-
-.card:hover::after {
+.board label:hover {
+  translate: 0 -2%;
+}
+.board label:hover img,
+.board :checked + img {
   opacity: 1;
 }
-
-.play {
-  padding: 28px;
+.board label:has(:checked) {
+  z-index: 1;
+  scale: 1.05;
 }
-
-.play.done {
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.035),
-    0 30px 120px -30px rgb(43 91 255 / 0.55);
+.board label:has(:focus-visible) {
+  outline: 3px solid #2560d8;
+  outline-offset: 3px;
 }
-
-.sides {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.side video {
-  aspect-ratio: 16 / 9;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
-  object-fit: cover;
-  transition: box-shadow 0.5s;
-}
-
-.after video {
-  box-shadow: 0 0 0 2px var(--blue);
-}
-
-.done .after video {
-  box-shadow:
-    0 0 0 2px var(--blue),
-    0 0 44px rgb(43 91 255 / 0.5);
-}
-
-.tag {
-  display: flex;
-  height: 22px;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-
-.before .tag {
-  color: var(--muted);
-}
-
-.after .tag::before {
-  content: "";
-  width: 7px;
-  height: 7px;
+.board svg {
+  position: absolute;
+  top: 2%;
+  right: -4%;
+  width: 21%;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 5%;
   border-radius: 50%;
-  background: var(--blue);
-}
-
-.wait {
-  margin-left: auto;
-  border-radius: 6px;
-  background: var(--up);
-  padding: 2px 8px;
-  color: var(--ink);
-  font-size: 12px;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.wait.on {
-  opacity: 1;
-}
-
-.ok {
-  display: inline-flex;
-  height: 22px;
-  align-items: center;
-  margin-left: auto;
-  border-radius: 99px;
-  background: var(--blue);
-  padding: 0 10px;
+  background: var(--rec);
   color: #fff;
-  font-size: 12px;
-  opacity: 0;
-  transform: scale(0.7);
-  transition:
-    transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1),
-    opacity 0.2s;
+  scale: 0;
+  transition: scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.board :checked ~ svg {
+  scale: 1;
+}
+/* Each one is next to what it is about: the pink poster, its date, and the green one. */
+.window .note {
+  position: absolute;
+  bottom: 91%;
+  left: 40%;
+  z-index: 1;
+  border-bottom-left-radius: 5px;
+}
+.window .note[data-name="Priya"] {
+  top: 90%;
+  right: 57%;
+  bottom: auto;
+  left: auto;
+  width: max-content;
+  border-radius: 22px 5px 22px 22px;
+}
+.window .note[data-name="Jonas"] {
+  top: 44%;
+  right: -21%;
+  bottom: auto;
+  left: auto;
+  border-radius: 22px 22px 22px 5px;
 }
 
-.done .ok {
-  opacity: 1;
-  transform: none;
+/* The end of the day has the biggest words, and the moon is their full stop. */
+.say h2:has(.end) {
+  font-size: clamp(60px, min(12vw, 20vh), 276px);
+  letter-spacing: -0.07em;
+  line-height: 0.86;
 }
-
-.rail {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 22px;
+.end {
+  display: block;
+  max-width: 5.6em;
 }
-
-.step {
+.end i {
   position: relative;
-  padding: 14px 4px 4px;
-  color: var(--muted);
-  font-size: 14.5px;
-  font-weight: 500;
-  text-align: left;
-  transition: color 0.2s;
+  display: inline-block;
+  width: 0.24em;
+  aspect-ratio: 1;
+  margin-left: 0.09em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 40%, var(--light));
 }
-
-/* The line of a step, and the part of it that has played. */
-.step::before,
-.step i,
-.parts button::before,
-.parts i {
+.end i::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--off);
+  inset: -190%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(223 232 255 / 0.42) 20%, rgb(223 232 255 / 0.1) 55%, transparent);
 }
-
-.step i,
-.parts i {
-  background: var(--blue);
-  transform: scaleX(0);
-  transform-origin: left;
+.moment:has(.end) .sun {
+  display: none;
 }
-
-.past i {
-  transform: none;
+.last {
+  margin-top: 16vh;
+  zoom: 1.35;
 }
-
-.step[aria-current] i,
-.parts [aria-current] i {
-  transform: scaleX(var(--done, 0));
+.moment[data-time="night"] .thing {
+  z-index: 5;
 }
-
-.step:is(:hover, [aria-current]) {
-  color: var(--ink);
+.track {
+  position: absolute;
+  inset: auto 5% 6%;
+  height: 6px;
+  border-radius: 6px;
+  background: rgb(13 19 48 / 0.25);
 }
-
-.step b {
-  margin-right: 9px;
-  color: var(--dim);
-  font: 400 13px var(--font-site-mono), monospace;
-}
-
-.step[aria-current] b {
-  color: var(--sky);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .side video {
-    transition:
-      filter 0.35s,
-      opacity 0.35s,
-      box-shadow 0.5s,
-      transform 0.5s var(--out);
-  }
-
-  .sides:has(.before:hover) .after video,
-  .sides:has(.after:hover) .before video {
-    filter: saturate(0.3);
-    opacity: 0.4;
-  }
-
-  .side:hover video {
-    transform: scale(1.015);
-  }
-
-  .step:hover i,
-  .parts button:hover i {
-    background: var(--sky);
-  }
-
-  .step:hover::before,
-  .parts button:hover::before {
-    background: #56565e;
-  }
-}
-
-/* ---- What it does ---- */
-
-.stack {
-  display: grid;
-  gap: 20px;
-}
-
-.text {
-  padding: 44px 48px 0;
-  text-align: center;
-}
-
-.label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.label svg {
-  width: 15px;
-  height: 15px;
-}
-
-.text h3 {
-  margin-top: 12px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.48px;
-  line-height: 1.2;
-}
-
-.text p {
-  margin: 10px auto 0;
-  max-width: 470px;
-  color: var(--muted);
-  font-size: 15.5px;
-  line-height: 1.6;
-}
-
-/* Recording, in three parts. */
-.parts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 30px 40px 0;
-}
-
-.parts button {
-  position: relative;
+.track i {
   display: block;
-  padding: 16px 4px 0;
-  color: var(--muted);
-  text-align: left;
-  transition: color 0.25s;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--rec);
+  transform-origin: 0 50%;
 }
 
-.parts button::before,
-.parts i {
-  height: 3px;
-  border-radius: 3px;
-}
-
-.parts b {
-  display: block;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.parts small {
-  display: block;
-  margin-top: 3px;
-  color: var(--dim);
-  font-size: 13.5px;
-  line-height: 1.45;
-  transition: color 0.25s;
-}
-
-.parts button:is(:hover, [aria-current]) {
-  color: var(--ink);
-}
-
-.parts [aria-current] small {
-  color: var(--muted);
-}
-
-.shot {
-  margin: 32px 40px 0;
-}
-
-.shot .window {
-  border-radius: 12px 12px 0 0;
-}
-
-.camera {
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-}
-
-.camera video {
-  transform-origin: 0 0;
-  transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1);
-}
-
-[data-part="1"] .camera video {
-  transform: translate(-13%, -27%) scale(1.25);
-}
-
-[data-part="2"] .camera video {
-  transform: translate(-84%, -27%) scale(1.84);
-}
-
-/* Sharing, with the phone of the developer. */
-.split {
-  display: grid;
-  grid-template: 500px / 1fr 1fr;
+/* The real player, still at night */
+.evening {
   position: relative;
   isolation: isolate;
-  /* Not hidden: that could still be scrolled, by the focus for example. */
-  overflow: clip;
-  border-radius: inherit;
+  padding: 8vh clamp(12px, 3vw, 40px) 16vh;
+  background: linear-gradient(#0b1638, var(--night) 40%, #0a1030);
+  text-align: center;
 }
-
-/* The blue glow. It is a tenth larger than the card on every side, so its edge never shows when it moves. */
-.split::before {
-  content: "";
-  position: absolute;
+.evening .stars {
+  inset: 0;
   z-index: -1;
-  inset: -10%;
-  background: radial-gradient(58.33% 75% at 73.33% 91.67%, rgb(43 91 255 / 0.3), transparent);
-  transform: translate(calc(var(--turn-x, 0) * 5%), calc(var(--turn-y, 0) * 5%));
-  transition: transform 1s var(--out);
+  mask-image: linear-gradient(transparent, #000 20% 80%, transparent);
 }
-
-.split .text {
-  display: flex;
-  flex-direction: column;
-  padding: 52px 0 44px 48px;
-  text-align: left;
+.evening > h2,
+.scene h2 {
+  font-size: clamp(42px, min(5.8vw, 11vh), 108px);
 }
-
-.split .label {
-  align-self: flex-start;
-}
-
-.split .text p {
-  margin-inline: 0;
-  max-width: 310px;
-}
-
-.flow {
-  margin-top: auto;
-}
-
-.flow button {
-  position: relative;
-  width: 100%;
-  max-width: 310px;
-  padding: 9px 0;
-  font-size: 14.5px;
+.evening > p,
+.again p {
+  margin-top: 18px;
+  font-size: clamp(17px, 1.45vw, 22px);
   font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.evening > section {
+  margin-top: 4vh;
   text-align: left;
 }
 
-.flow button::before {
-  content: "";
-  position: absolute;
-  inset: 0 -14px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.08);
-}
-
-.flow span {
+/* The next day goes by faster. Each part starts in the color that the one above ends with. */
+.scene {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-/* A grey dot, and the bright one over it. */
-.flow span::before,
-.flow span::after {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--off);
-}
-
-.flow span::after {
-  position: absolute;
-  background: var(--amber);
-  box-shadow: 0 0 0 4px rgb(245 165 36 / 0.16);
-}
-
-.flow li:nth-child(2) span::after {
-  background: var(--sky);
-  box-shadow: 0 0 0 4px rgb(143 171 255 / 0.16);
-}
-
-.flow li:nth-child(3) span::after {
-  background: #f0f0f0;
-  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.12);
-}
-
-.flow button::before,
-.flow span,
-.flow span::after {
-  transition: opacity 0.3s;
-}
-
-.flow [aria-pressed="false"] span {
-  opacity: 0.62;
-}
-
-.flow [aria-pressed="false"]::before,
-.flow [aria-pressed="false"] span::after {
-  opacity: 0;
-}
-
-.split .phone {
-  position: relative;
-  justify-self: center;
-  margin-top: 48px;
-  width: 290px;
-  background: #2b2b30;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.14),
-    0 30px 70px -20px #000;
-  padding: 8px;
-  transform: perspective(1000px) rotateX(calc(var(--turn-y, 0) * -4deg)) rotateY(calc(var(--turn-x, 0) * 4deg));
-  transition: transform 0.6s var(--out);
-}
-
-.phone div {
-  position: relative;
-  overflow: hidden;
-  border-radius: 31px;
-  background: #0a0a0b;
-  padding-top: 20px;
-}
-
-/* The same phone after the press. */
-.phone img + img {
-  position: absolute;
-  inset: 20px 0 auto;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.sent .phone img + img {
-  opacity: 1;
-}
-
-.finger {
-  position: absolute;
-  top: calc(20px + (100% - 20px) * 0.485);
-  left: 50%;
-  margin: -23px;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: rgb(43 91 255 / 0.5);
-  opacity: 0;
-  transform: scale(1.7);
-  transition:
-    opacity 0.3s,
-    transform 0.4s var(--out);
-}
-
-.pressing .finger {
-  opacity: 1;
-  transform: none;
-}
-
-/* Exactly over the video in the two pictures of the phone: 713.5 of their 780 wide, 33 from the left, 97 from the
-   top, with corners of 26 above and 24 below. */
-.proof {
-  --label: 10.5px;
-  position: absolute;
-  top: calc(20px + (100% - 20px) * 97 / 1688);
-  left: calc(100% * 33 / 780);
-  width: calc(100% * 713.5 / 780);
-  overflow: hidden;
-  border-radius: 3.64% 3.64% 3.36% 3.36% / 6.48% 6.48% 5.98% 5.98%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s;
-}
-
-.retaken .proof {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* Four small ones. */
-.two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.two .card {
-  display: flex;
-  flex-direction: column;
-}
-
-.two .text {
-  margin-bottom: 26px;
-  padding: 32px 28px 0;
-}
-
-.two .text h3 {
-  font-size: 19px;
-  letter-spacing: -0.3px;
-}
-
-.two .text p {
-  font-size: 14.5px;
-}
-
-.crop {
-  overflow: hidden;
-  margin: auto 0 0 28px;
-  height: 210px;
-  border-radius: 12px 0 0;
-  background: #0a0a0c;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09);
-}
-
-.crop img {
-  width: auto;
-  max-width: none;
-  height: 100%;
-  transform-origin: 0 0;
-  transition: transform 0.8s var(--out);
-}
-
-.steps,
-.result {
-  display: grid;
-  margin-right: 28px;
-  place-items: center;
-  border-radius: 12px 12px 0 0;
-}
-
-.steps img {
-  width: 62%;
-  height: auto;
-}
-
-.result {
-  align-content: space-evenly;
-  background: none;
-  box-shadow: none;
-}
-
-.result img {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
-  transition:
-    opacity 0.35s,
-    transform 0.5s var(--out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .page .two .card {
-    transition: transform 0.5s var(--out);
-  }
-
-  .page .two .card:hover {
-    transform: translateY(-4px);
-  }
-
-  .card:hover .needs img {
-    transform: translateX(-46%);
-  }
-
-  .card:hover .replies img {
-    transform: scale(1.09);
-  }
-
-  .steps img {
-    transform-origin: 50% 60%;
-    transition: transform 0.7s var(--out);
-  }
-
-  .card:hover .steps img {
-    transform: scale(1.16);
-  }
-
-  .result img + img {
-    opacity: 0.35;
-  }
-
-  .card:hover .result img {
-    opacity: 0.35;
-    transform: scale(0.97);
-  }
-
-  .card:hover .result img + img {
-    opacity: 1;
-    transform: scale(1.03);
-  }
-}
-
-/* ---- One recording, or a Retake? ---- */
-
-.table {
-  width: 100%;
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-
-.table :is(td, th) {
-  width: 33.3%;
-  border-top: 1px solid var(--line);
-  padding: 20px 22px;
-  color: var(--muted);
-  text-align: left;
-  vertical-align: top;
-}
-
-.table th {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.table thead th {
-  border: 0;
-  font-size: 15.5px;
-}
-
-.table .us {
-  background: var(--up);
-  color: var(--ink);
-}
-
-.us > span:not(.check) {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.us svg {
-  width: 20px;
-  height: auto;
-}
-
-/* Written from left to right, one after the other. */
-.check {
-  display: inline-block;
-  margin-right: 9px;
-  clip-path: inset(0 100% 0 0);
-  color: var(--sky);
-  text-indent: 0;
-  transition: clip-path 0.5s var(--out);
-}
-
-.in .check {
-  clip-path: inset(0);
-}
-
-@media (scripting: none) {
-  .check {
-    clip-path: none;
-  }
-}
-
-.table tr:nth-child(2) .check {
-  transition-delay: 0.15s;
-}
-
-.table tr:nth-child(3) .check {
-  transition-delay: 0.3s;
-}
-
-.table tr:nth-child(4) .check {
-  transition-delay: 0.45s;
-}
-
-.table tr:nth-child(5) .check {
-  transition-delay: 0.6s;
-}
-
-@media (width >= 761px) {
-  .table td.us {
-    padding-left: 46px;
-    text-indent: -24px;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .table tbody tr > * {
-    transition:
-      background-color 0.2s,
-      color 0.2s;
-  }
-
-  .table tbody tr:hover > * {
-    background-color: rgb(255 255 255 / 0.035);
-  }
-
-  .table tbody tr:hover > .us {
-    background-color: rgb(43 91 255 / 0.2);
-  }
-
-  .table tbody tr:hover td:last-child {
-    color: #77777f;
-    text-decoration: line-through;
-    text-decoration-color: rgb(143 171 255 / 0.6);
-  }
-}
-
-/* ---- Your recordings stay yours, and the questions ---- */
-
-.list {
-  padding: 6px 28px;
-}
-
-.list div {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 15px 0;
-  font-size: 14.5px;
-}
-
-.list div + div {
-  border-top: 1px solid var(--line);
-}
-
-.list dt {
-  color: var(--muted);
-}
-
-.list dd {
-  font-weight: 500;
-  text-align: right;
-}
-
-.questions {
-  margin: auto;
-  width: calc(100% - 40px);
-  max-width: 672px;
-}
-
-.questions details {
-  border-top: 1px solid var(--line);
-}
-
-.questions details:last-child {
-  border-bottom: 1px solid var(--line);
-}
-
-.questions details::details-content {
+  isolation: isolate;
   overflow: clip;
-  height: 0;
-  opacity: 0;
-  transition:
-    height 0.4s var(--out),
-    opacity 0.3s,
-    content-visibility 0.4s allow-discrete;
+  background: linear-gradient(var(--from), var(--top) 24%, var(--mid) 54%, var(--low) 78%, var(--to));
 }
-
-.questions details[open]::details-content {
-  height: auto;
-  opacity: 1;
+/* What is in a part dissolves just below the bar at the top, and never lies cut in half behind it.
+   --gone is how much of it has gone by there: it starts when its top gets to that line, and ends with it. */
+@property --gone {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
-
+.clouds {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: max(46vh, 32vw);
+  /* The picture has its horizon at 46.6%: everything above that is empty. */
+  --wide: max(100vw, 160vh);
+  background: var(--near) center calc(var(--wide) * -0.25) / var(--wide) auto no-repeat,
+    var(--far) center calc(var(--wide) * -0.25) / var(--wide) auto no-repeat;
+  mask-image: linear-gradient(#000 45%, transparent);
+  pointer-events: none;
+}
+.again {
+  --from: #0a1030;
+  --to: #1862d4;
+  padding-bottom: 15vh;
+  text-align: center;
+}
+.again .under {
+  display: grid;
+  justify-items: center;
+  padding: 11vh clamp(20px, 3vw, 40px) 150px;
+  margin-bottom: -120px;
+}
+.again time {
+  margin-bottom: 1vh;
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 550;
+}
+.again .under > div {
+  width: min(1080px, 100%, 118vh);
+  margin-top: 4vh;
+  box-shadow: 0 0 0 9px rgb(255 255 255 / 0.4), 0 60px 100px -34px rgb(14 14 60 / 0.8);
+}
+.questions {
+  --from: #1862d4;
+  padding-bottom: 32vh;
+  background: linear-gradient(var(--from), #2a74d8 34%, #cfeaff 58%, #ffd9b0 74%, #ff9658 82%, #8c3a56 91%, var(--last, #2b1450));
+}
+/* They stay below the heading, which is as white as they are. */
+.questions .clouds {
+  bottom: 16vh;
+  height: calc(16vh + 120px);
+}
+.questions .under {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(28px, 5vw, 90px);
+  padding: 11vh max(clamp(20px, 3vw, 40px), 50vw - 660px) 150px;
+  margin-bottom: -110px;
+}
+.questions .under > div {
+  padding: 10px clamp(20px, 2.4vw, 36px);
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.25), 0 50px 90px -34px rgb(8 40 110 / 0.7);
+  color: var(--ink);
+}
+.questions details + details {
+  border-top: 1px solid rgb(28 36 66 / 0.1);
+}
 .questions summary {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 18px 2px;
+  gap: 16px;
+  min-height: 72px;
   cursor: pointer;
-  font-size: 15.5px;
-  font-weight: 500;
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
   list-style: none;
-  transition: padding 0.3s var(--out);
 }
-
+.page .questions :focus-visible {
+  outline-color: #2560d8;
+}
+.questions summary:hover {
+  color: #2560d8;
+}
 .questions summary::-webkit-details-marker {
   display: none;
 }
-
-.questions summary::after {
-  content: "+";
-  color: var(--muted);
-  font-size: 20px;
-  line-height: 1.1;
-  transition: transform 0.2s;
+/* An answer slides open: its row grows from nothing to its own height. */
+.questions details::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease,
+    content-visibility 0.38s allow-discrete;
 }
-
-.questions details[open] summary::after {
-  transform: rotate(45deg);
+.questions details[open]::details-content {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
-
-.questions summary:hover {
-  padding-left: 8px;
-}
-
 .questions details p {
-  max-width: 640px;
-  padding: 0 40px 22px 2px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.6;
+  max-width: 60ch;
+  min-height: 0;
+  overflow: hidden;
+  color: #59607a;
+  font-size: 17px;
+}
+.questions details p::after {
+  content: "";
+  display: block;
+  height: 24px;
+}
+.questions summary svg {
+  transition: rotate 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.questions details[open] summary svg {
+  rotate: 180deg;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .list div {
-    transition: padding 0.3s var(--out);
-  }
-
-  .list div:hover {
-    padding-inline: 8px;
-  }
-
-  .list dt {
-    transition: color 0.2s;
-  }
-
-  .list div:hover dt {
-    color: var(--ink);
-  }
-
-  .questions details {
-    transition: opacity 0.25s;
-  }
-
-  .questions:has(summary:hover) details:not(:hover, [open]) {
-    opacity: 0.45;
-  }
-
-  .questions summary:hover::after {
-    color: var(--sky);
-  }
-}
-
-/* ---- The end ---- */
-
-.end {
+/* The end: the sun is the button */
+.turn {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: 14vh;
   text-align: center;
 }
-
-.end h2 {
-  font-size: 52px;
-  letter-spacing: -1px;
-  line-height: 1.05;
+.turn h2 {
+  font-size: clamp(50px, min(6.2vw, 11.5vh), 112px);
 }
-
-.end > p {
-  margin-top: 14px;
-  color: var(--muted);
-}
-
-.frame {
+.sunButton {
   position: relative;
-  isolation: isolate;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: clamp(170px, 30vh, 300px);
+  margin-top: 4vh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disc);
+  color: var(--on-disc, #fff);
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.35);
+  font-size: clamp(28px, 3.4vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  transition: scale 0.4s var(--ease);
+}
+/* The glow is a gradient: Chrome draws a shadow this wide in visible squares. */
+.sunButton::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 40%,
+    rgb(var(--halo) / 0.32) 40%,
+    rgb(var(--halo) / 0.12) 62%,
+    rgb(var(--halo) / 0.06) 82%,
+    transparent
+  );
+  pointer-events: none;
+}
+.sunButton:hover {
+  scale: 1.05;
+}
+.sunButton span {
+  translate: 0 -32%;
+}
+/* The name comes up out of the clouds, between the far and the near ones. */
+.wordmark {
+  position: absolute;
+  bottom: 12.5vh;
+  left: 0;
+  right: 0;
+  z-index: 2; /* the sun goes down behind it */
+  background: linear-gradient(#fff 35%, var(--word));
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+  font-size: min(29.5vw, 54vh);
+  font-weight: 650;
+  letter-spacing: -0.08em;
+  line-height: 0.86;
+  pointer-events: none;
+}
+/* One line, where the clouds end in the deep color of this sky. */
+.turn::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  height: 27vh;
+  background: linear-gradient(transparent, var(--deep) 70%);
+  pointer-events: none;
+}
+.foot {
+  position: absolute;
+  inset: auto clamp(16px, 3vw, 44px) 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  height: 76px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+/* The time at one end and the name at the other, so that the links are in the middle. */
+.foot > :is(p, span) {
+  flex: 1;
+}
+.foot > p {
+  text-align: left;
+}
+.foot > span {
+  text-align: right;
+}
+/* The line above it is the whole day, with the sun where it is now. */
+.foot input {
+  position: absolute;
+  inset: -22px 0 auto;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(90deg, #5a74c8, #ffb48c 27%, #8fd0ff 42% 64%, #ff7a45 77%, #5a74c8 92%) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.foot input:active,
+.foot input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+/* The time above the sun, while it is touched. */
+.foot output {
+  position: absolute;
+  top: -58px;
+  left: calc(13px + (100% - 26px) * var(--sun-at));
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  opacity: 0;
+  translate: -50% 6px;
+  transition: opacity 0.2s, translate 0.2s var(--ease);
+  pointer-events: none;
+}
+.foot input:is(:hover, :active, :focus-visible) + output {
+  opacity: 1;
+  translate: -50% 0;
+}
+.foot input::-webkit-slider-thumb {
+  appearance: none;
+  cursor: grab;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--disc);
+  box-shadow: 0 0 0 5px rgb(255 255 255 / 0.28), 0 0 26px 6px rgb(var(--halo) / 0.6);
+  transition: scale 0.25s var(--ease);
+}
+.foot input::-moz-range-thumb {
+  cursor: grab;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--disc);
+  box-shadow: 0 0 0 5px rgb(255 255 255 / 0.28);
+}
+.foot input:hover::-webkit-slider-thumb {
+  scale: 1.2;
+}
+.foot button {
+  padding-block: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.foot > span img {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  margin-left: 10px;
+  border-radius: 50%;
+}
+.foot b {
+  margin-right: 6px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.foot nav {
+  display: flex;
+}
+.foot a {
+  position: relative;
+  padding: 12px 14px;
+}
+.foot a::after {
+  content: "";
+  position: absolute;
+  inset: auto 14px 9px;
+  height: 1.5px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale 0.3s var(--ease);
+}
+.foot a:hover::after {
+  scale: 1;
+}
+
+/* The end in each light: the deep color below, and what the sun button is made of.
+   They are registered as colors, so that one sky turns into the next. */
+@property --top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #04071c;
+}
+@property --mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #101f4c;
+}
+@property --low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #223c78;
+}
+@property --deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #070d2a;
+}
+@property --word {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffd0c0;
+}
+.turn {
+  --disc: radial-gradient(circle at 50% 30%, #ff8a4c, var(--rec) 70%);
+  --halo: 255 190 130;
+  transition: --top 0.7s, --mid 0.7s, --low 0.7s, --deep 0.7s, --word 0.7s;
+}
+.turn :is(.far, .near) {
+  transition: background-image 0.7s;
+}
+.turn[data-time="dawn"] {
+  --deep: #3a3f8f;
+}
+.turn[data-time="noon"] {
+  --deep: #1152b8;
+  --disc: radial-gradient(circle at 50% 30%, #fff3b8, #ffc93d 75%);
+  --on-disc: var(--ink);
+  --word: #4c97f2;
+}
+.turn[data-time="dusk"] {
+  --deep: #3a1650;
+}
+.turn[data-time="night"] {
+  --deep: #070d2a;
+  --disc: radial-gradient(circle at 50% 30%, #fff, #cfdcff 85%);
+  --on-disc: var(--ink);
+  --halo: 190 208 255;
+  --word: #9fb4f0;
+}
+.turn:not([data-time="night"]) .stars {
+  display: none;
+}
+/* The day before it ends in that sky. */
+.page:has(.turn[data-time="noon"]) .questions {
+  background: linear-gradient(var(--from), #2a74d8 40%, #cfeaff 70%, #6fb0f0 88%, #1862d4);
+}
+.page:has(.turn[data-time="night"]) .questions {
+  --last: #04071c;
+}
+.page:has(.turn[data-time="dawn"]) .questions {
+  --last: #3d4fb4;
+}
+.unfinished {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: 100%;
+  margin: 18px auto 0;
+  padding: 6px 6px 6px 20px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+}
+.page .unfinished p {
+  max-width: none;
+  margin: 0;
   overflow: hidden;
-  margin-top: 44px;
-  border-radius: 16px;
-  background: #7a5cf0;
-  padding: 28px 28px 0;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-.frame::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -45%;
-  background: linear-gradient(120deg, #f0835a 12%, #e2607a 36%, #7a5cf0 62%, #2b5bff 88%);
-  animation: drift 14s ease-in-out infinite alternate;
+/* Without movement the first scene keeps only its first words, with the window low in the clouds. */
+.moment:first-child .say {
+  display: none;
 }
-
-.frame::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--grain);
-}
-
-@keyframes drift {
-  from {
-    transform: translate(12%, 9%);
+/* The words change sides through the day, with the big thing next to them. */
+@media (width >= 900px) {
+  .moment[data-side] {
+    --edge: max(7vw, 50vw - 88vh);
   }
-  to {
-    transform: translate(-12%, -9%);
+  .moment[data-side] .words {
+    justify-items: start;
+    width: 46vw;
+    margin-left: var(--edge);
+    padding: 0;
+    text-align: left;
+  }
+  .moment[data-side="right"] .words {
+    margin-left: 52vw;
+  }
+  .moment[data-side] h2 {
+    max-width: 4.4em;
+    font-size: clamp(54px, min(7.4vw, 12.8vh), 206px);
+    line-height: 0.88;
+  }
+  .moment[data-side] .thing {
+    inset: 21vh var(--edge) auto 50vw;
+  }
+  .moment[data-side="right"] .thing {
+    inset: 17vh 52vw auto var(--edge);
+  }
+  .chat {
+    width: min(40vw, 60vh);
+    font-size: clamp(15px, min(1.5vw, 2.1vh), 30px);
+  }
+  .phone {
+    width: min(33vw, 46vh);
+    border-width: 12px;
+    border-radius: 64px;
+  }
+}
+.first {
+  top: 22vh;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky:not(.now) .sun {
+    translate: 5vw 10vh;
+  }
+  .first .face {
+    transform: translateY(-135%);
   }
 }
 
-.frame .window {
-  border-radius: 12px 12px 0 0;
-}
+/* Everything that scrolling moves */
+@media (prefers-reduced-motion: no-preference) {
+  /* The mouse moves these, see Drift. A bit larger than the window, so that no edge shows. */
+  .far,
+  .near,
+  .clouds,
+  .wordmark {
+    will-change: transform, translate;
+  }
+  .far {
+    scale: 1.05;
+  }
+  .near {
+    scale: 1.1;
+  }
+  .clouds {
+    scale: 1.06 1;
+  }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .frame .window {
-      animation: lift linear both;
+  @supports (animation-timeline: view()) {
+    .page {
+      timeline-scope: --play;
+    }
+    .evening > section {
+      view-timeline: --play;
+    }
+    /* Out of the way of the player. */
+    .bar:not(:focus-within) {
+      animation: aside linear both;
+      animation-timeline: --play;
+      animation-range: entry 88% exit 90%;
+    }
+    @keyframes aside {
+      8%,
+      92% {
+        transform: translateY(-90px);
+      }
+    }
+
+    .under {
+      mask-image: linear-gradient(transparent var(--gone), #000 calc(var(--gone) + 40px));
+      view-timeline: --under block 78px 0px;
+      animation: dissolve linear both;
+      animation-timeline: --under;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+    @keyframes dissolve {
+      to {
+        --gone: 100%;
+      }
+    }
+
+    .day {
+      height: 778vh;
+      timeline-scope: --lead, --day;
+    }
+    /* First the wall flies by, and then the day runs. */
+    .lead {
+      bottom: auto;
+      height: 260vh;
+      view-timeline: --lead;
+    }
+    .run {
+      top: 118vh;
+      view-timeline: --day;
+    }
+    .wall {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      background: none;
+      pointer-events: none;
+      /* Down there are the clouds. */
+      mask-image: linear-gradient(#000 80%, transparent 98%);
+    }
+    .wall :is(h2, p, figure) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --lead;
+    }
+    .wall :is(h2, p) {
+      animation-name: say;
+      animation-range: contain 14% contain 100%;
+    }
+    @keyframes say {
+      from {
+        opacity: 0;
+        transform: translateY(12vh);
+      }
+      20%,
+      66% {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+      }
+      82%,
+      to {
+        opacity: 0;
+        transform: translateY(-12vh);
+        visibility: hidden;
+      }
+    }
+    .wall figure {
+      animation-name: fly;
+      animation-range: contain 4% contain 100%;
+    }
+    /* Quick in, slow while it is read, quick out. The near ones faster. */
+    @keyframes fly {
+      from {
+        transform: translateY(calc(var(--near) * 130vh));
+        visibility: hidden;
+      }
+      30% {
+        transform: translateY(calc(var(--near) * 3vh));
+        visibility: visible;
+      }
+      70% {
+        transform: translateY(calc(var(--near) * -3vh));
+        visibility: visible;
+      }
+      to {
+        transform: translateY(calc(var(--near) * -150vh));
+        visibility: hidden;
+      }
+    }
+    /* The window goes under for as long as that takes. */
+    .moment:first-child .thing {
+      animation: under linear both;
+      animation-timeline: --lead;
+      animation-range: contain 0% contain 100%;
+    }
+    @keyframes under {
+      22%,
+      68% {
+        translate: 0 75vh;
+      }
+      92% {
+        translate: none;
+      }
+    }
+    .pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: clip;
+    }
+    .moment {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+    }
+    .moment,
+    .moment :is(.far, .near, .sun, .hero, .say, .say time, .end i, .thing > *, .clock, .note, .track i) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --day;
+    }
+    /* The light changes. */
+    .moment:nth-child(n + 2) {
+      /* Only the first has buttons, and the others lie over it unseen. */
+      pointer-events: none;
+      animation-name: appear;
+      animation-range: contain calc(var(--come) - 4%) contain calc(var(--come) + 1%);
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+    /* Not drawn any more once the next one lies over it. */
+    .moment:not(:last-child) {
+      animation-name: appear, covered;
+      animation-fill-mode: both, forwards;
+      animation-timeline: --day, --day;
+      animation-range: contain calc(var(--come) - 4%) contain calc(var(--come) + 1%), contain calc(var(--go) + 5%) contain calc(var(--go) + 6%);
+    }
+    .moment:first-child {
+      animation-name: none, covered;
+    }
+    @keyframes covered {
+      99% {
+        visibility: visible;
+      }
+      to {
+        visibility: hidden;
+      }
+    }
+    /* The camera flies on, so the near clouds go by faster. */
+    .moment .far {
+      animation-name: farther;
+      animation-range: contain 0% contain 100%;
+    }
+    .moment .near {
+      animation-name: nearer;
+      animation-range: contain 0% contain 100%;
+    }
+    @keyframes farther {
+      to {
+        transform: scale(1.14);
+      }
+    }
+    @keyframes nearer {
+      from {
+        transform: translateY(-3vh);
+      }
+      to {
+        transform: translateY(6vh) scale(1.32);
+      }
+    }
+    .moment .sun {
+      animation-name: rise;
+      animation-range: contain 0% contain 82%;
+    }
+    /* Low while there are words above it, and across the top while the light changes. */
+    @keyframes rise {
+      from {
+        transform: translate(4vw, 12vh);
+      }
+      12% {
+        transform: translate(9vw, 1vh);
+      }
+      24% {
+        transform: translate(9vw, -4vh);
+      }
+      32% {
+        transform: translate(0, -80vh);
+      }
+      58% {
+        transform: translate(-60vw, -80vh);
+      }
+      70% {
+        transform: translate(-67vw, -5vh);
+      }
+      92% {
+        transform: translate(-67vw, 2vh);
+      }
+      to {
+        transform: translate(-67vw, 24vh);
+      }
+    }
+    /* At night it is the moon. */
+    .moment[data-time="night"] .sun {
+      animation-name: moon;
+      animation-range: contain 76% contain 100%;
+    }
+    @keyframes moon {
+      from {
+        transform: translate(-2vw, 26vh);
+      }
+      to {
+        transform: translate(4vw, -6vh);
+      }
+    }
+
+    .moment:first-child .say {
+      display: block;
+    }
+    .first {
+      top: 0;
+    }
+    .moment .words .hero {
+      animation-name: leave;
+      animation-timeline: --lead;
+      animation-range: contain 2% contain 22%;
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: translateY(-22vh);
+        visibility: hidden;
+      }
+    }
+    /* The words, and what surfaces out of the clouds under them. The last ones have no --go, and stay. */
+    .moment .say {
+      animation-name: come, go;
+      animation-fill-mode: backwards, forwards;
+      animation-range: contain calc(var(--come) - 2%) contain calc(var(--come) + 2%), contain calc(var(--go, 200%) - 1%) contain calc(var(--go, 200%) + 1.5%);
+      animation-timeline: --day, --day;
+    }
+    @keyframes come {
+      from {
+        opacity: 0;
+        transform: translateY(9vh);
+      }
+    }
+    @keyframes go {
+      to {
+        opacity: 0;
+        transform: translateY(-9vh);
+      }
+    }
+    /* The last words dissolve below the bar too, when the day scrolls away. */
+    .moment:last-child .words {
+      padding-bottom: 16vh; /* a mask also cuts: room for the glow of the moon */
+      mask-image: linear-gradient(transparent calc(var(--passed) + 58px), #000 calc(var(--passed) + 98px));
+      animation: pass linear both;
+      animation-timeline: --day;
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes pass {
+      to {
+        --passed: 100vh;
+      }
+    }
+    /* The clock runs on to the next time, and the moon comes up to its place. */
+    .moment .say time {
+      animation-name: run;
+      animation-timing-function: ease-out;
+      animation-range: contain calc(var(--come) - 1%) contain calc(var(--come) + 6%);
+    }
+    @keyframes run {
+      from {
+        --now: var(--from);
+      }
+    }
+    .moment .end i {
+      animation-name: moonrise;
+      animation-timing-function: ease-out;
+      animation-range: contain var(--come) contain calc(var(--come) + 13%);
+    }
+    @keyframes moonrise {
+      from {
+        transform: translate(1em, 3em);
+      }
+    }
+    .moment .thing > * {
+      animation-name: surface, sink;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), ease-in;
+      animation-fill-mode: backwards, forwards;
+      animation-range: contain calc(var(--come) - 0.5%) contain calc(var(--come) + 6%), contain calc(var(--go, 200%) - 2%) contain calc(var(--go, 200%) + 1.5%);
+      animation-timeline: --day, --day;
+    }
+    @keyframes surface {
+      from {
+        transform: translateY(var(--under, 62vh));
+      }
+    }
+    @keyframes sink {
+      to {
+        transform: translateY(62vh);
+      }
+    }
+    /* The night gives way to the morning, and its clouds too. */
+    .moment:first-child :is(.now, .near) {
+      animation-timeline: --day;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    .moment:first-child .sky.now {
+      animation-name: away;
+      animation-range: contain 0.5% contain 8%;
+    }
+    .moment:first-child .near.now {
+      animation-name: nearer, away;
+      animation-timeline: --day, --day;
+      animation-range: contain 0% contain 100%, contain 0.5% contain 8%;
+    }
+    .moment:first-child .near:not(.now) {
+      animation-name: nearer, appear;
+      animation-timeline: --day, --day;
+      animation-range: contain 0% contain 100%, contain 0.5% contain 8%;
+    }
+    .moment .now .sun {
+      animation: none;
+    }
+    @keyframes away {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+    /* The face waits at the top of the window, where it is seen at once, and goes down to its corner. */
+    .first .face {
+      animation: settle ease-in-out both;
+      animation-timeline: --day;
+      animation-range: contain 1% contain 11%;
+    }
+    @keyframes settle {
+      from {
+        transform: translateY(-135%);
+      }
+    }
+    .moment .first {
+      --under: 22vh;
+      animation-range: contain 0% contain 12%, contain calc(var(--go) - 2%) contain calc(var(--go) + 1.5%);
+    }
+    .moment .clock {
+      animation-name: count;
+      animation-range: contain 4% contain 21%;
+    }
+    @keyframes count {
+      from {
+        --at: 2;
+      }
+      to {
+        --at: 59;
+      }
+    }
+    .track i {
+      animation-name: play;
+      animation-range: contain 60% contain 76%;
+    }
+    @keyframes play {
+      from {
+        transform: scaleX(0);
+      }
+    }
+    .window .note {
+      animation-name: pop;
+      animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+      animation-range: contain var(--come) contain calc(var(--come) + 2.5%);
+    }
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.7);
+      }
+    }
+    .face::before {
+      animation: speak 1.3s ease-in-out infinite alternate;
+    }
+    @keyframes speak {
+      40% {
+        transform: scale(1.05);
+      }
+      70% {
+        transform: scale(1.14);
+      }
+      to {
+        transform: scale(1.08);
+      }
+    }
+
+    .again .under > div {
+      animation: up linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
+    }
+    @keyframes up {
+      from {
+        transform: translateY(16vh) scale(0.92);
+      }
+    }
+    .turn {
+      view-timeline: --turn;
+    }
+    .sunButton {
+      animation: sunrise linear both;
+      animation-timeline: --turn;
+      animation-range: entry 15% contain 100%;
+    }
+    .wordmark {
+      animation: emerge linear both;
+      animation-timeline: --turn;
+      animation-range: entry 20% contain 100%;
+    }
+    @keyframes emerge {
+      from {
+        transform: translateY(16vh);
+      }
+    }
+    @keyframes sunrise {
+      from {
+        transform: translateY(12vh);
+      }
     }
   }
 }
 
-@keyframes lift {
-  from {
-    transform: translateY(90px) scale(0.95);
+/* Room beside the posters. */
+@media (width >= 1100px) {
+  .window .note[data-name="Jonas"] {
+    right: -34%;
   }
 }
-
-.footer {
-  position: relative;
-  overflow: clip;
-  margin-top: 170px;
-  background: radial-gradient(60% 70% at 50% 100%, rgb(43 91 255 / 0.16), transparent);
-}
-
-.glow {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(143 171 255 / 0.55), transparent);
-}
-
-.last {
-  display: flex;
-  justify-content: space-between;
-  gap: 40px;
-  padding-top: 56px;
-}
-
-.last p {
-  font: 400 30px/1.12 var(--serif);
-  letter-spacing: -0.4px;
-}
-
-.links {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  align-content: start;
-  gap: 2px 64px;
-}
-
-/* A line draws itself under the words. */
-.links a {
-  justify-self: start;
-  background: linear-gradient(currentColor, currentColor) 0 90% / 0 1px no-repeat;
-  padding: 4px 0;
-  color: var(--muted);
-  font-size: 14px;
-  transition:
-    color 0.2s,
-    background-size 0.35s var(--out);
-}
-
-.links a:hover {
-  background-size: 100% 1px;
-  color: var(--ink);
-}
-
-.fine {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding-top: 52px;
-  color: var(--dim);
-  font-size: 13px;
-}
-
-.fine s {
-  text-decoration-color: var(--blue);
-  text-decoration-thickness: 1.5px;
-}
-
-/* Typed, so that it can move. */
-@property --split {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 100;
-}
-
-.word {
-  --split: 100;
-  position: relative;
-  container-type: inline-size;
-  margin-top: 64px;
-  cursor: ew-resize;
-  touch-action: pan-y;
-  transition: --split 1.5s var(--out);
-}
-
-.word.in {
-  --split: 46;
-}
-
-.word.held {
-  transition: --split 0.12s linear;
-}
-
-.word b {
-  display: block;
-  margin: -0.12em -0.04em -0.33em;
-  padding: 0 0.04em;
-  color: #2a2a30;
-  font: 750 20cqw/1.1 var(--wide);
-  font-stretch: 130%;
-  letter-spacing: -0.035em;
-  text-align: center;
-  user-select: none;
-  white-space: nowrap;
-}
-
-.word .wordAfter {
-  position: absolute;
-  inset: 0 0 auto;
-  background: linear-gradient(180deg, #7f9dff, #2b5bff 62%, #1a3fc4) text;
-  clip-path: inset(0 0 0 calc(0.04em + var(--split) * (100% - 0.08em) / 100));
-  color: transparent;
-}
-
-.word i {
-  position: absolute;
-  top: -22px;
-  bottom: 0;
-  left: calc(var(--split) * 1%);
-  margin-left: -1px;
-  width: 2px;
-  background: linear-gradient(#fff, rgb(255 255 255 / 0.25));
-}
-
-.word i::before,
-.word i::after {
-  position: absolute;
-  top: -4px;
-  font: 500 12px/1 var(--font-dm), sans-serif;
-  white-space: nowrap;
-}
-
-.word i::before {
-  content: "Before";
-  right: 12px;
-  color: var(--muted);
-}
-
-.word i::after {
-  content: "After";
-  left: 12px;
-  color: var(--sky);
-}
-
-/* ---- A phone ---- */
-
-@media (width < 761px) {
-  :where(.page) section {
-    padding-top: 112px;
-  }
-
-  :where(.page) h2 {
-    font-size: 33px;
-  }
-
-  .top {
-    padding: 8px 0;
-  }
-
-  .top .topRow {
-    width: calc(100% - 24px);
-    grid-template-columns: 1fr auto;
-    padding: 0 8px 0 12px;
-  }
-
-  .nav,
-  .quiet {
+/* Room for the titles. */
+@media (760px <= width < 1000px) {
+  .wall figcaption img {
     display: none;
   }
-
-  .hero {
-    padding-top: 44px;
+}
+/* The whole player fits in the window, also on a small laptop. */
+@media (width >= 1024px) {
+  .evening > section {
+    max-width: max(800px, (100vh - 330px) * 2.6);
+    margin-inline: auto;
   }
-
-  .hero h1 {
-    font-size: 44px;
-    letter-spacing: -0.8px;
-  }
-
-  .pill {
-    min-width: 232px;
-  }
-
-  .facts span {
-    display: block;
-  }
-
-  .facts span + span::before {
-    content: none;
-  }
-
-  .stage {
-    margin-top: 40px;
-    aspect-ratio: 1 / 0.82;
-  }
-
-  .view .window {
-    width: 92%;
-  }
-
-  .dots {
-    height: 22px;
-    gap: 6px;
-  }
-
-  .dots i {
-    width: 7px;
-    height: 7px;
-  }
-
-  .arrow {
-    display: none;
-  }
-
-  .pause {
-    right: 10px;
-    bottom: 10px;
-    height: 32px;
-  }
-
-  .strip {
-    gap: 8px;
-  }
-
-  .strip button {
-    width: auto;
-    flex: 1;
-  }
-
-  .phones {
-    gap: 16px;
-    padding-top: 28px;
-  }
-
-  .phones .phone {
-    width: 138px;
-    border-radius: 22px;
-  }
-
-  .phones img {
-    border-radius: 17px;
-  }
-
-  .play {
-    padding: 16px;
-  }
-
-  .sides {
-    gap: 8px;
-  }
-
-  .wait {
-    display: none;
-  }
-
-  .ok {
-    height: 20px;
-    padding: 0 8px;
-  }
-
-  .step {
-    font-size: 13px;
-  }
-
-  .step b {
-    display: block;
-  }
-
-  .text {
-    padding: 32px 22px 0;
-  }
-
-  .parts {
-    gap: 8px;
-    margin: 24px 14px 0;
-  }
-
-  .parts b {
-    font-size: 13px;
-  }
-
-  .parts small {
-    display: none;
-  }
-
-  .shot {
-    margin: 26px 14px 0;
-  }
-
-  .split {
-    grid-template: none / 1fr;
-  }
-
-  .split .text {
-    padding: 32px 22px 0;
-  }
-
-  .split .text p {
-    max-width: none;
-  }
-
-  .flow {
-    margin-top: 18px;
-  }
-
-  .split .phone {
-    overflow: hidden;
-    margin-top: 26px;
-    width: 240px;
-    height: 330px;
-    border-radius: 34px 34px 0 0;
-    padding-bottom: 0;
-  }
-
-  .two {
-    grid-template-columns: 1fr;
-  }
-
-  .table :is(td, th) {
-    padding: 14px 11px;
-    font-size: 13px;
-  }
-
-  .table thead th {
+}
+@media (width < 760px) {
+  .foot {
     font-size: 14px;
   }
-
-  .check {
+  .foot:not([data-moved]) p,
+  .foot[data-moved] nav,
+  .foot a:not([href="#questions"], [href="/sign-in"]),
+  .wall em {
     display: none;
   }
-
-  .list {
-    padding: 4px 18px;
+  .foot a:first-child ~ a[href="#questions"] {
+    padding-left: 0;
   }
-
-  .end h2 {
-    font-size: 38px;
+  .bar nav,
+  .bar a:nth-of-type(2) {
+    display: none;
   }
-
-  .frame {
-    padding: 14px 14px 0;
+  .bar {
+    gap: 90px;
   }
-
-  .footer {
-    margin-top: 120px;
+  .window {
+    width: 88vw;
   }
-
+  .thing {
+    inset-block-start: 46vh;
+  }
+  /* No room beside the posters: they are above and below. */
+  .window .note {
+    left: 22%;
+    font-size: 14px;
+  }
+  .window .note[data-name="Priya"] {
+    top: 92%;
+    right: 9%;
+  }
+  .window .note[data-name="Jonas"] {
+    top: 131%;
+    right: 0;
+    border-radius: 22px 5px 22px 22px;
+  }
+  .say h2:has(.end) {
+    font-size: 17vw;
+  }
+  .wall {
+    align-content: start;
+    padding-top: 33vh;
+  }
+  .wall p {
+    max-width: 24ch;
+  }
+  .wall figure {
+    inset: var(--phone);
+  }
+  .wall figure:not([data-phone]) {
+    display: none;
+  }
   .last {
-    flex-direction: column;
-    gap: 28px;
-    padding-top: 40px;
+    margin-top: 4vh;
+    zoom: 1.1;
   }
-
-  .links {
-    justify-content: start;
-    gap: 4px 40px;
+  .wordmark {
+    bottom: 17vh;
   }
-
-  .fine {
-    font-size: 12.5px;
+  /* Here it lies on the white clouds. */
+  .turn[data-time="noon"] .wordmark {
+    background-image: linear-gradient(#1862d4, #3f8bee);
   }
-
-  .word {
-    margin-top: 52px;
+  .board > span {
+    display: none;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page,
-  .page *,
-  .page ::before,
-  .page ::after {
-    animation: none !important;
-    transition: none !important;
+  /* Beside the short second line. */
+  .now .sun {
+    top: 21vh;
+    left: 85%;
+    width: 48px;
   }
-
-  html:has(.page) {
-    scroll-behavior: auto;
+  .first .pill {
+    left: 63%;
   }
-
-  .page .reveal {
-    opacity: 1;
-    transform: none;
+  .face {
+    left: 3%;
+    width: 27%;
   }
-
-  /* The line of the picture stays in the middle. */
-  .page .proof {
-    pointer-events: none;
+  .hero h1 {
+    font-size: 25vw;
+  }
+  .questions .under {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pill i:nth-of-type(n + 20) {
+    display: none;
   }
 }
