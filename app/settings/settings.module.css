@@ -46,6 +46,10 @@
   border-radius: 99px;
   background: var(--fill);
 }
+/* Empty: not even a dot. */
+.bar[value="0"]::-webkit-progress-value {
+  min-width: 0;
+}
 .bar::-moz-progress-bar {
   border-radius: 99px;
   background: var(--fill);

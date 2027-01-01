@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { setVerdict } from "@/app/actions";
+import { Icon } from "@/app/icons";
 import { CopyLink } from "@/app/r/[token]/copy-link";
 import { Room, Watch, type Team } from "@/app/r/[token]/watch";
 import css from "@/app/r/[token]/watch.module.css";
@@ -110,7 +111,8 @@ export function OwnView({
       actions={
         <>
           <Link href="/" className={css.yours}>
-            Your videos
+            <Icon name="videos" className="size-5" />
+            <span>Your videos</span>
           </Link>
           {report.linkOn && arrival !== "failed" && (
             <CopyLink token={report.shareToken} look={linkIsMain ? "solid" : "quiet"} />
@@ -141,18 +143,16 @@ export function OwnView({
         />
       </Room>
       {(retakes.length > 1 || story.claims.length > 0) && (
-        <section aria-label="More about this video" className={css.next}>
-          <History
-            createdAt={story.createdAt}
-            claims={story.claims}
-            retakes={retakes}
-            open={open}
-            onOpen={(id) => {
-              setOpenId(id);
-              scrollTo(0, 0);
-            }}
-          />
-        </section>
+        <History
+          createdAt={story.createdAt}
+          claims={story.claims}
+          retakes={retakes}
+          open={open}
+          onOpen={(id) => {
+            setOpenId(id);
+            scrollTo(0, 0);
+          }}
+        />
       )}
     </Watch>
   );

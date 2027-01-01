@@ -152,15 +152,20 @@
   background: radial-gradient(closest-side, rgb(255 240 220 / 0.3) 20%, rgb(255 240 220 / 0.08) 52%, transparent);
 }
 
-/* No room beside the line: between the logo and the button, where it gets brighter instead of higher. */
+/* No room beside the line: above it, where it gets brighter instead of higher. See .page in account-pages.module.css. */
 @media (width < 1024px) {
   .sun {
-    --size: 48px;
-    top: 8px;
-    right: calc(50% - 24px);
+    --size: 40px;
+    top: 92px;
+    right: calc(50% - 20px);
     opacity: max(var(--night), 0.35 + 0.65 * var(--up));
     translate: none;
     transition: opacity 1.2s;
+  }
+}
+@media (width < 40rem) {
+  .sun {
+    top: 84px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

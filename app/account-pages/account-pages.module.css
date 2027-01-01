@@ -65,6 +65,19 @@
   text-wrap: balance;
 }
 
+/* The room of the sun above the line. */
+@media (width < 1024px) {
+  .page {
+    padding-top: 94px;
+  }
+}
+/* A small phone: the button of the form is in the first window. */
+@media (width < 640px) and (height < 740px) {
+  .title {
+    font-size: 44px;
+  }
+}
+
 /* The room of the sun on both sides, so that the line stays in the middle: see rise.module.css. */
 @media (width >= 1024px) {
   .title {

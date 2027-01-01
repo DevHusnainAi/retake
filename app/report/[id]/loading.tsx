@@ -35,8 +35,8 @@ export default function Loading() {
             </div>
           )}
         </section>
-        <section className={css.panel} />
         <section className={css.ask} />
+        <section className={css.panel} />
       </Watch>
     </div>
   );

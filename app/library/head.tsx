@@ -8,7 +8,7 @@ import type { Place } from "./space-menu";
 export function Head({
   name,
   says,
-  isGuest = false,
+  onlyHere,
   place,
   search = "",
   onSearch,
@@ -19,8 +19,8 @@ export function Head({
   name?: string;
   /** What the list shows, in a few words. Empty while that is on its way. */
   says: string;
-  /** Their videos are only in this browser. */
-  isGuest?: boolean;
+  /** How many videos a guest has: they are only in this browser. Missing for everyone else. */
+  onlyHere?: number;
   /** The open workspace. */
   place?: Place | null;
   search?: string;
@@ -66,9 +66,9 @@ export function Head({
             {people}
           </Link>
         )}
-        {isGuest && (
+        {onlyHere !== undefined && (
           <p className={styles.guest}>
-            Only in this browser. <Link href="/sign-up">Keep them</Link>
+            Only in this browser. <Link href="/sign-up">{onlyHere === 1 ? "Keep it" : "Keep them"}</Link>
           </p>
         )}
       </div>

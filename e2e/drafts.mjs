@@ -50,7 +50,7 @@ try {
   await page.waitForURL("**/?show=drafts");
   await page.getByRole("status").getByText("Two drafts.", { exact: true }).waitFor();
   assert.equal(await page.locator("main li").count(), 2);
-  assert.equal(await page.getByText("Only on this device").count(), 2);
+  assert.equal(await page.locator("main li").getByText("Only on this device").count(), 2);
   for (const [name, width, height] of [["desktop", 1440, 900], ["tablet", 1024, 768], ["phone", 390, 664], ["small", 320, 568]]) {
     await page.setViewportSize({ width, height });
     await page.reload();

@@ -17,6 +17,7 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
   const [noPhoto, setNoPhoto] = useState(false);
   const { busy, answer, send, clear } = useAnswer(
     (form) => {
+      setNoPhoto(false);
       form.delete("photo");
       if (chosen) form.set("photo", chosen.file);
       return changeProfile(form);
@@ -37,7 +38,7 @@ export function Profile({ email, name = "", photo }: { email: string; name?: str
     }
   }
 
-  const problem = noPhoto ? "This photo did not open. Try another one." : answer && "error" in answer ? answer.error : null;
+  const problem = answer && "error" in answer ? answer.error : noPhoto ? "This photo did not open. Try another one." : null;
   const shown = chosen?.url ?? photo;
   return (
     // Pressed before React is there, the browser sends the form itself. Never in the address.

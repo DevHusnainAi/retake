@@ -97,7 +97,7 @@
 
 .chip {
   position: absolute;
-  bottom: 10px;
+  top: 10px;
   left: 10px;
   height: 26px;
   padding: 0 10px;
@@ -116,17 +116,19 @@
   left: auto;
 }
 .chip.time {
-  top: 10px;
+  top: auto;
   right: 10px;
-  bottom: auto;
+  bottom: 10px;
   left: auto;
 }
 
-/* The only light one on a picture, so it is seen first. */
+/* The only light one on a picture, so it is seen first. Beside the time: the names have the corners at the top, and the
+   face of who recorded it the one at the bottom left. */
 .news {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 0;
+  right: 64px;
+  margin-top: calc(62.5% - 37px); /* the picture is as high as 10/16 of the card */
   display: flex;
   align-items: center;
   gap: 7px;
@@ -283,6 +285,12 @@
   }
   [data-few="1"] .card .take {
     grid-area: 1 / 1 / -1 / 2;
+  }
+  [data-few="1"] .card .news {
+    top: auto;
+    bottom: 9px;
+    grid-area: 1 / 1 / -1 / 2;
+    margin: 0;
   }
   [data-few="1"] .card > :not(a, .copy, .take),
   [data-few="1"] .card h3 {

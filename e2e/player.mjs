@@ -42,7 +42,9 @@ async function apart(page) {
     waits: document.querySelector("[data-waiting=true]") !== null,
   }));
   if (waits) return null;
-  const [a, b] = at.map((t, side) => t - (MARKS[side].findLast((mark) => mark <= t) ?? 0));
+  // Both from the same step. The player goes on to the next one 0.1 s before its mark: see HOLD in lib/use-side-by-side.ts.
+  const step = Math.max(...at.map((t, side) => MARKS[side].findLastIndex((mark) => mark - 0.1 <= t)));
+  const [a, b] = at.map((t, side) => t - (MARKS[side][step] ?? 0));
   return Math.abs(a - b);
 }
 
@@ -73,7 +75,7 @@ async function mouseAndKeys(report) {
   }
   await page.mouse.up();
   await near(page, 40);
-  assert.ok(await isPlaying(page), "dragging stopped it");
+  assert.ok(await isPlaying(page), `dragging stopped it at ${await times(page)}`);
   assert.equal(await page.evaluate(() => window.__jumps), 0, "a video loaded again or jumped");
   const measured = gaps.filter((gap) => gap !== null);
   assert.ok(measured.length >= 3, "the two were hardly ever in step");
@@ -216,13 +218,40 @@ async function sideBySide(report, why) {
   console.log(`OK side by side: ${why}`);
 }
 
+/** Someone goes to a step while the second video is still on its way: its still picture stays until then. */
+async function slow({ bug, retake, ...report }) {
+  const still = execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720", "-frames:v", "1", "-f", "mjpeg", "-"]);
+  for (const { path } of [bug, retake])
+    check(await admin.storage.from("videos").upload(`${path}.jpg`, still, { contentType: "image/jpeg" }));
+  const page = await (await open()).newPage();
+  let release;
+  const gate = new Promise((ok) => (release = ok));
+  await page.route(new RegExp(`${retake.path}\\?`), async (route) => {
+    await gate;
+    return route.continue();
+  });
+  await page.goto(`${BASE}/r/${report.token}`);
+  await page.waitForFunction(() => document.querySelector("video").readyState >= 2);
+  const stills = page.locator("[class*=compare] img");
+  assert.equal(await stills.count(), 2);
+  await page.locator("[data-steps] button").nth(1).click();
+  await page.waitForFunction(() => document.querySelector("video").currentTime > 1);
+  assert.equal(await page.locator("[class*=after] img").count(), 1, "After is black while its video loads");
+  await page.screenshot({ path: `${SHOTS}/player-slow.png` });
+  release();
+  await page.waitForFunction(() => [...document.querySelectorAll("video")].every((v) => v.readyState >= 2 && v.currentTime > 0.9));
+  assert.equal(await stills.count(), 0, "a still covers the video");
+  await page.close();
+  console.log("OK a still picture stays until its video is there");
+}
+
 try {
   const user = await makeUser();
   const pair = async (times) => {
     const report = await addReport(user, "The save button does nothing", 8, MARKS[0]);
     return { ...report, retake: await addRecording(user, report.id, "retake", 7, times, "still_broken") };
   };
-  const [first, second, steps, shape] = await Promise.all([MARKS[1], MARKS[1], MARKS[1].slice(0, 2), MARKS[1]].map(pair));
+  const [first, second, steps, shape, late] = await Promise.all([MARKS[1], MARKS[1], MARKS[1].slice(0, 2), MARKS[1], MARKS[1]].map(pair));
   const tall = `${SHOTS}/tall.mp4`;
   execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=390x844:r=24:d=7", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tall]);
   check(await admin.storage.from("videos").upload(shape.retake.path, readFileSync(tall), { contentType: "video/mp4", upsert: true }));
@@ -231,6 +260,7 @@ try {
   await bugAlone(await addReport(user, title, 8, MARKS[0]), await addReport(user, title, 8, []));
   await mouseAndKeys(first);
   await finger(second);
+  await slow(late);
   await sideBySide(steps, "the retake has other steps");
   await sideBySide(shape, "a wide video and a tall one");
 } finally {
