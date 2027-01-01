@@ -75,7 +75,8 @@ async function readable(user, [width, height], sky) {
         const middle = sun[at] + sun[size] / 2;
         return middle - Math.min(Math.max(middle, line[at]), line[at] + line[size]);
       })) - sun.width / 2;
-      assert.ok(gap > 0, `${what}: the sun is ${Math.round(-gap)} px behind "${name}"`);
+      const needed = name === "line" || name === "count" ? 0 : 24; // it stands alone, not on a button or under the bar
+      assert.ok(gap > needed, `${what}: the sun is ${Math.round(gap)} px from "${name}"`);
     }
   }
   // Only what is behind the words is left in the picture.
@@ -109,9 +110,14 @@ async function menus(user) {
     return context.newPage();
   })();
   await page.goto(BASE, { waitUntil: "networkidle" });
-  const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
+  // Without the letter in the face of a workspace.
+  const focused = () => page.evaluate(() => {
+    const row = document.activeElement.cloneNode(true);
+    row.querySelectorAll("[aria-hidden=true]").forEach((picture) => picture.remove());
+    return row.textContent.trim();
+  });
   const press = (key) => page.keyboard.press(key);
-  for (const [id, rows] of [["account", ["Settings", "Sign out"]], ["space", ["My videos", "Mug shop", "Members and invite"]]]) {
+  for (const [id, rows] of [["account", ["Your videos", "Settings", "Sign out"]], ["space", ["My videos", "Mug shop", "Members and invite"]]]) {
     const button = page.locator(`[popovertarget=${id}]`);
     const menu = page.locator(`#${id}`);
     await button.focus();
