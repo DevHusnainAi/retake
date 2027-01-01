@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Forgot password · Retake" };
 export default function ForgotPasswordPage() {
   return (
     <>
-      <Top title="Forgot your password?" about="It happens. We email you a link." />
+      <Top title="Forgot your password?" about="We email you a link." />
       <Sheet>
         <AskLink label="Send the link">
           <p className={styles.swap}>

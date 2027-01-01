@@ -33,7 +33,7 @@ export function Sample() {
           <b>{SAMPLE_TITLE}</b>
           <span>From {SAMPLE_SENDER.name}</span>
         </p>
-        <small>This is a sample. Go on, comment on it.</small>
+        <small>This is a sample.</small>
       </header>
       <div className={css.room}>
         <Room

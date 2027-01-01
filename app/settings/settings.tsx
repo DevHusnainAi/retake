@@ -38,14 +38,13 @@ export const Settings = ({
       <OpenRow
         title="Password"
         says="Change it"
-        about="Changing it signs you out on your other devices. Keys of your AI keep working."
       >
         <PasswordForm email={email} />
       </OpenRow>
       <OpenRow
         title="Connect your AI"
         says={keys.length === 0 ? "No keys yet" : keys.length === 1 ? "1 key" : `${keys.length} keys`}
-        about="A coding agent can read the videos you can open, comment, and say “I changed it”. Only a person can say that it is done."
+        about="A coding agent can read every video you can open, and comment."
         below={keys.length > 0 && <KeyList keys={keys} />}
       >
         <Connect keys={keys} />
@@ -67,7 +66,7 @@ export const GuestSettings = ({ storage }: { storage?: Storage }) => (
     <Panel aria-labelledby="keep" className={styles.keep}>
       <div>
         <h2 id="keep">Keep your videos.</h2>
-        <p>They are only in this browser. With an account you can open them on any device.</p>
+        <p>They are only in this browser.</p>
       </div>
       <div className={styles.ways}>
         <Link href="/sign-up?next=/settings" className={`${light.solid} ${styles.big}`}>
@@ -98,9 +97,6 @@ function StoragePanel({ storage }: { storage?: Storage }) {
         className={styles.bar}
         data-full={(storage && storage.used >= LIMIT * 0.95) || undefined}
       />
-      <p className={styles.about}>
-        Deleting a video makes room. Recording a video again counts for whoever made the first one.
-      </p>
     </Panel>
   );
 }

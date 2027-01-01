@@ -22,7 +22,7 @@ export const OpenRow = ({
 }: {
   title: string;
   says: string;
-  about: string;
+  about?: string;
   /** Under those words. */
   below?: React.ReactNode;
   children: React.ReactNode;
@@ -33,7 +33,7 @@ export const OpenRow = ({
     </summary>
     <div className={styles.open}>
       <div>
-        <p>{about}</p>
+        {about && <p>{about}</p>}
         {below}
       </div>
       <div>{children}</div>
