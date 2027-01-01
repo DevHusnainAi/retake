@@ -2,7 +2,7 @@
 
 .page.page {
   /* The only three sizes of a title: the opening, the story of the day, and the parts after it. */
-  --title-open: clamp(64px, min(11.4vw, 21vh), 300px);
+  --title-open: clamp(64px, min(15.2vw, 25vh), 400px);
   --title-story: clamp(46px, min(7vw, 12.5vh), 136px);
   --title-part: clamp(42px, min(5.8vw, 11vh), 108px);
   --ink: #0d1330;

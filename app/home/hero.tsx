@@ -6,7 +6,7 @@ import { Unfinished } from "./unfinished";
 export const Hero = () => (
   <div className={css.hero}>
     <h1>Say it once.</h1>
-    <p>Record your screen and yourself. Send one link. Everyone watches when it suits them.</p>
+    <p>Show it on your screen, send one link, and skip the meeting.</p>
     <div className={css.buttons}>
       <Link href="/record" className={css.record}>
         <i />
