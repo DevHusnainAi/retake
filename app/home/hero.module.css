@@ -3,7 +3,7 @@
 .hero {
   position: relative;
   z-index: 1; /* over the words of 09:00, which wait here unseen */
-  padding-top: 13vh;
+  padding-top: 11.5vh;
 }
 .hero h1 {
   font-size: var(--title-open);
@@ -93,6 +93,9 @@
 }
 
 @media (width < 760px) {
+  .hero {
+    padding-top: 13vh;
+  }
   .hero h1 {
     font-size: 25vw;
   }

@@ -49,8 +49,8 @@
   background: linear-gradient(var(--top), var(--mid) 48vh, var(--low) var(--line));
 }
 .now .sun {
-  top: 17vh;
-  left: 80%;
+  top: 12vh;
+  left: 89.5%;
 }
 
 /* The words */
