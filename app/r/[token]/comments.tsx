@@ -93,9 +93,9 @@ export function Comments({
     event.preventDefault();
     const words = text.trim();
     if (!words) return field.current?.focus();
-    keepName(name);
+    if (name) keepName(name);
     setText("");
-    if (!(await post(words, name))) setText((now) => now || words); // unless the next one is already being written
+    if (!(await post(words, name || "Guest"))) setText((now) => now || words); // unless the next one is already being written
   }
 
   return (
@@ -209,8 +209,6 @@ export function Comments({
                   placeholder="Your name"
                   value={typed ?? kept}
                   onChange={(event) => setTyped(event.target.value)}
-                  required
-                  pattern=".*\S.*"
                   maxLength={MAX_NAME}
                   autoComplete="name"
                 />
