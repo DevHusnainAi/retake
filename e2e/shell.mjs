@@ -281,6 +281,21 @@ async function menus(user, video) {
   }
 }
 
+/** Once the page has moved under the bar, nothing shows through it. */
+async function solid(user) {
+  const context = await open({ viewport: { width: 1440, height: 900 } });
+  await signIn(context, user);
+  const page = await context.newPage();
+  await page.goto(`${BASE}/settings`, { waitUntil: "networkidle" });
+  await page.mouse.move(720, 450);
+  await page.mouse.wheel(0, 80);
+  await page.waitForFunction(() => {
+    const { opacity, backgroundColor } = getComputedStyle(document.querySelector("header"), "::before");
+    return opacity === "1" && backgroundColor === "rgb(13, 19, 48)";
+  });
+  await context.close();
+}
+
 try {
   const user = await makeUser();
   check(await admin.auth.admin.updateUserById(user.id, { user_metadata: { name: "Bartholomew Ashworth" } }));
@@ -290,6 +305,8 @@ try {
   console.log("OK the sky of the right hour is there from the first paint, on a slow computer, without errors");
   await oneBar(user, video);
   console.log("OK the logo and the end of the bar are at the same place on every page");
+  await solid(user);
+  console.log("OK nothing shows through the bar after scrolling");
   await menus(user, video);
   console.log("OK the menus and a question with the keys, and the focus goes back");
   await Promise.all([[1440, 900], [1870, 1368], [1024, 768], [390, 844]].map((size) => alone(user, video, size)));

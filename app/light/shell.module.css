@@ -41,14 +41,14 @@
   left: calc(50vw - var(--bar) / 2);
   margin: 0;
 }
-/* Light on the sky, and almost solid when panels go under it. */
+/* Light on the sky, and solid when anything goes under it: else words and the moon show through. */
 .bar::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: rgb(13 19 48 / 0.985);
+  background: rgb(13 19 48);
 }
 @supports (animation-timeline: scroll()) {
   .bar::before {
