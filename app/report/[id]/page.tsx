@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { OwnVideo } from "@/app/r/[token]/own/own-video";
 import { getReport } from "@/lib/reports";
 import { getUser } from "@/lib/supabase/server";
 import { ReportMissing } from "./missing";
+import { ToLink } from "./to-link";
 
 export const metadata: Metadata = { title: "Video · Retake" };
 
@@ -13,6 +13,6 @@ export default async function ReportPage({ params }: PageProps<"/report/[id]">) 
   const user = await getUser();
   const found = user && (await getReport(id));
   if (!found) return <ReportMissing user={user} />;
-  if (found.report.linkOn) redirect(`/r/${found.report.shareToken}`);
+  if (found.report.linkOn) return <ToLink token={found.report.shareToken} />;
   return <OwnVideo user={user} found={found} />;
 }

@@ -32,6 +32,15 @@ async function check([width, height]) {
 
   for (const [id, title, video] of [[one.id, "One video", "section[aria-label=Video] [class*=frame]"], [two.id, "Two videos", "section[aria-label='Before and after'] [class*=frame]"]]) {
     let release = await hold(page, `/report/${id}`);
+    // Each title that is on the screen from the press on. The address changes on the way, and nobody may see that.
+    await page.evaluate(() => {
+      window.__titles = [];
+      requestAnimationFrame(function look() {
+        const title = document.querySelector("h1")?.textContent ?? "nothing";
+        if (window.__titles.at(-1) !== title) window.__titles.push(title);
+        requestAnimationFrame(look);
+      });
+    });
     await page.getByRole("link", { name: title }).first().click();
     await page.locator("[aria-busy]").waitFor({ timeout: 1000 });
     await page.getByRole("heading", { name: title }).waitFor();
@@ -40,6 +49,10 @@ async function check([width, height]) {
     release();
     await page.locator("[aria-busy]").waitFor({ state: "detached" });
     near(before, await box(page, video), title);
+    await page.waitForURL("**/r/**");
+    await page.waitForLoadState("networkidle");
+    const titles = await page.evaluate(() => window.__titles);
+    assert.deepEqual(titles.slice(1), [title], "something else shows on the way");
 
     // Back over the logo, so the library is asked for again.
     release = await hold(page, "/");
