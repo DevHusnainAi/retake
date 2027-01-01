@@ -4,17 +4,21 @@ import light from "@/app/light/light.module.css";
 import styles from "./account-pages.module.css";
 
 /** The layout of the account pages: one sky before sunrise. Every field that is filled in brings the sun up, in CSS. */
-export const Frame = ({ children }: { children: React.ReactNode }) => (
-  <LightPage
-    rises
-    actions={
-      <Link href="/record" className={light.quiet}>
-        <span>
-          Record<span className={light.wideOnly}> without an account</span>
-        </span>
-      </Link>
-    }
-  >
+export const Frame = ({
+  actions = (
+    <Link href="/record" className={light.quiet}>
+      <span>
+        Record<span className={light.wideOnly}> without an account</span>
+      </span>
+    </Link>
+  ),
+  children,
+}: {
+  /** At the end of the top bar. */
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) => (
+  <LightPage rises actions={actions}>
     <main className={styles.page}>{children}</main>
   </LightPage>
 );
@@ -26,7 +30,9 @@ export const Sheet = ({ children }: { children: React.ReactNode }) => (
 
 export const Top = ({ title, about }: { title: string; about: string }) => (
   <div className={styles.top}>
-    <h1 className={styles.title}>{title}</h1>
+    <h1 className={styles.title} data-long={title.length > 20 || undefined}>
+      {title}
+    </h1>
     <p className={styles.about}>{about}</p>
   </div>
 );

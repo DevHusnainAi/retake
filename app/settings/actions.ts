@@ -1,25 +1,22 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { rename } from "@/lib/account-name";
+import { setSender } from "@/app/sender-actions";
 import { checkNew, endOthers, explain, type Answer } from "@/lib/password";
-import { cleanLine } from "@/lib/reply-rules";
-import { MAX_NAME } from "@/lib/report-rules";
 import { getUser, userClient } from "@/lib/supabase/server";
 
 // Every change to an account. Anyone can call these with anything, also with fields missing.
 
 const SIGNED_OUT = { error: "You are signed out. Reload the page and sign in again." };
 
-/** For videos, replies, and the list of members of the workspace. */
-export async function changeName(form: FormData): Promise<Answer> {
+/** The name and the photo: for videos, comments, and the list of members of the workspace. */
+export async function changeProfile(form: FormData): Promise<Answer> {
   const user = await getUser();
   if (!user?.email) return SIGNED_OUT;
-  const name = cleanLine(form.get("name"), MAX_NAME);
-  if (!name) return { error: `Enter a name of up to ${MAX_NAME} characters.` };
-  await rename(user, name);
+  const answer = await setSender(form);
   refresh();
-  return { saved: true };
+  if ("noPhoto" in answer && answer.noPhoto) return { error: "Your name is saved, but not the photo. Try again." };
+  return answer;
 }
 
 export async function changePassword(form: FormData): Promise<Answer> {
