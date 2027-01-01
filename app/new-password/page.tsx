@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Frame, LoseBugs, Top } from "@/app/account-pages/frame";
+import { Frame, LoseBugs, Sheet, Top } from "@/app/account-pages/frame";
 import { listReports } from "@/lib/reports";
 import { getUser } from "@/lib/supabase/server";
 import { ChoosePassword } from "./new-password";
@@ -12,9 +12,11 @@ export default async function NewPasswordPage() {
   const atRisk = user && !user.email ? (await listReports()).length : 0;
   return (
     <Frame>
-      <Top title="Choose a new password" about="Your other devices are signed out within an hour." />
-      <LoseBugs count={atRisk}>{`Create an account to keep ${atRisk === 1 ? "it" : "them"}.`}</LoseBugs>
-      <ChoosePassword />
+      <Top title="A new password." about="Your other devices are signed out within an hour." />
+      <Sheet>
+        <LoseBugs count={atRisk}>{`Create an account to keep ${atRisk === 1 ? "it" : "them"}.`}</LoseBugs>
+        <ChoosePassword />
+      </Sheet>
     </Frame>
   );
 }

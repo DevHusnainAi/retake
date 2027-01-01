@@ -1,95 +1,38 @@
-/* The pages for signing in, signing up and a forgotten password, beside the morning sky of the home page.
+/* The pages for signing in, signing up and a forgotten password: a big line in the sky, and the form on the clouds.
    Everything is under .page, so nothing gets into the app. */
 
 .page {
-  --bg: #f3f6ff;
   --text: #0d1330;
   --quiet: #545b74;
   --blue: #2560d8;
-  --sky: #2560d8;
   --move: cubic-bezier(0.2, 0.7, 0.2, 1);
-  min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(420px, 1fr) minmax(0, 1.25fr);
-  padding: 14px;
-  background: var(--bg);
-  color: var(--text);
-  font: 400 16px/1.5 var(--font-geist), system-ui, sans-serif;
-  letter-spacing: normal;
-}
-
-.page button {
-  cursor: pointer;
-}
-
-.page :focus-visible {
-  outline: 2px solid var(--sky);
-  outline-offset: 3px;
-}
-
-.stage {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: clamp(28px, 6vh, 60px);
-  overflow: hidden;
-  min-height: 520px;
-  padding: 40px clamp(28px, 4vw, 72px);
+  gap: clamp(28px, 5.5vh, 60px);
+  min-height: calc(100svh - 76px);
+  padding: 8px 20px clamp(32px, 9vh, 104px);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
   border-radius: 28px;
-  background:
-    url("/landing/day/dawn-near.webp") center / cover,
-    url("/landing/day/dawn-far.webp") center / cover,
-    linear-gradient(#3d4fb4, #7a66b4 30%, #ffd3b4 48%);
-}
-
-.stage > p {
-  color: #fff;
-  font-size: clamp(48px, 7.4vw, 136px);
-  font-weight: 600;
-  line-height: 0.86;
-  letter-spacing: -0.075em;
-  text-align: center;
-}
-
-.stage > div {
-  width: 100%;
-  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.4), 0 50px 90px -30px rgb(14 14 60 / 0.8);
-}
-
-.left {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 26px 12px;
-}
-
-.logo {
-  display: inline-flex;
-  align-items: center;
-  align-self: start;
-  gap: 9px;
-  font-size: 19px;
-  font-weight: 550;
-  letter-spacing: -0.035em;
-}
-
-.logo svg {
-  width: 22px;
-  height: 22px;
-  transition: transform 0.5s var(--move);
-}
-
-.logo:hover svg {
-  transform: rotate(90deg);
-}
-
-.main {
-  width: 100%;
-  max-width: 368px;
-  margin: auto;
-  padding: 40px 0;
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.28), 0 50px 90px -30px rgb(14 14 60 / 0.6);
 }
 
 .top {
+  color: #fff;
+  text-align: center;
   animation: in 0.5s var(--move) both;
 }
 
@@ -101,21 +44,21 @@
 }
 
 .title {
-  font-size: 58px;
+  font-size: clamp(56px, 9.2vw, 168px);
   font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.06em;
+  line-height: 0.88;
+  letter-spacing: -0.07em;
   text-wrap: balance;
 }
 
 .about {
-  margin-top: 12px;
-  color: var(--quiet);
+  margin-top: clamp(14px, 2.4vh, 26px);
+  font-size: 18px;
   text-wrap: pretty;
 }
 
 .note {
-  margin-top: 26px;
+  margin-bottom: 22px;
   padding: 13px 15px;
   border-radius: 10px;
   background: rgb(245 165 36 / 0.16);
@@ -126,7 +69,6 @@
 }
 
 .form {
-  margin-top: 30px;
   display: grid;
   gap: 18px;
 }
@@ -296,7 +238,8 @@
 }
 
 .swap {
-  margin-top: 24px;
+  margin-top: 20px;
+  text-align: center;
   color: var(--quiet);
   font-size: 15px;
 }
@@ -306,55 +249,31 @@
   font-size: 15px;
 }
 
-.guest {
-  width: 100%;
-  max-width: 368px;
-  margin: 0 auto;
-  color: var(--quiet);
-  font-size: 14px;
-}
+/* A low window: all of the form stays in it. */
+@media (height < 800px) {
+  .title {
+    font-size: clamp(48px, 7vw, 92px);
+  }
 
-@media (max-width: 900px) {
   .page {
-    grid-template-columns: 1fr;
-    padding: 0;
-  }
-
-  .stage {
-    min-height: 0;
-    margin: 0 14px 14px;
-    padding: 36px 20px 40px;
-  }
-
-  .left {
-    padding: 20px 20px 28px;
-  }
-
-  .main {
-    padding: 44px 0 30px;
-  }
-
-  .title {
-    font-size: 50px;
+    gap: 24px;
+    padding-bottom: 24px;
   }
 }
 
-@media (max-height: 720px) and (min-width: 901px) {
-  .stage {
-    min-height: 0;
-  }
-
-  .main {
-    padding: 20px 0;
+@media (width < 640px) {
+  .page {
+    min-height: calc(100svh - 64px);
+    padding-inline: 16px;
   }
 
   .title {
-    font-size: 50px;
+    font-size: 52px;
   }
 
-  .form {
-    margin-top: 22px;
-    gap: 14px;
+  .sheet {
+    padding: 22px 20px;
+    border-radius: 24px;
   }
 }
 

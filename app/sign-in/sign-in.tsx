@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { explainAuth } from "@/app/account";
 import styles from "@/app/account-pages/account-pages.module.css";
 import { EmailField, PasswordField } from "@/app/account-pages/fields";
-import { LoseBugs, Top } from "@/app/account-pages/frame";
+import { LoseBugs, Sheet, Top } from "@/app/account-pages/frame";
 import { MIN_PASSWORD } from "@/app/settings/password-rules";
 
 /** `atRisk` counts the reports of an anonymous user, who cannot come back to them. */
@@ -83,45 +83,47 @@ export function SignIn({
   return (
     <>
       <Top key={String(isNew)} title={isNew ? "Keep every video." : "Welcome back."} about={about} />
-      {!isNew && <LoseBugs count={atRisk} />}
-      {/* Pressed before React is there, the browser sends the form itself. Never in the address. */}
-      <form method="post" noValidate className={styles.form} onSubmit={submit}>
-        <EmailField />
-        <PasswordField
-          name="password"
-          label="Password"
-          autoComplete={isNew ? "new-password" : "current-password"}
-          hint={isNew ? `At least ${MIN_PASSWORD} characters` : undefined}
-          beside={
-            !isNew && (
-              <Link href="/forgot-password" className={styles.link}>
-                Forgot password?
-              </Link>
-            )
-          }
-        />
-        {problem && (
-          <p role="alert" className={styles.bad}>
-            {problem}
-          </p>
-        )}
-        <button type="submit" className={styles.go} disabled={busy}>
-          {busy ? "One moment…" : isNew ? "Create account" : atRisk > 0 ? "Sign in anyway" : "Sign in"}
-        </button>
-      </form>
-      <p className={styles.swap}>
-        {isNew ? "Have an account?" : "New here?"}{" "}
-        <button
-          type="button"
-          className={styles.link}
-          onClick={() => {
-            setIsNew(!isNew);
-            setProblem(null);
-          }}
-        >
-          {isNew ? "Sign in" : "Create an account"}
-        </button>
-      </p>
+      <Sheet>
+        {!isNew && <LoseBugs count={atRisk} />}
+        {/* Pressed before React is there, the browser sends the form itself. Never in the address. */}
+        <form method="post" noValidate className={styles.form} onSubmit={submit}>
+          <EmailField />
+          <PasswordField
+            name="password"
+            label="Password"
+            autoComplete={isNew ? "new-password" : "current-password"}
+            hint={isNew ? `At least ${MIN_PASSWORD} characters` : undefined}
+            beside={
+              !isNew && (
+                <Link href="/forgot-password" className={styles.link}>
+                  Forgot password?
+                </Link>
+              )
+            }
+          />
+          {problem && (
+            <p role="alert" className={styles.bad}>
+              {problem}
+            </p>
+          )}
+          <button type="submit" className={styles.go} disabled={busy}>
+            {busy ? "One moment…" : isNew ? "Create account" : atRisk > 0 ? "Sign in anyway" : "Sign in"}
+          </button>
+        </form>
+        <p className={styles.swap}>
+          {isNew ? "Have an account?" : "New here?"}{" "}
+          <button
+            type="button"
+            className={styles.link}
+            onClick={() => {
+              setIsNew(!isNew);
+              setProblem(null);
+            }}
+          >
+            {isNew ? "Sign in" : "Create an account"}
+          </button>
+        </p>
+      </Sheet>
     </>
   );
 }

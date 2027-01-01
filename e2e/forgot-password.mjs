@@ -89,7 +89,7 @@ try {
   };
   const [first, password] = [await link(), randomUUID()];
   await phone.goto(first);
-  await phone.getByRole("heading", { name: "Choose a new password" }).waitFor();
+  await phone.getByRole("heading", { name: "A new password." }).waitFor();
   await phone.reload(); // looking at the page does not use up the link
   await ready(phone);
   await phone.evaluate(() => (document.forms[0].noValidate = true));
