@@ -60,7 +60,9 @@ await withServer("story", async (person) => {
   const withoutIds = { ...story, replies: without("id", story.replies) };
   assert.deepEqual(sharedStory, withoutIds);
   assert.deepEqual((await member.see({ report: report.id })).story, withoutIds);
-  const seen = await visitor.see({ report: report.id, link: report.token });
+  // The video is for sender.mjs: its signed address has the ids of its folder in it.
+  const { sharedReport, ...seen } = await visitor.see({ report: report.id, link: report.token });
+  assert.equal(sharedReport.title, "In the team");
   assert.equal(seen.story, null);
   assert.deepEqual(seen.sharedStory, withoutIds);
   for (const hidden of [...ids, report.id, retake.id, maker.id, member.id, outsider.id, "@example.com"]) {
@@ -79,7 +81,15 @@ await withServer("story", async (person) => {
   assert.equal((await rows("replies", theirs.id)).length, 0);
   assert.equal((await rows()).length, 3);
   await visitor.call("claimFix", theirs.token);
-  console.log("OK no replies without an account, and I fixed it still works");
+
+  // A comment on the video page needs only the link and a name.
+  assert.deepEqual(await visitor.call("commentOnLink", theirs.token, reply("Nice", { name: "Vic", agent: "Claude", from_link: false })), saved);
+  assert.deepEqual((await rows("replies", theirs.id)).map((r) => [r.name, r.from_link, r.agent]), [["Vic", true, null]]);
+  for (const bad of [null, reply(""), reply("x".repeat(301)), reply("x", { name: " " }), reply("x", { seconds: -1 })]) {
+    assert.ok((await visitor.call("commentOnLink", theirs.token, bad)).error);
+  }
+  await maker.refused("commentOnLink", "a".repeat(32), reply("Hello"));
+  console.log("OK no replies without an account, but comments with the link, and I fixed it still works");
 
   // Deleting is for the maker of this report only.
   for (const who of [member, outsider, visitor]) await who.refused("deleteReply", report.id, ids[0]);
@@ -128,7 +138,9 @@ await withServer("story", async (person) => {
 
   // The link off, and on again.
   await maker.call("setLink", report.id, false);
-  for (const link of [report.token, randomUUID(), null]) await outsider.refused("replyToLink", link, reply("Hello"));
+  for (const link of [report.token, randomUUID(), null]) {
+    for (const action of ["replyToLink", "commentOnLink"]) await outsider.refused(action, link, reply("Hello"));
+  }
   assert.equal((await visitor.see({ link: report.token })).sharedStory, null);
   assert.equal((await maker.see({ report: report.id })).story.replies.length, 2);
   await maker.call("setLink", report.id, true);
@@ -146,6 +158,7 @@ await withServer("story", async (person) => {
   assert.equal(pressed.filter((r) => r.saved).length, 2);
   assert.match(pressed.find((r) => r.error).error, /is full/);
   assert.equal((await rows()).length, 200);
+  await visitor.refused("commentOnLink", report.token, reply("Me too"));
   await maker.see();
   await maker.call("deleteReply", report.id, ids[0]);
   assert.deepEqual(await outsider.call("replyToLink", report.token, reply("Room again")), saved);
