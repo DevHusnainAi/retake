@@ -1,0 +1,176 @@
+/* The end: the sun is the button. */
+
+.turn {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: 14vh;
+  text-align: center;
+}
+.turn h2 {
+  font-size: clamp(50px, min(6.2vw, 11.5vh), 112px);
+}
+.sunButton {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: clamp(170px, 30vh, 300px);
+  margin-top: 4vh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disc);
+  color: var(--on-disc, #fff);
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.35);
+  font-size: clamp(28px, 3.4vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  transition: scale 0.4s var(--ease);
+}
+/* The glow is a gradient: Chrome draws a shadow this wide in visible squares. */
+.sunButton::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 40%,
+    rgb(var(--halo) / 0.32) 40%,
+    rgb(var(--halo) / 0.12) 62%,
+    rgb(var(--halo) / 0.06) 82%,
+    transparent
+  );
+  pointer-events: none;
+}
+.sunButton:hover {
+  scale: 1.05;
+}
+.sunButton span {
+  translate: 0 -32%;
+}
+/* The name comes up out of the clouds, between the far and the near ones. */
+.wordmark {
+  position: absolute;
+  bottom: 12.5vh;
+  left: 0;
+  right: 0;
+  z-index: 2; /* the sun goes down behind it */
+  background: linear-gradient(#fff 35%, var(--word));
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+  font-size: min(29.5vw, 54vh);
+  font-weight: 650;
+  letter-spacing: -0.08em;
+  line-height: 0.86;
+  pointer-events: none;
+}
+/* One line, where the clouds end in the deep color of this sky. */
+.turn::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  height: 27vh;
+  background: linear-gradient(transparent, var(--deep) 70%);
+  pointer-events: none;
+}
+
+/* In each light: the deep color below, and what the sun button is made of.
+   They are registered as colors, so that one sky turns into the next. */
+@property --top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #04071c;
+}
+@property --mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #101f4c;
+}
+@property --low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #223c78;
+}
+@property --deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #070d2a;
+}
+@property --word {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffd0c0;
+}
+.turn {
+  --disc: radial-gradient(circle at 50% 30%, #ff8a4c, var(--rec) 70%);
+  --halo: 255 190 130;
+  transition: --top 0.7s, --mid 0.7s, --low 0.7s, --deep 0.7s, --word 0.7s;
+}
+.cloud {
+  transition: background-image 0.7s;
+}
+.turn[data-time="dawn"] {
+  --deep: #3a3f8f;
+}
+.turn[data-time="noon"] {
+  --deep: #1152b8;
+  --disc: radial-gradient(circle at 50% 30%, #fff3b8, #ffc93d 75%);
+  --on-disc: var(--ink);
+  --word: #4c97f2;
+}
+.turn[data-time="dusk"] {
+  --deep: #3a1650;
+}
+.turn[data-time="night"] {
+  --deep: #070d2a;
+  --disc: radial-gradient(circle at 50% 30%, #fff, #cfdcff 85%);
+  --on-disc: var(--ink);
+  --halo: 190 208 255;
+  --word: #9fb4f0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The mouse moves it, see Drift. */
+  .wordmark {
+    will-change: transform, translate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .turn {
+      view-timeline: --turn;
+    }
+    .sunButton {
+      animation: sunrise linear both;
+      animation-timeline: --turn;
+      animation-range: entry 15% contain 100%;
+    }
+    .wordmark {
+      animation: emerge linear both;
+      animation-timeline: --turn;
+      animation-range: entry 20% contain 100%;
+    }
+    @keyframes emerge {
+      from {
+        transform: translateY(16vh);
+      }
+    }
+    @keyframes sunrise {
+      from {
+        transform: translateY(12vh);
+      }
+    }
+  }
+}
+
+@media (width < 760px) {
+  .wordmark {
+    bottom: 17vh;
+  }
+  /* Here it lies on the white clouds. */
+  .turn[data-time="noon"] .wordmark {
+    background-image: linear-gradient(#1862d4, #3f8bee);
+  }
+}

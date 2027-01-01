@@ -1,0 +1,98 @@
+/* Noon: the questions. */
+
+.questions {
+  --from: #1862d4;
+  padding-bottom: 32vh;
+  background: linear-gradient(var(--from), #2a74d8 34%, #cfeaff 58%, #ffd9b0 74%, #ff9658 82%, #8c3a56 91%, var(--last, #2b1450));
+}
+/* They stay below the heading, which is as white as they are. */
+.questions > i {
+  bottom: 16vh;
+  height: calc(16vh + 120px);
+}
+.questions > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(28px, 5vw, 90px);
+  padding: 11vh max(clamp(20px, 3vw, 40px), 50vw - 660px) 150px;
+  margin-bottom: -110px;
+}
+.answers {
+  padding: 10px clamp(20px, 2.4vw, 36px);
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.25), 0 50px 90px -34px rgb(8 40 110 / 0.7);
+  color: var(--ink);
+}
+.questions details + details {
+  border-top: 1px solid rgb(28 36 66 / 0.1);
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  cursor: pointer;
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  list-style: none;
+}
+.questions .answers :focus-visible {
+  outline-color: #2560d8;
+}
+.questions summary:hover {
+  color: #2560d8;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+/* An answer slides open: its row grows from nothing to its own height. */
+.questions details::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease,
+    content-visibility 0.38s allow-discrete;
+}
+.questions details[open]::details-content {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.questions details p {
+  max-width: 60ch;
+  min-height: 0;
+  overflow: hidden;
+  color: #59607a;
+  font-size: 17px;
+}
+.questions details p::after {
+  content: "";
+  display: block;
+  height: 24px;
+}
+.questions summary svg {
+  transition: rotate 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.questions details[open] summary svg {
+  rotate: 180deg;
+}
+/* The day before it ends in the sky of the end of the page. */
+.questions:has(+ [data-time="noon"]) {
+  background: linear-gradient(var(--from), #2a74d8 40%, #cfeaff 70%, #6fb0f0 88%, #1862d4);
+}
+.questions:has(+ [data-time="night"]) {
+  --last: #04071c;
+}
+.questions:has(+ [data-time="dawn"]) {
+  --last: #3d4fb4;
+}
+
+@media (width < 760px) {
+  .questions > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

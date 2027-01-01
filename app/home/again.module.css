@@ -1,0 +1,39 @@
+/* The next morning: before and after. */
+
+.again {
+  --from: #0a1030;
+  --to: #1862d4;
+  padding-bottom: 15vh;
+  text-align: center;
+}
+.again > div {
+  display: grid;
+  justify-items: center;
+  padding: 11vh clamp(20px, 3vw, 40px) 150px;
+  margin-bottom: -120px;
+}
+.again time {
+  margin-bottom: 1vh;
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 550;
+}
+.again > :first-child > div {
+  width: min(1080px, 100%, 118vh);
+  margin-top: 4vh;
+  box-shadow: 0 0 0 9px rgb(255 255 255 / 0.4), 0 60px 100px -34px rgb(14 14 60 / 0.8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .again > :first-child > div {
+      animation: up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    @keyframes up {
+      from {
+        transform: translateY(16vh) scale(0.92);
+      }
+    }
+  }
+}

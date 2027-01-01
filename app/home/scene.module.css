@@ -1,0 +1,61 @@
+/* The parts of the page below the day. */
+
+.title {
+  font-size: clamp(42px, min(5.8vw, 11vh), 108px);
+}
+.text {
+  margin-top: 18px;
+  font-size: clamp(17px, 1.45vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+/* The next day goes by faster. Each part starts in the color that the one above ends with.
+   Weak on purpose: a part can have a sky of its own. */
+:where(.scene) {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(var(--from), var(--top) 24%, var(--mid) 54%, var(--low) 78%, var(--to));
+}
+/* What is in a part dissolves just below the bar at the top, and never lies cut in half behind it.
+   --gone is how much of it has gone by there: it starts when its top gets to that line, and ends with it. */
+@property --gone {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.clouds {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: max(46vh, 32vw);
+  /* The picture has its horizon at 46.6%: everything above that is empty. */
+  --wide: max(100vw, 160vh);
+  background: var(--near) center calc(var(--wide) * -0.25) / var(--wide) auto no-repeat,
+    var(--far) center calc(var(--wide) * -0.25) / var(--wide) auto no-repeat;
+  mask-image: linear-gradient(#000 45%, transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The mouse moves these, see Drift. */
+  .clouds {
+    will-change: transform, translate;
+    scale: 1.06 1;
+  }
+
+  @supports (animation-timeline: view()) {
+    .under {
+      mask-image: linear-gradient(transparent var(--gone), #000 calc(var(--gone) + 40px));
+      view-timeline: --under block 78px 0px;
+      animation: dissolve linear both;
+      animation-timeline: --under;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+    @keyframes dissolve {
+      to {
+        --gone: 100%;
+      }
+    }
+  }
+}

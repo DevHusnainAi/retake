@@ -1,0 +1,27 @@
+/* A recording that was never shared, under the buttons. */
+
+.unfinished {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: 100%;
+  margin: 18px auto 0;
+  padding: 6px 6px 6px 20px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+}
+/* Twice, because it has to win against the words of the whole page. */
+.unfinished.unfinished p {
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

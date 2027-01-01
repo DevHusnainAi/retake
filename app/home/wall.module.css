@@ -1,0 +1,168 @@
+/* Everything that could be a video. Without movement it is one more night, with it the night of the first scene. */
+
+.wall {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100vh;
+  min-height: 620px;
+  overflow: clip;
+  background: linear-gradient(#04071c, #101f4c);
+  text-align: center;
+}
+.wall h2 {
+  max-width: 7.2em;
+  font-size: clamp(46px, min(6.4vw, 11.5vh), 130px);
+}
+.wall p {
+  margin-top: 2vh;
+  font-size: clamp(17px, min(1.6vw, 2.6vh), 36px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+/* In front of the words, which are as white as the cards. */
+.wall > div {
+  position: absolute;
+  inset: 0;
+}
+.wall figure {
+  position: absolute;
+  inset: var(--wide);
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 40px 60px -24px rgb(2 4 24 / 0.8);
+  color: var(--ink);
+  pointer-events: auto;
+  transition: scale 0.35s var(--ease), rotate 0.35s var(--ease);
+}
+.wall figure:hover {
+  z-index: 1;
+  scale: 1.09;
+  rotate: -1.5deg;
+}
+.wall figure:nth-child(even):hover {
+  rotate: 1.5deg;
+}
+.wall figure > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+}
+.wall em {
+  margin-left: auto;
+  color: #59607a;
+  font-style: normal;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.wall figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px 3px;
+  overflow: hidden;
+  font-size: clamp(13px, 1.05vw, 20px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.wall figcaption img {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wall {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      background: none;
+      pointer-events: none;
+      /* Down there are the clouds. */
+      mask-image: linear-gradient(#000 80%, transparent 98%);
+    }
+    .wall :is(h2, p, figure) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --lead;
+    }
+    .wall :is(h2, p) {
+      animation-name: say;
+      animation-range: contain 14% contain 100%;
+    }
+    @keyframes say {
+      from {
+        opacity: 0;
+        transform: translateY(12vh);
+      }
+      20%,
+      66% {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+      }
+      82%,
+      to {
+        opacity: 0;
+        transform: translateY(-12vh);
+        visibility: hidden;
+      }
+    }
+    .wall figure {
+      animation-name: fly;
+      animation-range: contain 4% contain 100%;
+    }
+    /* Quick in, slow while it is read, quick out. The near ones faster. */
+    @keyframes fly {
+      from {
+        transform: translateY(calc(var(--near) * 130vh));
+        visibility: hidden;
+      }
+      30% {
+        transform: translateY(calc(var(--near) * 3vh));
+        visibility: visible;
+      }
+      70% {
+        transform: translateY(calc(var(--near) * -3vh));
+        visibility: visible;
+      }
+      to {
+        transform: translateY(calc(var(--near) * -150vh));
+        visibility: hidden;
+      }
+    }
+  }
+}
+
+/* Room for the titles. */
+@media (760px <= width < 1000px) {
+  .wall figcaption img {
+    display: none;
+  }
+}
+
+@media (width < 760px) {
+  .wall {
+    align-content: start;
+    padding-top: 33vh;
+  }
+  .wall p {
+    max-width: 24ch;
+  }
+  .wall figure {
+    inset: var(--phone);
+  }
+  .wall figure:not([data-phone]) {
+    display: none;
+  }
+  .wall em {
+    display: none;
+  }
+}

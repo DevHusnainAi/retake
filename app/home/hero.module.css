@@ -1,0 +1,99 @@
+/* The first screen. */
+
+.hero {
+  position: relative;
+  z-index: 1; /* over the words of 09:00, which wait here unseen */
+  padding-top: 13vh;
+}
+.hero h1 {
+  font-size: clamp(64px, min(11.4vw, 21vh), 300px);
+  letter-spacing: -0.075em;
+  line-height: 0.84;
+}
+.hero > p {
+  max-width: 34ch;
+  margin: 2.6vh auto 0;
+  font-size: clamp(18px, min(3vh, 2vw), 38px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2.6vh;
+}
+.buttons a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: clamp(56px, min(7.6vh, 4.6vw), 92px);
+  padding-inline: 1.5em;
+  border-radius: 99px;
+  font-size: clamp(17px, min(2.4vh, 1.6vw), 30px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  transition: transform 0.2s var(--ease);
+}
+.buttons a:hover {
+  transform: translateY(-3px);
+}
+.buttons a:active {
+  transform: scale(0.97);
+}
+.record {
+  isolation: isolate;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 20px 40px -16px rgb(20 24 80 / 0.6);
+  color: var(--ink);
+}
+.buttons .record {
+  transition: transform 0.2s var(--ease), color 0.25s;
+}
+.record i {
+  z-index: -1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rec);
+  transition: scale 0.5s var(--ease);
+}
+/* The red dot fills the button. */
+.record:hover {
+  color: #fff;
+}
+.record:hover i {
+  scale: 50;
+}
+.glass {
+  background: rgb(20 28 90 / 0.3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.glass:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero {
+      animation: leave linear both;
+      animation-timeline: --lead;
+      animation-range: contain 2% contain 22%;
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: translateY(-22vh);
+        visibility: hidden;
+      }
+    }
+  }
+}
+
+@media (width < 760px) {
+  .hero h1 {
+    font-size: 25vw;
+  }
+}

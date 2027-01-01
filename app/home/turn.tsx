@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { portrait } from "./sample-data";
-import css from "./home.module.css";
+import { Foot } from "./foot";
+import sky from "./sky.module.css";
+import css from "./turn.module.css";
 
 /** In minutes of the day. */
 const time = () => new Date().getHours() * 60 + new Date().getMinutes();
 const DUSK = 18 * 60 + 45;
-const written = (minutes: number) =>
-  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 function tick(changed: () => void) {
   const timer = setInterval(changed, 1000);
@@ -30,11 +29,12 @@ export function Turn({ links }: { links: string[][] }) {
   const now = useSyncExternalStore(tick, time, () => null);
   const [moved, setMoved] = useState<number | null>(null);
   const at = moved ?? now ?? DUSK;
+  const light = skyAt(at);
   return (
-    <section className={css.turn} data-time={skyAt(at)}>
-      <div className={css.sky} aria-hidden="true">
-        <i className={css.stars} />
-        <i className={css.far} data-drift="0.008" />
+    <section className={`${sky.air} ${css.turn}`} data-time={light}>
+      <div className={sky.sky} aria-hidden="true">
+        {light === "night" && <i className={sky.stars} />}
+        <i className={`${sky.far} ${css.cloud}`} data-drift="0.008" />
       </div>
       <h2>Your turn.</h2>
       <Link href="/record" className={css.sunButton}>
@@ -43,41 +43,8 @@ export function Turn({ links }: { links: string[][] }) {
       <b className={css.wordmark} data-drift="-0.009" aria-hidden="true">
         Retake
       </b>
-      <i className={css.near} data-drift="0.022" aria-hidden="true" />
-      <footer className={css.foot} data-moved={moved === null ? undefined : ""}>
-        <input
-          type="range"
-          max={24 * 60 - 1}
-          value={at}
-          onChange={(event) => setMoved(Number(event.target.value))}
-          aria-label="Time of the day"
-          aria-valuetext={written(at)}
-        />
-        <output style={{ "--sun-at": at / (24 * 60 - 1) } as React.CSSProperties} aria-hidden="true">
-          {written(at)}
-        </output>
-        <p>
-          {now !== null && (
-            <>
-              <b>{written(at)}</b>{" "}
-              {moved === null ? `Your sky right now. Drag the ${skyAt(at) === "night" ? "moon" : "sun"}.` : <button onClick={() => setMoved(null)}>Back to now</button>}
-            </>
-          )}
-        </p>
-        <nav aria-label="End of the page">
-          {links.map(([label, to]) => (
-            <a key={to} href={to}>
-              {label}
-            </a>
-          ))}
-          <Link href="/sign-in">Sign in</Link>
-        </nav>
-        <span>
-          Made by Husnain
-          {/* eslint-disable-next-line @next/next/no-img-element -- one fixed size, already small */}
-          <img src={portrait("Husnain")} width={128} height={128} alt="" />
-        </span>
-      </footer>
+      <i className={`${sky.near} ${css.cloud}`} data-drift="0.022" aria-hidden="true" />
+      <Foot at={at} now={now} isNight={light === "night"} moved={moved !== null} onMove={setMoved} links={links} />
     </section>
   );
 }
