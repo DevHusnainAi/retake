@@ -350,7 +350,7 @@ async function news() {
   assert.equal(await look(), 1, "a comment of someone else is not new");
   await page.screenshot({ path: `${SHOTS}/library-news.png` });
   await card.getByRole("link").first().click();
-  await page.waitForURL("**/report/**");
+  await page.waitForURL("**/r/**");
   await page.getByRole("region", { name: "Comments" }).waitFor();
   await write("Omar", "One more"); // while the video is open
   await page.goBack();
