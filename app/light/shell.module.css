@@ -55,7 +55,7 @@
     opacity: 0.3;
     animation: darker linear both;
     animation-timeline: scroll();
-    animation-range: 40px 200px;
+    animation-range: 0px 24px; /* solid before anything is under it */
   }
 }
 @keyframes darker {
