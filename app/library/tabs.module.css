@@ -1,4 +1,16 @@
-/* One row that never wraps. On a phone it is swiped sideways. */
+/* How far the row fades at its two ends. */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* One row that never wraps. On a phone it is swiped sideways, and fades on the side where there is more. */
 .tabs {
   position: relative;
   isolation: isolate;
@@ -7,6 +19,26 @@
   margin-bottom: 16px;
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #0000, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), #0000);
+  /* Nothing happens while the whole row fits. */
+  animation: fade linear both;
+  animation-timeline: scroll(self inline);
+}
+@keyframes fade {
+  0% {
+    --fade-start: 0px;
+  }
+  15%,
+  100% {
+    --fade-start: 56px;
+  }
+  0%,
+  85% {
+    --fade-end: 56px;
+  }
+  100% {
+    --fade-end: 0px;
+  }
 }
 .tabs a {
   position: relative;
