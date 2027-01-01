@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/app/icons";
 import { LightPage } from "@/app/light/frame";
@@ -11,19 +11,11 @@ import { canFloat } from "./floating";
 import type { MediaInput } from "./inputs";
 import css from "./record.module.css";
 import { canRecord } from "./screen";
+import { StreamVideo } from "./stream-video";
 import { useRecorder } from "./use-recorder";
 import { Wave } from "./wave";
 
 const WARN_AT = 30;
-
-/** Shows a stream. The person sees themselves as in a mirror. The video that is made is not turned around. */
-function Live({ stream, ...props }: { stream: MediaStream } & React.ComponentProps<"video">) {
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (video.current) video.current.srcObject = stream;
-  }, [stream]);
-  return <video ref={video} autoPlay muted playsInline {...props} />;
-}
 
 /** Records a video: the screen, and the person beside it when they want. */
 export function Studio({ workspaceId }: { workspaceId?: string }) {
@@ -99,9 +91,9 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
 
         <section aria-label="Recorder" className={css.player}>
           <div className={css.stage} data-calm={(!preview && !ready) || undefined}>
-            {preview && !ready && <Live stream={preview} aria-label="The screen you are recording" className={css.screen} />}
+            {preview && !ready && <StreamVideo stream={preview} aria-label="The screen you are recording" className={css.screen} />}
             {cam.stream && (
-              <Live
+              <StreamVideo
                 stream={cam.stream}
                 aria-label="Your camera"
                 className={css.cam}

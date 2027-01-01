@@ -2,22 +2,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { finalSteps, fitSize, formatTime, markStep, stepProblem, videoBitrate } from "./steps.ts";
 
-test("a bug gains steps in time order, and a double click counts once", () => {
-  let steps = markStep("bug", [], 5);
-  steps = markStep("bug", steps, 2);
-  assert.equal(markStep("bug", steps, 2.05), steps);
-  assert.deepEqual(finalSteps(steps).map((s) => [s.label, s.t]), [["Step 1", 2], ["Step 2", 5]]);
-});
-
 test("a retake fills its steps in order and cannot be saved until all of them rise", () => {
   let steps = ["Open", "Pay"].map((label) => ({ id: label, label, t: null as number | null }));
-  steps = markStep("retake", steps, 3);
+  steps = markStep(steps, 3);
   assert.equal(stepProblem(steps)?.index, 1);
-  steps = markStep("retake", steps, 1);
+  steps = markStep(steps, 1);
   assert.deepEqual(steps.map((s) => s.t), [3, 1]);
   assert.match(stepProblem(steps)?.text ?? "", /after “Open”/);
   assert.equal(stepProblem([steps[0], { ...steps[1], t: 4 }]), null);
-  assert.equal(markStep("retake", [steps[0]], 9)[0].t, 3);
+  assert.equal(markStep([steps[0]], 9)[0].t, 3);
+  const open = [steps[0], { ...steps[1], t: null }];
+  assert.equal(markStep(open, 3.05), open, "a double click counts twice");
+  assert.deepEqual(finalSteps([steps[0], { id: "2", label: " ", t: 4 }]).map((s) => [s.label, s.t]), [["Open", 3], ["Step 2", 4]]);
 });
 
 test("sizes are even, inside 1080p and never bigger than the source", () => {

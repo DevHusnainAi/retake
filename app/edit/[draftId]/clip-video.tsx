@@ -5,7 +5,6 @@ import type { Clip } from "./clip";
 /** The recording with the webcam in its corner, as the finished video will look. */
 export function ClipVideo({
   clip,
-  isRetake,
   video,
   onToggle,
   onTime,
@@ -13,7 +12,6 @@ export function ClipVideo({
   onPlaying,
 }: {
   clip: Clip;
-  isRetake: boolean;
   video: React.RefObject<HTMLVideoElement | null>;
   onToggle(): void;
   onTime(time: number): void;
@@ -29,7 +27,7 @@ export function ClipVideo({
   }
 
   return (
-    <div className={`frame flex justify-center ${isRetake ? "after" : ""}`}>
+    <div className="frame after flex justify-center">
       <div className="relative w-full" style={{ aspectRatio: ratio, maxWidth: `calc(64vh * ${ratio})` }}>
         <video
           ref={video}
