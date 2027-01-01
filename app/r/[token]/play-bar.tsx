@@ -6,7 +6,7 @@ import { Portrait } from "@/app/light/frame";
 import { formatTime } from "@/lib/steps";
 import type { Segment } from "@/lib/sync";
 import { AiName } from "./ai-name";
-import { colored, groupMarks, REACTIONS } from "./people";
+import { colored, groupMarks, REACTIONS, keysOf } from "./people";
 import { Speed } from "./speed";
 import type { Placed } from "./watch";
 import css from "./watch.module.css";
@@ -53,10 +53,16 @@ export function PlayBar({
   onFull(): void;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  /** The ones that were there at the start. A face that comes later lands on the timeline. */
+  const [first] = useState(() => new Set(keysOf(marks)));
   const timeline = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   /** A mark and a little air, in seconds. */
-  const groups = groupMarks(marks, (30 / width) * duration);
+  const keys = keysOf(marks);
+  const groups = groupMarks(
+    marks.map((mark, i) => ({ ...mark, key: keys[i] })),
+    (30 / width) * duration,
+  );
   const chapter = hover === null ? undefined : segments.findLast(({ start }) => start <= hover);
   const share = (at: number) => `${Math.min(100, (at / duration) * 100)}%`;
 
@@ -99,7 +105,8 @@ export function PlayBar({
               const at = group[0].time;
               return (
                 <button
-                  key={`${top.createdAt}-${top.name}-${top.text}`}
+                  key={top.key}
+                  data-new={!first.has(top.key) || undefined}
                   type="button"
                   className={isEmoji ? css.emoji : css.mark}
                   style={{ ...colored(top.hue), left: share(at) }}

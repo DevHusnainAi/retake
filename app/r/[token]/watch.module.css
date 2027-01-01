@@ -318,6 +318,16 @@
   line-height: 1;
   transition: transform 0.2s var(--ease);
 }
+.mark[data-new],
+.emoji[data-new] {
+  animation: land 0.45s var(--ease) backwards;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
 .mark > img,
 .face > img {
   width: 100%;

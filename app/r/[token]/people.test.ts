@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { colorsOf, groupMarks } from "./people.ts";
+import { colorsOf, groupMarks, keysOf } from "./people.ts";
 
 test("marks that would cover each other become one, and the rest stay apart", () => {
   const at = (...times: (number | null)[]) => groupMarks(times.map((time) => ({ time })), 1).map((g) => g.length);
@@ -15,4 +15,10 @@ test("the first six people have six colors, and a new one changes nobody's", () 
   assert.equal(new Set(before.values()).size, 6);
   const after = colorsOf([{ name: "g", createdAt: 9 }, ...people]);
   for (const [name, hue] of before) assert.equal(after.get(name), hue);
+});
+
+test("the key of a comment stays when the server has saved it, and two alike have two keys", () => {
+  const one = { name: "Ann", time: 3, text: "👍", createdAt: 1 };
+  assert.deepEqual(keysOf([one]), keysOf([{ ...one, createdAt: 2, id: "x" } as typeof one]));
+  assert.equal(new Set(keysOf([one, one])).size, 2);
 });
