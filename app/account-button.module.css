@@ -12,18 +12,22 @@
 }
 /* As round as the bar around it. */
 .onSky {
-  height: 40px;
+  height: 38px;
   gap: 9px;
-  padding: 0 4px;
+  padding: 0 2px;
   background: rgb(255 255 255 / 0.1);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
   color: #fff;
+}
+.onSky > :first-child {
+  width: 34px;
+  height: 34px;
 }
 /* A finger gets 44 px. */
 .onSky::after {
   content: "";
   position: absolute;
-  inset-block: -2px;
+  inset-block: -3px;
 }
 .onSky:is(:hover, :has(+ :popover-open)) {
   background: rgb(255 255 255 / 0.2);
@@ -85,5 +89,15 @@
 @media (width < 40rem) {
   .name {
     display: none;
+  }
+  .onSky {
+    height: 36px;
+  }
+  .onSky > :first-child {
+    width: 32px;
+    height: 32px;
+  }
+  .onSky::after {
+    inset-block: -4px;
   }
 }
