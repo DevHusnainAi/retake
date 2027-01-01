@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { StreamVideo } from "./stream-video";
 
 const CONSTRAINTS = {
   mic: { audio: true },
@@ -154,19 +155,6 @@ export function MicLevel({ stream, onQuiet }: { stream: MediaStream; onQuiet(qui
   );
 }
 
-export function CamPreview({ stream }: { stream: MediaStream }) {
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (video.current) video.current.srcObject = stream;
-  }, [stream]);
-  return (
-    <video
-      ref={video}
-      autoPlay
-      muted
-      playsInline
-      aria-label="Your camera"
-      className="size-full object-cover"
-    />
-  );
-}
+export const CamPreview = ({ stream }: { stream: MediaStream }) => (
+  <StreamVideo stream={stream} aria-label="Your camera" className="size-full object-cover" />
+);

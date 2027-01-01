@@ -69,3 +69,6 @@ export type Draft = {
   camOffset?: number;
   createdAt: number;
 };
+
+/** Who recorded a video, as anyone with the link sees them. */
+export type Sender = { name: string; /** An address that works for a few hours. */ photo: string | null };

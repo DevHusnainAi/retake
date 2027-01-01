@@ -1,26 +1,23 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { saveAccountName } from "@/lib/account-name";
+import { rename } from "@/lib/account-name";
 import { checkNew, endOthers, explain, type Answer } from "@/lib/password";
 import { cleanLine } from "@/lib/reply-rules";
 import { MAX_NAME } from "@/lib/report-rules";
-import { admin, getUser, userClient } from "@/lib/supabase/server";
+import { getUser, userClient } from "@/lib/supabase/server";
 
 // Every change to an account. Anyone can call these with anything, also with fields missing.
 
 const SIGNED_OUT = { error: "You are signed out. Reload the page and sign in again." };
 
-/** For replies, new bugs in the workspace, and the list of its members. */
+/** For videos, replies, and the list of members of the workspace. */
 export async function changeName(form: FormData): Promise<Answer> {
   const user = await getUser();
   if (!user?.email) return SIGNED_OUT;
   const name = cleanLine(form.get("name"), MAX_NAME);
   if (!name) return { error: `Enter a name of up to ${MAX_NAME} characters.` };
-  // Changes nothing for someone who is in no workspace.
-  const { error } = await admin().from("workspace_members").update({ name }).eq("user_id", user.id);
-  if (error) throw error;
-  await saveAccountName(user, name);
+  await rename(user, name);
   refresh();
   return { saved: true };
 }

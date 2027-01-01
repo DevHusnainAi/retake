@@ -33,7 +33,7 @@ try {
   await clockScreen(owner);
   const page = await owner.newPage();
   await page.goto(BASE);
-  await page.getByRole("link", { name: "Record a bug" }).first().click();
+  await page.getByRole("link", { name: "Record a video" }).first().click();
   await page.waitForURL("**/record");
   await page.getByText("Uploaded only when you save it.").waitFor();
   assert.equal(await userIn(owner), null, "signed in before the first save");
@@ -46,7 +46,7 @@ try {
   await sleep(1200);
   await button(page, "Stop").click();
   await page.waitForURL("**/edit/**");
-  await page.getByLabel("Name of the bug").fill("The save button does nothing");
+  await page.getByLabel("Name of the video").fill("The save button does nothing");
   await page.getByLabel("Name of step 1").fill("Open the form");
   await page.getByLabel("Name of step 2").fill("Press Save");
 
@@ -69,7 +69,7 @@ try {
     return route.fallback();
   });
   const failed = page.getByText("The upload did not work. Your recording is safe");
-  await button(page, "Save bug").click();
+  await button(page, "Save video").click();
   await failed.waitFor({ timeout: 30_000 });
   await shot(page, "upload-failed");
   assert.equal((await dbAll(page, "drafts")).length, 1, "the draft is gone after a failed upload");

@@ -27,7 +27,7 @@ export default async function WorkspacePage() {
           <AccountButton user={user} name={await accountName(user)} />
         </Header>
         <main className="col middle">
-          <Card title="Create a workspace" about="A shared list of bugs for your team. Next, you invite people with a link.">
+          <Card title="Create a workspace" about="A shared list of videos for your team. Next, you invite people with a link.">
             <NameForm yourName={await accountName(user)} />
           </Card>
         </main>
@@ -40,7 +40,7 @@ export default async function WorkspacePage() {
     <>
       <Header>
         <Link href={`/?in=${id}`} className="link text-muted">
-          See the bugs
+          See the videos
         </Link>
         <AccountButton user={user} name={members.find((member) => member.id === user.id)?.name} />
       </Header>
@@ -48,11 +48,11 @@ export default async function WorkspacePage() {
         <div className="mx-auto max-w-3xl">
           <h1 className="title wrap-anywhere">{name}</h1>
           <p className="mt-1 max-w-prose text-pretty text-muted">
-            Everyone here can watch its bugs, reply and record retakes. Only the person who made a bug can delete it or
+            Everyone here can watch its videos, reply and record retakes. Only the person who made a video can delete it or
             turn its link off.
           </p>
           {inviteToken && (
-            <Part title="Invite people" about="Anyone with this link can join and see every bug in this workspace.">
+            <Part title="Invite people" about="Anyone with this link can join and see every video in this workspace.">
               <Invite token={inviteToken} />
             </Part>
           )}

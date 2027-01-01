@@ -4,7 +4,7 @@ import styles from "./library.module.css";
 type Pictures = { before: string | null; after: { still: string | null } | null };
 
 /** Before and After as one picture. The line follows the mouse, and goes back to the middle. */
-export function Take({ before, after, now = false }: Pictures & { /** At the top of the page. */ now?: boolean }) {
+export function Take({ before, after, time }: Pictures & { /** How long it is, like 1:05. */ time?: string }) {
   function follow({ pointerType, currentTarget, clientX }: React.PointerEvent<HTMLElement>) {
     if (pointerType !== "mouse") return;
     const { left, width } = currentTarget.getBoundingClientRect();
@@ -25,27 +25,28 @@ export function Take({ before, after, now = false }: Pictures & { /** At the top
       onPointerMove={after ? follow : undefined}
       onPointerLeave={after ? letGo : undefined}
     >
-      <Still address={before} now={now} />
+      <Still address={before} />
       {after && (
         <>
           <span className={styles.after}>
-            <Still address={after.still} now={now} />
+            <Still address={after.still} />
           </span>
           <span className={styles.cut} />
           <span className={`${styles.label} ${styles.labelBefore}`}>Before</span>
           <span className={`${styles.label} ${styles.labelAfter}`}>After</span>
         </>
       )}
+      {time && !after && <span className={`${styles.label} ${styles.time}`}>{time}</span>}
     </span>
   );
 }
 
 /** A picture of one recording. Without one it is a plain frame. */
-function Still({ address, now }: { address: string | null; now: boolean }) {
+function Still({ address }: { address: string | null }) {
   const [broken, setBroken] = useState<string | null>(null);
   if (!address || address === broken) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- already small, and its address changes every time
-    <img src={address} alt="" loading={now ? "eager" : "lazy"} onError={() => setBroken(address)} />
+    <img src={address} alt="" loading="lazy" onError={() => setBroken(address)} />
   );
 }

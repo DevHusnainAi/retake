@@ -88,7 +88,7 @@ export function OwnerNext({
       </NextRow>
     );
   }
-  const linkIsOff = `The link is off. Only ${report.workspaceId ? "your workspace" : "you"} can open this bug.`;
+  const linkIsOff = `The link is off. Only ${report.workspaceId ? "your workspace" : "you"} can open this video.`;
   if (status === "fixed") {
     return (
       <NextRow
@@ -106,7 +106,7 @@ export function OwnerNext({
   return (
     <NextRow
       label={open ? "Result" : "Next step"}
-      title={open ? "Still broken" : "Send it to whoever can fix this"}
+      title={open ? "Still broken" : "Send it to anyone"}
       at={open?.verdictAt}
       about={!report.linkOn ? linkIsOff : open ? "Send the link to whoever can fix it." : "They can watch without an account."}
       problem={problem}

@@ -1,15 +1,23 @@
 "use client";
 
-import { DraftList, useDrafts } from "@/app/drafts";
-import styles from "./home.module.css";
+import Link from "next/link";
+import { draftTitle, useDrafts } from "@/app/drafts";
+import light from "@/app/light/light.module.css";
+import css from "./home.module.css";
 
-/** Recordings on this device that were never saved. */
+/** A recording on this device that was never shared. */
 export function Unfinished() {
-  const { drafts, remove } = useDrafts();
-  if (!drafts?.length) return null;
+  const { drafts } = useDrafts();
+  const draft = drafts?.[0];
+  if (!draft) return null;
   return (
-    <section aria-label="Unfinished recordings" className={`${styles.wide} ${styles.unfinished}`}>
-      <DraftList drafts={drafts} onDelete={remove} />
+    <section aria-label="Unfinished recording" className={css.unfinished}>
+      <p>
+        <b>{draftTitle(draft)}</b> is not shared yet.
+      </p>
+      <Link href={`/edit/${draft.id}`} className={light.quiet}>
+        Continue
+      </Link>
     </section>
   );
 }

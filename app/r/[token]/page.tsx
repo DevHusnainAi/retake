@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: PageProps<"/r/[token]">): Pro
   if (!shared) return { robots }; // the rest is Retake's own, from the layout
 
   const { title, status, retake, retakes } = shared;
-  const watch = retake ? "Watch before and after side by side." : "Watch the bug and jump to each step.";
-  const description = `${STATUS_TEXT[status]}. ${watch}`;
+  const description = retake
+    ? `${STATUS_TEXT[status]}. Watch before and after in one player.`
+    : "Watch the video and leave a comment. No account needed.";
   // Slack keeps a picture by its address, so a new status or retake needs a new one.
   const url = `/r/${token}/preview?v=${status}-${retakes.length}`;
   return {
@@ -40,11 +41,10 @@ export default async function SharePage({ params }: PageProps<"/r/[token]">) {
   ]);
   if (!shared || !story) notFound();
   return (
-    <>
+    <SharedReportView token={token} story={story} name={name} {...shared}>
       {token !== EXAMPLE && (
-        <LiveUpdates path={`/r/${token}`} gone="This link was turned off, or the bug was deleted." {...versionOf(story)} />
+        <LiveUpdates path={`/r/${token}`} gone="This link was turned off, or the video was deleted." {...versionOf(story)} />
       )}
-      <SharedReportView token={token} story={story} user={user} name={name} {...shared} />
-    </>
+    </SharedReportView>
   );
 }

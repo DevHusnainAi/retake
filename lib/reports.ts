@@ -3,9 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { accessTo, type Person } from "./access-rules";
 import { isId, isToken, needOf, statusOf, type Need, type Status } from "./report-rules";
+import { senderOf } from "./sender";
 import { stillPath } from "./still-rules";
 import { admin, getUser, userClient, type User } from "./supabase/server";
-import type { Playable, Recording, Report, Step } from "./types";
+import type { Playable, Recording, Report, Sender, Step } from "./types";
 import { membershipOf } from "./workspaces";
 
 // Reading reports. People read through row level security, share links by token only.
@@ -60,6 +61,10 @@ export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & 
   retakePath: string | null;
   /** The token of its share link. Null while the link is off. */
   link: string | null;
+  /** Of the first recording, in seconds. */
+  duration: number;
+  /** How many comments and reactions. */
+  replies: number;
 };
 
 /** The signed-in user's own reports, or the ones in their workspace. Newest first. */
@@ -78,7 +83,7 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
   const all = db
     .from("reports")
     .select(
-      "id, owner, workspace_id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, storage_path, created_at)",
+      "id, owner, workspace_id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, duration, storage_path, created_at), replies(count)",
     );
   const reports = person && workspaceId === null ? all.eq("owner", person.id) : all;
   const { data, error } = await (
@@ -104,6 +109,8 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
       bugPath: bug.storage_path,
       retakePath: newest?.storage_path ?? null,
       link: row.link_on ? row.share_token : null,
+      duration: bug.duration,
+      replies: row.replies[0]?.count ?? 0,
     };
   });
 }
@@ -147,6 +154,7 @@ export async function getReport(id: string): Promise<FullReport | null> {
 
 export type SharedReport = {
   title: string;
+  sender: Sender | null;
   status: Status;
   bug: Playable;
   /** The newest one only. */
@@ -162,7 +170,7 @@ export const findShared = cache(async (token: string) =>
 export async function readBug(by: { id: string } | { share_token: string; link_on: true }) {
   const { data, error } = await admin()
     .from("reports")
-    .select(`title, created_at, share_token, link_on, fix_claimed_at, recordings(${RECORDING})`)
+    .select(`owner, maker_name, title, created_at, share_token, link_on, fix_claimed_at, recordings(${RECORDING})`)
     .match(by)
     .order("created_at", { referencedTable: "recordings" })
     .maybeSingle();
@@ -175,6 +183,8 @@ export async function readBug(by: { id: string } | { share_token: string; link_o
   const fixClaimedAt = maybeTime(data.fix_claimed_at);
   const newest = retake && { verdict: retake.verdict ?? undefined, createdAt: time(retake.created_at) };
   return {
+    owner: data.owner as string,
+    makerName: data.maker_name as string | null,
     title: data.title as string,
     createdAt: time(data.created_at),
     token: data.share_token as string,
@@ -192,10 +202,14 @@ export async function getSharedReport(token: string): Promise<SharedReport | nul
   const shared = await findShared(token);
   if (!shared) return null;
   const { title, status } = shared;
-  const [bug, retake] = await withVideos(shared.retake ? [shared.bug, shared.retake] : [shared.bug]);
+  const [[bug, retake], sender] = await Promise.all([
+    withVideos(shared.retake ? [shared.bug, shared.retake] : [shared.bug]),
+    senderOf(shared.owner, shared.makerName),
+  ]);
   const playable = ({ steps, duration, video, still }: Recording): Playable => ({ steps, duration, video, still });
   return {
     title,
+    sender,
     status,
     bug: playable(bug),
     retake: retake && playable(retake),

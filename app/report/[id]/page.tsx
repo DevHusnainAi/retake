@@ -9,7 +9,7 @@ import { membershipOf } from "@/lib/workspaces";
 import { ReportMissing } from "./missing";
 import { ReportView } from "./report-view";
 
-export const metadata: Metadata = { title: "Bug · Retake" };
+export const metadata: Metadata = { title: "Video · Retake" };
 
 export default async function ReportPage({ params }: PageProps<"/report/[id]">) {
   const { id } = await params;
@@ -21,7 +21,7 @@ export default async function ReportPage({ params }: PageProps<"/report/[id]">) 
   if (!user || !found || !story) return <ReportMissing user={user} />;
   return (
     <>
-      <LiveUpdates path={`/report/${id}`} gone="This bug was deleted, or you can’t open it any more." {...versionOf(story)} />
+      <LiveUpdates path={`/report/${id}`} gone="This video was deleted, or you can’t open it any more." {...versionOf(story)} />
       <ReportView key={id} {...found} story={story} signedIn={!!user.email} name={membership?.name ?? name} canRename={!membership}>
         <AccountButton user={user} name={membership?.name ?? name} />
       </ReportView>

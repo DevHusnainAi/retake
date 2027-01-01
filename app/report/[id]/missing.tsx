@@ -13,7 +13,7 @@ export async function ReportMissing({ user }: { user: User | null }) {
       </Header>
       <main className="col middle">
         <Message
-          title="This bug is not here"
+          title="This video is not here"
           action={
             <div className="flex flex-wrap justify-center gap-3">
               {!user?.email && (
@@ -22,7 +22,7 @@ export async function ReportMissing({ user }: { user: User | null }) {
                 </Link>
               )}
               <Link href="/" className="btn btn-primary">
-                {user ? "See your bugs" : "Go to Retake"}
+                {user ? "See your videos" : "Go to Retake"}
               </Link>
             </div>
           }

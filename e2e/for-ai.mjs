@@ -92,7 +92,7 @@ try {
   assert.ok(fixed.includes("Status: Fixed") && !fixed.includes("Fix this bug"));
   for (const [page, url] of pages) {
     await page.goto(url);
-    await page.getByRole("heading", { name: "Steps" }).waitFor();
+    await page.locator("video").nth(1).waitFor();
     assert.equal(await button(page, "Copy for AI").count(), 0);
   }
   console.log("OK a fixed bug has the link and no button");

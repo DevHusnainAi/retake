@@ -1,0 +1,206 @@
+/* Before and after on top of each other, with a line between them. */
+
+/* Registered, so that it can move. The name is global, so only this and app/account-pages use it. */
+@property --proof-cut {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+.compare {
+  position: relative;
+  overflow: hidden;
+  cursor: ew-resize;
+  user-select: none;
+  /* A finger that goes up or down scrolls the page. */
+  touch-action: pan-y;
+}
+
+.before,
+.after {
+  position: absolute;
+  inset: 0;
+  background: #0f1118;
+}
+
+.after {
+  clip-path: inset(0 0 0 var(--proof-cut));
+}
+
+.cut {
+  position: absolute;
+  inset: 0 auto 0 var(--proof-cut);
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.cut::after {
+  content: "";
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border-radius: 50%;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d1330' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+    center / 22px no-repeat;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+/* For the arrow keys and screen readers. A finger and a mouse use the whole picture. */
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.compare:has(.range:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.tag {
+  position: absolute;
+  bottom: 18px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: #fff;
+  color: #0d1330;
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+
+.tag:has(button) {
+  pointer-events: auto;
+}
+
+.tag::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5a524;
+}
+
+.tag[data-tag="before"] {
+  left: 18px;
+}
+
+.tag[data-tag="after"] {
+  right: 18px;
+}
+
+.tag[data-tag="after"]::before {
+  background: #12794a;
+}
+
+.compare:not([data-apart])[data-near="before"] .tag[data-tag="before"],
+.compare:not([data-apart])[data-near="after"] .tag[data-tag="after"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Beside each other: as wide as their shapes need to be equally high. */
+.compare[data-apart] {
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: 16px;
+  overflow: visible;
+  aspect-ratio: auto;
+  background: none;
+  box-shadow: none;
+  cursor: auto;
+}
+
+.compare[data-apart]::after {
+  display: none;
+}
+
+.compare[data-apart] :is(.before, .after) {
+  position: relative;
+  inset: auto;
+  overflow: hidden;
+  width: 100%;
+  max-height: 62svh;
+  border-radius: 16px;
+  box-shadow: 0 30px 60px -30px rgb(14 14 60 / 0.65);
+  clip-path: none;
+}
+
+.compare[data-apart] .before {
+  aspect-ratio: var(--before-shape);
+}
+
+.compare[data-apart] .after {
+  aspect-ratio: var(--after-shape);
+}
+
+.compare[data-apart] .tag {
+  position: relative;
+  inset: auto;
+  grid-row: 1;
+  place-self: end start;
+  margin: 12px;
+}
+
+.compare[data-apart] :is(.before, [data-tag="before"]) {
+  grid-area: 1 / 1;
+}
+
+.compare[data-apart] :is(.after, [data-tag="after"]) {
+  grid-area: 1 / 2;
+}
+
+@media (max-width: 900px) {
+  .tag {
+    bottom: 12px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .tag[data-tag="before"] {
+    left: 12px;
+  }
+
+  .tag[data-tag="after"] {
+    right: 12px;
+  }
+
+  .cut::after {
+    width: 36px;
+    height: 36px;
+    margin: -18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .compare[data-apart] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .compare[data-apart] :is(.before, .after) {
+    max-height: 52svh;
+    border-radius: 0;
+  }
+
+  .compare[data-apart] :is(.after, [data-tag="after"]) {
+    grid-area: 2 / 1;
+  }
+}

@@ -7,10 +7,11 @@ import { membershipOf } from "./workspaces";
 
 export type Found = Owned & {
   id: string;
+  share_token: string;
   /** Oldest first. */
   recordings: { id: string; kind: Recording["kind"]; steps: Step[]; duration: number }[];
 };
-const FOUND = "id, owner, workspace_id, recordings(id, kind, steps, duration)";
+const FOUND = "id, share_token, owner, workspace_id, recordings(id, kind, steps, duration)";
 
 /** A report and what this user may do with it, or null when there is no such report. */
 export async function findReport(

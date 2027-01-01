@@ -8,6 +8,8 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
+    // Kept, but not part of the app any more.
+    "archive/**",
     ".next/**",
     "out/**",
     "build/**",

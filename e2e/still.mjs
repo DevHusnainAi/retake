@@ -10,7 +10,6 @@ try {
   await sleep(3000);
   await page.evaluate(() => window.__screen.run());
   await sleep(1000);
-  await button(page, "Mark step").click();
   await sleep(500);
   await page.evaluate(() => window.__screen.freeze());
   await sleep(4000); // and nothing moves at the end
@@ -21,11 +20,9 @@ try {
   await page.locator("video").first().waitFor();
   const [draft] = await dbAll(page, "drafts");
   const src = await page.locator("video").first().getAttribute("src");
-  const seen = await readClock(page, src, [draft.steps[0].t]);
-  const [mark] = await page.evaluate(() => window.__marks);
-  console.log("still screen: length", seen.duration.toFixed(2), "of", draft.duration.toFixed(2), "s, step error", (seen.clock[0] - mark).toFixed(3));
+  const seen = await readClock(page, src, [1]);
+  console.log("still screen: length", seen.duration.toFixed(2), "of", draft.duration.toFixed(2), "s");
   assert(Math.abs(seen.duration - draft.duration) < 0.2);
-  assert(Math.abs(seen.clock[0] - mark) < 0.1, "step is off");
 
   // Refresh when nothing has moved at all.
   await begin(page);

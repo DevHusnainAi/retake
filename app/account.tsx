@@ -97,7 +97,7 @@ function CreateAccount({ onClose }: { onClose(): void }) {
     <>
       <h2 className="text-xl font-bold">Create an account</h2>
       <p className="mt-2 mb-5 max-w-prose text-muted">
-        You keep the bugs you made here, and see them on any device where you sign in.
+        You keep the videos you made here, and see them on any device where you sign in.
       </p>
       <EmailForm label="Create an account" onSubmit={save} />
       <button type="button" className="link mt-2 text-sm text-muted" onClick={onClose}>

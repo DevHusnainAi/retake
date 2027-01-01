@@ -1,5 +1,5 @@
 // Shared by the browser checks. Start the app first (npx next dev -p 3101), then
-// run one file at a time: node --env-file=.env.local e2e/accuracy.mjs
+// run one file at a time: node --env-file=.env.local e2e/journey.mjs
 import { chromium } from "playwright-core";
 import { BASE, SHOTS } from "./cloud.mjs";
 
@@ -127,6 +127,6 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function begin(page, path = "/record") {
   await page.goto(BASE + path);
   await sleep(1200);
-  await button(page, "Choose a screen and record").click();
+  await button(page, path.includes("/retake") ? "Choose a screen and record" : "Choose a screen").click();
   await button(page, "Stop").waitFor({ timeout: 15000 });
 }

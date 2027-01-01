@@ -11,12 +11,20 @@ const CALLS = `"use client";
 import { useEffect } from "react";
 import * as replies from "@/app/reply-actions";
 import * as reports from "@/app/actions";
+import { linkOf, setSender } from "@/app/sender-actions";
 import * as workspaces from "@/app/workspace-actions";
+/** Only text and bytes can come from a test, and this action wants a form. */
+function saveSender(name: string, photo?: number[]) {
+  const form = new FormData();
+  form.set("name", name);
+  if (photo) form.set("photo", new File([new Uint8Array(photo)], "photo.jpg"));
+  return setSender(form);
+}
 export function Calls() {
-  useEffect(() => void Object.assign(window, { calls: { ...replies, ...reports, ...workspaces } }), []);
+  useEffect(() => void Object.assign(window, { calls: { ...replies, ...reports, ...workspaces, linkOf, saveSender } }), []);
   return null;
 }`;
-const PAGE = `import { getReport, listReports } from "@/lib/reports";
+const PAGE = `import { getReport, getSharedReport, listReports } from "@/lib/reports";
 import { getSharedStory, getStory } from "@/lib/story";
 import { getUser } from "@/lib/supabase/server";
 import { getInvite, getWorkspace } from "@/lib/workspaces";
@@ -30,6 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     report: await getReport(report),
     story: await getStory(report),
     sharedStory: await getSharedStory(link),
+    sharedReport: await getSharedReport(link),
     invite: await getInvite(invite),
   };
   return <><pre>{JSON.stringify(seen)}</pre><Calls /></>;
@@ -63,7 +72,7 @@ export async function withServer(name, test) {
         if (e.code === "ERR_ASSERTION") throw e;
         return e.message;
       });
-      assert.match(said, /Not your|another account|not in this workspace|invite link does not|already in|Add an email|Cannot remove|This link does not work|is full|Sign in to reply/, name);
+      assert.match(said, /Not your|another account|not in this workspace|invite link does not|already in|Add an email|Cannot remove|This link does not work|is full|Sign in to reply|signed out/, name);
     };
     /** Saves a recording the way lib/upload.ts does. */
     const save = async (recording) => {

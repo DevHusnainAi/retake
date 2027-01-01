@@ -11,8 +11,8 @@ export function Setup({
   cam,
   onStart,
 }: {
-  /** Of the bug, for a retake. */
-  title?: string;
+  /** Of the first video. */
+  title: string;
   picking: boolean;
   notice: string | null;
   mic: MediaInput;
@@ -22,11 +22,9 @@ export function Setup({
   const [quiet, setQuiet] = useState(false);
   return (
     <section aria-label="Recorder" className="w-full max-w-md">
-      <h1 className="title">{title !== undefined ? "Record the retake" : "Record a bug"}</h1>
+      <h1 className="title">Record the retake</h1>
       <p className="mt-2 text-pretty wrap-anywhere text-muted">
-        {title !== undefined
-          ? `Do the same steps again for “${title}”.`
-          : "Show what goes wrong. Mark the steps while you record, or right after."}
+        Show “{title}” again, the same way as before.
       </p>
 
       <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-soft">

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { isId } from "@/lib/report-rules";
-import { Recorder } from "./recorder";
+import { Studio } from "./studio";
 
-export const metadata: Metadata = { title: "Record a bug · Retake" };
+export const metadata: Metadata = { title: "Record a video · Retake" };
 
 export default async function RecordPage({ searchParams }: PageProps<"/record">) {
   const { workspace } = await searchParams;
-  return <Recorder workspaceId={isId(workspace) ? workspace : undefined} />;
+  return <Studio workspaceId={isId(workspace) ? workspace : undefined} />;
 }

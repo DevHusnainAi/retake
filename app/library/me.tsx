@@ -52,7 +52,7 @@ function Guest() {
   return (
     <>
       <div className={styles.guest}>
-        <p>Your bugs are only in this browser.</p>
+        <p>Your videos are only in this browser.</p>
         <button type="button" className="btn btn-secondary min-h-10" onClick={() => dialog.current?.showModal()}>
           Create an account
         </button>

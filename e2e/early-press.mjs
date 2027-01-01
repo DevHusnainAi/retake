@@ -35,7 +35,7 @@ try {
 
   const account = { Email: "early@example.com", Password: "early-secret-1" };
   await press("/sign-in", account, "Sign in", "Welcome back.");
-  await press("/sign-in?new=1", account, "Create account", "Keep every bug you record.");
+  await press("/sign-in?new=1", account, "Create account", "Keep every video.");
   await press("/forgot-password", { Email: "early@example.com" }, "Send the link", "Forgot password");
   const { properties } = check(await admin.auth.admin.generateLink({ type: "recovery", email: ann.email }));
   const link = `/new-password#${properties.hashed_token}`;

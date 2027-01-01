@@ -49,7 +49,7 @@ try {
   await addReport(guest, "A guest's bug", 2, [0.2, 0.8]);
   const { context: ownerContext, page: owner } = await person(guest);
   await owner.goto(BASE);
-  await title(owner, "Nothing needs you.");
+  await title(owner, "One video.");
   await shot(owner, "library-no-workspace");
   await link(await places(owner), "Create a workspace").click();
   await owner.waitForURL("**/sign-in?next=/workspace&new=1");
@@ -171,12 +171,10 @@ try {
   await clockScreen(memberContext);
   await begin(member, `/record?workspace=${workspace}`);
   await sleep(1000);
-  await button(member, "Mark step").click();
-  await sleep(1000);
-  await button(member, "Stop").click();
+  await button(member, "Stop recording").click();
   await member.waitForURL("**/edit/**");
-  await member.getByLabel("Name of the bug").fill("Mugs are too small");
-  await member.getByLabel("Name of step 1").fill("Look");
+  await member.getByLabel("Title").fill("Mugs are too small");
+  await member.getByLabel("From").fill("Max");
   await owner.goto(`${BASE}/workspace`);
   await shot(owner, "members-owner");
   await button(owner, "Remove Max").click();
@@ -187,7 +185,7 @@ try {
   await owner.getByText("Only you so far.").waitFor();
   assert.notEqual(await owner.getByLabel("Invite link", { exact: true }).inputValue(), invite);
 
-  await button(member, "Save bug").click();
+  await button(member, "Get the link").click();
   await button(member, "Save in Mine").waitFor({ timeout: 40_000 });
   await member.getByText("You are not in this workspace any more.").waitFor();
   for (const [size, width, height] of [["desktop", 1440, 900], ["phone", 390, 664]]) {
@@ -197,7 +195,7 @@ try {
   const before = (await savedBy(memberContext)).length;
   assert.equal(before, 0, "saved in Mine by itself");
   await button(member, "Save in Mine").click();
-  await member.waitForURL("**/report/**", { timeout: 40_000 });
+  await member.waitForURL("**/r/**", { timeout: 40_000 });
   const saved = (await savedBy(memberContext)).at(-1);
   assert.equal(check(await admin.from("reports").select("workspace_id").eq("id", saved.report_id).single()).workspace_id, null);
   assert.equal((await dbAll(member, "drafts")).length, 0);
@@ -205,15 +203,15 @@ try {
 
   // Outsider and removed member: no list, no bug, no way back in with the old link.
   for (const [who, page, headline] of [
-    ["removed member", member, "Nothing needs you."],
-    ["outsider", other, "Your bugs will show up here."],
+    ["removed member", member, "One video."],
+    ["outsider", other, "Record your first video."],
   ]) {
     await page.goto(`${BASE}/?in=${workspace}`);
     await page.waitForURL(`${BASE}/`);
     await title(page, headline);
     assert.equal(await page.getByText("Total shows $NaN").count(), 0, `${who} sees the bug`);
     await page.goto(`${BASE}/report/${bug.id}`);
-    await page.getByText("This bug is not here").waitFor();
+    await page.getByText("This video is not here").waitFor();
     assert.equal(await page.locator("video").count(), 0, `${who} sees a video`);
     await page.goto(invite);
     await title(page, "This invite link does not work any more");

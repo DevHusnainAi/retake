@@ -9,12 +9,10 @@ try {
   // Refresh in the middle of a recording. The browser warns first; the test accepts.
   await begin(page);
   await sleep(1000);
-  await button(page, "Mark step").click();
-  const [mark] = await page.evaluate(() => window.__marks);
 
   const other = await context.newPage();
   await other.goto(BASE);
-  await other.getByRole("link", { name: "Record a bug" }).first().waitFor();
+  await other.getByRole("link", { name: "Record a video" }).first().waitFor();
   await sleep(500); // drafts are read after the page shows
   assert.equal(await other.getByText("Unfinished recording").count(), 0, "a live recording is offered for deletion");
   await other.close();
@@ -30,16 +28,14 @@ try {
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/edit/**");
   await page.locator("video").first().waitFor();
-  const [draft] = await dbAll(page, "drafts");
   const src = await page.locator("video").first().getAttribute("src");
-  const seen = await readClock(page, src, [draft.steps[0].t]);
-  console.log("after refresh:", seen.duration.toFixed(2), "s kept, step error", (seen.clock[0] - mark).toFixed(3));
-  assert(seen.duration > 2.5 && Math.abs(seen.clock[0] - mark) < 0.1);
+  const seen = await readClock(page, src, [1]);
+  console.log("after refresh:", seen.duration.toFixed(2), "s kept");
+  assert(seen.duration > 2.5);
 
-  await page.goto(BASE);
-  await button(page, "Delete").click();
-  await button(page, "Yes, delete").click();
-  await page.getByText("Unfinished recording").waitFor({ state: "detached" });
+  await button(page, "Delete and record again").click();
+  await button(page, "Press again to delete it").click();
+  await page.waitForURL("**/record");
   assert.equal((await dbAll(page, "chunks")).length, 0);
   console.log("delete: draft and chunks gone");
 

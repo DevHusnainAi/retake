@@ -3,9 +3,9 @@
 import { useEffect, useEffectEvent } from "react";
 
 /** Space plays and pauses, left and right jump between steps. */
-export function usePlayerKeys(toggle: () => void, jump: (by: -1 | 1) => void) {
+export function usePlayerKeys(toggle: () => void, jump: (by: -1 | 1) => void, on = true) {
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!on || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const target = event.target as HTMLElement;
     if (target.closest("input, textarea, select, [contenteditable]")) return;
     if (event.key === " ") {

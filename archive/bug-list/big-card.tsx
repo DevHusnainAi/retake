@@ -77,7 +77,7 @@ export function BigCard({ bug }: { bug: Bug }) {
           onNavigate={open}
           className={`btn btn-big ${bug.need ? "btn-primary flex-1" : "btn-secondary"}`}
         >
-          {bug.need ? "Is it fixed?" : bug.after ? "Watch both" : "Open the bug"}
+          {bug.need ? "Is it fixed?" : bug.after ? "Watch both" : "Open the video"}
         </Link>
       )}
       {bug.link && <CopyLink key={bug.id} token={bug.link} look="second" />}

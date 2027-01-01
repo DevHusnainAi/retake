@@ -144,7 +144,7 @@ export function startRecording({ draft, screen, mic, cam, onChange, onEnd }: Opt
   return {
     mark() {
       if (ended) return;
-      current = { ...current, steps: markStep(current.kind, current.steps, elapsed()) };
+      current = { ...current, steps: markStep(current.steps, elapsed()) };
       changed();
     },
     togglePause() {

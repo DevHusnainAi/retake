@@ -16,7 +16,7 @@ export const usedText = (used: number) => `${mb(used)} of ${mb(LIMIT)} MB used`;
  * that of the person who saves. */
 export function noRoom(used: number, bytes: number, own: boolean): string | null {
   if (used + bytes <= LIMIT) return null;
-  const who = own ? "You have" : "Whoever made this bug has";
-  const way = own ? "Delete a bug that you no longer need" : "Ask them to delete a bug that they no longer need";
+  const who = own ? "You have" : "Whoever made this video has";
+  const way = own ? "Delete a video that you no longer need" : "Ask them to delete a video that they no longer need";
   return `${who} no room left: ${usedText(used)}, and this recording needs ${mb(bytes)} MB. ${way}, then save again. Your recording stays in this browser.`;
 }

@@ -22,7 +22,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <>
           Just want to try it?{" "}
           <Link href="/record" className={styles.link}>
-            Record a bug without an account
+            Record a video without an account
           </Link>
         </>
       }

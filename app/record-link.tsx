@@ -8,8 +8,8 @@ export const RecordLink = ({ workspaceId }: { workspaceId: string | null }) => (
   >
     <span
       aria-hidden="true"
-      className="size-2.25 rounded-full bg-[#e5484d] transition-transform duration-300 ease-(--ease) group-hover:scale-135"
+      className="size-2.25 rounded-full bg-[#ff5a30] transition-transform duration-300 ease-(--ease) group-hover:scale-135"
     />
-    Record a bug
+    Record a video
   </Link>
 );

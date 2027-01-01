@@ -74,3 +74,25 @@ export async function openFloating(
 }
 
 export const closeFloating = () => api()?.window?.close();
+
+/** The window is only there while the person is in another tab. Returns what ends this. */
+export function floatWhenAway(onChange: (window: Window | null) => void) {
+  const back = () => {
+    if (!document.hidden) closeFloating();
+  };
+  // Leaving is no click, so only this may open it: Chrome asks when a page that uses the camera or microphone is left.
+  const onLeave = (handler: (() => void) | null) => {
+    try {
+      navigator.mediaSession.setActionHandler("enterpictureinpicture" as MediaSessionAction, handler);
+    } catch {} // an older browser: the button on the page still opens it
+  };
+  back();
+  onLeave(() => {
+    if (!api()?.window) void openFloating(onChange);
+  });
+  document.addEventListener("visibilitychange", back);
+  return () => {
+    onLeave(null);
+    document.removeEventListener("visibilitychange", back);
+  };
+}

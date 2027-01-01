@@ -5,7 +5,8 @@ export const AiName = ({ name }: { name: string }) => (
     <span aria-hidden="true" className="min-w-0 wrap-anywhere">
       {name}
     </span>
-    <span aria-hidden="true" className="chip">
+    {/* A tint of the text, because the link page has white cards and the usual background is white there. */}
+    <span aria-hidden="true" className="chip bg-current/10">
       AI
     </span>
   </span>

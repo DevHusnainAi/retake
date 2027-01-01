@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { Home } from "@/app/home/home";
 import { Library } from "@/app/library/library";
-import { Welcome } from "@/app/welcome";
 import { accountName } from "@/lib/account-name";
 import { getLibrary } from "@/lib/library";
 import { isId, shownName } from "@/lib/report-rules";
@@ -33,16 +33,15 @@ async function placeIn(searchParams: PageProps<"/">["searchParams"]) {
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
   if (await read(await placeIn(searchParams))) return {}; // the ones of the layout
   return {
-    title: "Retake: show the bug, prove it's fixed",
-    description:
-      "Record a bug, then record it again after the fix. Retake plays both side by side, matched step by step.",
+    title: "Retake: say it once",
+    description: "Record your screen and yourself, then send one link. People comment on the exact second they mean.",
   };
 }
 
-export default async function Home({ searchParams }: PageProps<"/">) {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
   const workspaceId = await placeIn(searchParams);
   const library = await read(workspaceId);
-  if (!library) return <Welcome />;
+  if (!library) return <Home />;
   const { email, name, workspace, bugs } = library;
   return (
     <Library

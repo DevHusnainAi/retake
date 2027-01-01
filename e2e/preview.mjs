@@ -44,16 +44,16 @@ try {
   };
   const judge = async (id, verdict) => check(await admin.from("recordings").update({ verdict }).eq("id", id));
 
-  const missing = await step("missing", /^Open\./);
+  const missing = await step("missing", /^Watch the video/);
   assert.equal(missing.title, "Total is $NaN");
   assert.match(addStills(report.token), /^1 added, 0 had one, 0 failed/);
   assert.match(addStills(report.token), /^0 added, 1 had one, 0 failed/);
-  const opened = await step("open", /^Open\./);
+  const opened = await step("open", /^Watch the video/);
   assert.notDeepEqual(opened.png, missing.png, "the picture is not shown");
 
   const retake = await addRecording(ann, report.id, "retake", 8, [1, 2, 3]);
   addStills(report.token);
-  const again = await step("retake", /^Open\..*side by side/);
+  const again = await step("retake", /^Open\. Watch before and after/);
   assert.notEqual(again.image, opened.image, "Slack would show the old picture");
   await judge(retake.id, "still_broken");
   await step("still-broken", /^Still broken\./);

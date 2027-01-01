@@ -64,11 +64,11 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Mark step here", "focus left the button while playing");
   await button(page, "Pause").click();
   await button(page, "Remove").click();
-  await button(page, "Save bug").click();
-  await page.getByText("Give the bug a name first.").waitFor();
+  await button(page, "Save video").click();
+  await page.getByText("Give the video a name first.").waitFor();
   await page.keyboard.type("Pay button does nothing");
   await page.screenshot({ path: `${SHOTS}/edit-cam.png` });
-  await button(page, "Save bug").click();
+  await button(page, "Save video").click();
   await page.waitForURL("**/report/**", { timeout: 60000 });
   const [bug] = await savedBy(context);
   assert.deepEqual(bug.steps.map((s) => s.label), ["Open the cart", "Press Pay"]);

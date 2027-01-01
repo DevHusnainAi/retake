@@ -38,7 +38,7 @@ export default async function SettingsPage() {
           <h1 className="title">Settings</h1>
           <Part
             title="Name"
-            about={`Shown next to your replies${membership ? ", and to everyone in your workspace" : ""}.`}
+            about={`Shown with your videos and replies${membership ? ", and to everyone in your workspace" : ""}.`}
           >
             <SettingsForm name="Name" action={changeName} label="Save name" done="Name saved.">
               <label className="font-bold">
@@ -60,11 +60,11 @@ export default async function SettingsPage() {
           </Part>
           <Part
             title="Connect your AI"
-            about="A coding agent can read the bugs you can open, reply, and say “I fixed it”. Only a person can say that it is fixed."
+            about="A coding agent can read the videos you can open, reply, and say “I fixed it”. Only a person can say that it is fixed."
           >
             <Keys keys={keys} />
           </Part>
-          <Part title="Storage" about="Deleting a bug makes room. In a workspace, a retake counts for whoever made the bug.">
+          <Part title="Storage" about="Deleting a video makes room. In a workspace, a retake counts for whoever made the first video.">
             <p>{usedText(used)}</p>
           </Part>
           <Part title="Sign out" about={`You are signed in as ${user.email}.`}>

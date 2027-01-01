@@ -8,7 +8,7 @@ const { browser, context, page } = await launch({
   args: ["--screen-info={1920x1080}"],
   viewport: null,
 });
-const link = button(page, "Float these controls");
+const link = button(page, "Float controls");
 const windows = () => context.pages().length - 1;
 const seconds = async () => {
   const [m, s] = (await page.getByRole("timer").innerText()).split(":");
@@ -18,10 +18,10 @@ const seconds = async () => {
 async function record() {
   await page.goto(`${BASE}/record`);
   await sleep(1000);
-  await button(page, "Choose a screen and record").click();
+  await button(page, "Choose a screen").click();
 }
 async function stop(from = page) {
-  await button(from, "Stop").click();
+  await button(from, "Stop recording").click();
   await page.waitForURL("**/edit/**");
 }
 async function resize(target, width, height) {
@@ -42,10 +42,9 @@ try {
   let opened = context.waitForEvent("page", { timeout: 8000 });
   await record();
   let small = await opened;
-  await button(small, "Stop").waitFor({ timeout: 15000 });
+  await button(small, "Stop recording").waitFor({ timeout: 15000 });
   await sleep(1200);
   assert.equal(await link.count(), 0, "the link shows next to an open window");
-  await button(small, "Mark step").click();
   await button(small, "Pause").click();
   await button(small, "Resume").waitFor();
   await small.screenshot({ path: `${SHOTS}/floating.png` });
@@ -58,18 +57,17 @@ try {
   let closed = small.waitForEvent("close");
   await stop(small);
   await closed;
-  assert.equal((await dbAll(page, "drafts"))[0].steps.length, 1);
 
   // That big size is not used against the next one. Closed by hand, the link brings it back.
   opened = context.waitForEvent("page", { timeout: 8000 });
   await record();
   small = await opened;
-  await button(small, "Stop").waitFor({ timeout: 15000 });
+  await button(small, "Stop recording").waitFor({ timeout: 15000 });
   assert.equal(windows(), 1);
   await page.evaluate(() => window.documentPictureInPicture.window.close());
   opened = context.waitForEvent("page", { timeout: 8000 });
   await link.click();
-  await button(await opened, "Stop").waitFor();
+  await button(await opened, "Stop recording").waitFor();
   await stop();
 
   // Tiled: it closes at once and recording goes on in the tab.
@@ -122,7 +120,7 @@ try {
   // A browser without this kind of window shows no link.
   await context.addInitScript(() => delete window.documentPictureInPicture);
   await record();
-  await button(page, "Stop").waitFor({ timeout: 15000 });
+  await button(page, "Stop recording").waitFor({ timeout: 15000 });
   assert.equal(await link.count(), 0);
   await stop();
   console.log("OK");

@@ -1,6 +1,7 @@
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
 import { ArrowsInSimpleIcon } from "@phosphor-icons/react/dist/ssr/ArrowsInSimple";
 import { ArrowsOutSimpleIcon } from "@phosphor-icons/react/dist/ssr/ArrowsOutSimple";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CornersInIcon } from "@phosphor-icons/react/dist/ssr/CornersIn";
@@ -32,6 +33,7 @@ const ICONS = {
   link: LinkIcon,
   linkOff: LinkBreakIcon,
   more: DotsThreeIcon,
+  open: CaretDownIcon,
   pause: PauseIcon,
   person: UserIcon,
   play: PlayIcon,
@@ -49,6 +51,7 @@ export type IconName = keyof typeof ICONS;
 const WEIGHT: Partial<Record<IconName, "fill" | "bold">> = {
   choose: "bold",
   more: "bold",
+  open: "bold",
   pause: "fill",
   play: "fill",
   recorded: "fill",

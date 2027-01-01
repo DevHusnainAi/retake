@@ -83,13 +83,14 @@ export function checkRecording(input: unknown): NewRecording | string {
     return "This recording is not valid.";
   }
   const name = kind === "bug" ? cleanText(title) : "";
-  if (name === null) return `Give the bug a name of up to ${MAX_TEXT} characters.`;
+  if (name === null) return `Give the video a name of up to ${MAX_TEXT} characters.`;
   const home = kind === "bug" ? (workspaceId ?? null) : null;
   if (home !== null && !isId(home)) return "This workspace is not valid.";
   if (typeof duration !== "number" || !(duration > 0 && duration <= MAX_SECONDS)) {
     return "This recording is too long, or has no length.";
   }
-  if (!Array.isArray(steps) || steps.length === 0) return "Mark at least one step first.";
+  // A video can have none. Only comparing two needs them.
+  if (!Array.isArray(steps)) return "This recording is not valid.";
   if (steps.length > MAX_STEPS) return `A recording can have up to ${MAX_STEPS} steps.`;
 
   const clean: Step[] = [];

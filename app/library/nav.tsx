@@ -5,10 +5,9 @@ import styles from "./library.module.css";
 import { goToFilter } from "./use-filter";
 
 export const VIEW_TEXT: Record<View, string> = {
-  all: "All bugs",
+  all: "All videos",
   "needs-you": "Needs you",
-  waiting: "Waiting",
-  fixed: "Fixed",
+  retaken: "Before and after",
   drafts: "Drafts",
 };
 
@@ -35,7 +34,10 @@ export function Filters({
 }) {
   const row = useRef<HTMLElement>(null);
   const hasDrafts = drafts > 0;
-  const views = (Object.keys(VIEW_TEXT) as View[]).filter((view) => view !== "drafts" || hasDrafts);
+  // One that would be empty is only there while it is open.
+  const views = (Object.keys(VIEW_TEXT) as View[]).filter(
+    (view) => view === "all" || view === current || (view === "drafts" ? hasDrafts : counts?.[view]),
+  );
 
   // On a phone the row can be wider than the window: show the chosen one, and a bit of the next.
   useEffect(() => {

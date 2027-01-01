@@ -12,6 +12,15 @@ import { admin, getUser } from "@/lib/supabase/server";
 
 type Sent = { saved: true } | { error: string };
 
+async function insert(report: Found, reply: Exclude<ReturnType<typeof checkReply>, string>, link: boolean) {
+  const { error } = await admin()
+    .from("replies")
+    .insert({ ...reply, report_id: report.id, from_link: link });
+  // The limit is in the database, where many replies at once cannot get past it.
+  if (error?.code === "54000") return { error: "This video is full. It cannot take more comments." };
+  if (error) throw error;
+}
+
 async function save(
   report: Found,
   input: unknown,
@@ -24,12 +33,8 @@ async function save(
   const name = from.memberName ?? (typed ? undefined : await accountName(user));
   const reply = checkReply(input, report.recordings, name);
   if (typeof reply === "string") return { error: reply };
-  const { error } = await admin()
-    .from("replies")
-    .insert({ ...reply, report_id: report.id, from_link: from.link });
-  // The limit is in the database, where many replies at once cannot get past it.
-  if (error?.code === "54000") return { error: "This bug is full. It cannot take more replies." };
-  if (error) throw error;
+  const full = await insert(report, reply, from.link);
+  if (full) return full;
   if (name === undefined) {
     // The reply is saved. At worst the name is asked once more.
     await saveAccountName(user, reply.name).catch(console.error);
@@ -51,6 +56,18 @@ export async function replyToLink(token: string, reply: NewReply): Promise<Sent>
   return report
     ? save(report, reply, { link: true })
     : { error: "This link does not work any more." };
+}
+
+/** From anyone with the link, on the watch page. No account: they type a name, and it can be anything. */
+export async function commentOnLink(token: string, comment: NewReply): Promise<Sent> {
+  const report = token === EXAMPLE ? null : await findByLink(token);
+  if (!report) return { error: "This link does not work any more." };
+  const reply = checkReply(comment, report.recordings);
+  if (typeof reply === "string") return { error: reply };
+  const full = await insert(report, reply, true);
+  if (full) return full;
+  refresh();
+  return { saved: true };
 }
 
 export async function deleteReply(reportId: string, replyId: string): Promise<void> {

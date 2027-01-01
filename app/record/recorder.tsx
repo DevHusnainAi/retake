@@ -13,11 +13,11 @@ import { Stage } from "./stage";
 import { Steps } from "./steps";
 import { useRecorder, type Original } from "./use-recorder";
 
-/** Records a bug, or a retake when it gets the original to repeat. */
-export function Recorder({ original, workspaceId }: { original?: Original; workspaceId?: string }) {
+/** Records a retake: the same again, step by step when the first video has steps. */
+export function Recorder({ original }: { original: Original }) {
   const supported = useSyncExternalStore(() => () => {}, canRecord, () => true);
   const { phase, busy, notice, mic, cam, session, preview, floating, float, start, cancel, stop } =
-    useRecorder(original, workspaceId);
+    useRecorder(original);
 
   if (!supported) {
     return (
@@ -28,7 +28,7 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
             title="Recording needs a computer"
             action={
               <Link href="/" className="btn btn-primary">
-                See your bugs
+                See your videos
               </Link>
             }
           >
@@ -40,15 +40,13 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
   }
 
   const steps =
-    phase.name === "recording"
-      ? phase.draft.steps
-      : (original?.steps.map((s) => ({ ...s, t: null })) ?? []);
-  const next = original ? steps.findIndex((s) => s.t === null) : -1;
+    phase.name === "recording" ? phase.draft.steps : original.steps.map((s) => ({ ...s, t: null }));
+  const next = steps.findIndex((s) => s.t === null);
   const live: LiveProps | null =
     phase.name === "recording"
       ? {
           phase,
-          markLabel: !original ? "Mark step" : next >= 0 ? `Mark: ${steps[next].label}` : null,
+          markLabel: next >= 0 ? `Mark: ${steps[next].label}` : null,
           inputs: `${mic.stream ? "Microphone on" : "Microphone off"}, ${cam.stream ? "camera on" : "camera off"}`,
           session,
           onStop: stop,
@@ -80,14 +78,14 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
         <main className="col middle">
           <div className="flex w-full flex-wrap justify-center gap-x-16 gap-y-10">
             <Setup
-              title={original?.title}
+              title={original.title}
               picking={phase.name === "picking"}
               notice={notice}
               mic={mic}
               cam={cam}
               onStart={start}
             />
-            {original && (
+            {steps.length > 0 && (
               <div className="w-full max-w-md lg:max-w-72 lg:pt-1">
                 <Steps title="Do these steps again" steps={steps} />
               </div>
@@ -101,7 +99,7 @@ export function Recorder({ original, workspaceId }: { original?: Original; works
             aria-label="Recorder"
             className="mx-auto w-full md:max-w-[max(40rem,calc((100svh-17rem)*1.7778))]"
           >
-            <Stage phase={phase} preview={preview} cam={cam.stream} isRetake={!!original} onCancel={cancel} />
+            <Stage phase={phase} preview={preview} cam={cam.stream} onCancel={cancel} />
             {live && (
               <>
                 <LiveBar {...live} />

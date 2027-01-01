@@ -36,7 +36,7 @@ try {
 
   await begin(page);
   await sleep(1200);
-  await button(page, "Stop").click();
+  await button(page, "Stop recording").click();
   await page.waitForURL("**/edit/**");
   await addRetake(page);
   await page.goto(BASE);
@@ -93,7 +93,7 @@ try {
   await page.goBack();
   await button(page, "Delete").click();
   await button(page, "Yes, delete").click();
-  await page.getByRole("heading", { name: "Nothing needs you." }).waitFor();
+  await page.getByRole("heading", { name: /videos?\.$/ }).waitFor();
   assert.equal(await entry(page).count(), 0);
   assert.equal((await dbAll(page, "drafts")).length + (await dbAll(page, "chunks")).length, 0);
   console.log("OK search, continue, delete after a question, and then the bugs again");

@@ -58,7 +58,7 @@ function DeleteDialog({ ref, reportId }: { ref: React.RefObject<HTMLDialogElemen
       className="pop m-auto w-[min(26rem,calc(100vw-2rem))] p-5"
     >
       <h2 id="delete" className="text-lg font-semibold">
-        Delete this bug for good?
+        Delete this video for good?
       </h2>
       <p className="mt-1 text-muted">Its videos, its replies and its link go too.</p>
       {failed && (

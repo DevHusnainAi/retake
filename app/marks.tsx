@@ -2,20 +2,20 @@ import { STATUS_TEXT, type Status } from "@/lib/report-rules";
 
 // The logo, the status, and what fills in with the accent color: the big number and the step markers.
 
-export function Logo() {
-  return (
-    <svg viewBox="0 0 20 20" className="size-6 shrink-0" aria-hidden="true">
-      <rect x="2" y="2" width="10" height="10" rx="2.5" className="fill-none stroke-ink" strokeWidth="1.75" />
-      <rect x="8" y="8" width="10" height="10" rx="2.5" className="fill-accent" />
-    </svg>
-  );
-}
+/** The second take in front of the first: a sun, and what it leaves of the one behind it is a moon. */
+export const Logo = () => (
+  <svg viewBox="5 5 54 54" className="size-6 shrink-0" aria-hidden="true">
+    {/* The first circle without a slightly bigger second one. */}
+    <path d="M16.71 21.9A19 19 0 1 0 42.1 47.29 22.5 22.5 0 0 1 16.71 21.9z" fill="currentColor" />
+    <circle cx="39" cy="25" r="19" fill="#ff7038" />
+  </svg>
+);
 
 const PILL: Record<Status, string> = {
   open: "border-open/35 bg-open/10 text-open",
-  fix_in: "border-accent/50 bg-accent/15 text-claimed",
+  fix_in: "border-claimed/35 bg-claimed/10 text-claimed",
   still_broken: "border-broken/35 bg-broken/10 text-broken",
-  fixed: "border-accent",
+  fixed: "border-accent text-white",
 };
 
 /** A dot, a color and always the word. `fills` plays "Fixed" filling in. */
@@ -69,7 +69,7 @@ export function StepMark({ number, reached }: { number: number; reached: boolean
   return (
     <span
       className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-md px-1 text-xs leading-none font-semibold ${
-        reached ? "bg-accent" : "bg-raised"
+        reached ? "bg-accent text-white" : "bg-raised"
       }`}
     >
       {number}

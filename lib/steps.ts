@@ -1,5 +1,5 @@
 // Rules for steps, time and size, shared by the recorder and the edit page. No browser APIs.
-import type { Draft, DraftStep, Step } from "./types";
+import type { DraftStep, Step } from "./types";
 
 export const LIMIT = 5 * 60;
 
@@ -9,15 +9,12 @@ export const MIN_GAP = 0.1;
 /** What to call a step: its name, or its place in the list while it has none. */
 export const stepName = (step: DraftStep, index: number) => step.label.trim() || `Step ${index + 1}`;
 
-/** Bugs gain a new step, kept in time order. Retakes fill in the next step that has no time yet. */
-export function markStep(kind: Draft["kind"], steps: DraftStep[], t: number): DraftStep[] {
+/** Fills in the next step that has no time yet. */
+export function markStep(steps: DraftStep[], t: number): DraftStep[] {
   if (steps.some((s) => s.t !== null && Math.abs(s.t - t) < MIN_GAP)) return steps;
-  if (kind === "bug") return sortSteps([...steps, { id: crypto.randomUUID(), label: "", t }]);
   const next = steps.findIndex((s) => s.t === null);
   return steps.map((s, i) => (i === next ? { ...s, t } : s));
 }
-
-export const sortSteps = (steps: DraftStep[]) => steps.toSorted((a, b) => (a.t ?? 0) - (b.t ?? 0));
 
 /** The first thing that stops these steps from being saved, or null. */
 export function stepProblem(steps: DraftStep[]): { index: number; text: string } | null {

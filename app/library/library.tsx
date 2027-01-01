@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { DraftList, draftTitle, useDrafts } from "@/app/drafts";
 import { hasWords, headline, lookThrough, type Bug } from "@/lib/library-rules";
-import { BigCard, ExampleCard } from "./big-card";
 import { BugCard } from "./bug-card";
-import { Empty } from "./empty";
+import { Empty, First } from "./empty";
 import { Frame, type Place } from "./frame";
 import styles from "./library.module.css";
 import { useView } from "./use-filter";
@@ -43,7 +42,7 @@ export function Library({
       title={
         amount === undefined
           ? undefined
-          : headline({ view, searching, shown: amount, needs: counts["needs-you"], total: bugs.length })
+          : headline({ view, searching, shown: amount, total: bugs.length })
       }
       counts={counts}
       drafts={drafts?.length ?? 0}
@@ -55,9 +54,9 @@ export function Library({
       onSearch={setSearch}
     >
       {view === "all" && bugs.length === 0 && !searching ? (
-        <ExampleCard />
+        <First workspaceId={workspaceId} />
       ) : amount === 0 ? (
-        <Empty view={view} searching={searching} isNew={bugs.length === 0} />
+        <Empty view={view} searching={searching} />
       ) : view === "drafts" ? (
         shownDrafts && (
           <div className={styles.drafts}>
@@ -66,8 +65,13 @@ export function Library({
           </div>
         )
       ) : (
-        // They come with what needs you first, and then the newest.
-        <Bugs bugs={shown} big={!searching && (view === "all" || view === "needs-you" || shown.length === 1)} />
+        <ul className={styles.grid}>
+          {shown.map((bug, i) => (
+            <li key={bug.id} className={styles.in} style={{ "--i": Math.min(i, MOST_WAITING) } as React.CSSProperties}>
+              <BugCard bug={bug} />
+            </li>
+          ))}
+        </ul>
       )}
     </Frame>
   );
@@ -75,24 +79,3 @@ export function Library({
 
 /** The cards come in one after the other, but nobody waits for the last one. */
 const MOST_WAITING = 9;
-
-function Bugs({ bugs, big }: { bugs: Bug[]; big: boolean }) {
-  const rest = big ? bugs.slice(1) : bugs;
-  return (
-    <>
-      {big && <BigCard key={bugs[0].id} bug={bugs[0]} />}
-      {rest.length > 0 && (
-        <section className={styles.rest}>
-          {big && <h2>Everything else</h2>}
-          <ul className={styles.grid}>
-            {rest.map((bug, i) => (
-              <li key={bug.id} className={styles.in} style={{ "--i": Math.min(i, MOST_WAITING) } as React.CSSProperties}>
-                <BugCard bug={bug} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </>
-  );
-}

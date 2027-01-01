@@ -15,7 +15,7 @@ const id = crypto.randomUUID();
 const { browser, context, page } = await launch();
 try {
   await page.goto(BASE);
-  await page.getByRole("link", { name: "Record a bug" }).first().waitFor();
+  await page.getByRole("link", { name: "Record a video" }).first().waitFor();
   await page.evaluate(async (id) => {
     const blobs = [];
     for (const n of [0, 1, 2]) blobs.push(await (await fetch(`http://localhost:3199/${n}`)).blob());
@@ -31,11 +31,12 @@ try {
   }, id);
   let t = Date.now();
   await page.goto(`${BASE}/edit/${id}`);
-  await button(page, "Save bug").waitFor({ timeout: 60000 });
+  await button(page, "Get the link").waitFor({ timeout: 60000 });
   console.log("edit page ready after", (Date.now() - t) / 1000, "s");
   t = Date.now();
-  await button(page, "Save bug").click();
-  await page.waitForURL("**/report/**", { timeout: 900000 });
+  await page.getByLabel("From").fill("Ann");
+  await button(page, "Get the link").click();
+  await page.waitForURL("**/r/**", { timeout: 900000 });
   const [rec] = await savedBy(context);
   const { size } = check(await admin.storage.from("videos").info(rec.storage_path));
   console.log("saved in", (Date.now() - t) / 1000, "s:", (size / 1e6).toFixed(1), "MB for", rec.duration, "s");

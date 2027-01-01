@@ -40,7 +40,7 @@ await withServer("storage", async (person) => {
   // Said before anything is uploaded.
   const second = recording();
   const { error } = await save(second, 4 * MB);
-  assert.match(error, /^You have no room left: 5 of 8 MB used, and this recording needs 4 MB\. Delete a bug/);
+  assert.match(error, /^You have no room left: 5 of 8 MB used, and this recording needs 4 MB\. Delete a video/);
   assert.equal((await filesOf(ann.id)).length, 1);
   console.log("OK a recording that does not fit is refused before the upload");
 
@@ -64,7 +64,7 @@ await withServer("storage", async (person) => {
   check(await admin.from("workspace_members").insert({ user_id: ben.id, workspace_id, name: "Ben" }));
   check(await admin.from("reports").update({ workspace_id, maker_name: "Ann" }).eq("id", second.reportId));
   const retake = recording({ kind: "retake", reportId: second.reportId });
-  assert.match((await ben.call("startUpload", retake, 4 * MB)).error, /^Whoever made this bug has no room left/);
+  assert.match((await ben.call("startUpload", retake, 4 * MB)).error, /^Whoever made this video has no room left/);
   assert.ok((await ben.call("startUpload", recording(), 4 * MB)).uploadUrl);
   console.log("OK a retake counts for whoever made the bug");
 
@@ -79,22 +79,20 @@ await withServer("storage", async (person) => {
   const uploads = [];
   recorder.on("request", (request) => request.url().includes("/upload/sign/") && uploads.push(1));
   await begin(recorder);
-  await sleep(1200);
-  await button(recorder, "Mark step").click();
-  await sleep(1200);
-  await button(recorder, "Stop").click();
+  await sleep(2400);
+  await button(recorder, "Stop recording").click();
   await recorder.waitForURL("**/edit/**");
-  await recorder.getByLabel("Name of the bug").fill("One too many");
-  await recorder.getByLabel("Name of step 1").fill("Pay");
-  await button(recorder, "Save bug").click();
+  await recorder.getByLabel("Title").fill("One too many");
+  await recorder.getByLabel("From").fill("Ann");
+  await button(recorder, "Get the link").click();
   await recorder.getByRole("alert").filter({ hasText: "You have no room left" }).waitFor({ timeout: 40_000 });
   await recorder.screenshot({ path: `${SHOTS}/storage-full.png` });
   assert.equal(uploads.length, 0);
   assert.equal((await dbAll(recorder, "drafts")).length, 1);
   // After making room the same button saves it.
   check(await admin.storage.from("videos").remove(await filesOf(ann.id)));
-  await button(recorder, "Try again").click();
-  await recorder.waitForURL("**/report/**", { timeout: 40_000 });
+  await button(recorder, "Get the link").click();
+  await recorder.waitForURL("**/r/**", { timeout: 40_000 });
   assert.equal((await dbAll(recorder, "drafts")).length, 0);
   console.log("OK the person hears it before the upload, keeps the recording, and can save it after making room");
 });

@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
-import { CAM } from "@/lib/steps";
+import { camCorner } from "@/app/record/cam-corner";
 import type { Clip } from "./clip";
 
 /** The recording with the webcam in its corner, as the finished video will look. */
 export function ClipVideo({
   clip,
-  isRetake,
   video,
   onToggle,
   onTime,
@@ -13,7 +12,6 @@ export function ClipVideo({
   onPlaying,
 }: {
   clip: Clip;
-  isRetake: boolean;
   video: React.RefObject<HTMLVideoElement | null>;
   onToggle(): void;
   onTime(time: number): void;
@@ -29,7 +27,7 @@ export function ClipVideo({
   }
 
   return (
-    <div className={`frame flex justify-center ${isRetake ? "after" : ""}`}>
+    <div className="frame after flex justify-center">
       <div className="relative w-full" style={{ aspectRatio: ratio, maxWidth: `calc(64vh * ${ratio})` }}>
         <video
           ref={video}
@@ -69,12 +67,7 @@ export function ClipVideo({
             preload="auto"
             aria-hidden="true"
             className="pointer-events-none absolute rounded-full object-cover"
-            style={{
-              height: `${CAM.size * 100}%`,
-              aspectRatio: 1,
-              bottom: `${CAM.margin * 100}%`,
-              left: `${(CAM.margin * 100) / ratio}%`,
-            }}
+            style={camCorner(ratio)}
           />
         )}
       </div>

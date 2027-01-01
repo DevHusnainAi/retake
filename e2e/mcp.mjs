@@ -162,23 +162,38 @@ try {
   quoted(next.text);
   console.log("OK mark_fixed twice adds one entry, and the status is Fix is in");
 
-  // The story, on both pages.
+  // On both pages nobody takes the AI for a person, also not in the marks on the play bar.
   const context = await open();
   await signIn(context, ann);
   const page = await context.newPage();
   const visitor = await (await open(PHONE)).newPage();
-  for (const [who, tab, address] of [["maker", page, `/report/${report.id}`], ["visitor", visitor, `/r/${report.token}`]]) {
-    await tab.goto(BASE + address);
-    const activity = tab.getByRole("region", { name: "Activity" });
-    await activity.getByText("How to check:").waitFor();
-    assert.equal(await activity.getByText("AI, through Syed").count(), 3, "the reply, the claim and its note");
-    assert.equal(await activity.locator(".chip").getByText("AI", { exact: true }).count(), 3);
-    await activity.getByRole("listitem").filter({ hasText: "Marked as fixed" }).getByText("AI, through Syed").waitFor();
-    await tab.getByText("Fix is in", { exact: true }).first().waitFor();
+  check(await admin.from("replies").insert([
+    { report_id: report.id, name: "Syed", agent: "Syed", text: "Here the sum is wrong.", from_link: false, step: 0, seconds: 0.1 },
+    { report_id: report.id, name: "Pat", text: "I see it too.", from_link: true },
+  ]));
+  const shown = async (who, tab, place, marked) => {
+    await place.getByText("How to check:").waitFor();
+    assert.equal(await place.getByText("AI, through Syed").count(), marked, who);
+    assert.equal(await place.locator(".chip").getByText("AI", { exact: true }).count(), marked, who);
+    await place.getByRole("listitem").filter({ hasText: "I see it too." }).getByText("Pat").waitFor();
+    assert.equal(await place.getByRole("listitem").filter({ hasText: "I see it too." }).getByText("AI").count(), 0);
     assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "scrolls sideways");
     await tab.screenshot({ path: `${SHOTS}/mcp-story-${who}.png`, fullPage: true });
-  }
-  console.log("OK the story shows AI on both pages");
+  };
+  await page.goto(`${BASE}/report/${report.id}`);
+  const activity = page.getByRole("region", { name: "Activity" });
+  await activity.getByRole("listitem").filter({ hasText: "Marked as fixed" }).getByText("AI, through Syed").waitFor();
+  await page.getByText("Fix is in", { exact: true }).first().waitFor();
+  await shown("maker", page, activity, 4); // two replies, the claim and its note
+  await visitor.goto(`${BASE}/r/${report.token}`);
+  await visitor.getByText("Fix is in", { exact: true }).first().waitFor();
+  await shown("visitor", visitor, visitor.getByRole("region", { name: "Comments" }), 3);
+  const mark = visitor.getByRole("button", { name: /^AI, through Syed at 0:00: Here the sum is wrong\./ });
+  assert.ok((await mark.innerText()).startsWith("AI"));
+  await mark.hover();
+  await visitor.screenshot({ path: `${SHOTS}/mcp-mark.png` });
+  check(await admin.from("replies").delete().eq("report_id", report.id).in("text", ["Here the sum is wrong.", "I see it too."]));
+  console.log("OK both pages say what an AI wrote");
 
   // A retake that waits for its answer, and the two answers.
   const retake = await addRecording(ann, report.id, "retake", ...short);

@@ -22,7 +22,7 @@ export const Members = ({ members, you, canRemove }: { members: Member[]; you: s
             label="Remove"
             name={`Remove ${name}`}
             question={`Remove ${name}?`}
-            text="They can no longer open this workspace. The bugs they made stay, and the invite link changes."
+            text="They can no longer open this workspace. The videos they made stay, and the invite link changes."
             yes="Yes, remove"
             action={() => removeMember(id)}
           />

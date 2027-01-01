@@ -25,7 +25,7 @@ try {
   await page.screenshot({ path: `${SHOTS}/recording.png` });
   await button(page, "Stop").click();
   await page.waitForURL("**/edit/**");
-  await page.getByLabel("Name of the bug").fill("Clock test");
+  await page.getByLabel("Name of the video").fill("Clock test");
   await sleep(800);
   await page.screenshot({ path: `${SHOTS}/edit.png` });
 
@@ -36,7 +36,7 @@ try {
   console.log("edit page error (s):", inEdit.clock.map((c, i) => +(c - marks[i]).toFixed(3)));
 
   const t0 = Date.now();
-  await button(page, "Save bug").click();
+  await button(page, "Save video").click();
   await sleep(300);
   await page.screenshot({ path: `${SHOTS}/saving.png` });
   await page.waitForURL("**/report/**", { timeout: 90000 });
