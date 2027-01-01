@@ -28,7 +28,7 @@ export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented sinc
           {bug.people.length > 0 && <Faces people={bug.people} />}
           {bug.need && (
             <Link {...open} className={styles.next}>
-              {bug.need === "retake" ? "Record it again" : "Check the new one"}
+              {bug.need === "retake" ? "Record it again" : "Is this one better?"}
               <Icon name="go" className="size-3.5" />
             </Link>
           )}
