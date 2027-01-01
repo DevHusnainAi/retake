@@ -64,7 +64,7 @@ try {
     assert.deepEqual(await row(), before);
   };
   await annPage.goto(`${BASE}/report/${report.id}`);
-  await annPage.getByText("Ann's secret bug").waitFor();
+  await annPage.getByRole("heading", { name: "Ann's secret bug" }).waitFor();
   await button(annPage, "More").click();
   await replay(() => button(annPage, "Turn link off").click());
   await annPage.getByText("That did not work.").waitFor();
