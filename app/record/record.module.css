@@ -18,6 +18,10 @@
 .main:not([data-phase="setup"], [data-phase="review"]):has(ol) {
   max-width: min(var(--wide), (100dvh - 290px) * 16 / 9 + 80px);
 }
+/* The sun is away too: the stage would cover half of it. */
+html:has(.main:not([data-phase="setup"], [data-phase="review"])) {
+  --sun: 0px;
+}
 .title {
   grid-area: title;
   min-height: var(--line-size);

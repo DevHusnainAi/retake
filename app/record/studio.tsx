@@ -63,9 +63,6 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
   const ready = phase.name === "setup" || phase.name === "picking";
   const left = live ? Math.ceil(LIMIT - live.elapsed) : LIMIT;
 
-  // The sun waits at the start of the sky, and has set once it is over.
-  const gone = ready ? undefined : live ? Math.floor(live.elapsed) / LIMIT : phase.name === "countdown" ? 0 : 1;
-
   const segments = original ? pairSteps(original.video, original.video) : [];
   // Only a retake of a video with steps has any.
   const steps = live?.draft.steps ?? [];
@@ -101,7 +98,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
   );
 
   return (
-    <LightPage locked={busy} gone={gone}>
+    <LightPage locked={busy}>
       {floating &&
         createPortal(
           <div className={`${light.page} ${css.floating}`}>
