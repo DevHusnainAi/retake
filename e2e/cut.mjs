@@ -2,7 +2,9 @@
 // every second of it, and what is shared is measured against the whole recording at both ends.
 // Start the app first, then: node --env-file=.env.local e2e/cut.mjs
 import assert from "node:assert/strict";
-import { addReport, button, cleanUp, launch, makeUser, savedBy, signIn, videoUrl } from "./cloud.mjs";
+import { execFileSync } from "node:child_process";
+import { addReport, admin, button, check, cleanUp, launch, makeUser, savedBy, SHOTS, signIn, videoUrl } from "./cloud.mjs";
+import { writeFileSync } from "node:fs";
 import { begin, clockScreen, dbAll, pictures, readClock, sleep } from "./helpers.mjs";
 
 /** A camera that is white, and a microphone that sounds, in every even second of the clock. */
@@ -29,8 +31,8 @@ const inputs = () => {
   };
 };
 /** The moments when the tone starts or stops, and when the corner with the camera changes. */
-const changes = (page, src, { corner = true } = {}) =>
-  page.evaluate(async ([src, corner]) => {
+const changes = (page, src) =>
+  page.evaluate(async (src) => {
     const audio = new AudioContext();
     const sound = await audio.decodeAudioData(await (await fetch(src)).arrayBuffer());
     const wave = sound.getChannelData(0);
@@ -51,16 +53,23 @@ const changes = (page, src, { corner = true } = {}) =>
     for (let t = 0; t < video.duration - 0.05; t += 1 / 24) {
       await new Promise((ok) => ((video.onseeked = ok), (video.currentTime = t + 0.005)));
       ctx.drawImage(video, 0, 0);
-      const [x, y] = corner ? [canvas.height * 0.15, canvas.height * 0.85] : [canvas.width / 2, canvas.height / 2];
+      const [x, y] = [canvas.height * 0.15, canvas.height * 0.85];
       const white = ctx.getImageData(x, y, 1, 1).data[0] > 127;
       if (last !== undefined && white !== last) flips.push(t);
       last = white;
     }
     return { tones, flips };
-  }, [src, corner]);
+  }, src);
+/** The clock in every frame of the saved file. Not read in the browser: on a busy computer that draws an old picture. */
+const clocksOf = async ({ storage_path }) => {
+  const file = `${SHOTS}/cut-shared.mp4`;
+  writeFileSync(file, Buffer.from(await check(await admin.storage.from("videos").download(storage_path)).arrayBuffer()));
+  const line = execFileSync("ffmpeg", ["-v", "error", "-i", file, "-vf", "crop=iw:4:0:ih*0.375,scale=16:1:flags=area", "-pix_fmt", "gray", "-f", "rawvideo", "-"]);
+  return Array.from({ length: line.length / 16 }, (_, n) => line.subarray(n * 16, n * 16 + 16).reduce((ticks, v, i) => ticks + (v > 127 ? 1 << i : 0), 0) / 100);
+};
+const clockAt = (clocks, t) => clocks[Math.floor(t * 24)]; // the frames of an export are even
 /** How far the changes are from the full seconds of the clock, where the clock is `zero` at the start. */
 const offsets = (times, zero) => times.map((t) => ((((t + zero + 0.5) % 1) + 1) % 1) - 0.5);
-const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 const near = (a, b, most, what) => {
   console.log(`   ${what}: ${a.toFixed(3)} and ${b.toFixed(3)}`);
   assert.ok(Math.abs(a - b) <= most, `${what}: ${a} is not ${b}`);
@@ -113,8 +122,6 @@ async function sync() {
   await pictures(page, "cut-both-ends");
   await page.setViewportSize({ width: 1440, height: 900 });
   const whole = await readClock(page, src, [0.02, from + 0.02, to - 0.06]);
-  const before = await changes(page, src, { corner: false });
-
   // Play shows only what stays.
   await start(page).focus();
   await page.evaluate(() => {
@@ -133,19 +140,21 @@ async function sync() {
 
   const [saved] = await savedBy(context);
   const url = await videoUrl(page, saved);
-  const cut = await readClock(page, url, [0.02, saved.duration - 0.06]);
+  const fileLength = await page.evaluate((src) => new Promise((ok) => {
+    const video = Object.assign(document.createElement("video"), { src, onloadedmetadata: () => ok(video.duration) });
+  }), url);
   near(saved.duration, to - from, 0.001, "the length that is saved");
-  near(cut.duration, to - from, 0.06, "the length of the file");
-  near(cut.clock[0], whole.clock[1], 0.05, "the clock at the start");
-  near(cut.clock[1], whole.clock[2], 0.05, "the clock at the end");
+  near(fileLength, to - from, 0.06, "the length of the file");
+  const clocks = await clocksOf(saved);
+  assert.ok(clocks.every((c, i) => !i || c >= clocks[i - 1]), "the frames are out of order");
+  near(clocks[0], whole.clock[1], 0.05, "the clock at the start");
+  near(clockAt(clocks, saved.duration - 0.06), whole.clock[2], 0.05, "the clock at the end");
   const after = await changes(page, url);
-  const found = JSON.stringify({ before, after });
-  assert.ok(before.tones.length >= 3 && after.tones.length >= 3 && after.flips.length >= 3, `there is too little to measure: ${found}`);
-  const toneBefore = mean(offsets(before.tones, whole.clock[0] - 0.02));
-  const toneAfter = offsets(after.tones, cut.clock[0] - 0.02);
-  near(toneAfter[0], toneBefore, 0.06, "the sound beside the clock, at the start");
-  near(toneAfter.at(-1), toneBefore, 0.06, "the sound beside the clock, at the end");
-  const camera = offsets(after.flips, cut.clock[0] - 0.02);
+  assert.ok(after.tones.length >= 3 && after.flips.length >= 3, `there is too little to measure: ${JSON.stringify(after)}`);
+  const toneAfter = offsets(after.tones, clocks[0]);
+  near(toneAfter[0], 0, 0.06, "the sound beside the clock, at the start");
+  near(toneAfter.at(-1), 0, 0.06, "the sound beside the clock, at the end");
+  const camera = offsets(after.flips, clocks[0]);
   near(camera[0], 0, 0.12, "the camera beside the clock, at the start");
   near(camera.at(-1), 0, 0.12, "the camera beside the clock, at the end");
   assert.equal((await dbAll(page, "drafts")).length, 0);
@@ -180,8 +189,8 @@ async function steps() {
   await share(page);
   const saved = (await savedBy(context)).find((row) => row.kind === "retake");
   assert.equal(saved.steps.length, 2);
-  const { clock } = await readClock(page, await videoUrl(page, saved), saved.steps.map(({ t }) => t + 0.01));
-  for (const i of [0, 1]) near(clock[i], at[i], 0.15, `the clock at step ${i + 1}`);
+  const clocks = await clocksOf(saved);
+  for (const i of [0, 1]) near(clockAt(clocks, saved.steps[i].t + 0.01), at[i], 0.15, `the clock at step ${i + 1}`);
   console.log("OK the steps of a retake move with the cut, and stay in it");
 }
 
