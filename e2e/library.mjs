@@ -306,8 +306,8 @@ async function account() {
   await menu.getByRole("link", { name: "Settings" }).click();
   await page.waitForURL("**/settings");
   await page.getByLabel("Your name").fill("Élodie");
-  await button(page, "Save name").click();
-  await page.getByText("Name saved.").waitFor();
+  await button(page, "Save").click();
+  await page.getByText("Saved", { exact: true }).waitFor();
   await page.goBack();
   await row.getByText("Élodie", { exact: true }).waitFor();
 

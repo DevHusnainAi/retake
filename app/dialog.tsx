@@ -20,6 +20,7 @@ export function Dialog({
   ref,
   title,
   text,
+  no = "Keep it",
   yes,
   busyText,
   icon = "delete",
@@ -30,7 +31,9 @@ export function Dialog({
   title: string;
   /** What is lost, in one line. */
   text: string;
-  /** What the button does: "Delete video". */
+  /** The button that changes nothing, where "Keep it" does not fit, as for a person. */
+  no?: string;
+  /** What the other button does: "Delete video". */
   yes: string;
   /** In the button, until it is done: "Deleting…" */
   busyText: string;
@@ -88,7 +91,7 @@ export function Dialog({
         <div className={css.buttons} onKeyDown={onKeyDown}>
           {/* First, so that Enter keeps it. */}
           <button type="button" disabled={busy} onClick={() => ref.current?.close()}>
-            Keep it
+            {no}
           </button>
           <button type="button" disabled={busy} onClick={confirm}>
             {busy ? busyText : yes}

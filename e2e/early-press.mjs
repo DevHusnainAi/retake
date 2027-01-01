@@ -15,12 +15,15 @@ try {
 
   const press = async (path, fields, name, heading) => {
     await page.goto(BASE + path);
+    // A row of the settings opens without scripts too.
+    const row = page.locator("summary").filter({ hasText: /^Password/ });
+    if (name === "Change password") await row.click();
     for (const [label, value] of Object.entries(fields)) {
       await page.getByLabel(label).and(page.locator("input")).fill(value);
     }
     const [answer] = await Promise.all([
       page.waitForResponse((response) => response.request().isNavigationRequest()),
-      button(page, name).click(),
+      name === "Enter" ? page.keyboard.press("Enter") : button(page, name).click(),
     ]);
     assert.equal(answer.request().method(), "POST");
     assert.equal(answer.status(), 200, `${name} answers ${answer.status()}`);
@@ -62,7 +65,7 @@ try {
   console.log("OK a password typed before the scripts came is still there, and is saved");
 
   await signIn(context, ben);
-  await press("/settings", { "Your name": "Early Name" }, "Save name", "Settings");
+  await press("/settings", { "Your name": "Early Name" }, "Enter", "Settings");
   await press("/settings", { "Current password": "early-secret-2", "New password": "early-secret-3" }, "Change password", "Settings");
 } finally {
   await browser.close();

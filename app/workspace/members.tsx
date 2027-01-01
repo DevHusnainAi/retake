@@ -37,6 +37,7 @@ export function Members({
               name={`Remove ${name}`}
               title={`Remove ${name}?`}
               text="They can no longer open this workspace. The videos they made stay, and the invite link changes."
+              no="Cancel"
               yes="Remove"
               busyText="Removing…"
               icon="person"

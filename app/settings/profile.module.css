@@ -92,6 +92,10 @@
   font-size: 16px;
   font-weight: 600;
 }
+/* Only when there is something to save. Its room stays, so that the field does not get smaller while someone types. */
+.save[data-changed="false"] {
+  visibility: hidden;
+}
 .problem {
   grid-column: 2 / -1;
   color: #b3200f;
@@ -118,6 +122,9 @@
   }
   .profile .save {
     margin-top: -8px;
+  }
+  .save[data-changed="false"] {
+    display: none;
   }
   .problem {
     grid-column: 1;
