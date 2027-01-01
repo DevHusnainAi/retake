@@ -2,7 +2,9 @@ import Link from "next/link";
 import light from "@/app/light/light.module.css";
 import { Panel } from "@/app/light/shell";
 import type { AgentKey } from "@/lib/agent-keys";
+import type { Contents } from "@/lib/delete-account";
 import { LIMIT, storageText, type Storage } from "@/lib/storage-rules";
+import { DeleteAccount, type Own } from "./delete-account";
 import { Connect, KeyList } from "./keys";
 import { PasswordForm } from "./password";
 import { Place } from "./place";
@@ -20,6 +22,8 @@ export const Settings = ({
   storage,
   keys,
   workspace,
+  contents,
+  own,
 }: {
   email: string;
   name?: string;
@@ -28,6 +32,10 @@ export const Settings = ({
   keys: AgentKey[];
   /** Its name, or null without one. */
   workspace?: string | null;
+  /** What goes with the account. */
+  contents?: Contents;
+  /** The workspace that they own. */
+  own?: Own;
 }) => (
   <Place title="Settings" account={{ user: { email }, name, photo }}>
     <Panel aria-label="Profile">
@@ -56,6 +64,9 @@ export const Settings = ({
         />
       </Link>
       <SignOutRow />
+      <OpenRow title="Delete account" says="" about="Your videos and your sign-in, for good.">
+        {contents && <DeleteAccount {...contents} own={own} />}
+      </OpenRow>
     </Panel>
   </Place>
 );

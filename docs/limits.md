@@ -16,7 +16,6 @@ Accounts and workspaces:
 - You can be in one workspace at a time, and you cannot leave it by yourself. The owner has to remove you.
 - A workspace cannot be renamed or deleted.
 - When someone is removed, the videos they made there stay. Nobody can delete those or turn their links off.
-- You cannot delete your account yet.
 
 Videos:
 
