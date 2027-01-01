@@ -1,64 +1,69 @@
 import { useState } from "react";
 import { LIMIT } from "@/lib/steps";
-import { CamPreview, MicLevel, Switch, type MediaInput } from "./inputs";
+import type { MediaInput } from "./use-media-input";
+import css from "./record.module.css";
+import { Wave } from "./wave";
 
-/** Before recording: what is going to happen, and the button that starts it. */
+/** The card beside the stage: what goes into the video, and the button that starts it. */
 export function Setup({
-  title,
   picking,
   notice,
   mic,
   cam,
+  until,
   onStart,
+  children,
 }: {
-  /** Of the first video. */
-  title: string;
   picking: boolean;
   notice: string | null;
   mic: MediaInput;
   cam: MediaInput;
+  /** Nobody sees the video before they do this. */
+  until: "share" | "save";
   onStart(): void;
+  /** The video in small. */
+  children: React.ReactNode;
 }) {
   const [quiet, setQuiet] = useState(false);
   return (
-    <section aria-label="Recorder" className="w-full max-w-md">
-      <h1 className="title">Record the retake</h1>
-      <p className="mt-2 text-pretty wrap-anywhere text-muted">
-        Show “{title}” again, the same way as before.
-      </p>
-
-      <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-soft">
-        <div className="flex min-h-15 items-center justify-between gap-4 px-4">
-          <span className="font-semibold">Screen</span>
-          <span className="text-right text-sm text-muted">You choose it next.</span>
+    <section aria-label="Before you record" className={css.panel}>
+      <h2>Before you start</h2>
+      <Row label="Camera" input={cam} hint="You, in the corner" />
+      <Row
+        label="Microphone"
+        input={mic}
+        hint={mic.stream && quiet ? "No sound yet. Say something." : mic.stream ? "Say something to test it" : "Your voice"}
+      />
+      {mic.stream && (
+        <div className={css.level}>
+          <Wave stream={mic.stream} onQuiet={setQuiet} />
         </div>
-        <Switch
-          label="Microphone"
-          input={mic}
-          note={mic.stream && quiet ? "No sound yet. Say something to test it." : null}
-        >
-          {mic.stream && <MicLevel stream={mic.stream} onQuiet={setQuiet} />}
-        </Switch>
-        <Switch label="Camera" input={cam}>
-          {cam.stream && (
-            <span className="block size-11 overflow-hidden rounded-full">
-              <CamPreview stream={cam.stream} />
-            </span>
-          )}
-        </Switch>
-      </div>
-
-      {notice && (
-        <p role="alert" className="mt-4 font-semibold text-pretty">
-          {notice}
-        </p>
       )}
-      <button type="button" className="btn btn-primary btn-big mt-4 w-full" disabled={picking} onClick={onStart}>
-        {picking ? "Waiting for your screen…" : "Choose a screen and record"}
-      </button>
-      <p className="mt-3 text-center text-sm text-muted">
-        Up to {LIMIT / 60} minutes. Uploaded only when you save it.
-      </p>
+      {children}
+      <div className={css.go}>
+        {notice && <p role="alert">{notice}</p>}
+        <button type="button" className={css.record} disabled={picking} onClick={onStart}>
+          <span />
+          {picking ? "Waiting for your screen…" : "Choose a screen"}
+        </button>
+        <small>
+          Up to {LIMIT / 60} minutes. Nobody sees it until you {until} it.
+        </small>
+      </div>
     </section>
+  );
+}
+
+function Row({ label, input, hint }: { label: string; input: MediaInput; hint: string }) {
+  return (
+    <button type="button" role="switch" aria-label={label} aria-checked={input.on} onClick={input.toggle} className={css.row}>
+      <span>
+        <b>{label}</b>
+        <span role={input.problem ? "alert" : undefined}>
+          {input.problem ?? (input.on && !input.stream ? "Allow it in your browser" : hint)}
+        </span>
+      </span>
+      <i aria-hidden="true" />
+    </button>
   );
 }
