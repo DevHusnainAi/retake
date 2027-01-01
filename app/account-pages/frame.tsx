@@ -30,7 +30,7 @@ export const Sheet = ({ children }: { children: React.ReactNode }) => (
 
 export const Top = ({ title, about }: { title: string; about: string }) => (
   <div className={styles.top}>
-    <h1 className={styles.title} data-long={title.length > 20 || undefined}>
+    <h1 className={styles.title} data-long={title.length > 17 || undefined}>
       {title}
     </h1>
     <p className={styles.about}>{about}</p>

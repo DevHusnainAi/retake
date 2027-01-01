@@ -3,7 +3,7 @@ import light from "@/app/light/light.module.css";
 import { Panel } from "@/app/light/shell";
 import type { AgentKey } from "@/lib/agent-keys";
 import { LIMIT, storageText, type Storage } from "@/lib/storage-rules";
-import { Keys } from "./keys";
+import { Connect, KeyList } from "./keys";
 import { PasswordForm } from "./password";
 import { Place } from "./place";
 import { Profile } from "./profile";
@@ -44,15 +44,16 @@ export const Settings = ({
       </OpenRow>
       <OpenRow
         title="Connect your AI"
-        says={keys.length === 0 ? "It can watch and comment" : keys.length === 1 ? "1 key" : `${keys.length} keys`}
+        says={keys.length === 0 ? "No keys yet" : keys.length === 1 ? "1 key" : `${keys.length} keys`}
         about="A coding agent can read the videos you can open, comment, and say “I changed it”. Only a person can say that it is done."
+        below={keys.length > 0 && <KeyList keys={keys} />}
       >
-        <Keys keys={keys} />
+        <Connect keys={keys} />
       </OpenRow>
       <Link href="/workspace" className={rows.row}>
         <RowWords
           title={workspace === null ? "Create a workspace" : "Workspace"}
-          says={workspace === null ? "Share videos with a team" : (workspace ?? "")}
+          says={workspace === null ? "For a team" : (workspace ?? "")}
         />
       </Link>
       <SignOutRow />

@@ -12,8 +12,8 @@ import { useCopy } from "@/lib/use-copy";
 import { createKey, removeKey } from "./key-actions";
 import styles from "./keys.module.css";
 
-/** Makes keys for coding agents, and removes them. A new one is only in the state of this page. */
-export function Keys({ keys }: { keys: AgentKey[] }) {
+/** Makes keys for coding agents. A new one is only in the state of this page. */
+export function Connect({ keys }: { keys: AgentKey[] }) {
   const [made, setMade] = useState<{ id: string; key: string } | null>(null);
 
   async function create(form: FormData) {
@@ -25,7 +25,7 @@ export function Keys({ keys }: { keys: AgentKey[] }) {
 
   return (
     <>
-      <AnswerForm name="Connect your AI" action={create} label="Create key" busyLabel="Creating…" done="Key created." empties>
+      <AnswerForm name="Connect your AI" action={create} label="Create key" busyLabel="Creating…" done="Key created. Copy it now." empties>
         <TextField
           label="Name of the key"
           name="key-name"
@@ -36,35 +36,36 @@ export function Keys({ keys }: { keys: AgentKey[] }) {
         />
       </AnswerForm>
       {made && keys.some(({ id }) => id === made.id) && <NewKey key={made.id} secret={made.key} />}
-      {keys.length > 0 && (
-        <ul className={styles.keys} aria-label="Your keys">
-          {keys.map(({ id, name, lastUsedAt }) => (
-            <li key={id}>
-              <div>
-                <p dir="auto">{name}</p>
-                <p>{lastUsedAt === null ? "Never used" : <>Last used <LocalTime ms={lastUsedAt} /></>}</p>
-              </div>
-              <Ask
-                label="Remove"
-                name={`Remove ${name}`}
-                title={`Remove ${name}?`}
-                text="An agent with this key is locked out at once. What it wrote stays."
-                yes="Remove key"
-                busyText="Removing…"
-                onYes={() => removeKey(id)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }
 
+export const KeyList = ({ keys }: { keys: AgentKey[] }) => (
+  <ul className={styles.keys} aria-label="Your keys">
+    {keys.map(({ id, name, lastUsedAt }) => (
+      <li key={id}>
+        <div>
+          <p dir="auto">{name}</p>
+          <p>{lastUsedAt === null ? "Never used" : <>Last used <LocalTime ms={lastUsedAt} /></>}</p>
+        </div>
+        <Ask
+          label="Remove"
+          name={`Remove ${name}`}
+          title={`Remove ${name}?`}
+          text="An agent with this key is locked out at once. What it wrote stays."
+          yes="Remove key"
+          busyText="Removing…"
+          onYes={() => removeKey(id)}
+        />
+      </li>
+    ))}
+  </ul>
+);
+
 /** Only shown after a press, so there is a browser to ask for the address. */
 const NewKey = ({ secret }: { secret: string }) => (
   <section aria-label="Your new key" className={styles.made}>
-    <p className={styles.once}>Copy it now. You will not see this key again.</p>
+    <p className={styles.once}>You will not see this key again.</p>
     <Copied
       title="To connect Claude Code, run this in a terminal"
       text={`claude mcp add --transport http retake ${location.origin}/mcp --header "Authorization: Bearer ${secret}"`}

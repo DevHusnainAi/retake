@@ -58,7 +58,7 @@
   transition: rotate 0.2s var(--ease);
 }
 details[open] > .row .arrow {
-  rotate: 90deg;
+  rotate: 180deg;
 }
 
 .open {
@@ -74,7 +74,7 @@ details[open] > .row .arrow {
     transform: translateY(-6px);
   }
 }
-.open > p {
+.open > div > p:first-child {
   max-width: 25rem;
   color: #545b74;
   text-wrap: pretty;

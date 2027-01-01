@@ -10,7 +10,7 @@ export function SignOutRow() {
   const [busy, start] = useTransition();
   return (
     <button type="button" className={styles.row} disabled={busy} onClick={() => start(signOut)}>
-      <RowWords title={busy ? "Signing out…" : "Sign out"} />
+      <RowWords title={busy ? "Signing out…" : "Sign out"} icon="signOut" />
       {problem && <span role="alert">{problem}</span>}
     </button>
   );
