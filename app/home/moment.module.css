@@ -377,6 +377,13 @@
     margin-top: -5vh;
   }
 }
+/* Lower, so that it is never on the recording that was not shared (unfinished.tsx). That one is as high in every
+   window, so a low window needs more room. */
+@media (width >= 760px) {
+  .moment:first-child:has(.words section) .thing {
+    margin-top: calc(160px - 16vh);
+  }
+}
 
 @media (width < 760px) {
   /* Small and high, so that it is never on the words. */
