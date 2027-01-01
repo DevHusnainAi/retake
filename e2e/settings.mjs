@@ -112,7 +112,7 @@ try {
   await page.waitForURL(`${BASE}/`);
   assert.equal(await userIn(context), null);
   await page.goto(`${BASE}/settings`);
-  await page.waitForURL(`${BASE}/sign-in?next=/settings&new=1`);
+  await page.waitForURL(`${BASE}/sign-up?next=/settings`);
   await page.getByRole("heading", { name: "Keep every video." }).waitFor();
   // The phone's page is still open, without a session behind it.
   await phone.clearCookies();

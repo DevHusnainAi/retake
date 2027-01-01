@@ -266,7 +266,7 @@ async function guests() {
   await keep.waitFor();
   assert.equal(await guestPage.getByText("Sign out").count(), 0);
   await keep.click();
-  await guestPage.waitForURL("**/sign-in?next=/&new=1");
+  await guestPage.waitForURL("**/sign-up?next=/");
   await guestPage.getByText("keep the video you made here").waitFor();
   console.log("OK a guest can save the account");
 }

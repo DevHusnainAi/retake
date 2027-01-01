@@ -54,7 +54,7 @@ try {
   await says(owner, "One video.");
   await shot(owner, "library-no-workspace");
   await owner.goto(`${BASE}/workspace`); // the way for someone with an account is in Settings
-  await owner.waitForURL("**/sign-in?next=/workspace&new=1");
+  await owner.waitForURL("**/sign-up?next=/workspace");
   await signUp(owner);
   await owner.waitForURL("**/workspace");
   await title(owner, "Create a workspace");
@@ -98,7 +98,7 @@ try {
   await title(member, "Join Mug shop");
   await shot(member, "join-stranger");
   await link(member, "Create an account").click();
-  await member.waitForURL("**/sign-in?next=/join/**");
+  await member.waitForURL("**/sign-up?next=/join/**");
   await signUp(member);
   await member.waitForURL(invite);
   remember((await userIn(memberContext)).id);
