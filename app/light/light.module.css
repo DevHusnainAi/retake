@@ -61,6 +61,7 @@ html:has(.page [data-video] [data-steps]) {
 @media (width >= 1024px) and (height < 850px) {
   html:has(.page [data-video]) {
     --sun: 2.75rem;
+    --sun-top: 93px; /* in the middle, between the bar and the comments */
   }
 }
 .page button {
