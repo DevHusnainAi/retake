@@ -7,7 +7,7 @@ export function usePlayerKeys(toggle: () => void, jump: (by: -1 | 1) => void, on
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (!on || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const target = event.target as HTMLElement;
-    if (target.closest("input, textarea, select, [contenteditable]")) return;
+    if (target.closest("input, textarea, select, [contenteditable], dialog, [popover]")) return;
     if (event.key === " ") {
       // A focused button or link keeps its own space key.
       if (target.closest("button, a") || event.repeat) return;

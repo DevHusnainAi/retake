@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "@/app/icons";
 import light from "@/app/light/light.module.css";
+import { Message } from "@/app/message";
 import css from "@/app/r/[token]/watch.module.css";
 
 /** Right after "Get the link": whether it is on the clipboard. Null on every later visit. */
@@ -67,10 +67,9 @@ export function ArrivalNote({ arrival, path, onCopied }: { arrival: NonNullable<
           </button>
         </>
       ) : (
-        <p>
-          <Icon name="check" className="size-4" />
-          Link copied. Paste it anywhere.
-        </p>
+        <Message>
+          <p>Link copied. Paste it anywhere.</p>
+        </Message>
       )}
     </div>
   );

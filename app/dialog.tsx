@@ -5,6 +5,13 @@ import { useAction } from "@/app/workspace/use-action";
 import css from "./dialog.module.css";
 import { Icon, type IconName } from "./icons";
 
+/** The arrow keys, Home and End go between its two buttons. */
+function onKeyDown({ key, currentTarget }: React.KeyboardEvent<HTMLElement>) {
+  const [keep, yes] = currentTarget.querySelectorAll("button");
+  const next = { ArrowLeft: keep, ArrowUp: keep, Home: keep, ArrowRight: yes, ArrowDown: yes, End: yes }[key];
+  next?.focus();
+}
+
 /**
  * Asks before something is gone. Open it with `ref.current.showModal()`. The browser holds the focus in it, closes it
  * on Escape and gives the focus back.
@@ -40,6 +47,14 @@ export function Dialog({
     if (done && !busy) ref.current?.close();
   }, [ref, done, busy]);
 
+  // Gone with what it was about, for example the last one of a list.
+  useEffect(() => {
+    const dialog = ref.current;
+    return () => {
+      if (dialog?.open && document.activeElement === document.body) document.querySelector<HTMLElement>("main a, main button")?.focus();
+    };
+  }, [ref]);
+
   const confirm = () =>
     run(async () => {
       const answer = await onYes();
@@ -70,7 +85,7 @@ export function Dialog({
         <h2 id={`${id}title`}>{title}</h2>
         <p id={`${id}text`}>{text}</p>
         {problem && <p role="alert">{problem}</p>}
-        <div className={css.buttons}>
+        <div className={css.buttons} onKeyDown={onKeyDown}>
           {/* First, so that Enter keeps it. */}
           <button type="button" disabled={busy} onClick={() => ref.current?.close()}>
             Keep it

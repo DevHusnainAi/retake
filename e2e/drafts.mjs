@@ -50,7 +50,7 @@ try {
   await page.waitForURL("**/?show=drafts");
   await page.getByRole("status").getByText("Two drafts.", { exact: true }).waitFor();
   assert.equal(await page.locator("main li").count(), 2);
-  assert.equal(await page.getByText("Only on this device").count(), 2);
+  assert.equal(await page.locator("main li").getByText("Only on this device").count(), 2);
   for (const [name, width, height] of [["desktop", 1440, 900], ["tablet", 1024, 768], ["phone", 390, 664], ["small", 320, 568]]) {
     await page.setViewportSize({ width, height });
     await page.reload();
@@ -81,21 +81,28 @@ try {
   await button(retake, "Delete").dblclick();
   await sleep(300);
   assert.equal(await page.locator("main li").count(), 2, "a double click deletes");
-  await button(retake, "Delete").click();
-  await page.getByText("Delete this recording for good?").waitFor();
+  const ask = page.getByRole("dialog", { name: "Delete this recording?" });
+  await ask.getByText("“Pay does nothing, recorded again” is only on this device").waitFor();
   await page.screenshot({ path: `${SHOTS}/drafts-asking.png` });
-  await button(page, "Keep it").click();
-  await button(retake, "Delete").click();
-  await button(page, "Yes, delete").click();
+  await button(ask, "Keep it").click();
+  await button(retake, "Delete").and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("Enter");
+  await button(ask, "Keep it").and(page.locator(":focus")).waitFor();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
   await entry(page).filter({ hasText: /Drafts\s*1$/ }).waitFor();
   assert.equal(await page.locator("main li").count(), 1);
+  await ask.waitFor({ state: "hidden" });
+  assert.ok(await page.locator("main li :focus").count(), "the focus is lost with the recording");
+  await page.getByRole("status").getByText("Recording deleted").waitFor();
 
   await page.getByRole("link", { name: "Continue" }).click();
   await page.waitForURL("**/edit/**");
   await page.goBack();
   await button(page, "Delete").click();
-  await button(page, "Yes, delete").click();
+  await button(ask, "Delete recording").click();
   await page.getByRole("status").getByText("Six videos.", { exact: true }).waitFor();
+  await page.locator("main :focus").waitFor();
   assert.equal(await entry(page).count(), 0);
   assert.equal((await dbAll(page, "drafts")).length + (await dbAll(page, "chunks")).length, 0);
   console.log("OK search, continue, delete after a question, and then the videos again");

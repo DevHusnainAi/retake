@@ -56,9 +56,6 @@
 .actions > * {
   height: 44px;
 }
-.actions .red {
-  color: #c0321b;
-}
 @media (width < 40rem) {
   .draft {
     flex-wrap: wrap;
