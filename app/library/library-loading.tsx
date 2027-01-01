@@ -3,11 +3,11 @@
 import { useSearchParams } from "next/navigation";
 import { AccountButton } from "@/app/account-button";
 import { Panel, Shell } from "@/app/light/shell";
-import { viewOf } from "@/lib/library-rules";
+import { PER_PAGE, viewOf } from "@/lib/library-rules";
 import card from "./card.module.css";
 import { Head } from "./head";
 import styles from "./library.module.css";
-import { fewOf, lastShape } from "./shape";
+import { lastShape } from "./shape";
 import { SpaceMenu } from "./space-menu";
 import { Tabs } from "./tabs";
 
@@ -33,8 +33,8 @@ export function LibraryLoading({ email, name }: { email?: string; name?: string 
               <div className={styles.waiting}>
                 <Tabs current={view} counts={counts} workspaceId={workspaceId} />
               </div>
-              <div className={styles.grid} data-few={fewOf(counts.all)}>
-                {Array.from({ length: Math.min(counts.all, 6) }, (_, i) => (
+              <div className={styles.grid}>
+                {Array.from({ length: Math.min(counts.all, PER_PAGE) }, (_, i) => (
                   <div key={i} className={`${card.card} ${styles.ghost}`} style={{ "--i": i } as React.CSSProperties}>
                     <div className={card.take} />
                     <i />

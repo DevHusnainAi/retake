@@ -1,0 +1,44 @@
+/* The search and the order, on the white panel. */
+
+.tools {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+.find {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+.find svg {
+  position: absolute;
+  left: 16px;
+  color: var(--soft);
+  pointer-events: none;
+}
+.find input,
+.sort {
+  height: 44px;
+  border-radius: 99px;
+  font-size: 16px;
+}
+.find input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 16px 0 44px;
+  background: #eff2fa;
+}
+.sort {
+  padding: 0 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (width >= 64rem) {
+  .find input {
+    width: 300px;
+  }
+}

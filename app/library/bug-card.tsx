@@ -6,7 +6,6 @@ import { CopyLink } from "@/app/r/[token]/copy-link";
 import type { Bug } from "@/lib/library-rules";
 import { setOpened } from "@/lib/opened";
 import { formatTime } from "@/lib/steps";
-import { watchedBy } from "@/lib/watch-words";
 import styles from "./card.module.css";
 import { Faces } from "./faces";
 import { Take } from "./take";
@@ -20,28 +19,33 @@ export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented sinc
         <Grows id={bug.id}>
           <Take before={bug.before} after={bug.after} time={formatTime(bug.duration)} />
         </Grows>
-        {hasNews && <span className={styles.news}>New comment</span>}
+        {(hasNews || bug.need) && (
+          <span className={styles.news} data-top={!bug.after || undefined}>
+            {hasNews ? "New comment" : "Needs you"}
+          </span>
+        )}
         <h3 className="line-clamp-2 wrap-anywhere">{bug.title}</h3>
       </Link>
+      {bug.people.length > 0 && (
+        <div className={styles.who}>
+          <Faces people={bug.people} />
+        </div>
+      )}
       <p className={styles.made}>
         {bug.madeBy && <span className="truncate">{bug.madeBy}</span>}
         <LocalTime ms={bug.createdAt} dateOnly />
-        {bug.watched > 0 && <span>{watchedBy(bug.watched)}</span>}
+        {bug.watched > 0 && <span>{bug.watched} watched</span>}
+        {bug.comments > 0 && (
+          <span className={styles.count}>
+            <Icon name="comment" className="size-3.5" />
+            {bug.comments}
+            <span className="sr-only">{bug.comments === 1 ? " comment" : " comments"}</span>
+          </span>
+        )}
       </p>
-      {(bug.people.length > 0 || bug.need) && (
-        <div className={styles.foot}>
-          {bug.people.length > 0 && <Faces people={bug.people} />}
-          {bug.need && (
-            <Link {...open} className={styles.next}>
-              {bug.need === "retake" ? "Record it again" : "Is this one better?"}
-              <Icon name="go" className="size-3.5" />
-            </Link>
-          )}
-        </div>
-      )}
       {bug.link && (
-        <div className={styles.copy}>
-          <CopyLink token={bug.link} look="card" />
+        <div className={styles.copy} data-after={bug.after ? "" : undefined}>
+          <CopyLink token={bug.link} look="quiet" />
         </div>
       )}
     </article>

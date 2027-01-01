@@ -24,7 +24,13 @@ export type Bug = {
   people: Commenter[];
   /** How many people watched it. 0 when that is not for this user. */
   watched: number;
+  /** How many comments, without the reactions. */
+  comments: number;
+  /** The two newest comments, the newest first. */
+  latest: Comment[];
 };
+
+export type Comment = { name: string; agent: string | null; text: string; at: number };
 
 /** `agent` is the name of their key when an AI wrote it. `last` is their newest comment: null for only reactions. */
 export type Commenter = { name: string; agent: string | null; last: number | null };
@@ -73,16 +79,50 @@ export function headline({
 
 type Library = { counts: Record<Filter, number>; shown: Bug[] };
 
+export type Sort = "newest" | "oldest" | "longest";
+
+const ORDER: Record<Sort, (a: Bug, b: Bug) => number> = {
+  newest: (a, b) => b.createdAt - a.createdAt,
+  oldest: (a, b) => a.createdAt - b.createdAt,
+  longest: (a, b) => b.duration - a.duration || b.createdAt - a.createdAt,
+};
+
+export const sortOf = (value: string | null): Sort => (value === "oldest" || value === "longest" ? value : "newest");
+
+export const PER_PAGE = 8;
+
+/** The page that the address asks for, and what is on it. One that is not there is the last one. */
+export function pageOf<T>(list: T[], asked: string | null) {
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Math.floor(Number(asked)) || 1));
+  return { page, pages, items: list.slice((page - 1) * PER_PAGE, page * PER_PAGE) };
+}
+
+/** The address of the library in this place. What is not given has its first value: a new filter starts on page 1. */
+export function addressOf(
+  view: View,
+  workspaceId: string | null,
+  { sort = "newest", search = "", page = 1 }: { sort?: Sort; search?: string; page?: number } = {},
+) {
+  const query = new URLSearchParams();
+  if (workspaceId) query.set("in", workspaceId);
+  if (view !== "all") query.set("show", view);
+  if (sort !== "newest") query.set("sort", sort);
+  if (search) query.set("q", search);
+  if (page > 1) query.set("page", String(page));
+  return query.size > 0 ? `/?${query}` : "/";
+}
+
 /**
  * The counts are for the whole list. The search only narrows down what is shown: every word has to be
  * in the title or in a step. The newest comes first.
  */
-export function lookThrough(bugs: Bug[], filter: Filter, search: string): Library {
+export function lookThrough(bugs: Bug[], filter: Filter, search: string, sort: Sort = "newest"): Library {
   const amount = (of: Filter) => bugs.filter(IS_IN[of]).length;
   return {
     counts: { all: bugs.length, "needs-you": amount("needs-you"), retaken: amount("retaken") },
     shown: bugs
       .filter((bug) => IS_IN[filter](bug) && hasWords([bug.title, ...bug.steps].join("\n"), search))
-      .sort((a, b) => b.createdAt - a.createdAt),
+      .sort(ORDER[sort]),
   };
 }

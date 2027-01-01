@@ -1,6 +1,5 @@
 import { useSearchParams } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
-import { viewOf, type View } from "@/lib/library-rules";
 import { MOVED } from "@/lib/moved";
 
 // The whole list is already here, so a filter only changes the address. Next's router must not hear of
@@ -9,17 +8,17 @@ import { MOVED } from "@/lib/moved";
 const { pushState, replaceState } = typeof window === "undefined" ? ({} as History) : History.prototype;
 const CHANGED = "filter";
 
-/** Changes the address without asking the server. */
-export function goToFilter(href: string) {
-  pushState.call(window.history, window.history.state, "", href);
+/** Changes the address without asking the server. `replace` keeps "back" where it was, for each letter of a search. */
+export function goToFilter(href: string, replace = false) {
+  (replace ? replaceState : pushState).call(window.history, window.history.state, "", href);
   window.dispatchEvent(new Event(CHANGED));
 }
 
 /** What the address asks for. Back and forward between filters of the same place stay in the browser too. */
-export function useView(workspaceId: string | null): View {
+export function useQuery(workspaceId: string | null): URLSearchParams {
   const params = useSearchParams();
   /** Chosen since Next last changed the address. */
-  const [chosen, setChosen] = useState<{ since: typeof params; view: View } | null>(null);
+  const [chosen, setChosen] = useState<{ since: typeof params; query: URLSearchParams } | null>(null);
   const page = useRef<unknown>(null);
   // What Next keeps in the history about the page that is on the screen.
   useLayoutEffect(() => {
@@ -27,7 +26,7 @@ export function useView(workspaceId: string | null): View {
   });
 
   useLayoutEffect(() => {
-    const read = () => setChosen({ since: params, view: viewOf(new URLSearchParams(window.location.search).get("show")) });
+    const read = () => setChosen({ since: params, query: new URLSearchParams(window.location.search) });
     const onMove = (event: Event) => {
       const { pathname, searchParams, href } = new URL(window.location.href);
       if (pathname !== "/" || searchParams.get("in") !== workspaceId) return;
@@ -44,5 +43,5 @@ export function useView(workspaceId: string | null): View {
     };
   }, [params, workspaceId]);
 
-  return chosen?.since === params ? chosen.view : viewOf(params.get("show"));
+  return chosen?.since === params ? chosen.query : params;
 }

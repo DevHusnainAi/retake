@@ -10,8 +10,6 @@ export function Head({
   says,
   onlyHere,
   place,
-  search = "",
-  onSearch,
   withRecord,
   workspaceId,
 }: {
@@ -23,9 +21,6 @@ export function Head({
   onlyHere?: number;
   /** The open workspace. */
   place?: Place | null;
-  search?: string;
-  /** Missing when there is too little to look through. */
-  onSearch?(search: string): void;
   withRecord: boolean;
   workspaceId: string | null;
 }) {
@@ -41,20 +36,7 @@ export function Head({
       <div className={`${shell.on} ${styles.row}`}>
         {withRecord && (
           <div className={styles.tools}>
-            {/* First, so that it does not move when the count and the search come. */}
             <RecordLink workspaceId={workspaceId} className={styles.record} />
-            {onSearch && (
-              <label className={styles.find}>
-                <Icon name="search" className="size-4.5" />
-                <input
-                  type="search"
-                  aria-label="Search videos and steps"
-                  placeholder="Search videos"
-                  value={search}
-                  onChange={(event) => onSearch(event.target.value)}
-                />
-              </label>
-            )}
           </div>
         )}
         <p role="status" className={styles.says}>

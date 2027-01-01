@@ -5,24 +5,42 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 34px 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 20px;
 }
 /* Only what is near the window is drawn. */
 .grid > li {
   content-visibility: auto;
-  contain-intrinsic-size: auto 360px;
+  contain-intrinsic-size: auto 280px;
   /* The shadow of a card under the mouse and the ring of the focus are outside of it. */
-  margin: -24px;
-  padding: 24px;
+  margin: -12px;
+  padding: 12px;
 }
-/* One or two videos fill the panel: two beside each other, and one with its words beside the picture. */
-@media (50rem <= width) {
-  .grid[data-few="2"] {
-    grid-template-columns: 1fr 1fr;
+@media (width >= 40rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid[data-few="1"] {
-    grid-template-columns: 1fr;
+}
+@media (width >= 64rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* The filters, and at their end the search and the order. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-bottom: 18px;
+}
+.bar > nav {
+  max-width: 100%;
+  margin-bottom: 0;
+}
+@media (width < 64rem) {
+  .bar > div {
+    width: 100%;
   }
 }
 .in {
@@ -62,12 +80,9 @@
   }
   /* The row of tabs goes to the edges of the panel. */
   .panel nav {
-    margin: -4px -14px 10px;
+    max-width: calc(100% + 28px);
+    margin: -4px -14px 0;
     padding-inline: 10px;
-  }
-  .grid > li {
-    margin-inline: -14px;
-    padding-inline: 14px;
   }
 }
 /* The numbers of the last time may be wrong by now. */

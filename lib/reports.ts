@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { REACTIONS } from "@/app/r/[token]/people";
 import { accessTo, type Person } from "./access-rules";
-import type { Commenter } from "./library-rules";
+import type { Comment, Commenter } from "./library-rules";
 import { isId, isToken, needOf, statusOf, type Need, type Status } from "./report-rules";
 import { senderOf } from "./sender";
 import { stillPath } from "./still-rules";
@@ -67,6 +67,10 @@ export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & 
   duration: number;
   /** Everyone who commented or reacted, the first one first. */
   people: Commenter[];
+  /** How many comments, without the reactions. */
+  comments: number;
+  /** The two newest comments, the newest first. */
+  latest: Comment[];
 };
 
 /** The signed-in user's own reports, or the ones in their workspace. Newest first. */
@@ -114,8 +118,16 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
       link: row.link_on ? row.share_token : null,
       duration: bug.duration,
       people: peopleOf(row.replies),
+      ...commentsOf(row.replies),
     };
   });
+}
+
+/** The comments among these replies, which are oldest first. */
+function commentsOf(replies: { name: string; agent: string | null; text: string; created_at: string }[]) {
+  const said = replies.filter(({ text }) => !REACTIONS.includes(text));
+  const latest = said.slice(-2).reverse().map(({ name, agent, text, created_at }) => ({ name, agent, text, at: time(created_at) }));
+  return { comments: said.length, latest };
 }
 
 /** Who wrote these comments, which are oldest first. */

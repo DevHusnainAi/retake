@@ -2,6 +2,7 @@ import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowC
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
+import { ChatIcon } from "@phosphor-icons/react/dist/ssr/Chat";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CornersInIcon } from "@phosphor-icons/react/dist/ssr/CornersIn";
 import { CornersOutIcon } from "@phosphor-icons/react/dist/ssr/CornersOut";
@@ -42,6 +43,7 @@ const ICONS = {
   more: DotsThreeIcon,
   open: CaretDownIcon,
   pause: PauseIcon,
+  comment: ChatIcon,
   people: UsersThreeIcon,
   person: UserIcon,
   play: PlayIcon,
