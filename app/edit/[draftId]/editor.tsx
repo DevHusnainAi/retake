@@ -6,13 +6,13 @@ import { Header } from "@/app/header";
 import { LightPage } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
 import { getDraft } from "@/lib/local";
-import { LIMIT } from "@/lib/steps";
-import type { Draft } from "@/lib/types";
+import type { Draft, Sender } from "@/lib/types";
 import { loadClip, type Clip } from "./clip";
+import { ENDED } from "./ended";
 import { Review } from "./review";
 import { StepEditor } from "./step-editor";
 
-export function Editor({ draftId, ended }: { draftId: string; ended?: string }) {
+export function Editor({ draftId, sender, ended }: { draftId: string; sender: Sender | null; ended?: string }) {
   const [loaded, setLoaded] = useState<{ draft: Draft; clip: Clip } | "loading" | "missing" | "broken">(
     "loading",
   );
@@ -48,7 +48,7 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
   }, [draftId]);
 
   if (typeof loaded === "object" && loaded.draft.kind === "bug") {
-    return <Review draft={loaded.draft} clip={loaded.clip} ended={ended} />;
+    return <Review draft={loaded.draft} clip={loaded.clip} sender={sender} ended={ended} />;
   }
   if (typeof loaded === "string") {
     return (
@@ -78,20 +78,12 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
     <>
       <Header />
       <main className="col pt-4 pb-12">
-          <>
-            {ended === "limit" && (
-              <p role="status" className="mb-4">
-                Recording stopped at the {LIMIT / 60} minute limit. Everything up to there is here.
-              </p>
-            )}
-            {ended === "storage" && (
-              <p role="status" className="mb-4">
-                Recording stopped because this browser ran out of space. Everything up to there is
-                here.
-              </p>
-            )}
-            <StepEditor initial={loaded.draft} clip={loaded.clip} />
-          </>
+        {ended && ENDED[ended] && (
+          <p role="status" className="mb-4">
+            {ENDED[ended]}
+          </p>
+        )}
+        <StepEditor initial={loaded.draft} clip={loaded.clip} />
       </main>
     </>
   );

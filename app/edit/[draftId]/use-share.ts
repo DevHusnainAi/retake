@@ -4,7 +4,7 @@ import { linkOf, setSender } from "@/app/sender-actions";
 import { deleteDraft, saveDraft } from "@/lib/local";
 import { finalSteps } from "@/lib/steps";
 import type { Draft } from "@/lib/types";
-import { SaveError, saveRecording } from "@/lib/upload";
+import { answered, ensureUser, SaveError, saveRecording } from "@/lib/upload";
 import type { Clip } from "./clip";
 
 type Making = { video: Promise<Blob>; share: number; stop: AbortController };
@@ -71,6 +71,13 @@ export function useShare(draft: Draft, clip: Clip) {
       made = true;
       waits.current = false;
       setBusy({ doing: "Uploading", share: 0.5 });
+      // First who it is from: a video in a workspace keeps the name its maker has at that moment.
+      await answered(ensureUser());
+      const form = new FormData();
+      form.set("name", name);
+      if (photo) form.set("photo", photo);
+      const named = await answered(setSender(form));
+      if ("error" in named) throw new SaveError(named.error);
       await saveRecording(
         {
           id: draft.id,
@@ -87,12 +94,7 @@ export function useShare(draft: Draft, clip: Clip) {
           onProgress: (part) => setBusy({ doing: part < 1 ? "Uploading" : "Finishing", share: 0.5 + part / 2 }),
         },
       );
-      const form = new FormData();
-      form.set("name", name);
-      if (photo) form.set("photo", photo);
-      // The video is saved. Without a name beside it, it can be shared all the same.
-      await setSender(form).catch(console.error);
-      return `/r/${await linkOf(draft.id)}`;
+      return `/r/${await answered(linkOf(draft.id))}`;
     })();
 
     // Copying needs this press, and the link comes later, so the clipboard gets a promise of it.

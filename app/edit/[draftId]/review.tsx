@@ -9,19 +9,25 @@ import { deleteDraft } from "@/lib/local";
 import { useMyName } from "@/lib/my-name";
 import { LEFT_WORKSPACE, MAX_NAME, MAX_TEXT } from "@/lib/report-rules";
 import { smallPhoto } from "@/lib/small-photo";
-import { LIMIT } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
-import type { Draft } from "@/lib/types";
+import type { Draft, Sender } from "@/lib/types";
 import type { Clip } from "./clip";
+import { ENDED } from "./ended";
 import { useShare } from "./use-share";
 
-const ENDED: Record<string, string> = {
-  limit: `Recording stopped at the ${LIMIT / 60} minute limit. Everything up to there is here.`,
-  storage: "Recording stopped because this browser ran out of space. Everything up to there is here.",
-};
-
 /** What was just recorded: watch it, name it, and get the link. */
-export function Review({ draft, clip, ended }: { draft: Draft; clip: Clip; ended?: string }) {
+export function Review({
+  draft,
+  clip,
+  sender,
+  ended,
+}: {
+  draft: Draft;
+  clip: Clip;
+  /** Who the videos of this account are from. Null for someone new. */
+  sender: Sender | null;
+  ended?: string;
+}) {
   const router = useRouter();
   const { busy, problem, share } = useShare(draft, clip);
   const [kept, keep] = useMyName();
@@ -32,7 +38,7 @@ export function Review({ draft, clip, ended }: { draft: Draft; clip: Clip; ended
   const title = useRef<HTMLTextAreaElement>(null);
   const take = { steps: draft.steps.flatMap((s) => (s.t === null ? [] : [{ ...s, t: s.t }])), duration: clip.duration };
   const usual = `Video from ${new Date(draft.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
-  const mine = name ?? kept;
+  const mine = name ?? sender?.name ?? kept;
   // Only when they ask for it: the video was meant for everyone in the workspace.
   const left = problem === LEFT_WORKSPACE;
 
@@ -77,7 +83,7 @@ export function Review({ draft, clip, ended }: { draft: Draft; clip: Clip; ended
           </label>
           <div className={css.from}>
             <label className={css.photo} title="Choose a photo">
-              <Face name={mine} photo={photo?.url} />
+              <Face name={mine} photo={photo?.url ?? sender?.photo} />
               <input
                 type="file"
                 accept="image/*"

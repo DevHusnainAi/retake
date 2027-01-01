@@ -6,7 +6,7 @@ import { isId, isToken, needOf, statusOf, type Need, type Status } from "./repor
 import { senderOf } from "./sender";
 import { stillPath } from "./still-rules";
 import { admin, getUser, userClient, type User } from "./supabase/server";
-import type { Playable, Recording, Report, Step, Sender } from "./types";
+import type { Playable, Recording, Report, Sender, Step } from "./types";
 import { membershipOf } from "./workspaces";
 
 // Reading reports. People read through row level security, share links by token only.
@@ -202,16 +202,14 @@ export async function getSharedReport(token: string): Promise<SharedReport | nul
   const shared = await findShared(token);
   if (!shared) return null;
   const { title, status } = shared;
-  const [[bug, retake], person] = await Promise.all([
+  const [[bug, retake], sender] = await Promise.all([
     withVideos(shared.retake ? [shared.bug, shared.retake] : [shared.bug]),
-    senderOf(shared.owner),
+    senderOf(shared.owner, shared.makerName),
   ]);
-  // In a workspace the name is the one they have there.
-  const name = shared.makerName ?? person?.name;
   const playable = ({ steps, duration, video, still }: Recording): Playable => ({ steps, duration, video, still });
   return {
     title,
-    sender: name ? { name, photo: person?.photo ?? null } : null,
+    sender,
     status,
     bug: playable(bug),
     retake: retake && playable(retake),

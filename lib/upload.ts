@@ -6,7 +6,7 @@ import { stillTime } from "./still-rules";
 export class SaveError extends Error {}
 
 /** The first save makes an account without asking for anything. */
-async function ensureUser() {
+export async function ensureUser() {
   const { browserClient } = await import("./supabase/browser");
   const { auth } = browserClient();
   const { data } = await auth.getSession();
@@ -26,7 +26,7 @@ type Options = {
  * video is on its way for a while without any news. Trying again is always safe. */
 const QUIET_MS = 2 * 60_000;
 
-const answered = <T>(work: Promise<T>): Promise<T> => {
+export const answered = <T>(work: Promise<T>): Promise<T> => {
   let timer: ReturnType<typeof setTimeout>;
   const quiet = new Promise<never>((_, reject) => {
     timer = setTimeout(reject, QUIET_MS, new Error("The server did not answer"));

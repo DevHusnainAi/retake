@@ -38,7 +38,7 @@ export default async function SettingsPage() {
           <h1 className="title">Settings</h1>
           <Part
             title="Name"
-            about={`Shown next to your replies${membership ? ", and to everyone in your workspace" : ""}.`}
+            about={`Shown with your videos and replies${membership ? ", and to everyone in your workspace" : ""}.`}
           >
             <SettingsForm name="Name" action={changeName} label="Save name" done="Name saved.">
               <label className="font-bold">
