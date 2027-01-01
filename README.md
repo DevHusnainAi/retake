@@ -1,56 +1,70 @@
 # Retake
 
-Loom shows the problem. Retake proves it's fixed.
+Say it once. Record your screen and yourself, and send one link. People answer on the exact second they mean. When something has changed, record it again: the same link then shows before and after.
 
-**Try it: https://retake-eosin.vercel.app** (no sign-up; to record, use Chrome on a computer)
+**The first version is live: https://retake-eosin.vercel.app** (no sign-up; to record, use Chrome on a computer). It still has the old look. The design described here is not published yet.
 
-**See a fixed bug: [an extra guest that turned the total into $NaN](https://retake-eosin.vercel.app/r/qaQ6zLudxGoszi0aWfqHA3TTyLyKPhml)**
+![A video on its page. Under it is the play bar, with a mark for each person on the second they wrote about. Beside it are their comments.](docs/video.webp)
 
-![The same three steps before and after the fix. Before, the total is $NaN. After, it is $412, and the bug is marked Fixed.](docs/player.webp)
+*The page of a video, with an example. The people in it are made up.*
 
 ## What it does
 
-1. **Record the bug.** Your screen, with your microphone and camera if you like, for up to 5 minutes.
-2. **Mark the steps** while you record or right after, name them and save.
-3. **Send the link.** The developer watches without an account and presses "I fixed it".
-4. **Record a retake.** You do the same steps again and mark them.
-5. **Watch both side by side** and choose "Fixed" or "Still broken". The developer sees the result on the same link.
+1. **Record.** Your screen, with your voice and your face in the corner if you like, for up to 5 minutes.
+2. **Give it a title and your name.** You see how the link will look in a chat while you type.
+3. **Get the link.** It is copied for you. Anyone who has it can watch.
+4. **People answer.** They comment or react at a moment of the video. They need no account, only a name.
+5. **Record it again** when something has changed. The link stays the same and shows both videos. You choose "Fixed" or "Still broken".
 
 Around that:
 
-- **Accounts.** Your first save makes a guest account in that browser. Add an email and a password to open your bugs anywhere.
-- **Replies.** With an account you can reply to a bug, at a moment in the video or about the whole bug.
-- **Copy for AI.** A button on an open bug copies its name, steps, replies and results as text for a coding agent. Adding `.md` to a share link gives the same text.
-- **Connect your AI.** A coding agent can read your bugs, reply and say "I fixed it". [How it works](#connect-your-ai)
-- **Live updates.** An open bug looks for news every 10 seconds. Replies, "I fixed it" and results appear by themselves. A new retake waits until you press "Show it".
-- **Workspaces.** A shared list of bugs for a team. People join with an invite link. The owner can reset that link and remove people.
-- **Storage.** Each person has 250 MB. A retake counts for whoever made the bug.
+- **Accounts.** Your first link makes a guest account in that browser. Add an email and a password to open your videos anywhere.
+- **Your library.** All your videos, the ones that need you, the ones with a before and after, and recordings that you did not share yet.
+- **"I fixed it".** On the page with before and after, anyone with the link can say that they changed something. Then it is your turn to record it again.
+- **Copy for AI.** A button that copies the title, steps, comments and results as text for a coding agent. Adding `.md` to a share link gives the same text.
+- **Connect your AI.** A coding agent can read what people wrote, see a picture of the video, reply and say "I fixed it". [How it works](#connect-your-ai)
+- **Live updates.** An open page looks for news every 10 seconds. Comments and results appear by themselves. A new recording waits until you press "Show it".
+- **Workspaces.** A shared list of videos for a team. People join with an invite link. The owner can reset that link and remove people.
+- **Storage.** Each person has 250 MB. A retake counts for whoever made the first video.
+
+In the code, in the database and for agents, a video is still called a "bug", and the recording after it a "retake". That is what Retake was first made for.
+
+## The design
+
+The home page follows one video through one day, from a recording at 09:02 to the last comment at 23:50. Scrolling moves the day, with CSS scroll timelines. At the end is your own sky at this time of the day, and you can drag the sun. The recorder, the editor and the video page are under the same sky.
+
+- The sample on the home page is the real player. What you write there stays in your browser.
+- The portraits are free photos from [Unsplash](https://unsplash.com), with made-up names, except the one of Husnain, who made Retake. The screens in the examples are drawn.
+- Who asked their device for less motion gets a page that does not move by itself.
+- [archive](archive) keeps the designs that were replaced. Nothing in it is part of the app.
 
 ## How it works
 
 | Part | What it does here |
 | --- | --- |
-| [Next.js](https://nextjs.org) | The pages, and the server functions that make every change to a bug |
+| [Next.js](https://nextjs.org) | The pages, and the server functions that make every change to a video |
 | [Supabase](https://supabase.com) | Accounts, the database and the private video storage |
 | [Mediabunny](https://mediabunny.dev) | Makes the finished video, in the browser |
 | [Vercel](https://vercel.com) | Hosts the live site |
 
-**Both videos stay on the same step.** The marked steps cut each video into parts, and part 2 of one plays with part 2 of the other. Whoever finishes a part first holds its picture until the other gets there. Neither video is sped up or slowed down. ([sync.ts](lib/sync.ts), [use-side-by-side.ts](lib/use-side-by-side.ts))
+**Before and after play together.** A video that is recorded now has no steps, so both start together, and whoever ends first holds its last picture. Older videos have marked steps. For those, part 2 of one plays with part 2 of the other, and whoever finishes a part first waits. Neither video is sped up or slowed down. ([sync.ts](lib/sync.ts), [use-side-by-side.ts](lib/use-side-by-side.ts))
 
-**A recording stays on your device until you save it.** While you record, the browser stores it in pieces of about a second, so a refresh does not lose it. Unsaved recordings wait on the home page. Saving turns the pieces into one MP4 under 50 MB and uploads it. If the upload fails, the recording is still there. ([recorder.ts](lib/recorder.ts), [local.ts](lib/local.ts), [convert.ts](lib/convert.ts))
+**A recording stays on your device until you press "Get the link".** While you record, the browser stores it in pieces of about a second, so a refresh does not lose it. Unsaved recordings wait on the home page. The pieces become one MP4 under 50 MB while you still type the title. It is uploaded when you press the button. If the upload fails, the recording is still there. ([recorder.ts](lib/recorder.ts), [local.ts](lib/local.ts), [convert.ts](lib/convert.ts))
 
 **Who can see and do what** ([access-rules.ts](lib/access-rules.ts)):
 
-| | See it | Reply | "I fixed it" | Record a retake, choose the result | Delete it, turn its link off |
+| | See it | Comment | "I fixed it" | Record a retake, choose the result | Delete it, turn its link off |
 | --- | --- | --- | --- | --- | --- |
-| Who made the bug | yes | yes | with the link | yes | yes |
+| Who made the video | yes | yes | with the link | yes | yes |
 | Others in its workspace | yes | yes | with the link | yes | no |
-| Anyone with the link | the bug and its newest retake | with an account | yes | no | no |
+| Anyone with the link | the first video and its newest retake | with any name | with a before and after | no | no |
 
-- Everyone in a workspace sees all its bugs. Bugs in "Mine" are only yours, until you send a link.
-- The database checks who may read what, too. Browsers cannot write to its tables. Every change to a bug or a workspace goes through the server, which checks who is asking. ([migrations](supabase/migrations))
-- Videos are in private storage. They play from signed addresses that work for 4 hours. ([reports.ts](lib/reports.ts))
-- Share links cannot be guessed. Turning a link off stops new visits. A page that is already open says so, but its video can play on.
+- Whoever has the link sees the name and the photo that the maker chose, never their email address. In a workspace it is the name they have there.
+- A comment from the link can have any name, because nobody checks it.
+- Everyone in a workspace sees all its videos. Videos in "Mine" are only yours, until you send a link.
+- The database checks who may read what, too. Browsers cannot write to its tables. Every change to a video or a workspace goes through the server, which checks who is asking. ([migrations](supabase/migrations))
+- Videos are in private storage. They play from signed addresses that work for 4 hours. The address of a photo works for 6. ([reports.ts](lib/reports.ts))
+- Share links cannot be guessed, and search engines are asked not to list them. Turning a link off stops new visits. A page that is already open says so, but its video can play on.
 - The secret key of Supabase is only used on the server and never sent to the browser. ([server.ts](lib/supabase/server.ts))
 
 ## Connect your AI
@@ -89,7 +103,8 @@ The code: [route.ts](app/mcp/route.ts), [tools.ts](app/mcp/tools.ts), [agent-rul
 Sharing:
 
 - Links have no password and no end date.
-- Someone who was removed from a workspace can still open a bug if they have its share link.
+- Anyone with a link can write, under any name, up to 200 comments for each video. The maker can delete them one by one.
+- Someone who was removed from a workspace can still open a video if they have its share link.
 - A video address that was already given out works for up to 4 hours, also after the link is turned off.
 - There are no black boxes to hide part of a video. Do not record secrets.
 - Slack and other apps can keep a preview that they already showed.
@@ -97,28 +112,29 @@ Sharing:
 Accounts and workspaces:
 
 - Email addresses are not checked, so an account can have someone else's address or one with a typo.
-- A guest who clears the browser's data loses the way to their bugs.
+- A guest who clears the browser's data loses the way to their videos.
 - You can be in one workspace at a time, and you cannot leave it by yourself. The owner has to remove you.
 - A workspace cannot be renamed or deleted.
-- When someone is removed, the bugs they made there stay. Nobody can delete those or turn their links off.
+- When someone is removed, the videos they made there stay. Nobody can delete those or turn their links off.
 - You cannot delete your account yet.
 
-Bugs:
+Videos:
 
-- After saving, the name and steps of a bug cannot be changed, and a bug cannot move between "Mine" and a workspace.
+- After you have the link, the title of a video cannot be changed, and a video cannot move between "Mine" and a workspace.
+- You can no longer mark steps in a new video. Comments on a moment do that job.
 - A key has no end date. It works until you remove it.
-- A single retake cannot be deleted, only the whole bug.
-- Retake sends no messages. You have to open the bug to see what is new.
+- A single retake cannot be deleted, only the whole video with its retakes.
+- Retake sends no messages. You have to open the video to see what is new.
 - The file of an upload that was never finished stays in the private storage. It stops counting toward the 250 MB after 3 hours.
 
 Also:
 
-- The only rate limit of our own is the one for the keys of agents. For the rest there are those of Supabase and a maximum of 200 replies per bug.
-- It was not tested in Safari or Firefox. The browser checks run in Chrome with a simulated screen, microphone and camera.
+- The only rate limit of our own is the one for the keys of agents. For the rest there are those of Supabase and a maximum of 200 comments per video.
+- **Not tested:** Safari and Firefox, real phones, and the floating controls that come back by themselves with a real camera. The browser checks run in Chrome with a simulated screen, microphone and camera.
 
 ## What's next
 
-- **Shared with me:** a list of the bugs that others sent you.
+- **Shared with me:** a list of the videos that others sent you.
 - **AI agents that record the retake** after a fix.
 
 ## Run it yourself
@@ -164,7 +180,7 @@ done
 npm run dev
 ```
 
-Open http://localhost:3000. The bug behind "Open an example" on the home page is in our database, so in yours that link finds nothing.
+Open http://localhost:3000. Use a project of its own for this, or [Supabase on your computer](https://supabase.com/docs/guides/local-development).
 
 ### Checks
 
@@ -182,8 +198,8 @@ npm run dev -- -p 3101
 node --env-file=.env.local e2e/journey.mjs
 ```
 
-`journey.mjs` goes through the whole product: record, share, retake, fixed. Some files need more than this, such as `forgot-password.mjs` and `size.mjs`. Their first lines say what. `player.mjs` and `home.mjs` need our example.
+`journey.mjs` goes through the whole product: record, share, record again, fixed. Some files need more than this, such as `forgot-password.mjs` and `size.mjs`. Their first lines say what.
 
 ## How it was built
 
-The owner decided what to build and leave out. A lead bot split up the work, worker bots wrote the code in [pull requests](https://github.com/DevHusnainAi/retake/pulls?q=is%3Apr+is%3Amerged), and the lead reviewed and merged them. The session logs are in [.claude-logs](.claude-logs). Messages between the bot and its workers also appear there as prompts, so not every prompt was typed by a person.
+The new design was made in one separate session with an AI, and brought into this repository from a patch. For the rest, the owner decided what to build and leave out. A lead bot split up the work, worker bots wrote the code in [pull requests](https://github.com/DevHusnainAi/retake/pulls?q=is%3Apr+is%3Amerged), and the lead reviewed and merged them. The session logs are in [.claude-logs](.claude-logs). Messages between the bot and its workers also appear there as prompts, so not every prompt was typed by a person.
