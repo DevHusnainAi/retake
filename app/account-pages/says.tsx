@@ -14,7 +14,7 @@ export function useWrong(name: string | undefined, hint?: string) {
   return { "aria-invalid": isIt || undefined, "aria-describedby": (isIt ? id : hint) || undefined };
 }
 
-/** Its room is always there, so that nothing moves when it comes. */
+/** Always in the page, and empty until something is wrong. */
 export const Says = () => {
   const { wrong, id } = use(WrongContext);
   return (

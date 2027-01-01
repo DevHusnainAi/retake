@@ -14,13 +14,27 @@ try {
   const email = page.getByRole("textbox", { name: "Email" });
   const password = page.getByRole("textbox", { name: "Password" });
   const focused = (field) => field.and(page.locator(":focus")).waitFor();
-  /** Says it, marks these fields, ties the words to them, and nothing moves for it. */
+  /** Says it, marks these fields, ties the words to them. The words open below the fields, which stay where they are
+   * against each other, and push the button down. With reduced motion at once. */
   const says = async (name, words, fields) => {
-    const before = await button(page, name).boundingBox();
+    const room = async () => {
+      const [last, below] = [await password.boundingBox(), await button(page, name).boundingBox()];
+      return [below.y - last.y - last.height, last.y - (await email.boundingBox()).y];
+    };
+    // Typing takes the last words away.
+    await email.press("End");
+    await email.press("Space");
+    await email.press("Backspace");
+    const [gap, apart] = await room();
+    assert.ok(gap <= 19, `${Math.round(gap)} px are kept free above the button`);
     await button(page, name).click();
     const says = page.getByRole("alert").filter({ hasText: words });
     await says.waitFor();
-    assert.deepEqual(await button(page, name).boundingBox(), before, `"${words}" moves the button`);
+    const [open, still] = await room();
+    const high = (await says.boundingBox()).height;
+    assert.ok(Math.abs(open - gap - high - 18) <= 1, `"${words}": ${open} px above the button, ${gap} before`);
+    assert.equal(Math.round(still), Math.round(apart), `"${words}" moves the fields apart`);
+    assert.equal(await says.evaluate((el) => el.getAnimations().length), 0, "it moves with reduced motion");
     for (const field of [email, password]) {
       const isWrong = fields.includes(field);
       assert.equal(await field.getAttribute("aria-invalid"), isWrong ? "true" : null, words);
@@ -41,7 +55,17 @@ try {
   await password.fill("not the password");
   await says("Sign in", "That email and password do not match. Try again.", [email, password]);
   assert.equal(await email.inputValue(), "nobody@example.com");
-  console.log("OK the cursor starts in the email, what is wrong is marked and read out, and nothing moves");
+  console.log("OK the cursor starts in the email, what is wrong is marked and read out, and no room is kept free for it");
+
+  // Without reduced motion it opens softly. The empty place for the words is there before, for a screen reader.
+  const moving = await (await open()).newPage();
+  await moving.goto(`${BASE}/sign-in`, { waitUntil: "networkidle" });
+  const alert = moving.locator("form [role=alert]");
+  assert.equal(await alert.innerText(), "");
+  await moving.getByRole("textbox", { name: "Email" }).fill("nobody");
+  await button(moving, "Sign in").click();
+  await alert.filter({ hasText: "look right" }).waitFor();
+  assert.ok(await alert.evaluate((el) => el.getAnimations().length > 0), "it does not open softly");
 
   // While it works: once, and it says so.
   let asked = 0;

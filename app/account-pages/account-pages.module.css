@@ -120,8 +120,9 @@
 }
 
 .form {
+  --gap: 18px;
   display: grid;
-  gap: 18px;
+  gap: var(--gap);
 }
 
 .row {
@@ -310,14 +311,27 @@
   text-wrap: pretty;
 }
 
-/* In the card of a page its room is always there. In a longer page only when it is needed. */
-.sheet .bad {
-  min-height: 40px;
-  margin-top: -10px;
+/* Takes no room until there is something to say. It stays in the page empty, so that a screen reader hears what comes. */
+.bad:empty {
+  margin-top: calc(-1 * var(--gap));
 }
 
-.bad:empty:not(.sheet .bad) {
-  margin-top: -18px;
+@media (prefers-reduced-motion: no-preference) {
+  .bad:not(:empty) {
+    overflow: clip;
+    animation: open 0.25s var(--move);
+  }
+}
+
+@keyframes open {
+  from {
+    max-height: 0;
+    margin-top: calc(-1 * var(--gap));
+    opacity: 0;
+  }
+  to {
+    max-height: 6em;
+  }
 }
 
 .done {
@@ -365,16 +379,12 @@
 /* The keyboard of a phone is open. */
 @media (width < 640px) and (height < 560px) {
   .form {
-    gap: 12px;
+    --gap: 12px;
     scroll-margin-top: 14px;
   }
 
   .page .label {
     margin-bottom: 4px;
-  }
-
-  .page .bad {
-    min-height: 20px;
   }
 }
 

@@ -80,6 +80,9 @@
     /* A page under the sky, see app/light/shell.tsx: how wide it is, and the big line at its top, which the
        sun stands beside. Here, because the sky is not inside the page. */
     --wide: min(100% - clamp(2rem, 8vw, 8rem), 27.25rem + 55.8vw, 97.5rem);
+    /* The bar at the top, on every page of the app. Of the window and not of the page, so that neither the width
+       of a page nor a scroll bar moves the logo. */
+    --bar: min(100vw - clamp(2rem, 8vw, 8rem), 27.25rem + 55.8vw, 97.5rem);
     --line-top: 6.75rem;
     --line-size: clamp(2.75rem, 5.85vw, 6.5rem);
     --sun: clamp(3.25rem, 7vw, 8rem);

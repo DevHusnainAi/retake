@@ -142,10 +142,12 @@ try {
   console.log("OK a new password in another browser, signed in, and the other sessions ended");
 
   // Links that do not work, in the same tab one after another.
-  const old = "It is too old, or it was already used.";
+  const old = "It may be too old, already used or cut short.";
   await page.goto(first);
   await save(page, randomUUID());
   await page.getByText(old).waitFor();
+  await page.getByRole("heading", { name: "This link no longer works." }).waitFor();
+  assert.equal(await page.getByText(/expired/i).count(), 0, "nobody knows that it expired");
   await shot("used");
   const replaced = await link();
   const newest = await link();
@@ -156,7 +158,7 @@ try {
   await save(page, randomUUID());
   await page.getByText(old).waitFor();
   await page.goto(`${BASE}/new-password`);
-  await page.getByText("Part of this link is missing.").waitFor();
+  await page.getByRole("heading", { name: "This link is incomplete." }).waitFor();
   await page.getByLabel("Email").fill(ann.email);
   await button(page, "Send a new link").click();
   await page.getByText(same).waitFor();
