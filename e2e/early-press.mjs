@@ -15,6 +15,8 @@ try {
 
   const press = async (path, fields, name, heading) => {
     await page.goto(BASE + path);
+    // In the settings the password is in a row that opens, also without scripts.
+    if ("Current password" in fields) await page.getByRole("heading", { name: "Password", exact: true }).click();
     for (const [label, value] of Object.entries(fields)) {
       await page.getByLabel(label).and(page.locator("input")).fill(value);
     }
@@ -62,7 +64,7 @@ try {
   console.log("OK a password typed before the scripts came is still there, and is saved");
 
   await signIn(context, ben);
-  await press("/settings", { "Your name": "Early Name" }, "Save name", "Settings");
+  await press("/settings", { "Your name": "Early Name" }, "Save", "Settings");
   await press("/settings", { "Current password": "early-secret-2", "New password": "early-secret-3" }, "Change password", "Settings");
 } finally {
   await browser.close();

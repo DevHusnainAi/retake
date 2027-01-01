@@ -6,6 +6,7 @@ import { recording, withServer } from "./server.mjs";
 
 const JPEG = [0xff, 0xd8, 0xff, 1, 2, 3];
 const saved = { saved: true };
+const named = { saved: true, noPhoto: false };
 
 await withServer("sender", async (person) => {
   const maker = await person(await makeUser());
@@ -27,15 +28,15 @@ await withServer("sender", async (person) => {
   assert.ok((await maker.call("saveSender", "Ann", [...JPEG, ...Array(100_000).fill(0)])).error, "a photo that is too big");
   assert.equal((await shared()).sender, null, "a refused name was saved");
 
-  assert.deepEqual(await maker.call("saveSender", " Ann "), saved);
+  assert.deepEqual(await maker.call("saveSender", " Ann "), named);
   assert.deepEqual((await shared()).sender, { name: "Ann", photo: null });
-  assert.deepEqual(await maker.call("saveSender", "Ann", JPEG), saved);
+  assert.deepEqual(await maker.call("saveSender", "Ann", JPEG), named);
   const { photo } = (await shared()).sender;
   assert.deepEqual([...new Uint8Array(await (await fetch(photo)).arrayBuffer())], JPEG);
   assert.ok((await filesOf(maker.id)).includes(`${maker.id}/photo.jpg`));
   // A new name keeps the photo, and nobody changes it for somebody else.
-  assert.deepEqual(await outsider.call("saveSender", "Mallory", JPEG), saved);
-  assert.deepEqual(await maker.call("saveSender", "Anna"), saved);
+  assert.deepEqual(await outsider.call("saveSender", "Mallory", JPEG), named);
+  assert.deepEqual(await maker.call("saveSender", "Anna"), named);
   const { sender } = await shared();
   assert.equal(sender.name, "Anna");
   assert.ok(sender.photo);
@@ -43,7 +44,7 @@ await withServer("sender", async (person) => {
 
   // The video is from the name that was typed, also in a workspace where the name was another one.
   const { workspaceId } = await maker.call("createWorkspace", "Team", "Annie");
-  assert.deepEqual(await maker.call("saveSender", "Ann Lee"), saved);
+  assert.deepEqual(await maker.call("saveSender", "Ann Lee"), named);
   const video = recording("bug", undefined, { workspaceId, steps: [] });
   assert.deepEqual(await maker.save(video), saved);
   const token = await maker.call("linkOf", video.reportId);
