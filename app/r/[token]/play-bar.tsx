@@ -7,10 +7,10 @@ import { formatTime } from "@/lib/steps";
 import type { Segment } from "@/lib/sync";
 import { AiName } from "./ai-name";
 import { colored, groupMarks, REACTIONS } from "./people";
+import { Speed } from "./speed";
 import type { Placed } from "./watch";
 import css from "./watch.module.css";
 
-const SPEEDS = [1, 1.25, 1.5, 2];
 /** Seconds, with an arrow key. */
 export const SKIP = 5;
 
@@ -49,7 +49,6 @@ export function PlayBar({
   onSound(): void;
   onFull(): void;
 }) {
-  const [speed, setSpeed] = useState(1);
   const [hover, setHover] = useState<number | null>(null);
   const timeline = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
@@ -152,18 +151,7 @@ export function PlayBar({
         {formatTime(time)} <span>{formatTime(duration)}</span>
       </p>
       <div className={css.tools}>
-        <button
-          type="button"
-          className={css.speed}
-          aria-label={`Speed ${speed}×`}
-          onClick={() => {
-            const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
-            onSpeed(next);
-            setSpeed(next);
-          }}
-        >
-          {speed}×
-        </button>
+        <Speed onSpeed={onSpeed} />
         <button type="button" aria-label="Sound" aria-pressed={sound} onClick={onSound}>
           <Icon name={sound ? "sound" : "soundOff"} />
         </button>
