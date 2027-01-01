@@ -262,6 +262,14 @@
   background: #fff;
   box-shadow: 0 30px 60px -30px rgb(14 14 60 / 0.5);
 }
+.controls:has(.barNote) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.barNote {
+  flex-basis: 100%;
+  order: 1;
+}
 .play {
   display: grid;
   flex-shrink: 0;
@@ -1105,6 +1113,9 @@
 }
 .player:is(:fullscreen, [data-covers]) .tools {
   display: contents;
+}
+.player:is(:fullscreen, [data-covers]) .barNote {
+  display: none;
 }
 /* Sound beside play, then the time. Speed and the way out are at the other end. */
 .player:is(:fullscreen, [data-covers]) .tools > button[aria-label="Sound"] {

@@ -29,7 +29,7 @@ export function Player({
   isSample = false,
   withSteps = false,
   cut,
-  children,
+  note,
 }: {
   ref?: React.Ref<PlayerRef>;
   video: Playable;
@@ -46,8 +46,8 @@ export function Player({
   withSteps?: boolean;
   /** Plays only this part, and the line to change it has the place of the timeline. */
   cut?: Cut & { line(time: number, seek: (time: number) => void): React.ReactNode };
-  /** Below the bar. */
-  children?: React.ReactNode;
+  /** A line in the bar, under the timeline. */
+  note?: React.ReactNode;
 }) {
   const from = cut?.from ?? 0;
   const to = cut?.to ?? duration;
@@ -203,6 +203,7 @@ export function Player({
         onSpeed={(speed) => (element.current!.playbackRate = speed)}
         onSound={() => setSound(!sound)}
         onFull={toggleFull}
+        note={note}
       />
       {withSteps && (
         <StepRow
@@ -213,7 +214,6 @@ export function Player({
           onStep={(i) => seek(segments[i].start + 0.001)}
         />
       )}
-      {children}
     </section>
   );
 }
