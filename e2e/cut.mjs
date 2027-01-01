@@ -2,7 +2,7 @@
 // every second of it, and what is shared is measured against the whole recording at both ends.
 // Start the app first, then: node --env-file=.env.local e2e/cut.mjs
 import assert from "node:assert/strict";
-import { addReport, BASE, button, cleanUp, launch, makeUser, savedBy, signIn, videoUrl } from "./cloud.mjs";
+import { addReport, button, cleanUp, launch, makeUser, savedBy, signIn, videoUrl } from "./cloud.mjs";
 import { begin, clockScreen, dbAll, pictures, readClock, sleep } from "./helpers.mjs";
 
 /** A camera that is white, and a microphone that sounds, in every even second of the clock. */
@@ -91,6 +91,8 @@ const press = async (page, handle, tenths) => {
   for (let i = 0; i < Math.abs(tenths) % 10; i++) await page.keyboard.press(tenths > 0 ? "ArrowRight" : "ArrowLeft");
 };
 const share = async (page) => {
+  const name = page.getByLabel("From", { exact: true });
+  if (await name.count()) await name.fill("Ann");
   await button(page, "Get the link").click();
   await page.waitForURL("**/r/**", { timeout: 40_000 });
 };
