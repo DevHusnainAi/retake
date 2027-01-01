@@ -62,24 +62,29 @@
   background: #fff;
 }
 
-/* The way back, on the sky. */
+/* The way back, in the bar. */
 .yours {
-  padding: 10px 8px;
-  color: #fff;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-inline: 14px;
+  border-radius: 99px;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .yours:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: rgb(255 255 255 / 0.14);
+}
+.yours svg {
+  display: none;
 }
 /* Straight from the recorder. */
 .arrival {
   display: flex;
   gap: 8px;
-  width: min(460px, 100vw - 32px);
+  width: min(460px, 100%);
   height: 40px;
   color: #fff;
   font-weight: 500;
@@ -559,7 +564,7 @@
 /* The delay keeps very short waits from flashing. */
 .hear small {
   position: absolute;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 8px);
   left: -28px;
   padding: 2px 9px;
   border-radius: 7px;
@@ -639,16 +644,13 @@
 
 /* Until the video is there */
 .barGhost {
-  height: 48px;
+  height: 46px;
 }
 .stepsGhost {
   height: 38px;
 }
-.ask:empty {
-  height: 74px;
-}
 
-/* What to do next, below the video */
+/* What to do next, below the video: one row for whoever made it and for whoever has the link */
 .ask {
   grid-area: ask;
   display: flex;
@@ -656,6 +658,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
+  min-height: 74px; /* also without buttons, and until the video is there */
   padding: 14px 16px 14px 22px;
   border-radius: 24px;
   background: #fff;
@@ -667,54 +670,42 @@
   line-height: 1.3;
   letter-spacing: -0.025em;
 }
-.ask p {
+.ask p,
+.ask time {
   color: var(--soft);
   font-size: 14px;
 }
-.ask > div:last-of-type {
+.ask time {
+  margin-left: 4px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ask > div + div {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.ask > div:empty {
+  display: none;
 }
 .ask [role="alert"] {
   flex-basis: 100%;
   color: #b3270b;
 }
+/* Below the buttons, and no wider than they are. */
+.ask > div [role="alert"] {
+  flex: none;
+  order: 1;
+  width: 0;
+  min-width: 100%;
+}
 
-/* What to do next with the link, and everything that is not next for a team. Below both. */
-.next {
+/* What happened so far, for whoever made it. Below both. */
+.history {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
   padding: 12px 14px 12px 22px;
   border-radius: 22px;
   background: rgb(255 255 255 / 0.82);
-}
-.next > div {
-  flex: 1 1 240px;
-}
-.next b {
-  margin-right: 8px;
-  font-weight: 500;
-}
-.next div p,
-.next time {
-  color: var(--soft);
-  font: inherit;
-  font-size: 14px;
-}
-.next [role="alert"] {
-  flex-basis: 100%;
-  color: #b3270b;
-  font-size: 14px;
-}
-
-.next .history {
-  flex: 1 1 240px;
-}
-.next:has([open]) {
-  align-items: flex-start;
 }
 .history summary {
   display: flex;
@@ -751,6 +742,8 @@
   color: var(--soft);
 }
 .history time {
+  color: var(--soft);
+  font: inherit;
   margin-left: auto;
 }
 .history button {
@@ -1040,11 +1033,9 @@
 /* Smaller windows */
 @media (width < 1024px) {
   .main {
-    grid-template: "title" auto "player" auto "panel" auto / minmax(0, 1fr);
+    display: flex; /* in the order of the page */
+    flex-direction: column;
     gap: 20px;
-  }
-  .main:has(.ask) {
-    grid-template: "title" auto "player" auto "ask" auto "panel" auto / minmax(0, 1fr);
   }
   .panel {
     contain: none;
@@ -1058,9 +1049,23 @@
   .main {
     padding-top: 12px;
   }
-  /* The sun ends before the line below it. */
-  .title h1 {
+  /* The sun is beside it, and ends before the player. */
+  .title {
+    align-content: start;
     min-height: calc(var(--sun) + 12px);
+  }
+  .yours {
+    padding-inline: 10px;
+  }
+  .yours svg {
+    display: block;
+  }
+  .yours span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .steps {
     margin: -6px -16px -6px;
@@ -1068,35 +1073,30 @@
   }
   .steps button,
   .stepsGhost,
-  .ask :is(button, a),
-  .next > :is(button, a) {
+  .ask :is(button, a) {
     height: 44px;
   }
   .ask {
     padding: 14px;
   }
+  .barGhost {
+    height: 72px; /* the play bar has two lines here */
+  }
+  .ask:empty {
+    min-height: 125px; /* its buttons are below the words here */
+  }
   .ask > div:first-of-type {
     padding-inline: 4px;
   }
-  .ask > div:last-of-type {
+  .ask > div + div {
     flex-basis: 100%;
   }
   .ask :is(button, a) {
     flex: 1;
     padding-inline: 10px;
   }
-  .next {
+  .history {
     padding: 16px;
-  }
-  .next > :is(button, a) {
-    flex: 1;
-  }
-  .next .history {
-    flex-basis: 100%;
-  }
-  /* With only one button beside it, one line is enough. */
-  .next:not(:has(> :nth-child(3))) .history:not([open]) {
-    flex-basis: 0;
   }
   .player {
     gap: 12px;

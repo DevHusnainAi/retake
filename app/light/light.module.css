@@ -178,33 +178,7 @@ html:has(.timer) {
   margin-bottom: 10px;
 }
 
-/* Top */
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: var(--wide);
-  height: 76px;
-  margin-inline: auto;
-  padding-inline: clamp(16px, 3vw, 40px);
-}
-.logo {
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 19px;
-  font-weight: 550;
-  letter-spacing: -0.035em;
-}
-.logo svg {
-  width: 23px;
-}
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+/* Buttons */
 .quiet,
 .solid {
   display: inline-flex;
@@ -242,6 +216,24 @@ html:has(.timer) {
 .quiet:active,
 .solid:active {
   transform: scale(0.97);
+}
+/* On the glass of the bar: white is the main one. Not in what opens out of the bar. */
+.page > header > div > .quiet,
+.page > header > div > div > .quiet {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+.page > header > div > .quiet:hover,
+.page > header > div > div > .quiet:is(:hover, :has(+ :popover-open)) {
+  background: rgb(255 255 255 / 0.2);
+}
+.page > header > div > .solid {
+  background: #fff;
+  box-shadow: none;
+  color: var(--ink);
+}
+.page > header > div > .solid:hover {
+  background: #e9edf7;
 }
 /* With only an icon in it. */
 .round {
@@ -307,9 +299,6 @@ html:has(.timer) {
     --sun-top: var(--line-top);
     --sun-right: 1.75rem;
     --sun-room: calc(var(--sun) + 1.5rem);
-  }
-  .top {
-    height: 64px;
   }
   .wideOnly {
     display: none;

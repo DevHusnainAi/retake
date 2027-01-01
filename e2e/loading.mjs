@@ -45,10 +45,15 @@ async function check([width, height]) {
     await page.locator("[aria-busy]").waitFor({ timeout: 1000 });
     await page.getByRole("heading", { name: title }).waitFor();
     const before = await box(page, "[aria-busy] [class*=frame]");
+    const below = await Promise.all(["ask", "panel"].map((part) => box(page, `[aria-busy] [class*=${part}]`)));
     await shot(title.replace(" ", "-"));
     release();
     await page.locator("[aria-busy]").waitFor({ state: "detached" });
     near(before, await box(page, video), title);
+    // At 320 the words of the row may need one more line, which nobody knows before. There only its place counts.
+    const [row, comments] = [await box(page, "[aria-label='Next step']"), await box(page, "[aria-label=Comments]")];
+    near(below[0].slice(0, width < 390 ? 3 : 4), row, `${title} ${name}: the row below it`);
+    if (width >= 390) near(below[1].slice(0, 3), comments, `${title} ${name}: the comments`);
     await page.waitForURL("**/r/**");
     await page.waitForLoadState("networkidle");
     const titles = await page.evaluate(() => window.__titles);

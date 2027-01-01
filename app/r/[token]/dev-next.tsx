@@ -19,7 +19,7 @@ function whatNext(status: BugForAi["status"], newest: Story["retakes"][number] |
     : { title: "Did you change it?", about: "Press the button when the new version is ready.", canFix: true };
 }
 
-/** The quiet row below the video: what someone with the link does next, and the video as text for their AI. */
+/** The row below the video: what someone with the link does next, and the video as text for their AI. */
 export function DevNext({
   token,
   bug,
@@ -42,24 +42,27 @@ export function DevNext({
     : whatNext(bug.status, newest);
 
   return (
-    <section aria-label="Next step" className={css.next}>
+    <section aria-label="Next step" className={css.ask}>
       <div role="status">
-        <b>{title}</b>
-        {at !== undefined && <LocalTime ms={at} />}
+        <h2>
+          {title} {at !== undefined && <LocalTime ms={at} />}
+        </h2>
         <p>{about}</p>
       </div>
-      <CopyForAi bug={bug} token={token} />
-      {isExample ? (
-        <Link href="/record" className={light.solid}>
-          Record a video
-        </Link>
-      ) : (
-        canFix && (
-          <button type="button" className={light.solid} onClick={onFix}>
-            I changed it
-          </button>
-        )
-      )}
+      <div>
+        <CopyForAi bug={bug} token={token} />
+        {isExample ? (
+          <Link href="/record" className={light.solid}>
+            Record a video
+          </Link>
+        ) : (
+          canFix && (
+            <button type="button" className={light.solid} onClick={onFix}>
+              I changed it
+            </button>
+          )
+        )}
+      </div>
       {failed && <p role="alert">That was not sent. Check your connection and try again.</p>}
     </section>
   );

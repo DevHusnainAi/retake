@@ -9,8 +9,7 @@ import type { User } from "@/lib/supabase/server";
 export async function ReportMissing({ user }: { user: User | null }) {
   return (
     <LightPage
-     
-      actions={<AccountButton user={user} name={user?.email ? await accountName(user) : undefined} />}
+      actions={<AccountButton user={user} name={user?.email ? await accountName(user) : undefined} onSky />}
     >
       <main className={light.message}>
         <h1>This video is not here</h1>
