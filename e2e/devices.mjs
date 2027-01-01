@@ -6,6 +6,7 @@ import { button, clockScreen, pictures, sleep } from "./helpers.mjs";
 
 /** Devices that the test plugs in and out. Each camera has its own color, and its id in the settings of its track. */
 const plugs = () => {
+  if (!navigator.mediaDevices) return; // about:blank
   let list = JSON.parse(sessionStorage.plugged ?? "null") ?? [
     ["audioinput", "m1", "Built-in microphone"], ["audioinput", "m2", "Desk microphone with a very long name (046d:0825)"],
     ["videoinput", "c1", "Built-in camera"], ["videoinput", "c2", "Desk camera"],
@@ -14,7 +15,6 @@ const plugs = () => {
   let allowed = false;
   window.__asked = [];
   const media = navigator.mediaDevices;
-  if (!media) return;
   media.enumerateDevices = async () => [
     ...(allowed ? [{ kind: "audioinput", deviceId: "default", groupId: "gm1", label: "Default" }] : []),
     ...list.map(([kind, id, label]) => ({ kind, deviceId: allowed ? id : "", groupId: `g${id}`, label: allowed ? label : "" })),

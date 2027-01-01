@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { realCut } from "@/lib/cut";
 import { getDraft } from "@/lib/local";
 import type { Draft, Sender } from "@/lib/types";
 import { loadClip, type Clip } from "./clip";
@@ -32,7 +33,9 @@ export function Editor({ draftId, sender, ended }: { draftId: string; sender: Se
       // A step marked in the very last moment can land just past the final frame.
       const { duration } = clip;
       const steps = draft.steps.map((s) => ({ ...s, t: s.t && Math.min(s.t, duration) }));
-      setLoaded({ draft: { ...draft, duration, steps }, clip });
+      // So can a cut from before a reload.
+      const cut = draft.cut && realCut({ ...draft.cut, to: Math.min(draft.cut.to, duration) }, duration);
+      setLoaded({ draft: { ...draft, duration, steps, cut }, clip });
     })().catch((error) => {
       console.error(error);
       if (live) setLoaded({ draft, reason: "failed" });

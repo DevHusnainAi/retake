@@ -6,6 +6,7 @@ import type { DraftStep } from "@/lib/types";
 /** The steps of a retake. Press one to go there. What is marked or moved goes to where the video is. */
 export function StepList({
   steps,
+  start,
   selected,
   wrong,
   disabled,
@@ -14,6 +15,8 @@ export function StepList({
   onMove,
 }: {
   steps: DraftStep[];
+  /** What was cut off before the first picture. */
+  start: number;
   selected: string | null;
   wrong: ReturnType<typeof stepProblem>;
   disabled: boolean;
@@ -32,7 +35,7 @@ export function StepList({
             <button type="button" disabled={step.t === null} onClick={() => onGoTo(step)}>
               <b>{i + 1}</b>
               <span>{stepName(step, i)}</span>
-              <time>{step.t === null ? "Not marked" : formatTime(step.t, true)}</time>
+              <time>{step.t === null ? "Not marked" : formatTime(step.t - start, true)}</time>
             </button>
             {(moves || i === next) && (
               <button

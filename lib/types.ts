@@ -67,6 +67,8 @@ export type Draft = {
   duration: number;
   /** Seconds the webcam started after the screen. Missing without a webcam. */
   camOffset?: number;
+  /** What stays of it, when its start or end was cut off. The whole recording is kept until it is shared. */
+  cut?: { from: number; to: number };
   createdAt: number;
 };
 

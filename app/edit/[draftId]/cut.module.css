@@ -1,0 +1,131 @@
+/* The timeline that can be cut: what stays has a dark frame, and its two sides are the handles. */
+
+.line {
+  --handle: 32px; /* for a finger, and 14px of it are to see */
+  --tall: 36px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin-inline: 14px;
+}
+.line::before,
+.kept {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--tall)) / 2) 0;
+  background: #e3e9f5;
+}
+.kept {
+  border-block: 3px solid var(--ink);
+  background: linear-gradient(#bcd6fb, #a9c9f8);
+}
+.line input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+}
+.place {
+  cursor: pointer;
+}
+.place::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+}
+.place::-moz-range-thumb {
+  width: 1px;
+  border: 0;
+  background: none;
+}
+.head {
+  position: absolute;
+  inset-block: 1px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px #fff;
+  pointer-events: none;
+}
+
+/* Each handle is outside of what stays, so the two never cover each other. Only the handle takes a press. */
+.line .handle {
+  width: calc(100% + var(--handle));
+  outline: 0;
+  pointer-events: none;
+}
+.line .handle[data-side="from"] {
+  left: calc(var(--handle) * -1);
+}
+.handle::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--handle);
+  height: 44px;
+  background: var(--picture) center / 100% var(--tall) no-repeat;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+.handle::-moz-range-thumb {
+  width: var(--handle);
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: var(--picture) center / 100% var(--tall) no-repeat;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+.handle[data-side="from"] {
+  --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M32 0v36h-7a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z' fill='%23171a23'/%3E%3Cpath d='M24.500 13v10' stroke='%23fff' stroke-width='2.500' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.handle[data-side="to"] {
+  --picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M0 0v36h7a8 8 0 0 0 8-8V8a8 8 0 0 0-8-8z' fill='%23171a23'/%3E%3Cpath d='M7.500 13v10' stroke='%23fff' stroke-width='2.500' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.handle:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #2560d8;
+  outline-offset: -1px;
+  border-radius: 10px;
+}
+.handle:focus-visible::-moz-range-thumb {
+  outline: 2px solid #2560d8;
+  outline-offset: -1px;
+  border-radius: 10px;
+}
+.handle:disabled {
+  opacity: 0.35;
+}
+
+/* Below the bar. It has its room from the start, so a cut moves nothing. */
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 48px;
+  padding: 4px 6px 4px 20px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.note button {
+  flex: none;
+  height: 40px;
+  padding-inline: 16px;
+  border-radius: 99px;
+  background: rgb(28 36 66 / 0.07);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (width < 1024px) {
+  .line {
+    flex-basis: 100%;
+    order: -1;
+    margin-inline: 18px;
+  }
+}

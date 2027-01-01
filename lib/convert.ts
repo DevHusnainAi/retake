@@ -18,6 +18,7 @@ import {
   type VideoSample,
   type WrappedCanvas,
 } from "mediabunny";
+import type { Cut } from "./cut";
 import { AUDIO_BITRATE, CAM, fitSize, videoBitrate } from "./steps";
 
 const FRAME_RATE = 24;
@@ -95,7 +96,8 @@ type ExportOptions = {
   /** Both must come from makeSeekable(). */
   screen: Blob;
   cam: { blob: Blob; offset: number } | null;
-  duration: number;
+  /** What stays of both. */
+  cut: Cut;
   signal: AbortSignal;
   onProgress(share: number): void;
 };
@@ -106,7 +108,7 @@ export async function exportMp4(options: ExportOptions): Promise<Blob> {
     const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
     registerAacEncoder();
   }
-  const bitrate = videoBitrate(options.duration);
+  const bitrate = videoBitrate(options.cut.to - options.cut.from);
   const blob = await encode(options, bitrate, 1920, 1080);
   if (blob.size < MAX_BYTES) return blob;
 
@@ -117,7 +119,7 @@ export async function exportMp4(options: ExportOptions): Promise<Blob> {
 }
 
 async function encode(
-  { screen, cam, duration, signal, onProgress }: ExportOptions,
+  { screen, cam, cut, signal, onProgress }: ExportOptions,
   bitrate: number,
   maxWidth: number,
   maxHeight: number,
@@ -130,13 +132,13 @@ async function encode(
   const size = fitSize(await track.getDisplayWidth(), await track.getDisplayHeight(), maxWidth, maxHeight);
 
   const camTrack = await camInput?.getPrimaryVideoTrack();
-  const overlay = cam && camTrack ? camOverlay(camTrack, cam.offset, size) : null;
+  const overlay = cam && camTrack ? camOverlay(camTrack, cam.offset - cut.from, size) : null;
 
   const target = new BufferTarget();
   const conversion = await Conversion.init({
     input,
     output: new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target }),
-    trim: { start: 0, end: duration },
+    trim: { start: cut.from, end: cut.to },
     video: {
       ...size,
       fit: "contain", // a window can change shape while it is being recorded
@@ -174,6 +176,7 @@ async function encode(
 /**
  * Draws the webcam onto each finished frame. This runs after the frame rate is
  * evened out, so the face keeps moving while the screen stands still.
+ * `offset` is where the webcam starts in the new video. Before its start when that was cut off.
  */
 function camOverlay(
   track: InputVideoTrack,
@@ -186,7 +189,7 @@ function camOverlay(
   const x = Math.round(height * CAM.margin);
   const y = height - d - x;
 
-  const frames = new CanvasSink(track, { width: d, height: d, fit: "cover", poolSize: 3 }).canvases();
+  const frames = new CanvasSink(track, { width: d, height: d, fit: "cover", poolSize: 3 }).canvases(Math.max(0, -offset));
   let shown: WrappedCanvas | null = null;
   let next: WrappedCanvas | null | undefined;
   const pull = async () => (await frames.next()).value ?? null;

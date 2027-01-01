@@ -16,7 +16,7 @@ import { useShare } from "./use-share";
 
 /** A first video: name it, and get the link. */
 export function Review({
-  draft,
+  draft: saved,
   clip,
   sender,
   ended,
@@ -27,12 +27,14 @@ export function Review({
   sender: Sender | null;
   ended?: string;
 }) {
-  const { busy, problem, share } = useShare(draft, clip);
+  const [cut, setCut] = useState(saved.cut);
+  const draft = { ...saved, cut };
+  const { busy, problem, cutFailed, share } = useShare(draft, clip);
   const [kept, keep] = useMyName();
   const [name, setName] = useState<string>();
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [photoProblem, setPhotoProblem] = useState(false);
-  const [title, setTitle] = useState(draft.title);
+  const [title, setTitle] = useState(saved.title);
   const usual = `Video from ${new Date(draft.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
   const mine = name ?? sender?.name ?? kept;
   // Only when they press again: the video was meant for everyone in the workspace.
@@ -40,10 +42,19 @@ export function Review({
 
   useEffect(() => () => void (photo && URL.revokeObjectURL(photo.url)), [photo]);
 
-  // So that the title is still there when the tab is closed.
+  // So that the title and the cut are still there when the tab is closed.
   useEffect(() => {
-    saveDraft({ ...draft, title }).catch(console.error);
-  }, [draft, title]);
+    saveDraft({ ...saved, title, cut }).catch(console.error);
+  }, [saved, title, cut]);
+
+  function save(full = false) {
+    keep(mine.trim());
+    void share({
+      title: title.trim() || usual,
+      sender: { name: mine.trim(), photo: photo?.file, workspaceId: left ? undefined : draft.workspaceId },
+      full,
+    });
+  }
 
   return (
     <Finish
@@ -53,13 +64,9 @@ export function Review({
       ended={ended}
       busy={busy}
       problem={problem ?? (photoProblem ? "This photo did not open. Try another one." : null)}
-      onSave={() => {
-        keep(mine.trim());
-        void share({
-          title: title.trim() || usual,
-          sender: { name: mine.trim(), photo: photo?.file, workspaceId: left ? undefined : draft.workspaceId },
-        });
-      }}
+      onCut={setCut}
+      onSave={() => save()}
+      onSaveFull={cutFailed ? () => save(true) : undefined}
     >
       <h2>Details</h2>
       <label className={css.field}>
@@ -111,7 +118,7 @@ export function Review({
           />
         </label>
       </div>
-      <LinkCard clip={clip} steps={finalSteps(draft.steps)} title={title.trim() || usual} name={mine.trim()} />
+      <LinkCard clip={clip} cut={cut} steps={finalSteps(draft.steps)} title={title.trim() || usual} name={mine.trim()} />
     </Finish>
   );
 }

@@ -14,9 +14,11 @@ import { StepList } from "./step-list";
 import { useShare } from "./use-share";
 
 /** A video recorded again: compare it with the first video, mark the steps that were not marked while recording, and save it. */
-export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip; ended?: string }) {
-  const { busy, problem, share } = useShare(draft, clip);
-  const [steps, setSteps] = useState(draft.steps);
+export function RetakeReview({ draft: saved, clip, ended }: { draft: Draft; clip: Clip; ended?: string }) {
+  const [steps, setSteps] = useState(saved.steps);
+  const [cut, setCut] = useState(saved.cut);
+  const draft = { ...saved, steps, cut };
+  const { busy, problem, cutFailed, share } = useShare(draft, clip);
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [first, setFirst] = useState<Playable | null>(null);
@@ -29,11 +31,11 @@ export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip;
 
   // Every change is kept, so closing the tab here loses nothing.
   useEffect(() => {
-    saveDraft({ ...draft, steps }).catch((error) => {
+    saveDraft({ ...saved, steps, cut }).catch((error) => {
       console.error(error);
       setNotice("Your last change could not be stored in this browser.");
     });
-  }, [draft, steps]);
+  }, [saved, steps, cut]);
 
   function mark() {
     const next = markStep(steps, player.current!.time());
@@ -46,7 +48,7 @@ export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip;
   return (
     <Finish
       ref={player}
-      draft={{ ...draft, steps }}
+      draft={draft}
       clip={clip}
       title={steps.some((step) => step.t === null) ? "Mark the steps" : undefined}
       about={`“${draft.title}”, recorded again`}
@@ -54,6 +56,8 @@ export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip;
       ended={ended}
       busy={busy}
       problem={notice ?? problem}
+      onCut={setCut}
+      onSaveFull={cutFailed ? () => void share({ title: draft.title, full: true }) : undefined}
       onSave={() => {
         if (wrong) {
           setNotice(wrong.text);
@@ -61,7 +65,7 @@ export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip;
         }
         setNotice(null);
         player.current?.pause();
-        void share({ title: draft.title, steps });
+        void share({ title: draft.title });
       }}
     >
       <h2>Is it the same again?</h2>
@@ -70,13 +74,14 @@ export function RetakeReview({ draft, clip, ended }: { draft: Draft; clip: Clip;
       {steps.length > 0 && (
         <StepList
           steps={steps}
+          start={cut?.from ?? 0}
           selected={selected}
           wrong={wrong}
           disabled={busy !== null}
           onGoTo={(step) => {
             setSelected(step.id);
             setNotice(null);
-            player.current?.seek(step.t ?? 0);
+            player.current?.seek(step.t ?? cut?.from ?? 0);
           }}
           onMark={mark}
           onMove={({ id }) => {

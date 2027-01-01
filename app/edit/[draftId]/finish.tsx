@@ -2,9 +2,13 @@ import { LightPage } from "@/app/light/frame";
 import { Player, type PlayerRef } from "@/app/r/[token]/player";
 import css from "@/app/record/record.module.css";
 import { useLeaveWarning } from "@/app/record/use-leave-warning";
+import { MIN_KEPT, realCut, type Cut } from "@/lib/cut";
+import { formatTime } from "@/lib/steps";
 import { pairSteps } from "@/lib/sync";
 import type { Draft } from "@/lib/types";
 import type { Clip } from "./clip";
+import line from "./cut.module.css";
+import { CutLine } from "./cut-line";
 import { Discard } from "./discard";
 import { ENDED } from "./ended";
 import type { Busy } from "./use-share";
@@ -20,7 +24,9 @@ export function Finish({
   ended,
   busy,
   problem,
+  onCut,
   onSave,
+  onSaveFull,
   children,
 }: {
   ref?: React.Ref<PlayerRef>;
@@ -35,11 +41,17 @@ export function Finish({
   ended?: string;
   busy: Busy | null;
   problem: string | null;
+  onCut(cut: Cut | undefined): void;
   onSave(): void;
+  /** When cutting failed. */
+  onSaveFull?: () => void;
   children: React.ReactNode;
 }) {
   useLeaveWarning(busy !== null);
   const take = { steps: draft.steps.flatMap((s) => (s.t === null ? [] : [{ ...s, t: s.t }])), duration: clip.duration };
+
+  const { duration } = clip;
+  const cut = draft.cut ?? { from: 0, to: duration };
 
   return (
     <LightPage locked={busy !== null}>
@@ -48,7 +60,39 @@ export function Finish({
           <h1>{title}</h1>
           {about && <p>{about}</p>}
         </div>
-        <Player ref={ref} video={{ ...take, video: clip.screen }} segments={pairSteps(take, take)} cam={clip.cam} />
+        <Player
+          ref={ref}
+          video={{ ...take, video: clip.screen }}
+          segments={pairSteps(take, take)}
+          cam={clip.cam}
+          cut={{
+            ...cut,
+            line: (time, seek) => (
+              <CutLine
+                cut={cut}
+                steps={draft.steps}
+                duration={duration}
+                time={time}
+                disabled={busy !== null || duration <= MIN_KEPT}
+                onSeek={seek}
+                onCut={(next) => onCut(realCut(next, duration))}
+              />
+            ),
+          }}
+        >
+          <div className={line.note}>
+            <p role="status">
+              {draft.cut
+                ? `${formatTime(duration - (cut.to - cut.from), true)} is cut off. The video is made again while you finish here.`
+                : take.steps.length > 0 ? "Drag an end to cut it off. The steps always stay." : "Drag an end to cut it off."}
+            </p>
+            {draft.cut && (
+              <button type="button" disabled={busy !== null} onClick={() => onCut(undefined)}>
+                Undo
+              </button>
+            )}
+          </div>
+        </Player>
         <form
           className={css.panel}
           aria-label={name}
@@ -65,6 +109,11 @@ export function Finish({
               {busy && <span className={css.fill} style={{ transform: `scaleX(${busy.share})` }} />}
               <b aria-live="polite">{busy ? busy.doing : "Get the link"}</b>
             </button>
+            {onSaveFull && !busy && (
+              <button type="button" className={css.discard} onClick={onSaveFull}>
+                Share the full video
+              </button>
+            )}
             {problem && (
               <a href={clip.screenUrl} download={`recording.${clip.screen.type.includes("mp4") ? "mp4" : "webm"}`} className={css.discard}>
                 Or keep a copy{clip.cam && " without the camera"}

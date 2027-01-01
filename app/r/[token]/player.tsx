@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import type { Cut } from "@/lib/cut";
 import { retryVideo, showVideo } from "@/lib/show-video";
 import type { Segment } from "@/lib/sync";
 import type { Playable } from "@/lib/types";
@@ -27,6 +28,8 @@ export function Player({
   onNow,
   isSample = false,
   withSteps = false,
+  cut,
+  children,
 }: {
   ref?: React.Ref<PlayerRef>;
   video: Playable;
@@ -41,7 +44,13 @@ export function Player({
   isSample?: boolean;
   /** Shows the steps below it, to go to one. */
   withSteps?: boolean;
+  /** Plays only this part, and the line to change it has the place of the timeline. */
+  cut?: Cut & { line(time: number, seek: (time: number) => void): React.ReactNode };
+  /** Below the bar. */
+  children?: React.ReactNode;
 }) {
+  const from = cut?.from ?? 0;
+  const to = cut?.to ?? duration;
   // Kept, so a page refresh that brings a new address does not restart the video.
   const [source] = useState(video);
   const box = useRef<HTMLElement>(null);
@@ -54,7 +63,7 @@ export function Player({
   const [failed, setFailed] = useState(false);
   const [sound, setSound] = useState(!isSample);
   const [waiting, setWaiting] = useState(false);
-  const ended = time >= duration - 0.05;
+  const ended = time >= to - 0.05;
 
   useEffect(() => showVideo(element.current!, source), [source]);
 
@@ -70,6 +79,11 @@ export function Player({
   }
 
   function moved(at: number) {
+    // What is cut off is never played. A hair before it, or its first picture would show.
+    if (cut && at >= to && !element.current!.paused) {
+      element.current!.pause();
+      element.current!.currentTime = at = to - 0.01;
+    }
     setTime(at);
     onNow?.(Math.floor(at * 4) / 4);
   }
@@ -94,6 +108,7 @@ export function Player({
   function toggle() {
     const el = element.current!;
     if (failed) return;
+    if (cut && el.paused && (ended || time < from)) seek(from);
     if (el.paused) el.play().catch(() => {}); // pausing again before it got going
     else el.pause();
   }
@@ -113,7 +128,7 @@ export function Player({
     seek,
     time: () => element.current?.currentTime ?? 0,
   }));
-  usePlayerKeys(toggle, (by) => seek(time + by * SKIP), !isSample);
+  usePlayerKeys(toggle, (by) => seek(Math.max(from, Math.min(to, time + by * SKIP))), !isSample);
 
   return (
     <section ref={box} aria-label="Video" className={css.player}>
@@ -147,7 +162,7 @@ export function Player({
             }}
             onLoadedMetadata={(event) => {
               // An iPhone shows nothing before a seek.
-              if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = 0.001;
+              if (event.currentTarget.currentTime === 0) event.currentTarget.currentTime = from + 0.001;
             }}
             onError={() => setFailed(true)}
           />
@@ -158,7 +173,7 @@ export function Player({
             // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
             <img src={still} alt="" />
           )}
-          {!started && !failed && <Start duration={duration} onStart={toggle} />}
+          {!started && !failed && <Start duration={to - from} onStart={toggle} />}
           <Floats marks={marks} time={time} on={playing || burst} />
           {failed && <Failed onRetry={() => retryVideo(element.current!, source)} />}
         </div>
@@ -166,8 +181,8 @@ export function Player({
 
       <PlayBar
         segments={segments}
-        duration={duration}
-        time={time}
+        duration={to - from}
+        time={Math.max(0, time - from)}
         playing={playing}
         ended={ended}
         waiting={waiting}
@@ -175,6 +190,7 @@ export function Player({
         marks={marks}
         sound={sound}
         full={full}
+        line={cut?.line(time, seek)}
         onToggle={toggle}
         onSeek={seek}
         onSpeed={(speed) => (element.current!.playbackRate = speed)}
@@ -190,6 +206,7 @@ export function Player({
           onStep={(i) => seek(segments[i].start + 0.001)}
         />
       )}
+      {children}
     </section>
   );
 }
