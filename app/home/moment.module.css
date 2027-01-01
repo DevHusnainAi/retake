@@ -316,7 +316,7 @@
     /* The words, and what surfaces out of the clouds under them. The last ones have no --go, and stay. */
     .say {
       animation-name: come, go;
-      animation-range: contain calc(var(--come) - 2%) contain calc(var(--come) + 2%), contain calc(var(--go, 200%) - 1%) contain calc(var(--go, 200%) + 1.5%);
+      animation-range: contain calc(var(--come) - 1.5%) contain calc(var(--come) + 0.5%), contain calc(var(--go, 200%)) contain calc(var(--go, 200%) + 1.5%);
     }
     @keyframes come {
       from {
@@ -356,7 +356,7 @@
     }
     :where(.thing) > * {
       animation-name: surface, sink;
-      animation-range: contain calc(var(--come) - 0.5%) contain calc(var(--come) + 6%), contain calc(var(--go, 200%) - 2%) contain calc(var(--go, 200%) + 1.5%);
+      animation-range: contain calc(var(--come) - 3.5%) contain calc(var(--come) + 3%), contain calc(var(--go, 200%) - 2%) contain calc(var(--go, 200%) + 1.5%);
     }
     @keyframes surface {
       from {
@@ -386,6 +386,7 @@
   }
   .thing {
     inset-block-start: 46vh;
+    --under: 34vh; /* not so deep, or between two times the screen is empty */
   }
   /* Beside the short second line. */
   .now .sun {

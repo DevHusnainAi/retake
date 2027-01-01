@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useAction } from "@/app/workspace/use-action";
 import css from "./dialog.module.css";
 import { Icon, type IconName } from "./icons";
@@ -25,6 +25,7 @@ export function Dialog({
   busyText,
   icon = "delete",
   onYes,
+  children,
 }: {
   ref: React.RefObject<HTMLDialogElement | null>;
   /** What happens: "Delete this video?" */
@@ -39,9 +40,12 @@ export function Dialog({
   busyText: string;
   icon?: IconName;
   /** It stays open when this fails, and says so. An answer with `error` says it in its own words. */
-  onYes(): Promise<object | void>;
+  onYes(fields?: FormData): Promise<object | void>;
+  /** Fields to fill in first, such as a password. Enter in one of them says yes. */
+  children?: React.ReactNode;
 }) {
   const id = useId();
+  const form = useRef<HTMLFormElement>(null);
   const { busy, problem, run, clear } = useAction();
   const [done, setDone] = useState(false);
 
@@ -60,7 +64,7 @@ export function Dialog({
 
   const confirm = () =>
     run(async () => {
-      const answer = await onYes();
+      const answer = await onYes(form.current ? new FormData(form.current) : undefined);
       setDone(!(answer && "error" in answer));
       return answer;
     });
@@ -77,6 +81,7 @@ export function Dialog({
       onClose={(event) => {
         setDone(false);
         clear();
+        form.current?.reset();
         // What opened it may be gone now. Then the focus goes to what is around it.
         if (document.activeElement === document.body) event.currentTarget.parentElement?.querySelector<HTMLElement>("a, button")?.focus();
       }}
@@ -87,6 +92,18 @@ export function Dialog({
         </span>
         <h2 id={`${id}title`}>{title}</h2>
         <p id={`${id}text`}>{text}</p>
+        {children && (
+          <form
+            ref={form}
+            method="post"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!busy) confirm();
+            }}
+          >
+            {children}
+          </form>
+        )}
         {problem && <p role="alert">{problem}</p>}
         <div className={css.buttons} onKeyDown={onKeyDown}>
           {/* First, so that Enter keeps it. */}
