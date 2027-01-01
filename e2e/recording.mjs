@@ -180,8 +180,44 @@ async function late() {
   console.log("OK a camera that is allowed late is in the video");
 }
 
+/** The screen shows the page itself, some frames late: black while the countdown is on it. */
+async function countdown() {
+  const context = await open();
+  await context.addInitScript(() => {
+    if (!navigator.mediaDevices) return;
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 360 });
+      const ctx = canvas.getContext("2d");
+      const seen = [];
+      setInterval(() => {
+        seen.push({ at: performance.now(), counts: Boolean(document.querySelector('[role="timer"][aria-live]')) });
+        while (seen.length > 1 && performance.now() - seen[1].at >= 200) seen.shift();
+        ctx.fillStyle = seen[0].counts ? "#000" : "#fff";
+        ctx.fillRect(0, 0, 640, 360);
+        ctx.fillStyle = seen.length % 2 ? "#777" : "#888"; // or no new frame is sent
+        ctx.fillRect(0, 0, 8, 8);
+      }, 33);
+      return canvas.captureStream(30);
+    };
+  });
+  const page = await context.newPage();
+  await begin(page);
+  await sleep(1500);
+  await button(page, "Stop recording").click();
+  await page.waitForURL("**/edit/**");
+  const light = await page.locator("video").first().evaluate(async (video) => {
+    if (video.readyState < 2) await new Promise((ok) => (video.onloadeddata = ok));
+    await new Promise((ok) => ((video.onseeked = ok), (video.currentTime = 0.001)));
+    const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+    ctx.drawImage(video, video.videoWidth / 2, video.videoHeight / 2, 1, 1, 0, 0, 1, 1);
+    return ctx.getImageData(0, 0, 1, 1).data[0];
+  });
+  assert.ok(light > 200, `the countdown is in the first frame: its light is ${light}`);
+  console.log("OK the recording starts after the countdown is gone");
+}
+
 try {
-  for (const check of [webcam, steps, bar, denied, late]) await check();
+  for (const check of [countdown, webcam, steps, bar, denied, late]) await check();
 } finally {
   await browser.close();
   await cleanUp();

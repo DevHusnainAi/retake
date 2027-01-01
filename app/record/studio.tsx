@@ -83,7 +83,7 @@ export function Studio({ workspaceId, original }: { workspaceId?: string; origin
   );
   // Unplugged, or taken away by the browser. The rest goes on.
   const sound = taken.mic && mic.stream === taken.mic ? taken.mic : null;
-  const face = ready || phase.name === "countdown" || cam.stream === taken.cam ? cam.stream : null;
+  const face = ready || phase.name === "countdown" || phase.name === "starting" || cam.stream === taken.cam ? cam.stream : null;
   const lost = [taken.mic && !sound && "microphone", taken.cam && !face && "camera"].filter(Boolean).join(" and the ");
   const warning = live && lost && (
     <p role="alert" className={css.lost}>
