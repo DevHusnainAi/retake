@@ -1,12 +1,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { startRecording, type EndReason, type RecorderState, type Session } from "@/lib/recorder";
-import type { Draft, Step } from "@/lib/types";
+import type { Draft, Playable } from "@/lib/types";
 import { closeFloating, floatWhenAway, openFloating } from "./floating";
-import { useMediaInput } from "./inputs";
+import { useMediaInput } from "./use-media-input";
 import { explainScreen, pickScreen, showsThisPage } from "./screen";
 
-export type Original = { reportId: string; title: string; steps: Step[] };
+/** The video that is recorded again. */
+export type Original = { reportId: string; title: string; video: Playable };
 
 export type Phase =
   | { name: "setup" | "picking" | "finishing" }
@@ -21,7 +22,7 @@ const newDraft = (original?: Original, workspaceId?: string): Draft => ({
   workspaceId,
   kind: original ? "retake" : "bug",
   title: original?.title ?? "",
-  steps: original?.steps.map((s) => ({ id: crypto.randomUUID(), label: s.label, t: null })) ?? [],
+  steps: original?.video.steps.map((s) => ({ id: crypto.randomUUID(), label: s.label, t: null })) ?? [],
   duration: 0,
   createdAt: Date.now(),
 });
@@ -31,8 +32,8 @@ export function useRecorder(original?: Original, workspaceId?: string) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ name: "setup" });
   const [notice, setNotice] = useState<string | null>(null);
-  const mic = useMediaInput("mic", true);
-  const cam = useMediaInput("cam", !original);
+  const mic = useMediaInput("mic");
+  const cam = useMediaInput("cam");
   const session = useRef<Session>(null);
   const screen = useRef<MediaStream>(null);
   /** What the page shows of the screen. Null when that would be the page itself. */

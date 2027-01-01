@@ -1,67 +1,53 @@
-import { StepMark } from "@/app/marks";
+import light from "@/app/light/light.module.css";
+import css from "@/app/record/steps.module.css";
 import { formatTime, stepName, type stepProblem } from "@/lib/steps";
 import type { DraftStep } from "@/lib/types";
 
-/** The steps of the retake: go to them, and move them. */
+/** The steps of a retake. Press one to go there. What is marked or moved goes to where the video is. */
 export function StepList({
   steps,
   selected,
-  time,
-  problem,
+  wrong,
   disabled,
   onGoTo,
+  onMark,
   onMove,
 }: {
   steps: DraftStep[];
   selected: string | null;
-  time: number;
-  problem: ReturnType<typeof stepProblem>;
+  wrong: ReturnType<typeof stepProblem>;
   disabled: boolean;
   onGoTo(step: DraftStep): void;
+  /** The next one without a moment. */
+  onMark(): void;
   onMove(step: DraftStep): void;
 }) {
+  const next = steps.findIndex((step) => step.t === null);
   return (
-    <ol className="-mx-2">
-      {steps.map((step, i) => (
-        <li
-          key={step.id}
-          className={`rounded-xl px-2 py-1.5 ${selected === step.id ? "bg-background" : ""}`}
-        >
-          <div className="flex items-center gap-3">
-            <StepMark number={i + 1} reached={step.t !== null && step.t <= time} />
-            <span className="min-w-0 flex-1 py-1.5 wrap-anywhere">{stepName(step, i)}</span>
-            {step.t !== null ? (
+    <ol aria-label="Steps" className={css.list}>
+      {steps.map((step, i) => {
+        const moves = step.t !== null && selected === step.id;
+        return (
+          <li key={step.id} data-open={moves || i === next || undefined} data-marked={step.t !== null || undefined}>
+            <button type="button" disabled={step.t === null} onClick={() => onGoTo(step)}>
+              <b>{i + 1}</b>
+              <span>{stepName(step, i)}</span>
+              <time>{step.t === null ? "Not marked" : formatTime(step.t, true)}</time>
+            </button>
+            {(moves || i === next) && (
               <button
                 type="button"
-                aria-label={`Go to ${stepName(step, i)} at ${formatTime(step.t, true)}`}
-                className="link mono px-1"
-                onClick={() => onGoTo(step)}
-              >
-                {formatTime(step.t, true)}
-              </button>
-            ) : (
-              <span className="text-sm text-muted">Not marked</span>
-            )}
-          </div>
-          {selected === step.id && step.t !== null && (
-            <div className="flex gap-5 pb-1 pl-11 text-sm font-bold">
-              <button
-                type="button"
+                className={moves ? light.quiet : light.solid}
                 disabled={disabled}
-                className="link"
-                onClick={() => onMove(step)}
+                onClick={() => (moves ? onMove(step) : onMark())}
               >
-                Move to {formatTime(time, true)}
+                {moves ? "Move here" : "Mark here"}
               </button>
-            </div>
-          )}
-          {problem?.index === i && step.t !== null && (
-            <p role="alert" className="pb-2 pl-11 text-sm font-bold">
-              {problem.text}
-            </p>
-          )}
-        </li>
-      ))}
+            )}
+            {wrong?.index === i && step.t !== null && <p role="alert">{wrong.text}</p>}
+          </li>
+        );
+      })}
     </ol>
   );
 }

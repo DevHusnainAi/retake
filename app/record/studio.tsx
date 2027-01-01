@@ -1,29 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/app/icons";
 import { LightPage } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
+import { StepRow } from "@/app/r/[token]/step-row";
 import { formatTime, LIMIT } from "@/lib/steps";
+import { pairSteps } from "@/lib/sync";
 import { FinalLook } from "./final-look";
+import { FirstVideo } from "./first-video";
 import { canFloat } from "./floating";
-import type { MediaInput } from "./inputs";
 import css from "./record.module.css";
 import { canRecord } from "./screen";
+import { Setup } from "./setup";
+import { MarkButton, StepLine } from "./steps";
 import { StreamVideo } from "./stream-video";
-import { useRecorder } from "./use-recorder";
+import { useRecorder, type Original } from "./use-recorder";
 import { Wave } from "./wave";
 
 const WARN_AT = 30;
 
-/** Records a video: the screen, and the person beside it when they want. */
-export function Studio({ workspaceId }: { workspaceId?: string }) {
+/** Records a video: the screen, and the person beside it when they want. With an original it is a retake of that one. */
+export function Studio({ workspaceId, original }: { workspaceId?: string; original?: Original }) {
   const supported = useSyncExternalStore(() => () => {}, canRecord, () => true);
   const { phase, busy, notice, mic, cam, session, preview, floating, float, start, cancel, stop } =
-    useRecorder(undefined, workspaceId);
-  const [quiet, setQuiet] = useState(false);
+    useRecorder(original, workspaceId);
+  const first = useRef<HTMLVideoElement>(null);
+  const [firstTime, setFirstTime] = useState(0);
 
   if (!supported) {
     return (
@@ -45,6 +50,11 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
 
   // The sun waits at the start of the sky, and has set once it is over.
   const gone = ready ? undefined : live ? Math.floor(live.elapsed) / LIMIT : phase.name === "countdown" ? 0 : 1;
+
+  const segments = original ? pairSteps(original.video, original.video) : [];
+  // Only a retake of a video with steps has any.
+  const steps = live?.draft.steps ?? [];
+  const mark = <MarkButton steps={steps} onMark={() => session.current?.mark()} />;
 
   const buttons = live && (
     <>
@@ -75,6 +85,7 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
               <>
                 {buttons}
                 {pause}
+                {mark}
               </>
             ) : (
               <p>{phase.name === "countdown" ? `Starting in ${phase.left}` : "Your controls stay here while you record."}</p>
@@ -86,7 +97,8 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
       <main className={css.main} data-phase={ready ? "setup" : phase.name}>
         {ready && (
           <div className={css.title}>
-            <h1>Record a video</h1>
+            <h1>{original ? "Record again" : "Record a video"}</h1>
+            {original && <p>Show “{original.title}” the same way as in the first video.</p>}
           </div>
         )}
 
@@ -146,50 +158,38 @@ export function Studio({ workspaceId }: { workspaceId?: string }) {
                 </button>
               )}
               {pause}
+              {mark}
+              {steps.length > 0 && <StepLine steps={steps} />}
             </div>
+          )}
+          {ready && (
+            <StepRow
+              segments={segments}
+              index={segments.findLastIndex(({ start }) => start <= firstTime)}
+              disabled={false}
+              // A hair later, or rounding shows the end of the step before it.
+              onStep={(i) => (first.current!.currentTime = segments[i].start + 0.001)}
+            />
           )}
         </section>
 
         {ready && (
-          <section aria-label="Before you record" className={css.panel}>
-            <h2>Before you start</h2>
-            <Row label="Camera" input={cam} hint="You, in the corner" />
-            <Row
-              label="Microphone"
-              input={mic}
-              hint={mic.stream && quiet ? "No sound yet. Say something." : mic.stream ? "Say something to test it" : "Your voice"}
-            />
-            {mic.stream && (
-              <div className={css.level}>
-                <Wave stream={mic.stream} onQuiet={setQuiet} />
-              </div>
+          <Setup
+            picking={phase.name === "picking"}
+            notice={notice}
+            mic={mic}
+            cam={cam}
+            until={original ? "save" : "share"}
+            onStart={start}
+          >
+            {original ? (
+              <FirstVideo ref={first} video={original.video} onTime={setFirstTime} />
+            ) : (
+              <FinalLook cam={cam.stream} />
             )}
-            <FinalLook cam={cam.stream} />
-            <div className={css.go}>
-              {notice && <p role="alert">{notice}</p>}
-              <button type="button" className={css.record} disabled={phase.name === "picking"} onClick={start}>
-                <span />
-                {phase.name === "picking" ? "Waiting for your screen…" : "Choose a screen"}
-              </button>
-              <small>Up to {LIMIT / 60} minutes. Nobody sees it until you share it.</small>
-            </div>
-          </section>
+          </Setup>
         )}
       </main>
     </LightPage>
-  );
-}
-
-function Row({ label, input, hint }: { label: string; input: MediaInput; hint: string }) {
-  return (
-    <button type="button" role="switch" aria-label={label} aria-checked={input.on} onClick={input.toggle} className={css.row}>
-      <span>
-        <b>{label}</b>
-        <span role={input.problem ? "alert" : undefined}>
-          {input.problem ?? (input.on && !input.stream ? "Allow it in your browser" : hint)}
-        </span>
-      </span>
-      <i aria-hidden="true" />
-    </button>
   );
 }

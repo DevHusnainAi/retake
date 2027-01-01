@@ -14,6 +14,10 @@
   grid-template: "player" auto / minmax(0, 1fr);
   max-width: min(var(--wide), (100dvh - 230px) * 16 / 9 + 80px);
 }
+/* The steps below the controls stay in the window too. */
+.main:not([data-phase="setup"], [data-phase="review"]):has(ol) {
+  max-width: min(var(--wide), (100dvh - 290px) * 16 / 9 + 80px);
+}
 .title {
   grid-area: title;
 }
@@ -23,6 +27,14 @@
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.06em;
+}
+.title p {
+  margin-top: 12px;
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 .player {
   grid-area: player;
@@ -63,8 +75,6 @@
   height: 100%;
   object-fit: cover;
   transform: scaleX(-1);
-  transition: width 0.7s var(--ease), height 0.7s var(--ease), bottom 0.7s var(--ease), left 0.7s var(--ease),
-    border-radius 0.7s var(--ease);
 }
 .cam[data-small] {
   bottom: 3%;
@@ -72,6 +82,13 @@
   width: 13.5%;
   height: 24%;
   border-radius: 50%;
+  animation: small 220ms var(--ease);
+}
+@keyframes small {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
 }
 .blank,
 .count,
@@ -145,6 +162,10 @@
   background: #fff;
   box-shadow: 0 30px 60px -30px rgb(14 14 60 / 0.5);
 }
+/* With steps below them. */
+.controls:has(ol) {
+  flex-wrap: wrap;
+}
 .stop {
   display: grid;
   flex-shrink: 0;
@@ -154,7 +175,7 @@
   border-radius: 50%;
   background: linear-gradient(#ea5230, var(--accent));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 12px -3px rgb(220 59 26 / 0.5);
-  transition: transform 0.15s var(--ease);
+  transition: transform 100ms var(--ease);
 }
 .stop:hover {
   transform: scale(1.06);
@@ -223,6 +244,12 @@
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.025em;
+}
+.note {
+  padding: 0 10px;
+  color: var(--soft);
+  font-size: 14px;
+  text-wrap: pretty;
 }
 .row {
   display: flex;
@@ -309,7 +336,7 @@
   font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.015em;
-  transition: transform 0.15s var(--ease), filter 0.2s;
+  transition: transform 100ms var(--ease), filter 0.2s;
 }
 .record:hover:not(:disabled) {
   filter: brightness(1.08);
@@ -433,6 +460,8 @@
 /* The small window over other apps */
 .floating {
   display: flex;
+  flex-wrap: wrap;
+  align-content: center;
   align-items: center;
   justify-content: center;
   gap: 16px;
@@ -445,5 +474,14 @@
   }
   .controls {
     flex-wrap: wrap;
+  }
+}
+@media (width < 640px) {
+  /* The buttons get a row of their own. */
+  .controls :is(.wave, .silent) {
+    flex-basis: 140px;
+  }
+  .controls > button:not(.stop) {
+    flex: 1;
   }
 }

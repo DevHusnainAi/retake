@@ -1,0 +1,111 @@
+/* The steps of the first video, in a retake. In a line while it records, and below each other afterwards. */
+.line,
+.list {
+  color: var(--soft);
+  font-size: 14px;
+}
+.line b,
+.list b {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  background: rgb(28 36 66 / 0.08);
+  font-size: 12px;
+  font-weight: 600;
+}
+:is(.line, .list) [data-marked] b {
+  background: var(--ink);
+  color: #fff;
+}
+.line time,
+.list time {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 12px 4px 2px;
+  border-top: 1px solid var(--hair);
+}
+.line li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.line span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line [aria-current] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.mark {
+  min-width: 0;
+  max-width: 300px;
+}
+@media (width < 640px) {
+  .mark {
+    flex-basis: 100% !important; /* a row of its own, its name can be long */
+    max-width: none;
+  }
+}
+.mark span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+}
+.list li {
+  border-radius: 14px;
+}
+.list li[data-open] {
+  background: rgb(28 36 66 / 0.04);
+}
+.list li > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  text-align: left;
+}
+.list li > button:first-child:disabled {
+  opacity: 1;
+}
+.list span {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.list li > button:nth-child(2) {
+  height: 34px;
+  margin: 0 10px 10px 42px;
+  animation: enter 220ms var(--ease);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.list p {
+  padding: 0 10px 10px 42px;
+  color: #b3270b;
+  text-wrap: pretty;
+}

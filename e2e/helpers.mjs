@@ -127,6 +127,6 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function begin(page, path = "/record") {
   await page.goto(BASE + path);
   await sleep(1200);
-  await button(page, path.includes("/retake") ? "Choose a screen and record" : "Choose a screen").click();
+  await button(page, "Choose a screen").click();
   await button(page, "Stop").waitFor({ timeout: 15000 });
 }
