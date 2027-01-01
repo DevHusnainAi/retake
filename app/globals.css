@@ -182,7 +182,7 @@
 }
 
 /* Hover styles are only for a mouse: on a phone a tap would leave them on.
-   "tap" is for icons and rows. */
+   "tap" is for the button of a menu. Other buttons are in app/light/light.module.css. */
 @layer components {
   .tap {
     cursor: pointer;
