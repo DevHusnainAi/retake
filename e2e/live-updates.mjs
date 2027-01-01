@@ -57,7 +57,7 @@ async function people() {
 }
 
 async function updates() {
-  const { maker, bug, owner, developer, phone } = await people();
+  const { maker, bug, owner, developer } = await people();
   await Promise.all([owner.goto(`${BASE}/report/${bug.id}`), developer.goto(`${BASE}/r/${bug.token}`)]);
   await Promise.all([owner, developer].map(play));
   // By itself.
@@ -71,10 +71,23 @@ async function updates() {
   await Promise.all([owner, developer].map(stillPlays));
   console.log("OK a reply and \"I fixed it\" appear on both sides, and the videos play on");
 
-  // While someone types: the field stays where it is, with its text.
+  // While someone writes a comment on the video page, nothing of it gets lost.
+  const comment = developer.getByRole("textbox", { name: /^Comment at/ });
+  await comment.fill("Half a com");
+  await reply(bug.id, "Chrome too.");
+  await comeBack(developer);
+  await developer.getByText("Chrome too.").waitFor();
+  assert.equal(await comment.inputValue(), "Half a com");
+  assert.ok(await comment.evaluate((element) => element === document.activeElement));
+  await comment.fill("");
+  await developer.getByRole("heading", { level: 1 }).tap();
+  await play(developer);
+
+  // The same on the page of the maker: the field stays where it is, with its text.
+  const phone = await open({ ...PHONE, viewport: { width: 390, height: 664 } });
   const typing = await phone.newPage();
   await signIn(phone, maker);
-  await typing.goto(`${BASE}/r/${bug.token}`);
+  await typing.goto(`${BASE}/report/${bug.id}`);
   await typing.waitForFunction(() => document.querySelector("video")?.readyState >= 3);
   await typing.getByRole("button", { name: /Step number 2/ }).last().tap();
   await field(typing).fill("Half a rep");
@@ -83,7 +96,7 @@ async function updates() {
   // Something new right above the field, and then far above it.
   for (const [change, says] of [
     [() => reply(bug.id, "It is Firefox."), "It is Firefox."],
-    [() => update(bug.id, { fix_claimed_at: null }), "Press the button when your fix is live."],
+    [() => update(bug.id, { fix_claimed_at: null }), "Send it to anyone"],
   ]) {
     const before = await topOf(typing, field(typing));
     await change();
@@ -122,7 +135,7 @@ async function updates() {
   check(await admin.from("recordings").update({ verdict: "fixed", verdict_at: new Date().toISOString() }).eq("id", retake.id));
   await play(developer);
   await comeBack(developer);
-  await developer.locator("[data-fixed]").first().waitFor();
+  await developer.getByText("The retake shows it.").first().waitFor();
   assert.ok(await developer.evaluate(() => window.__video.isConnected && window.__video.src === window.__src));
   console.log("OK the result appears");
 }
