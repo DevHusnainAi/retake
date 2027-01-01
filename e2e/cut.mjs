@@ -225,10 +225,14 @@ async function rest() {
   });
   await page.getByLabel("From", { exact: true }).fill("Ann");
   await press(page, start(page), 10);
-  await button(page, "Get the link").click(); // before the cut is made by itself, half a second later
+  await button(page, "Get the link").click();
   await page.getByText("Cutting the video did not work. Your recording is safe in this browser.").waitFor({ timeout: 20_000 });
   assert.equal((await dbAll(page, "drafts")).length, 1);
   await pictures(page, "cut-failed");
+  // Another cut is made by itself after half a second, and the full video must not be that one.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await press(page, start(page), 1);
+  await sleep(1000);
   await page.evaluate(() => (VideoEncoder.prototype.configure = window.__configure));
   await button(page, "Share the full video").click();
   await page.waitForURL("**/r/**", { timeout: 40_000 });
