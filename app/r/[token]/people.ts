@@ -3,11 +3,11 @@ export const REACTIONS = ["👍", "❤️", "😂", "👏", "👀"];
 
 const HUES = [262, 24, 168, 330, 212, 95];
 
-/** A color for each name, in the order they first wrote, so that the first people never share one. */
-export function colorsOf(comments: { name: string; createdAt: number }[]) {
-  const names = new Set(comments.toSorted((a, b) => a.createdAt - b.createdAt).map(({ name }) => name));
-  return new Map([...names].map((name, i) => [name, HUES[i % HUES.length]]));
-}
+/** The color of a name: the same for the same person everywhere. Two names can have one. */
+const hueOf = (name: string) => HUES[[...name.trim()].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)!) % 9973, 0) % HUES.length];
+
+/** The color of everyone who wrote these. */
+export const colorsOf = (comments: { name: string }[]) => new Map(comments.map(({ name }) => [name, hueOf(name)]));
 
 /** One for each comment or reaction, which stays the same when the server has saved it. So it slides in only once. */
 export function keysOf(replies: { name: string; time: number | null; text: string }[]) {

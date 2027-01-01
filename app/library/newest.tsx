@@ -17,8 +17,8 @@ import { Take } from "./take";
 export function Newest({ bug, me }: { bug: Bug; /** Their name, as their comments have it. */ me?: string }) {
   const open = { href: `/report/${bug.id}`, onNavigate: () => setOpened(bug) };
   const [last] = bug.latest;
-  // As on the card and beside the video.
-  const hues = colorsOf(bug.people.map(({ name }, i) => ({ name, createdAt: i })));
+  // As on the cards and beside the video.
+  const hues = colorsOf(bug.people);
   const answers = last && (last.agent !== null || last.name !== me);
   return (
     <article className={styles.newest} aria-label="Your newest video">

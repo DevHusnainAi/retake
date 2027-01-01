@@ -83,13 +83,22 @@
     padding: 14px 14px 20px;
   }
   /* The row of tabs goes to the edges of the panel. */
-  .panel nav {
+  .bar > nav {
     max-width: calc(100% + 28px);
     margin: -4px -14px 0;
-    padding-inline: 10px;
+    padding-inline: 14px;
   }
 }
 /* The numbers of the last time may be wrong by now. */
 .waiting span {
   color: transparent;
+}
+/* As beside the card of the recorder: the panel comes up higher, and the sun is smaller and stays clear of it. */
+html:has(.panel) {
+  --line-row: 28px;
+}
+@media (width >= 40rem) {
+  html:has(.panel) {
+    --sun: 3.5rem;
+  }
 }

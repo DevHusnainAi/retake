@@ -9,12 +9,11 @@ test("marks that would cover each other become one, and the rest stay apart", ()
   assert.deepEqual(at(), []);
 });
 
-test("the first six people have six colors, and a new one changes nobody's", () => {
-  const people = ["a", "b", "c", "d", "e", "f"].map((name, createdAt) => ({ name, createdAt }));
-  const before = colorsOf(people);
-  assert.equal(new Set(before.values()).size, 6);
-  const after = colorsOf([{ name: "g", createdAt: 9 }, ...people]);
-  for (const [name, hue] of before) assert.equal(after.get(name), hue);
+test("a name has the same color everywhere, whoever else wrote", () => {
+  const alone = colorsOf([{ name: "Maya" }]).get("Maya");
+  const among = colorsOf([{ name: "Omar" }, { name: "Jonas" }, { name: "Maya" }]);
+  assert.equal(among.get("Maya"), alone);
+  assert.ok(new Set(["Maya", "Omar", "Jonas", "Priya", "Sam", "Lena"].map((name) => colorsOf([{ name }]).get(name))).size > 2);
 });
 
 test("the key of a comment stays when the server has saved it, and two alike have two keys", () => {

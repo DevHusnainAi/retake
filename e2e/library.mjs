@@ -42,7 +42,7 @@ const look = async (user, name) => {
   }));
 };
 /** The newest, which is large, and then the cards. */
-const titles = (page) => page.locator("main article h2, main article h3").allTextContents();
+const titles = (page) => page.locator("main article h2:not(dialog h2), main article h3").allTextContents();
 const CARDS = "main li:has(article)";
 /** Said below the greeting, and by a screen reader when it changes. */
 const headline = (page, words) => page.getByRole("status").getByText(words, { exact: true }).waitFor();
@@ -109,7 +109,7 @@ async function filters() {
   await headline(page, "Eight videos.");
   assert.deepEqual(await counts(page), [8, 2, 4]);
   assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
-  await page.getByRole("heading", { name: /^Good (morning|afternoon|evening) ?\.$/, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: /^Good (morning|afternoon|evening|night) ?\.$/, level: 1 }).waitFor();
   // The newest comes first.
   const all = await titles(page);
   assert.deepEqual(all, BUGS.map(([title]) => title).reverse());
