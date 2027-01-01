@@ -53,7 +53,7 @@ try {
 
   const retake = await addRecording(ann, report.id, "retake", 8, [1, 2, 3]);
   addStills(report.token);
-  const again = await step("retake", /^Open\..*side by side/);
+  const again = await step("retake", /^Open\. Watch before and after/);
   assert.notEqual(again.image, opened.image, "Slack would show the old picture");
   await judge(retake.id, "still_broken");
   await step("still-broken", /^Still broken\./);
