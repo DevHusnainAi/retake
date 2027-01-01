@@ -26,7 +26,9 @@ const words = (page) => page.getByText(/(person|people|\d\+?) watched/); // also
 
 try {
   const [ann, bob] = [await makeUser(), await makeUser()]; // the owner of the workspace goes last in cleanUp()
-  const [report, other] = await Promise.all([addReport(ann, "Watch me", 6, [1, 3]), addReport(ann, "The other one", 6, [1, 3])]);
+  // One after the other: "Watch me" is the newest, which the library shows large.
+  const other = await addReport(ann, "The other one", 6, [1, 3]);
+  const report = await addReport(ann, "Watch me", 6, [1, 3]);
   const path = `/r/${report.token}`;
   const as = async (user, options) => {
     const context = await open(options);
@@ -38,7 +40,7 @@ try {
     await owner.page.goto(`${BASE}${address}`);
     await owner.page.getByRole("heading", { name: "Watch me" }).waitFor();
     // In the library it stands in one line after other words.
-      if (text) await owner.page.getByText(new RegExp(`(^|· )${text.replace("+", "\\+")}$`)).waitFor();
+    if (text) await owner.page.getByText(new RegExp(`(^|· )${text.replace("+", "\\+")}$`)).waitFor();
     else assert.equal(await words(owner.page).count(), 0, `${address} shows a count`);
   };
   const visitor = await as(null);
@@ -128,6 +130,7 @@ try {
     await owner.page.setViewportSize({ width: 1440, height: 900 });
     await shows("/", "4 people watched");
     await pictures(owner.page, "watched-library");
+    await shows("/?q=Watch", "4 watched"); // found by a search it is a small card
 
     // Someone in the same workspace sees the video and not the count.
     const workspace_id = check(await admin.rpc("create_workspace", { for_user: ann.id, workspace_name: "Team", member_name: "Ann", invite_token: randomUUID() }));
