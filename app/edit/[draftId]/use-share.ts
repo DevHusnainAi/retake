@@ -97,28 +97,30 @@ export function useShare(draft: Draft, clip: Clip) {
           onProgress: (part) => setBusy({ doing: part < 1 ? "Uploading" : "Finishing", share: 0.5 + part / 2 }),
         },
       );
-      return draft.reportId ? `/report/${reportId}` : `/r/${await answered(linkOf(reportId))}`;
+      const token = await answered(linkOf(reportId));
+      return token && `/r/${token}`; // null while the link of an earlier video is off
     })();
 
-    // Copying needs this press, and the link comes later, so the clipboard gets a promise of it.
-    let copied = false;
-    try {
-      // Who records a retake has the link already.
-      if (sender) {
-        const text = link.then((path) => new Blob([location.origin + path], { type: "text/plain" }));
-        text.catch(() => {});
-        void navigator.clipboard.write([new ClipboardItem({ "text/plain": text })]).then(
-          () => (copied = true),
-          () => {}, // the watch page has a button for it
-        );
-      }
-    } catch {}
+    // Copying needs this press, and the link comes later, so the clipboard gets a promise of it. Even then a
+    // browser can refuse at the end, mostly because the person went to another tab. The video page handles that.
+    const text = link.then((path) => {
+      if (!path) throw new Error("The link is off");
+      return new Blob([location.origin + path], { type: "text/plain" });
+    });
+    text.catch(() => {});
+    const copied = (async () => navigator.clipboard.write([new ClipboardItem({ "text/plain": text })]))().then(
+      () => true,
+      () => false,
+    );
 
     try {
       const path = await link;
       await deleteDraft(draft.id).catch(console.error);
-      await new Promise((resolve) => setTimeout(resolve, 150)); // for the clipboard
-      if (!stop.signal.aborted) router.replace(copied ? `${path}?copied` : path);
+      // A browser that never answers has not copied.
+      const late = new Promise<boolean>((resolve) => setTimeout(resolve, 1000, false));
+      const query = (await Promise.race([copied, late])) ? "?copied" : "?copy";
+      // Without a link the page is at its other address, and says that the link is off.
+      if (!stop.signal.aborted) router.replace(path ? path + query : `/report/${draft.reportId}`);
     } catch (error) {
       if (stop.signal.aborted) return;
       console.error(error);

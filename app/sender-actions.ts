@@ -27,8 +27,8 @@ export async function setSender(form: FormData): Promise<{ saved: true } | { err
   return { saved: true };
 }
 
-/** The share link's token, for someone who may see the video. */
-export async function linkOf(reportId: string): Promise<string> {
+/** The share link's token, for someone who may see the video. Null while the link is off. */
+export async function linkOf(reportId: string): Promise<string | null> {
   const { report } = await reportFor("see", reportId);
-  return report.share_token;
+  return report.link_on ? report.share_token : null;
 }
