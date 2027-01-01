@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "@/app/icons";
 import { Face } from "@/app/light/frame";
 import css from "@/app/record/record.module.css";
 import { saveDraft } from "@/lib/local";
@@ -70,13 +71,17 @@ export function Review({
       onSaveFull={cutFailed ? () => save(true) : undefined}
     >
       <div className={css.field}>
+        {/* For the eye. A screen reader has the name of the field itself. */}
+        <span aria-hidden="true" className={css.label}>
+          Title
+        </span>
         <textarea
-          rows={1}
+          rows={2}
           aria-label="Title"
           placeholder={usual}
           value={title}
           maxLength={MAX_TEXT}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => setTitle(event.target.value.replace(/[\r\n]+/g, " "))}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             event.preventDefault();
@@ -84,6 +89,9 @@ export function Review({
           }}
         />
       </div>
+      <span aria-hidden="true" className={css.label}>
+        From
+      </span>
       <div className={css.from}>
         <label className={css.photo} title="Choose a photo">
           <Face name={mine} photo={photo?.url ?? sender?.photo} />
@@ -116,6 +124,27 @@ export function Review({
             autoComplete="name"
           />
         </div>
+      </div>
+      <div className={css.with}>
+        <p className={css.label}>With one link</p>
+        <ul>
+          <li>
+            <span>
+              <Icon name="comment" className="size-[18px]" />
+            </span>
+            <p>
+              <b>Watch and comment</b>No account needed
+            </p>
+          </li>
+          <li>
+            <span>
+              <Icon name="again" className="size-[18px]" />
+            </span>
+            <p>
+              <b>Record it again later</b>The same link shows before and after
+            </p>
+          </li>
+        </ul>
       </div>
     </Finish>
   );
