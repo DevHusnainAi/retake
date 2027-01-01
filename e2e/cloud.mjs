@@ -112,9 +112,9 @@ export async function videoUrl(page, row) {
 
 export async function filesOf(userId) {
   const videos = admin.storage.from("videos");
-  const folders = check(await videos.list(userId));
-  const lists = await Promise.all(folders.map(async (folder) =>
-    check(await videos.list(`${userId}/${folder.name}`)).map((f) => `${userId}/${folder.name}/${f.name}`)));
+  // A folder for each report, and maybe their photo. A folder has no id.
+  const lists = await Promise.all(check(await videos.list(userId)).map(async ({ id, name }) =>
+    id ? [`${userId}/${name}`] : check(await videos.list(`${userId}/${name}`)).map((f) => `${userId}/${name}/${f.name}`)));
   return lists.flat();
 }
 

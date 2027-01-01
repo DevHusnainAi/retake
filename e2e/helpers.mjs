@@ -1,5 +1,5 @@
 // Shared by the browser checks. Start the app first (npx next dev -p 3101), then
-// run one file at a time: node --env-file=.env.local e2e/accuracy.mjs
+// run one file at a time: node --env-file=.env.local e2e/journey.mjs
 import { chromium } from "playwright-core";
 import { BASE, SHOTS } from "./cloud.mjs";
 
