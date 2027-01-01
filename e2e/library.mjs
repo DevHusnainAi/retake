@@ -40,9 +40,10 @@ const look = async (user, name) => {
   }));
 };
 const titles = (page) => page.locator("main article h3").allTextContents();
-const headline = (page, words) => page.getByRole("heading", { name: words, exact: true, level: 1 }).waitFor();
+/** Said below the greeting, and by a screen reader when it changes. */
+const headline = (page, words) => page.getByRole("status").getByText(words, { exact: true }).waitFor();
 const filter = (page, name) => page.getByRole("navigation", { name: "Filters" }).getByRole("link", { name });
-/** All, needs you, before and after. One that would be zero is not there, and an empty list shows no number. */
+/** All, before and after, needs you, drafts. */
 const counts = async (page) => (await page.getByRole("navigation", { name: "Filters" }).getByRole("link").allInnerTexts())
   .map((words) => Number(words.match(/\d+/) ?? 0));
 
@@ -102,7 +103,9 @@ async function filters() {
   const page = await context.newPage();
   await page.goto(BASE);
   await headline(page, "Eight videos.");
-  assert.deepEqual(await counts(page), [8, 2, 4]);
+  assert.deepEqual(await counts(page), [8, 4, 2, 0]);
+  assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+  await page.getByRole("heading", { name: /^Good (morning|afternoon|evening) ?\.$/, level: 1 }).waitFor();
   // The newest comes first.
   const all = await titles(page);
   assert.deepEqual(all, BUGS.map(([title]) => title).reverse());
@@ -154,7 +157,7 @@ async function filters() {
   // At once after Back. Next's router must not take part, or it can wait for ever.
   for (const [name, title] of [["All", "Eight videos."], ["Needs you", "Two videos need you."], ["Before and after", "Four videos recorded again."]]) {
     await filter(page, name).click();
-    await page.locator("h1", { hasText: title }).waitFor({ timeout: 5000 });
+    await page.getByRole("status").getByText(title, { exact: true }).waitFor({ timeout: 5000 });
   }
 
   await sleep(500);
@@ -165,7 +168,7 @@ async function filters() {
   await search.fill("pay");
   await page.getByText("names of videos and steps in “Before and after”").waitFor();
   await page.screenshot({ path: `${SHOTS}/library-no-matches.png` });
-  assert.deepEqual(await counts(page), [8, 2, 4]);
+  assert.deepEqual(await counts(page), [8, 4, 2, 0]);
   await filter(page, "All").click();
   await search.fill("burger");
   await page.getByText("Menu covers the logo").waitFor();
@@ -201,22 +204,21 @@ async function workspaces() {
     await page.locator("#space").getByRole("link", { name }).press("Enter");
   };
   await page.locator("[inert] nav").waitFor({ state: "detached" });
-  await button(page, "Workspace: Mine. Switch or create").click();
+  await button(page, "Workspace: My videos. Switch or create").click();
   assert.deepEqual(await page.locator("#space").getByRole("link").allInnerTexts().then((all) => all.map((t) => t.trim().split("\n").at(-1))),
-    ["Mine", "Create a workspace"]);
+    ["My videos", "Create a workspace"]);
   await page.keyboard.press("Escape");
   await page.locator("#space").waitFor({ state: "hidden" });
   const workspace = check(await admin.rpc("create_workspace", {
     for_user: ann.id, workspace_name: "Mug shop", member_name: "Ann", invite_token: randomBytes(24).toString("base64url"),
   }));
   await page.goto(BASE);
-  await goTo("Mine", "Mug shop");
+  await goTo("My videos", "Mug shop");
   await page.waitForURL(`**/?in=${workspace}`);
   await headline(page, "Record your first video.");
   await page.getByRole("link", { name: "1 person in Mug shop. Members and invite" }).waitFor();
-  await page.getByRole("link", { name: "Start recording" }).waitFor();
   await page.locator("#space").waitFor({ state: "hidden", timeout: 1000 });
-  assert.deepEqual(await counts(page), [0]);
+  assert.deepEqual(await counts(page), [0, 0, 0, 0]);
   await page.screenshot({ path: `${SHOTS}/library-empty-workspace.png` });
   await page.reload();
   await clockScreen(context);
@@ -235,14 +237,14 @@ async function workspaces() {
   await page.goto(`${BASE}/?in=${workspace}`);
   await page.getByText("Recorded for everyone").waitFor();
   await page.locator("main article").getByText("Ann", { exact: true }).waitFor();
-  assert.deepEqual(await counts(page), [1]);
+  assert.deepEqual(await counts(page), [1, 0, 0, 0]);
   await page.goto(`${BASE}/?in=${workspace}&show=retaken`);
   await headline(page, "No videos recorded again.");
   await page.screenshot({ path: `${SHOTS}/library-empty-filter.png` });
-  await goTo("Mug shop", "Mine");
+  await goTo("Mug shop", "My videos");
   await page.waitForURL(`${BASE}/`);
   await page.getByText("Pay does nothing").waitFor();
-  assert.deepEqual(await counts(page), [1]);
+  assert.deepEqual(await counts(page), [1, 0, 0, 0]);
   await look(ann, "workspace");
   await page.goto(`${BASE}/?in=${ann.id}`);
   await page.waitForURL(`${BASE}/`);
@@ -267,7 +269,7 @@ async function guests() {
   console.log("OK a guest can save the account");
 }
 
-/** The row at the end of the sidebar, on a phone the round letter: who is here, Settings and Sign out. */
+/** The end of the top bar, on a phone only the face: who is here, Settings and Sign out. */
 async function account() {
   const user = await makeUser();
   await addBug(user, "Pay does nothing");
@@ -276,10 +278,10 @@ async function account() {
   const page = await context.newPage();
   await page.goto(BASE);
   await page.locator("[inert] nav").waitFor({ state: "detached" });
-  const row = page.getByRole("region", { name: "Account" }).getByRole("button", { name: user.email });
+  const row = page.getByRole("button", { name: /, Account$/ });
   const menu = page.locator("#account");
   // Without a name it is the part before the @.
-  assert.deepEqual((await row.innerText()).split("\n").slice(-2), [user.email.split("@")[0], user.email]);
+  assert.equal((await row.innerText()).split("\n").at(-1), user.email.split("@")[0]);
   for (const [width, height] of [[1440, 600], [820, 600], [390, 664]]) {
     await page.setViewportSize({ width, height });
     await row.press("Enter");

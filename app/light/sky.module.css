@@ -1,0 +1,123 @@
+/* The sky behind every page with the shell. The attribute on <html> is from lib/sky.ts, and noon is for a browser
+   without scripts. The colors are the ones of the home page. */
+
+.sky {
+  --top: #1862d4;
+  --mid: #2a74d8;
+  --low: #cfeaff;
+  --light: #ffe9c9;
+  --disc: radial-gradient(closest-side, #fff 45%, #fff3dc);
+  --clouds: url("/landing/day/noon-near.webp"), url("/landing/day/noon-far.webp");
+  /* Where the clouds meet the sky. Never so high that the big line of a page is over them. */
+  --line: max(68lvh, 540px);
+  display: none;
+}
+:global(html[data-sky="dawn"]) .sky {
+  --top: #3d4fb4;
+  --mid: #7a66b4;
+  --low: #ffd3b4;
+  --disc: radial-gradient(closest-side, #fff 40%, #ffe9c9);
+  --clouds: url("/landing/day/dawn-near.webp"), url("/landing/day/dawn-far.webp");
+}
+:global(html[data-sky="dusk"]) .sky {
+  --top: #2b1450;
+  --mid: #8c3a56;
+  --low: #ff9658;
+  --light: #ff8a4c;
+  --disc: radial-gradient(closest-side, #fff0d8 30%, #ffb27c);
+  --clouds: url("/landing/day/dusk-near.webp"), url("/landing/day/dusk-far.webp");
+}
+:global(html[data-sky="night"]) .sky {
+  --top: #04071c;
+  --mid: #101f4c;
+  --low: #223c78;
+  --light: #9fb4f0;
+  --disc: radial-gradient(closest-side, #fff 50%, #dfe8ff);
+  --clouds: url("/landing/day/night-near.webp"), url("/landing/day/night-far.webp");
+}
+:global(body:has([data-shell])) .sky {
+  display: block;
+}
+
+/* It fills the window and stays there while the page scrolls. lvh: also behind the bars of a phone's browser. */
+.air {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100lvh;
+  overflow: clip;
+  background: linear-gradient(var(--top), var(--mid) max(46lvh, 400px), var(--low) var(--line));
+  pointer-events: none;
+}
+/* The horizon is at 46.6% of the picture. */
+.clouds {
+  --tall: max(100lvh, 62.5vw);
+  position: absolute;
+  top: calc(var(--line) - var(--tall) * 0.466);
+  left: 50%;
+  width: calc(var(--tall) * 1.6);
+  height: var(--tall);
+  margin-left: calc(var(--tall) * -0.8);
+  background: var(--clouds);
+  background-size: 100% 100%;
+}
+.stars {
+  position: absolute;
+  inset: 0 0 40lvh;
+  background-image: radial-gradient(1.4px 1.4px at 22px 34px, #fff, transparent),
+    radial-gradient(1px 1px at 91px 122px, #cfdcff, transparent),
+    radial-gradient(1.8px 1.8px at 164px 71px, #fff, transparent),
+    radial-gradient(1px 1px at 207px 183px, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 262px 21px, #bccbff, transparent),
+    radial-gradient(1px 1px at 48px 205px, #fff, transparent);
+  background-size: 293px 241px;
+  mask-image: linear-gradient(#000 30%, transparent);
+}
+:global(html:not([data-sky="night"])) .stars {
+  display: none;
+}
+
+/* The top of the page, where the sun is. Its glow never makes the page wider. */
+.high {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 30rem;
+  overflow: clip;
+  pointer-events: none;
+}
+/* The sun or the moon, at the end of the big line of the page. It scrolls away with that line, so that no text and no
+   panel ever comes over it. The line leaves this room free: see .line in shell.module.css. */
+.sun {
+  position: absolute;
+  top: calc(var(--line-top) + (var(--line-size) - var(--sun)) / 2);
+  right: calc((100% - var(--wide)) / 2 + 0.5rem);
+  width: var(--sun);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disc);
+}
+.sun::after {
+  content: "";
+  position: absolute;
+  inset: -110%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--light) 50%, transparent) 30%,
+    color-mix(in srgb, var(--light) 14%, transparent) 56%,
+    transparent
+  );
+  opacity: 0.55;
+}
+/* There the line has the whole width, and the sun stands below its first words. */
+@media (width < 40rem) {
+  .sun {
+    top: calc(var(--line-top) + var(--line-size) + 0.6rem);
+    right: 0.9rem;
+  }
+  .sun::after {
+    opacity: 0.3;
+  }
+}

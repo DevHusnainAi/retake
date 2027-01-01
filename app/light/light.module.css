@@ -250,6 +250,25 @@ body:has(.page[data-time="noon"]) {
   padding: 0;
 }
 
+/* Only an icon, and quiet until it is touched. */
+.small {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #545b74;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, scale 0.1s;
+}
+.small:hover {
+  background: rgb(13 19 48 / 0.06);
+  color: #0d1330;
+}
+.small:active {
+  scale: 0.94;
+}
+
 /* A small round picture of a person, or their first letter. */
 .face {
   display: grid;

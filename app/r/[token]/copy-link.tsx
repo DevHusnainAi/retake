@@ -8,8 +8,8 @@ const LOOK = {
   quiet: light.quiet,
   /** The one thing to do. */
   solid: light.solid,
-  /** Over the picture in the library. As wide with "Copied" in it. */
-  card: "btn btn-secondary btn-big min-w-27",
+  /** Beside a title in the library: only the icon. */
+  card: light.small,
 };
 
 /** Copies the share link with this token. Only for a link that is on. */
@@ -40,9 +40,9 @@ export function CopyLink({
   }
   const copied = already || state === "copied";
   return (
-    <button type="button" className={LOOK[look]} onClick={() => copy(location.origin + path)}>
-      {look !== "card" && <Icon name={copied ? "check" : "link"} className="size-4" />}
-      <span aria-live="polite">{!copied ? "Copy link" : look === "card" ? "Copied" : "Link copied"}</span>
+    <button type="button" title={look === "card" ? "Copy link" : undefined} className={LOOK[look]} onClick={() => copy(location.origin + path)}>
+      <Icon name={copied ? "check" : "link"} className={look === "card" ? "size-5" : "size-4"} />
+      <span aria-live="polite" className={look === "card" ? "sr-only" : undefined}>{!copied ? "Copy link" : look === "card" ? "Copied" : "Link copied"}</span>
     </button>
   );
 }

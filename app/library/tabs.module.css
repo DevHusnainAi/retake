@@ -1,0 +1,69 @@
+/* One row that never wraps. On a phone it is swiped sideways. */
+.tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs a {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px 0 18px;
+  border-radius: 99px;
+  color: var(--soft);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 0.2s, scale 0.1s;
+}
+.tabs a:focus-visible {
+  outline-offset: -2px;
+}
+.tabs a:is(:hover, [aria-current]) {
+  color: var(--ink);
+}
+.tabs a:active {
+  scale: 0.97;
+}
+/* Behind the words of every tab, also while it slides past them. */
+.tabs i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 99px;
+  background: #e9eefb;
+  transform-origin: 0 0;
+}
+.tabs span {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: rgb(13 19 48 / 0.06);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  text-align: center;
+  transition: background 0.2s;
+}
+.tabs [aria-current] span {
+  background: #fff;
+}
+.tabs [data-count="0"] span {
+  background: none;
+}
+/* On a phone nobody would see, at the end of the row, that there are any. */
+@media (width < 40rem) {
+  .tabs a {
+    order: 2;
+  }
+  .tabs a:is(:first-child, [data-count="drafts"]) {
+    order: 1;
+  }
+}

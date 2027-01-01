@@ -59,6 +59,7 @@ export default async function SettingsPage() {
             <PasswordForm email={user.email} />
           </Part>
           <Part
+            id="ai"
             title="Connect your AI"
             about="A coding agent can read the videos you can open, reply, and say “I changed it”. Only a person can say that it is done."
           >

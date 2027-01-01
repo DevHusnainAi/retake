@@ -83,6 +83,18 @@
   html {
     color-scheme: light;
     --tap: 2.75rem;
+    /* A page under the sky, see app/light/shell.tsx: how wide it is, and the big line at its top, which the
+       sun stands beside. Here, because the sky is not inside the page. */
+    --wide: min(100% - clamp(2rem, 8vw, 8rem), 27.25rem + 55.8vw, 97.5rem);
+    --line-top: 6.75rem;
+    --line-size: clamp(2.75rem, 5.85vw, 6.5rem);
+    --sun: clamp(3.25rem, 6.4vw, 7rem);
+  }
+
+  @media (width < 40rem) {
+    html {
+      --line-top: 5.75rem;
+    }
   }
 
   @media (width >= 48rem) and (pointer: fine) {

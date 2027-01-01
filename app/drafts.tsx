@@ -6,6 +6,9 @@ import { deleteDraft, listDrafts } from "@/lib/local";
 import { draftLock } from "@/lib/recorder";
 import { formatTime } from "@/lib/steps";
 import type { Draft } from "@/lib/types";
+import css from "./drafts.module.css";
+import { Icon } from "./icons";
+import light from "./light/light.module.css";
 import { LocalTime } from "./local-time";
 
 /** What the last page found, so the next one shows it at once. Never set on the server. */
@@ -36,7 +39,7 @@ export function useDrafts() {
 }
 
 export const DraftList = ({ drafts, onDelete }: { drafts: Draft[]; onDelete(id: string): Promise<void> }) => (
-  <ul className="flex flex-col gap-3">
+  <ul className={css.drafts}>
     {drafts.map((draft) => (
       <DraftRow key={draft.id} draft={draft} onDelete={() => onDelete(draft.id)} />
     ))}
@@ -59,12 +62,13 @@ function DraftRow({ draft, onDelete }: { draft: Draft; onDelete(): Promise<void>
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-soft px-5 py-4">
-      <div className="min-w-0">
-        <p className="font-bold wrap-anywhere">
-          {asking ? "Delete this recording for good?" : draftTitle(draft)}
-        </p>
-        <p role={state === "failed" ? "alert" : undefined} className="mt-0.5 text-sm text-muted">
+    <li className={css.draft}>
+      <span className={css.picture} aria-hidden="true">
+        <Icon name={asking ? "delete" : "recorded"} className="size-5" />
+      </span>
+      <div className={css.words}>
+        <p dir="auto">{asking ? "Delete this recording for good?" : draftTitle(draft)}</p>
+        <p role={state === "failed" ? "alert" : undefined}>
           {state === "failed" ? (
             "This recording was not deleted. Try again."
           ) : (
@@ -74,23 +78,23 @@ function DraftRow({ draft, onDelete }: { draft: Draft; onDelete(): Promise<void>
           )}
         </p>
       </div>
-      <div className="flex gap-3">
+      <div className={css.actions}>
         {asking ? (
           <>
             {/* First, so that a double click on Delete does not delete. */}
-            <button type="button" className="btn btn-secondary" disabled={state === "deleting"} onClick={() => setState("idle")}>
+            <button type="button" className={light.quiet} disabled={state === "deleting"} onClick={() => setState("idle")}>
               Keep it
             </button>
-            <button type="button" className="btn btn-secondary" disabled={state === "deleting"} onClick={remove}>
+            <button type="button" className={`${light.quiet} ${css.red}`} disabled={state === "deleting"} onClick={remove}>
               {state === "deleting" ? "Deleting…" : "Yes, delete"}
             </button>
           </>
         ) : (
           <>
-            <button type="button" className="btn btn-secondary" onClick={() => setState("asking")}>
+            <button type="button" className={light.quiet} onClick={() => setState("asking")}>
               Delete
             </button>
-            <Link href={`/edit/${draft.id}`} className="btn btn-secondary">
+            <Link href={`/edit/${draft.id}`} className={light.solid}>
               Continue
             </Link>
           </>

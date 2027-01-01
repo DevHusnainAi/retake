@@ -2,48 +2,89 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useTransition } from "react";
 import { shownName } from "@/lib/report-rules";
 import type { User } from "@/lib/supabase/server";
-import { CreateAccountDialog } from "./account";
-import { AccountRows } from "./account-rows";
+import { CreateAccountDialog, useSignOut } from "./account";
+import css from "./account-button.module.css";
 import { Icon } from "./icons";
-import { Initial } from "./marks";
-import { Menu, ROW } from "./menu";
+import { Face } from "./light/frame";
+import { Line, Menu, ROW, ROW_RED } from "./menu";
 
 /** The end of the top bar: who is here, and what they can do about it. */
-export function AccountButton({ user, name }: { user: Pick<User, "email"> | null; name?: string }) {
+export function AccountButton({
+  user,
+  name,
+  photo,
+  onSky = false,
+}: {
+  user: Pick<User, "email"> | null;
+  /** The one they chose, if they did. */
+  name?: string;
+  photo?: string | null;
+  /** In the glass bar of the shell, with the name beside the face. */
+  onSky?: boolean;
+}) {
   const menu = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   const close = () => menu.current?.hidePopover();
+  const email = user?.email;
+  const shown = email && shownName(email, name);
+  const face = shown ? (
+    <Face name={shown} photo={photo} />
+  ) : (
+    <span className={css.nobody}>
+      <Icon name="person" className="size-4.5" />
+    </span>
+  );
 
   return (
     <>
       <Menu
         ref={menu}
         id="account"
-        label="Account"
-        className="w-60"
+        label={onSky && shown ? `${shown}, Account` : "Account"}
+        button={onSky ? css.onSky : css.button}
         picture={
-          <span className="grid size-8 place-items-center rounded-full border border-strong bg-raised text-xs font-semibold">
-            {user?.email ? <Initial name={shownName(user.email, name)} /> : <Icon name="person" className="size-4" />}
-          </span>
+          <>
+            {face}
+            {onSky && shown && (
+              <span dir="auto" className={css.name}>
+                {shown}
+              </span>
+            )}
+          </>
         }
       >
-        {user?.email ? (
-          <AccountRows email={user.email} name={name} onClose={close}>
+        {shown ? (
+          <>
+            <div className={css.who}>
+              {face}
+              <div>
+                <p dir="auto">{shown}</p>
+                <p>{email}</p>
+              </div>
+            </div>
             <Link href="/" className={ROW} onClick={close}>
-              <Icon name="recorded" className="size-4.5" />
+              <Icon name="videos" />
               Your videos
             </Link>
-          </AccountRows>
+            <Link href="/settings#ai" className={ROW} onClick={close}>
+              <Icon name="ai" />
+              Connect your AI
+            </Link>
+            <Link href="/settings" className={ROW} onClick={close}>
+              <Icon name="settings" />
+              Settings
+            </Link>
+            <Line />
+            <SignOutRow />
+          </>
         ) : (
           <>
             {user && (
-              <p className="px-3 py-2 text-sm text-pretty text-muted">
-                Your videos are only in this browser. With an account you can open them anywhere.
-              </p>
+              <p className={css.guest}>Your videos are only in this browser. With an account you can open them anywhere.</p>
             )}
             {user ? (
               <button
@@ -54,20 +95,41 @@ export function AccountButton({ user, name }: { user: Pick<User, "email"> | null
                   dialog.current?.showModal();
                 }}
               >
+                <Icon name="add" />
                 Create an account
               </button>
             ) : (
               <Link href={`/sign-in?next=${path}&new=1`} className={ROW} onClick={close}>
+                <Icon name="add" />
                 Create an account
               </Link>
             )}
             <Link href={`/sign-in?next=${path}`} className={ROW} onClick={close}>
+              <Icon name="person" />
               Sign in
             </Link>
           </>
         )}
       </Menu>
-      {user && !user.email && <CreateAccountDialog ref={dialog} />}
+      {user && !email && <CreateAccountDialog ref={dialog} />}
+    </>
+  );
+}
+
+function SignOutRow() {
+  const { signOut, problem } = useSignOut();
+  const [busy, start] = useTransition();
+  return (
+    <>
+      <button type="button" className={ROW_RED} disabled={busy} onClick={() => start(signOut)}>
+        <Icon name="signOut" />
+        {busy ? "Signing out…" : "Sign out"}
+      </button>
+      {problem && (
+        <p role="alert" className={css.guest}>
+          {problem}
+        </p>
+      )}
     </>
   );
 }

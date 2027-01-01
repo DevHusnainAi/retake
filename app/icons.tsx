@@ -1,37 +1,48 @@
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CornersInIcon } from "@phosphor-icons/react/dist/ssr/CornersIn";
 import { CornersOutIcon } from "@phosphor-icons/react/dist/ssr/CornersOut";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/ssr/DotsThree";
+import { FilmStripIcon } from "@phosphor-icons/react/dist/ssr/FilmStrip";
 import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
 import { LinkIcon } from "@phosphor-icons/react/dist/ssr/Link";
 import { LinkBreakIcon } from "@phosphor-icons/react/dist/ssr/LinkBreak";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { PauseIcon } from "@phosphor-icons/react/dist/ssr/Pause";
 import { PlayIcon } from "@phosphor-icons/react/dist/ssr/Play";
+import { PlugsIcon } from "@phosphor-icons/react/dist/ssr/Plugs";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { RecordIcon } from "@phosphor-icons/react/dist/ssr/Record";
 import { SignOutIcon } from "@phosphor-icons/react/dist/ssr/SignOut";
 import { SpeakerHighIcon } from "@phosphor-icons/react/dist/ssr/SpeakerHigh";
 import { SpeakerSlashIcon } from "@phosphor-icons/react/dist/ssr/SpeakerSlash";
+import { SquareSplitHorizontalIcon } from "@phosphor-icons/react/dist/ssr/SquareSplitHorizontal";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
 import { UserIcon } from "@phosphor-icons/react/dist/ssr/User";
+import { UsersThreeIcon } from "@phosphor-icons/react/dist/ssr/UsersThree";
 
 // Every icon of the app, by what it means here. All are from Phosphor.
 
 const ICONS = {
+  add: PlusIcon,
   again: ArrowCounterClockwiseIcon,
+  ai: PlugsIcon,
   check: CheckIcon,
   choose: CaretUpDownIcon,
   delete: TrashIcon,
   fullScreen: CornersOutIcon,
+  go: ArrowRightIcon,
   leaveFullScreen: CornersInIcon,
   link: LinkIcon,
   linkOff: LinkBreakIcon,
   more: DotsThreeIcon,
   open: CaretDownIcon,
+  pair: SquareSplitHorizontalIcon,
   pause: PauseIcon,
+  people: UsersThreeIcon,
   person: UserIcon,
   play: PlayIcon,
   recorded: RecordIcon,
@@ -40,12 +51,14 @@ const ICONS = {
   signOut: SignOutIcon,
   sound: SpeakerHighIcon,
   soundOff: SpeakerSlashIcon,
+  videos: FilmStripIcon,
 };
 
 export type IconName = keyof typeof ICONS;
 
 const WEIGHT: Partial<Record<IconName, "fill" | "bold">> = {
   choose: "bold",
+  go: "bold",
   more: "bold",
   open: "bold",
   pause: "fill",

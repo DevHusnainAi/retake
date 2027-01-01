@@ -44,7 +44,7 @@ try {
   // The page says it at once, and saves it behind that.
   const saved = page.waitForResponse((response) => response.request().method() === "POST" && "next-action" in response.request().headers());
   await page.getByRole("button", { name: "Yes, it's done" }).click();
-  await page.getByText("Done", { exact: true }).waitFor();
+  await page.getByText("Done", { exact: true }).first().waitFor();
   await (await saved).finished();
   console.log("OK recorded again and done");
 

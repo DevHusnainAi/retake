@@ -50,7 +50,9 @@ async function check([width, height]) {
     await shot("library");
     release();
     await page.locator("[inert] nav").first().waitFor({ state: "detached" });
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished))); // the cards come in
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter((animation) => animation.timeline === document.timeline) // not the one that follows the scrolling
+      .map((animation) => animation.finished))); // the cards come in
     near(search, await box(page, "input[type=search]"), "the search");
     near(card, await box(page, "main [class*=take]"), "the first picture");
     await page.waitForLoadState("networkidle");

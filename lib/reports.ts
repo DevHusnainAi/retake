@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { accessTo, type Person } from "./access-rules";
+import type { Commenter } from "./library-rules";
 import { isId, isToken, needOf, statusOf, type Need, type Status } from "./report-rules";
 import { senderOf } from "./sender";
 import { stillPath } from "./still-rules";
@@ -63,8 +64,8 @@ export type ReportRow = Pick<Report, "id" | "title" | "createdAt" | "madeBy"> & 
   link: string | null;
   /** Of the first recording, in seconds. */
   duration: number;
-  /** How many comments and reactions. */
-  replies: number;
+  /** Everyone who commented or reacted, the first one first. */
+  people: Commenter[];
 };
 
 /** The signed-in user's own reports, or the ones in their workspace. Newest first. */
@@ -83,14 +84,15 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
   const all = db
     .from("reports")
     .select(
-      "id, owner, workspace_id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, duration, storage_path, created_at), replies(count)",
+      "id, owner, workspace_id, title, created_at, fix_claimed_at, share_token, link_on, maker_name, recordings(kind, verdict, steps, duration, storage_path, created_at), replies(name, agent)",
     );
   const reports = person && workspaceId === null ? all.eq("owner", person.id) : all;
   const { data, error } = await (
     workspaceId === null ? reports.is("workspace_id", null) : reports.eq("workspace_id", workspaceId)
   )
     .order("created_at", { ascending: false })
-    .order("created_at", { referencedTable: "recordings" });
+    .order("created_at", { referencedTable: "recordings" })
+    .order("created_at", { referencedTable: "replies" });
   if (error) throw error;
   return data.flatMap((row) => {
     if (person && !accessTo(row, person).see) return [];
@@ -110,7 +112,7 @@ async function readReports(db: SupabaseClient, workspaceId: string | null, perso
       retakePath: newest?.storage_path ?? null,
       link: row.link_on ? row.share_token : null,
       duration: bug.duration,
-      replies: row.replies[0]?.count ?? 0,
+      people: [...new Map(row.replies.map((reply) => [reply.name, reply])).values()],
     };
   });
 }

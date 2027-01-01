@@ -20,9 +20,12 @@ export type Bug = {
   link: string | null;
   /** Of its first recording, in seconds. */
   duration: number;
-  /** How many comments and reactions it has. */
-  replies: number;
+  /** Everyone who commented or reacted, the first one first. */
+  people: Commenter[];
 };
+
+/** `agent` is the name of their key when an AI wrote it. */
+export type Commenter = { name: string; agent: string | null };
 
 export type Filter = "all" | "needs-you" | "retaken";
 /** What the library can show: some of the videos, or the recordings that are not saved yet. */

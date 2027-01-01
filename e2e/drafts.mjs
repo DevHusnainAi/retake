@@ -1,4 +1,4 @@
-// Recordings that are not saved: the sidebar shows them only when there are some, to continue or delete.
+// Recordings that are not saved: their tab counts them, to continue or delete them.
 // Start the app first, then: node --env-file=.env.local e2e/drafts.mjs
 import assert from "node:assert/strict";
 import { addReport, BASE, button, cleanUp, launch, makeUser, SHOTS, signIn } from "./cloud.mjs";
@@ -32,7 +32,7 @@ try {
   await page.goto(BASE);
   await page.getByText("Pay does nothing").waitFor();
   await sleep(500); // drafts are read after the page shows
-  assert.equal(await entry(page).count(), 0, "Drafts without a draft");
+  assert.match(await entry(page).innerText(), /Drafts\s*0/, "Drafts without a draft");
 
   await begin(page);
   await sleep(1200);
@@ -41,12 +41,12 @@ try {
   await addRetake(page);
   await page.goto(BASE);
   await entry(page).waitFor();
-  assert.match(await entry(page).innerText(), /Drafts\s*2/);
+  await entry(page).filter({ hasText: /Drafts\s*2$/ }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Continue" }).count(), 0, "drafts between the bugs");
 
   await entry(page).click();
   await page.waitForURL("**/?show=drafts");
-  await page.getByRole("heading", { name: "Two drafts." }).waitFor();
+  await page.getByRole("status").getByText("Two drafts.", { exact: true }).waitFor();
   assert.equal(await page.locator("main li").count(), 2);
   assert.equal(await page.getByText("Only on this device").count(), 2);
   for (const [name, width, height] of [["desktop", 1440, 900], ["tablet", 1024, 768], ["phone", 390, 664], ["small", 320, 568]]) {
@@ -65,13 +65,13 @@ try {
     await entry(page).click();
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  console.log("OK Drafts is only there with drafts, with a count, on every screen");
+  console.log("OK Drafts has a count, and is there on every screen");
 
   const search = page.getByRole("searchbox");
   await search.fill("retake pay");
   assert.equal(await page.locator("main li").count(), 1);
   await search.fill("zzz");
-  await page.getByRole("heading", { name: "No drafts found." }).waitFor();
+  await page.getByRole("status").getByText("No drafts found.", { exact: true }).waitFor();
   await search.fill("");
   assert.equal(await page.locator("main li").count(), 2);
 
@@ -93,10 +93,10 @@ try {
   await page.goBack();
   await button(page, "Delete").click();
   await button(page, "Yes, delete").click();
-  await page.getByRole("heading", { name: /videos?\.$/ }).waitFor();
-  assert.equal(await entry(page).count(), 0);
+  await page.getByRole("heading", { name: "No drafts." }).waitFor();
+  await entry(page).filter({ hasText: /Drafts\s*0$/ }).waitFor();
   assert.equal((await dbAll(page, "drafts")).length + (await dbAll(page, "chunks")).length, 0);
-  console.log("OK search, continue, delete after a question, and then the bugs again");
+  console.log("OK search, continue, delete after a question, and then nothing is left");
 } finally {
   await browser.close();
   await cleanUp();
