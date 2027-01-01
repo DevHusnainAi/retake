@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { Home } from "@/app/home/home";
+import { metadata as homeMetadata } from "@/app/home/page";
 import { Library } from "@/app/library/library";
 import { getLibrary } from "@/lib/library";
 import { isId } from "@/lib/report-rules";
@@ -32,10 +33,7 @@ async function placeIn(searchParams: PageProps<"/">["searchParams"]) {
 
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
   if (await read(await placeIn(searchParams))) return {}; // the ones of the layout
-  return {
-    title: "Retake: say it once",
-    description: "Record your screen and yourself, then send one link. People comment on the exact second they mean.",
-  };
+  return homeMetadata;
 }
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
