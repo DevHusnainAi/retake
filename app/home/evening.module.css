@@ -19,6 +19,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    /* The night ends well below its last words. This begins in that empty part, and fades in over it. */
+    .evening {
+      margin-top: -22vh;
+      padding-top: 6vh;
+      background: linear-gradient(transparent, var(--night) 14vh, var(--night) 40%, #0a1030);
+    }
     .evening > section {
       view-timeline: --play;
     }
