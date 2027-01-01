@@ -1,12 +1,10 @@
 import { Icon } from "@/app/icons";
-import type { View } from "@/lib/library-rules";
 import styles from "./empty.module.css";
 import head from "./head.module.css";
 import { RecordLink } from "./head";
-import { VIEW_TEXT } from "./tabs";
 
 /** Nothing has these words. */
-export const NotFound = ({ view, search, onClear }: { view: View; search: string; onClear(): void }) => (
+export const NotFound = ({ search, onClear }: { search: string; onClear(): void }) => (
   <div className={styles.none}>
     <span aria-hidden="true">
       <Icon name="search" className="size-7" />
