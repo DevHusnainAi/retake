@@ -41,7 +41,7 @@ export function PairPlayer({
   const box = useRef<HTMLElement>(null);
   // An iPhone shows one video in full screen, never two. There the player covers the page instead.
   const [covers, setCovers] = useState(false);
-  const [isFull, toggleFull] = useFull(box, () => setCovers(!covers));
+  const [isFull, toggleFull] = useFull(box, playing, () => setCovers(!covers), covers);
   /** Width by height, once a video has loaded. */
   const [shapes, setShapes] = useState<Partial<Record<Side, number>>>({});
   /** Its first picture is there. Until then the still stays, also after a press on play. */

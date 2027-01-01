@@ -120,7 +120,7 @@ export function Player({
     moved(to);
   }
 
-  const [full, toggleFull] = useFull(box, () => (element.current as AppleVideo).webkitEnterFullscreen?.());
+  const [full, toggleFull] = useFull(box, playing, () => (element.current as AppleVideo).webkitEnterFullscreen?.());
 
   useImperativeHandle(ref, () => ({
     play: () => void element.current?.play().catch(() => {}),
@@ -128,6 +128,12 @@ export function Player({
     seek,
     time: () => element.current?.currentTime ?? 0,
   }));
+  // Only what is played has a place on the timeline.
+  const played = segments.flatMap((segment) => {
+    const start = Math.max(from, segment.start);
+    const length = Math.min(to, segment.start + segment.length) - start;
+    return length > 0 ? [{ ...segment, start: start - from, length }] : [];
+  });
   usePlayerKeys(toggle, (by) => seek(Math.max(from, Math.min(to, time + by * SKIP))), !isSample);
 
   return (
@@ -180,7 +186,7 @@ export function Player({
       </div>
 
       <PlayBar
-        segments={segments}
+        segments={played}
         duration={to - from}
         time={Math.max(0, time - from)}
         playing={playing}
@@ -190,9 +196,10 @@ export function Player({
         marks={marks}
         sound={sound}
         full={full}
-        line={cut?.line(time, seek)}
+        // Cutting is for the page, not for full screen.
+        line={full ? undefined : cut?.line(time, seek)}
         onToggle={toggle}
-        onSeek={seek}
+        onSeek={(at) => seek(from + at)}
         onSpeed={(speed) => (element.current!.playbackRate = speed)}
         onSound={() => setSound(!sound)}
         onFull={toggleFull}

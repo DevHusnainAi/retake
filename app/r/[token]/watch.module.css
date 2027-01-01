@@ -1019,16 +1019,18 @@
   font-size: 14px;
 }
 
-/* Full screen */
+/* Full screen: only the video, and the controls over the bottom of it. */
 .player[data-covers] {
   position: fixed;
   inset: 0;
   z-index: 20;
 }
 .player:is(:fullscreen, [data-covers]) {
-  justify-content: center;
-  padding: 20px;
-  background: #0f1118;
+  gap: 0;
+  background: #000;
+}
+.player:is(:fullscreen, [data-covers]) > :not(.screen, .controls) {
+  display: none;
 }
 .player:is(:fullscreen, [data-covers]) .screen {
   flex: 1;
@@ -1036,13 +1038,102 @@
 }
 .player:is(:fullscreen, [data-covers]) .frame {
   height: 100%;
-  margin-inline: 0;
+  margin: 0;
+  border-radius: 0;
   aspect-ratio: auto;
+  background: #000;
   box-shadow: none;
 }
-
 .player:is(:fullscreen, [data-covers]) .frame[data-apart] {
   align-content: center;
+}
+.player:is(:fullscreen, [data-covers]) .frame :is(video, img) {
+  transform: none;
+}
+.player:is(:fullscreen, [data-covers]) .frame::after {
+  display: none;
+}
+.player:is(:fullscreen, [data-covers]) .start {
+  bottom: 124px; /* above the controls */
+}
+.player:is(:fullscreen, [data-covers]) .controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 48px max(20px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  border-radius: 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.5) 40%, rgb(0 0 0 / 0.8));
+  box-shadow: none;
+  color: #fff;
+  transition: opacity 0.25s;
+}
+.player:is(:fullscreen, [data-covers]) .timeline {
+  flex-basis: 100%;
+  order: -1;
+  margin: 0;
+}
+.player:is(:fullscreen, [data-covers]) .track {
+  height: 4px;
+  bottom: 7px;
+}
+.player:is(:fullscreen, [data-covers]) .track span {
+  background: rgb(255 255 255 / 0.35);
+}
+.player:is(:fullscreen, [data-covers]) .track i {
+  background: #fff;
+}
+.player:is(:fullscreen, [data-covers]) .head {
+  bottom: 3px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border: 0;
+}
+.player:is(:fullscreen, [data-covers]) .tip {
+  background: #fff;
+  color: var(--ink);
+}
+.player:is(:fullscreen, [data-covers]) .play {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+}
+.player:is(:fullscreen, [data-covers]) .tools {
+  display: contents;
+}
+/* Sound beside play, then the time. Speed and the way out are at the other end. */
+.player:is(:fullscreen, [data-covers]) .tools > button[aria-label="Sound"] {
+  order: 1;
+}
+.player:is(:fullscreen, [data-covers]) .clock {
+  order: 2;
+  margin: 0 auto 0 6px;
+}
+.player:is(:fullscreen, [data-covers]) .clock span {
+  color: rgb(255 255 255 / 0.7);
+}
+.player:is(:fullscreen, [data-covers]) :is(.speed, .tools > button) {
+  order: 3;
+  color: #fff;
+}
+.player:is(:fullscreen, [data-covers]) :is(.play, .speed, .tools > button):hover {
+  background: rgb(255 255 255 / 0.16);
+}
+/* Nothing moved for a while. A menu that is open, or a control reached by the keys, stays. */
+.player[data-idle]:not(:has(:popover-open, .controls :focus-visible)),
+.player[data-idle]:not(:has(:popover-open, .controls :focus-visible)) * {
+  cursor: none;
+}
+.player[data-idle]:not(:has(:popover-open, .controls :focus-visible)) .controls {
+  opacity: 0;
+}
+.player[data-idle]:not(:has(:popover-open, .controls :focus-visible)) .controls * {
+  pointer-events: none;
 }
 
 /* Smaller windows */
