@@ -113,7 +113,7 @@ try {
   const page = await desk.newPage();
   const row = (words) => list(page).filter({ hasText: words });
   const go = (words) => row(words).getByRole("button", { name: /^Go to/ });
-  await page.goto(`${BASE}/report/${report.id}`);
+  await page.goto(`${BASE}/r/${report.token}`);
   await ready(page);
   const marks = page.locator("[class*=marks]").getByRole("button");
   assert.equal(await marks.count(), 2, "a mark of another retake shows");
