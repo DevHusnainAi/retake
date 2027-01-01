@@ -89,7 +89,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
 
   function check() {
     if (!isRetake && !draft.title.trim()) {
-      setNotice("Give the bug a name first.");
+      setNotice("Give the video a name first.");
       title.current?.focus();
       return;
     }
@@ -116,12 +116,12 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
     <div className="grid items-start gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="lg:col-span-2">
         {isRetake ? (
-          <h1 className="title">Mark the steps of your retake</h1>
+          <h1 className="title">{steps.length > 0 ? "Mark the steps of your retake" : "Your retake"}</h1>
         ) : (
           <input
             ref={title}
-            aria-label="Name of the bug"
-            placeholder="Name this bug"
+            aria-label="Name of the video"
+            placeholder="Name this video"
             value={draft.title}
             disabled={busy}
             maxLength={120}
@@ -182,10 +182,12 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
       </div>
 
       <section aria-label="Steps" className="flex flex-col gap-4 rounded-2xl border border-line bg-soft p-4 md:p-5">
-        <h2 className="font-semibold">Steps</h2>
+        <h2 className="font-semibold">{isRetake && steps.length === 0 ? "Ready to save" : "Steps"}</h2>
         {steps.length === 0 ? (
           <p className="text-muted">
-            No steps yet. Play the video and mark each thing you did.
+            {isRetake
+              ? "It will play side by side with the first video."
+              : "No steps yet. Play the video and mark each thing you did."}
           </p>
         ) : (
           <StepList
@@ -225,7 +227,7 @@ export function StepEditor({ initial, clip }: { initial: Draft; clip: Clip }) {
             className={`btn w-full ${needsMark ? "btn-secondary" : "btn-primary"}`}
             onClick={left ? saveInMine : check}
           >
-            {left ? "Save in Mine" : made ? "Try again" : isRetake ? "Save retake" : "Save bug"}
+            {left ? "Save in Mine" : made ? "Try again" : isRetake ? "Save retake" : "Save video"}
           </button>
         )}
       </section>

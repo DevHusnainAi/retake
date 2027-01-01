@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Header, Message } from "@/app/header";
+import { Header } from "@/app/header";
+import { LightPage } from "@/app/light/frame";
+import light from "@/app/light/light.module.css";
 import { getDraft } from "@/lib/local";
 import { LIMIT } from "@/lib/steps";
 import type { Draft } from "@/lib/types";
 import { loadClip, type Clip } from "./clip";
+import { Review } from "./review";
 import { StepEditor } from "./step-editor";
 
 export function Editor({ draftId, ended }: { draftId: string; ended?: string }) {
@@ -44,29 +47,37 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
     };
   }, [draftId]);
 
-  const home = (
-    <Link href="/" className="btn btn-primary">
-      See your bugs
-    </Link>
-  );
+  if (typeof loaded === "object" && loaded.draft.kind === "bug") {
+    return <Review draft={loaded.draft} clip={loaded.clip} ended={ended} />;
+  }
+  if (typeof loaded === "string") {
+    return (
+      <LightPage time="noon">
+        <main className={light.message} role={loaded === "loading" ? "status" : "alert"}>
+          {loaded === "loading" ? (
+            <p>Opening your recording…</p>
+          ) : (
+            <>
+              <h1>{loaded === "missing" ? "Nothing left to edit here" : "This recording did not open"}</h1>
+              <p>
+                {loaded === "missing"
+                  ? "This recording was saved or deleted, or it was made in another browser."
+                  : "It may have stopped before any video was stored."}
+              </p>
+              <Link href="/record" className={light.solid}>
+                Record a video
+              </Link>
+            </>
+          )}
+        </main>
+      </LightPage>
+    );
+  }
+
   return (
     <>
       <Header />
-      <main className={`col ${typeof loaded === "string" ? "middle" : "pt-4 pb-12"}`}>
-        {loaded === "loading" ? (
-          <p role="status" className="text-lg text-muted">
-            Opening your recording…
-          </p>
-        ) : loaded === "missing" ? (
-          <Message title="Nothing left to edit here" action={home}>
-            This recording was saved or deleted, or it was made in another browser.
-          </Message>
-        ) : loaded === "broken" ? (
-          <Message title="This recording did not open" action={home}>
-            It may have stopped before any video was stored. You can delete it from your bugs page
-            and record again.
-          </Message>
-        ) : (
+      <main className="col pt-4 pb-12">
           <>
             {ended === "limit" && (
               <p role="status" className="mb-4">
@@ -81,7 +92,6 @@ export function Editor({ draftId, ended }: { draftId: string; ended?: string }) 
             )}
             <StepEditor initial={loaded.draft} clip={loaded.clip} />
           </>
-        )}
       </main>
     </>
   );
