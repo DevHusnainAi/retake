@@ -24,7 +24,7 @@ export function DevNext({
     return (
       <NextRow label="Next step" title="Now show one of yours" about={CAPTION}>
         <Link href="/record" className="btn btn-primary btn-big">
-          Record a bug
+          Record a video
         </Link>
       </NextRow>
     );
