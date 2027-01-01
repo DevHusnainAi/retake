@@ -1,4 +1,5 @@
 import { useRouter } from "next/navigation";
+import { ARRIVED } from "@/app/r/[token]/own/arrival";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { linkOf, setSender } from "@/app/sender-actions";
 import { realCut, stepsIn, type Cut } from "@/lib/cut";
@@ -147,9 +148,11 @@ export function useShare(draft: Draft, clip: Clip) {
       await deleteDraft(draft.id).catch(console.error);
       // A browser that never answers has not copied.
       const late = new Promise<boolean>((resolve) => setTimeout(resolve, 1000, false));
-      const query = (await Promise.race([copied, late])) ? "?copied" : "?copy";
+      const how = (await Promise.race([copied, late])) ? "copied" : "failed";
       // Without a link the page is at its other address, and says that the link is off.
-      if (!stop.signal.aborted) router.replace(path ? path + query : `/report/${draft.reportId}`);
+      if (stop.signal.aborted) return;
+      if (path) sessionStorage.setItem(ARRIVED, how);
+      router.replace(path ?? `/report/${draft.reportId}`);
     } catch (error) {
       if (stop.signal.aborted) return;
       console.error(error);
