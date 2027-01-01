@@ -29,11 +29,6 @@
 .wall figure {
   position: absolute;
   inset: var(--wide);
-  padding: 6px;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 40px 60px -24px rgb(2 4 24 / 0.8);
-  color: var(--ink);
   pointer-events: auto;
   transition: scale 0.35s var(--ease), rotate 0.35s var(--ease);
 }
@@ -44,37 +39,6 @@
 }
 .wall figure:nth-child(even):hover {
   rotate: 1.5deg;
-}
-.wall figure > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  border-radius: 14px;
-}
-.wall em {
-  margin-left: auto;
-  color: #59607a;
-  font-style: normal;
-  font-weight: 450;
-  font-variant-numeric: tabular-nums;
-}
-.wall figcaption {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 4px 3px;
-  overflow: hidden;
-  font-size: clamp(13px, 1.05vw, 20px);
-  font-weight: 550;
-  letter-spacing: -0.025em;
-  white-space: nowrap;
-}
-.wall figcaption img {
-  flex: none;
-  width: 1.9em;
-  height: 1.9em;
-  border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
