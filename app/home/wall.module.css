@@ -26,8 +26,6 @@
 .wall > div {
   position: absolute;
   inset: 0;
-  /* A card fades away where the words are, so that it never covers them. */
-  mask-image: radial-gradient(ellipse 36% 27% at 50% var(--words), transparent 78%, #000);
 }
 .wall figure {
   position: absolute;
@@ -82,6 +80,10 @@
         visibility: hidden;
       }
     }
+    /* A card fades away where the words are, so that it never covers them. */
+    .wall > div {
+      mask-image: radial-gradient(ellipse 36% 27% at 50% var(--words), transparent 78%, #000);
+    }
     .wall figure {
       animation-name: fly;
       animation-range: contain 4% contain 100%;
@@ -124,9 +126,6 @@
   .wall p {
     max-width: 24ch;
   }
-  .wall > div {
-    mask-image: radial-gradient(ellipse 100% 19% at 50% var(--words), transparent 78%, #000);
-  }
   .wall figure {
     inset: var(--phone);
   }
@@ -135,5 +134,13 @@
   }
   .wall em {
     display: none;
+  }
+}
+
+@media (width < 760px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wall > div {
+      mask-image: radial-gradient(ellipse 100% 19% at 50% var(--words), transparent 78%, #000);
+    }
   }
 }
