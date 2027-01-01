@@ -115,9 +115,9 @@ Accounts and workspaces:
 
 - Email addresses are not checked, so an account can have someone else's address or one with a typo.
 - A guest who clears the browser's data loses the way to their videos.
-- You can be in one workspace at a time.
-- A workspace cannot be renamed, and only an empty one can be deleted.
-- When someone is removed or leaves, the videos they made there stay. Nobody can delete those or turn their links off.
+- You can be in one workspace at a time, and you cannot leave it by yourself. The owner has to remove you.
+- A workspace cannot be renamed or deleted.
+- When someone is removed, the videos they made there stay. Nobody can delete those or turn their links off.
 - You cannot delete your account yet.
 
 Videos:
