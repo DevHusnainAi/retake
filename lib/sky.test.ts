@@ -4,7 +4,8 @@ import { dayAt, SET_SKY, setSky, skyAt } from "./sky.ts";
 
 test("each hour has its sky and its greeting", () => {
   const at = (hour: number) => [skyAt(hour * 60), dayAt(hour * 60)];
-  assert.deepEqual(at(0), ["night", "evening"]);
+  assert.deepEqual(at(0), ["night", "night"]);
+  assert.deepEqual([21 * 60 + 59, 22 * 60, 4 * 60 + 59, 5 * 60].map(dayAt), ["evening", "night", "night", "morning"]);
   assert.deepEqual(at(5), ["dawn", "morning"]);
   assert.deepEqual(at(9), ["noon", "morning"]);
   assert.deepEqual(at(12), ["noon", "afternoon"]);

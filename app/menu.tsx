@@ -19,6 +19,7 @@ export function Menu({
   label,
   picture,
   button = "grid size-tap place-items-center rounded-xl",
+  below = false,
   children,
 }: {
   /** The menu itself, to close it. */
@@ -29,6 +30,8 @@ export function Menu({
   picture: React.ReactNode;
   /** The look of the button. */
   button?: string;
+  /** Opens downward wherever it fits there. */
+  below?: boolean;
   children: React.ReactNode;
 }) {
   /** Next to the button, because it lies above the whole page. Towards the middle of the window, so it fits. */
@@ -36,7 +39,7 @@ export function Menu({
     const { top, bottom, left, right } = opener.getBoundingClientRect();
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     const onLeft = left + right < width;
-    const onTop = top + bottom < height;
+    const onTop = (below && height - bottom >= 240) || top + bottom < height;
     Object.assign(ref.current!.style, {
       top: onTop ? `${bottom + 12}px` : "auto",
       bottom: onTop ? "auto" : `${height - top + 12}px`,

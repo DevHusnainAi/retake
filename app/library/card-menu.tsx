@@ -17,7 +17,7 @@ export function CardMenu({ bug, onOpen, onRename }: { bug: Bug; onOpen(): void; 
   const close = () => menu.current?.hidePopover();
   return (
     <>
-      <Menu ref={menu} id={`more-${bug.id}`} label={`More: ${bug.title}`} button={`${light.quiet} ${light.round}`} picture={<Icon name="more" />}>
+      <Menu below ref={menu} id={`more-${bug.id}`} label={`More: ${bug.title}`} button={`${light.quiet} ${light.round}`} picture={<Icon name="more" />}>
         <Link href={`/report/${bug.id}`} className={ROW} onNavigate={onOpen}>
           <Icon name="go" />
           Open

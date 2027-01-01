@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { Face } from "@/app/light/frame";
+import { Portrait } from "@/app/light/frame";
 import { Grows } from "@/app/light/grows";
 import light from "@/app/light/light.module.css";
+import { colored, colorsOf } from "@/app/r/[token]/people";
 import { CopyLink } from "@/app/r/[token]/copy-link";
 import type { Bug } from "@/lib/library-rules";
 import { setOpened } from "@/lib/opened";
 import { formatTime } from "@/lib/steps";
 import { watchedBy } from "@/lib/watch-words";
+import card from "./card.module.css";
 import styles from "./newest.module.css";
 import { Take } from "./take";
 
@@ -15,24 +17,30 @@ import { Take } from "./take";
 export function Newest({ bug, me }: { bug: Bug; /** Their name, as their comments have it. */ me?: string }) {
   const open = { href: `/report/${bug.id}`, onNavigate: () => setOpened(bug) };
   const [last] = bug.latest;
+  // As on the card and beside the video.
+  const hues = colorsOf(bug.people.map(({ name }, i) => ({ name, createdAt: i })));
   const answers = last && (last.agent !== null || last.name !== me);
   return (
     <article className={styles.newest} aria-label="Your newest video">
       <Link {...open} className={styles.picture} aria-label={`Watch ${bug.title}`}>
         <Grows id={bug.id}>
-          <Take before={bug.before} after={bug.after} time={formatTime(bug.duration)} />
+          <Take before={bug.before} after={bug.after} time={formatTime(bug.duration)} large />
         </Grows>
       </Link>
       <div className={styles.words}>
         <p className={styles.over}>
-          Your newest video{bug.watched > 0 && ` · ${watchedBy(bug.watched)}`}
+          {/* In a workspace it can be someone else's. */}
+          {bug.madeBy ? <>Newest video · <span dir="auto">{bug.madeBy}</span></> : "Your newest video"}
+          {bug.watched > 0 && ` · ${watchedBy(bug.watched)}`}
         </p>
         <h2 className="line-clamp-2 wrap-anywhere">{bug.title}</h2>
         {last ? (
           <ul className={styles.said}>
             {bug.latest.map(({ name, agent, text, at }) => (
               <li key={`${at}${name}`}>
-                <Face name={name || "Guest"} />
+                <span aria-hidden="true" className={card.face} style={colored(hues.get(name)!)}>
+                  <Portrait name={name || "Guest"} agent={agent} />
+                </span>
                 <div>
                   <p>
                     <b dir="auto">{name || "Guest"}</b>
@@ -61,7 +69,9 @@ const UNITS = [["day", 86_400_000], ["hour", 3_600_000], ["minute", 60_000]] as 
 
 function ago(ms: number) {
   const past = Date.now() - ms;
-  const [unit, size] = UNITS.find(([, size]) => past >= size) ?? UNITS[2];
+  const found = UNITS.find(([, size]) => past >= size);
+  if (!found) return "just now";
+  const [unit, size] = found;
   return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(-Math.floor(past / size), unit);
 }
 

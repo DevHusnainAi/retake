@@ -32,7 +32,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 20px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
+}
+/* A few videos and nothing to choose: no row. */
+.bar:empty {
+  display: none;
 }
 .bar > nav {
   max-width: 100%;

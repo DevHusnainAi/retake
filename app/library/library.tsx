@@ -19,6 +19,9 @@ import { Tabs } from "./tabs";
 import { Tools } from "./tools";
 import { goToFilter, useQuery } from "./use-filter";
 
+/** With fewer videos everything is on the screen anyway. */
+const ENOUGH_TO_SEARCH = 7;
+
 export function Library({
   bugs,
   email,
@@ -83,7 +86,7 @@ export function Library({
           {hasNewest && page === 1 && bugs.length > 0 && <Newest bug={shown[0]} me={name} />}
           <div className={styles.bar}>
             <Tabs current={view} counts={counts} workspaceId={workspaceId} sort={sort} search={search} />
-            {bugs.length + counts.drafts > 1 && (
+            {bugs.length + counts.drafts >= ENOUGH_TO_SEARCH && (
               <Tools search={search} onSearch={(search) => go({ search }, true)} sort={sort} onSort={(sort) => go({ sort })} />
             )}
           </div>

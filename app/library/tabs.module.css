@@ -57,8 +57,11 @@
 .tabs a:focus-visible {
   outline-offset: -2px;
 }
-.tabs a:is(:hover, [aria-current]) {
+.tabs a:hover {
   color: var(--ink);
+}
+.tabs a[aria-current] {
+  color: #fff;
 }
 .tabs a:active {
   scale: 0.97;
@@ -69,23 +72,12 @@
   inset: 0;
   z-index: -1;
   border-radius: 99px;
-  background: #e9eefb;
+  background: #0d1330;
   transform-origin: 0 0;
 }
 .tabs span {
-  min-width: 24px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 99px;
-  background: rgb(13 19 48 / 0.06);
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
-  line-height: 22px;
-  text-align: center;
-  transition: background 0.2s;
-}
-.tabs [aria-current] span {
-  background: #fff;
+  opacity: 0.65;
 }
 /* On a phone nobody would see, at the end of the row, that there are any. */
 @media (width < 40rem) {

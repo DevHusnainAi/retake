@@ -26,13 +26,14 @@ export function Head({
     <div className="contents">
       <h1 className={shell.line}>
         {/* The server does not know which: lib/sky.ts sets it, and the CSS shows that one. */}
-        Good {["morning", "afternoon", "evening"].map((day) => <span key={day} data-day={day} className={styles.day}>{day}</span>)}
+        Good {["morning", "afternoon", "evening", "night"].map((day) => <span key={day} data-day={day} className={styles.day}>{day}</span>)}
         {first ? <>, <span dir="auto" className={styles.name}>{first}.</span></> : "."}
       </h1>
+      {/* The filters show the numbers. Here they are only said. */}
+      <p role="status" className="sr-only">
+        {says}
+      </p>
       <div className={`${shell.on} ${styles.row}`}>
-        <p role="status" className={styles.says}>
-          {says}
-        </p>
         {place && (
           <Link href="/workspace" aria-label={`${people} in ${place.name}. Members and invite`} className={styles.people}>
             <Icon name="people" className="size-4.5" />

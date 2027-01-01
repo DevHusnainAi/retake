@@ -24,7 +24,7 @@ export function BugCard({ bug, hasNews }: { bug: Bug; /** Someone commented sinc
           <Take before={bug.before} after={bug.after} time={formatTime(bug.duration)} />
         </Grows>
         {(hasNews || bug.need) && (
-          <span className={styles.news} data-top={!bug.after || undefined}>
+          <span className={styles.news} data-new={hasNews || undefined}>
             {hasNews ? "New comment" : "Needs you"}
           </span>
         )}

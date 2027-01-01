@@ -12,7 +12,7 @@ export function skyAt(minutes: number) {
 
 /** The word after "Good". */
 export function dayAt(minutes: number) {
-  if (minutes < 5 * 60) return "evening";
+  if (minutes < 5 * 60 || minutes >= 22 * 60) return "night";
   if (minutes < 12 * 60) return "morning";
   if (minutes < 18 * 60) return "afternoon";
   return "evening";

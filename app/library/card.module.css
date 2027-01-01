@@ -80,12 +80,6 @@
 .take:not([data-held]) .cut {
   transition: transform 0.5s var(--ease);
 }
-.noStill > svg {
-  box-sizing: content-box;
-  padding: 13px;
-  border-radius: 50%;
-  background: rgb(13 19 48 / 0.5);
-}
 .noStill {
   position: absolute;
   inset: 0;
@@ -122,32 +116,28 @@
   left: auto;
 }
 
-/* The only light one on a picture, so it is seen first. Beside the time: the names have the corners at the top, and the
-   face of who recorded it the one at the bottom left. */
+/* What is new or waiting, in one place: the top left. */
 .news {
   position: absolute;
-  top: 0;
-  right: 64px;
-  margin-top: calc(62.5% - 37px); /* the picture is as high as 10/16 of the card */
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  top: 10px;
+  left: 10px;
   height: 28px;
-  padding: 0 11px 0 9px;
+  padding: 0 11px;
   border-radius: 99px;
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(13 19 48 / 0.1), 0 6px 16px -4px rgb(13 19 48 / 0.35);
+  box-shadow: 0 6px 16px -4px rgb(13 19 48 / 0.35);
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  line-height: 28px;
 }
-.news::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.news[data-new] {
   background: #ff4b2b;
+  color: #fff;
+}
+/* On two takes their names go below it. */
+a:has(.news) .take .chip:not(.time) {
+  top: 46px;
 }
 @media (hover: hover) {
   .news {
@@ -236,12 +226,6 @@
     opacity: 1;
   }
 }
-.news[data-top] {
-  top: 10px;
-  right: auto;
-  left: 10px;
-  margin: 0;
-}
 /* On two takes the corners at the top have their names. */
 .copy[data-after] {
   top: 0;
@@ -257,4 +241,21 @@
   box-shadow: inset 0 0 0 2px var(--ink);
   font-size: 17px;
   font-weight: 600;
+}
+.take[data-large] .time {
+  right: auto;
+  left: 10px;
+}
+.play {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 10px 24px -8px rgb(13 19 48 / 0.5);
+  color: #0d1330;
 }

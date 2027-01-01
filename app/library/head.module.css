@@ -7,6 +7,7 @@
 :global(html[data-day="morning"]) .day[data-day="morning"],
 :global(html[data-day="afternoon"]) .day[data-day="afternoon"],
 :global(html[data-day="evening"]) .day[data-day="evening"],
+:global(html[data-day="night"]) .day[data-day="night"],
 :global(html:not([data-day])) .day[data-day="afternoon"] {
   display: inline;
 }
@@ -23,11 +24,6 @@
   margin: 20px 0 30px;
   padding-right: var(--sun-room);
   color: #fff;
-}
-.says {
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
 }
 .people {
   position: relative;
@@ -107,16 +103,6 @@
     margin: 10px 0 22px;
     padding-right: 0;
   }
-  /* As high as with the button for the people, and while there is nothing to say yet. */
-  .says {
-    min-height: 36px;
-    font-size: 18px;
-    line-height: 36px;
-  }
-  /* The sun then stands beside the count. */
-  h1:not(:has(.name)) + .row {
-    row-gap: 22px;
-  }
   .guest {
     width: 100%;
   }
@@ -135,4 +121,9 @@
   .record.inBar {
     height: 36px;
   }
+}
+/* Nothing to say there: only the space to the panel. */
+.row:empty {
+  min-height: 0;
+  margin-block: 0 28px;
 }
