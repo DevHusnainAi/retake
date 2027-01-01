@@ -118,7 +118,7 @@ export function PlayBar({
                   aria-label={`${top.agent ? `AI, through ${top.agent}` : top.name} at ${formatTime(at)}: ${top.text}${more ? `, and ${more} more` : ""}`}
                   onClick={() => onSeek(at)}
                 >
-                  {isEmoji ? top.text : <Portrait {...top} />}
+                  {isEmoji ? top.text : <Portrait name={top.name} photo={top.photo} agent={top.agent} />}
                   {more > 0 && <small>{group.length}</small>}
                   <span className={css.peek}>
                     <b>{top.agent ? <AiName name={top.agent} /> : top.name}</b>

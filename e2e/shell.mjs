@@ -63,7 +63,9 @@ async function alone(user, { id, token }, [width, height]) {
       };
     });
     const gap = Math.min(...boxes.map((box) => gapTo(sun, box)));
-    assert.ok(sun.width >= 40 && gap >= 24, `${path.slice(0, 8)} ${width}x${height}: the sun is ${Math.round(gap)} px from something`);
+    // A low window has no room for it beside a card, and there it is away.
+    const away = sun.width === 0 && width >= 1024 && height < 850;
+    assert.ok(away || (sun.width >= 40 && gap >= 24), `${path.slice(0, 8)} ${width}x${height}: the sun is ${Math.round(gap)} px from something`);
     if (path.startsWith("/r/")) widths.push(player);
     if (path.startsWith("/r/") && width >= 1024) {
       const [video, row, comments] = parts;

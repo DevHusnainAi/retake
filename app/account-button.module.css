@@ -15,8 +15,7 @@
   height: 38px;
   gap: 9px;
   padding: 0 2px;
-  background: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  background: rgb(13 19 48 / 0.24); /* darker, so that white words on it keep their contrast over a light sky */
   color: #fff;
 }
 .onSky > :first-child {
