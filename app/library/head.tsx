@@ -68,7 +68,7 @@ export function Head({
         )}
         {isGuest && (
           <p className={styles.guest}>
-            Only in this browser. <Link href="/sign-in?new=1">Keep them</Link>
+            Only in this browser. <Link href="/sign-up">Keep them</Link>
           </p>
         )}
       </div>

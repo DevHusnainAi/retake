@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Settings · Retake" };
 
 export default async function SettingsPage() {
   const user = await getUser();
-  if (!user) redirect("/sign-in?next=/settings&new=1");
+  if (!user) redirect("/sign-up?next=/settings");
   const { email } = user;
   if (!email) return <GuestSettings storage={await storageOf(user.id)} />;
   const [workspace, sender, storage, keys] = await Promise.all([

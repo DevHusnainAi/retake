@@ -1,0 +1,96 @@
+/* A white card like the one with the form, a little smaller. */
+
+.reasons {
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 12px 20px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.28), 0 50px 90px -30px rgb(14 14 60 / 0.6);
+}
+.sample {
+  position: relative;
+}
+/* What someone says about it, over the edge of the picture, when the line has crossed. */
+.sample > p {
+  position: absolute;
+  bottom: -22px;
+  left: 20px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  padding: 9px 18px 10px 10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(13 19 48 / 0.06), 0 20px 40px -16px rgb(14 14 60 / 0.6);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  animation: come 0.5s 1.7s var(--move) backwards;
+}
+.sample > p img {
+  grid-row: span 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.sample > p span {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.sample em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+/* The names of the two sides go up, where nothing is over them. */
+.sample [data-tag] {
+  top: 14px;
+  bottom: auto;
+}
+.reasons ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 42px;
+  padding-inline: 12px;
+}
+.reasons li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.reasons li svg {
+  color: var(--quiet);
+}
+.reasons small {
+  display: block;
+  margin-top: 14px;
+  padding-inline: 12px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (width < 640px) {
+  .reasons {
+    max-width: 300px;
+    padding-bottom: 16px;
+    border-radius: 24px;
+  }
+  .reasons li {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sample > p {
+    animation: none;
+  }
+}

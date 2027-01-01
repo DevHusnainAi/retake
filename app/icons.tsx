@@ -6,6 +6,8 @@ import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CornersInIcon } from "@phosphor-icons/react/dist/ssr/CornersIn";
 import { CornersOutIcon } from "@phosphor-icons/react/dist/ssr/CornersOut";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/ssr/DotsThree";
+import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
+import { EyeSlashIcon } from "@phosphor-icons/react/dist/ssr/EyeSlash";
 import { FilmStripIcon } from "@phosphor-icons/react/dist/ssr/FilmStrip";
 import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
 import { LinkIcon } from "@phosphor-icons/react/dist/ssr/Link";
@@ -32,6 +34,7 @@ const ICONS = {
   delete: TrashIcon,
   fullScreen: CornersOutIcon,
   go: ArrowRightIcon,
+  hide: EyeSlashIcon,
   leaveFullScreen: CornersInIcon,
   link: LinkIcon,
   linkOff: LinkBreakIcon,
@@ -44,6 +47,7 @@ const ICONS = {
   recorded: RecordIcon,
   search: MagnifyingGlassIcon,
   settings: GearSixIcon,
+  show: EyeIcon,
   signOut: SignOutIcon,
   sound: SpeakerHighIcon,
   soundOff: SpeakerSlashIcon,

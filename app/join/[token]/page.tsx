@@ -48,7 +48,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
           <NameForm yourName={name} invite={{ token, workspaceName }} />
         ) : (
           <>
-            <Link href={`/sign-in?next=/join/${token}&new=1`} className={`${account.go} grid place-items-center`}>
+            <Link href={`/sign-up?next=/join/${token}`} className={`${account.go} grid place-items-center`}>
               Create an account
             </Link>
             <p className={account.swap}>

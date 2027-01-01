@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { LightPage } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
+import type { Hour } from "@/app/light/rise";
 import styles from "./account-pages.module.css";
 
-/** The layout of the account pages: one sky before sunrise. Every field that is filled in brings the sun up, in CSS. */
+/** The layout of a page with one form: its big line and its card under the sky of that page. */
 export const Frame = ({
+  hour = "dawn",
   actions = (
     <Link href="/record" className={light.quiet}>
       <span>
@@ -14,11 +16,12 @@ export const Frame = ({
   ),
   children,
 }: {
+  hour?: Hour;
   /** At the end of the top bar. */
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) => (
-  <LightPage rises actions={actions}>
+  <LightPage rises={hour} actions={actions}>
     <main className={styles.page}>{children}</main>
   </LightPage>
 );
@@ -28,9 +31,9 @@ export const Sheet = ({ children }: { children: React.ReactNode }) => (
   <div className={styles.sheet}>{children}</div>
 );
 
-export const Top = ({ title, about }: { title: string; about: string }) => (
+export const Top = ({ title, about }: { title: string; about: React.ReactNode }) => (
   <div className={styles.top}>
-    <h1 className={styles.title} data-long={title.length > 20 || undefined}>
+    <h1 className={styles.title} data-long={title.length > 21 || undefined}>
       {title}
     </h1>
     <p className={styles.about}>{about}</p>

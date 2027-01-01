@@ -69,7 +69,7 @@ export const GuestSettings = ({ storage }: { storage?: Storage }) => (
         <p>They are only in this browser. With an account you can open them on any device.</p>
       </div>
       <div className={styles.ways}>
-        <Link href="/sign-in?next=/settings&new=1" className={`${light.solid} ${styles.big}`}>
+        <Link href="/sign-up?next=/settings" className={`${light.solid} ${styles.big}`}>
           Create an account
         </Link>
         <Link href="/sign-in?next=/settings" className={`${light.quiet} ${styles.big}`}>

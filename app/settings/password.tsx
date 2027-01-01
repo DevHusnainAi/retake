@@ -23,7 +23,7 @@ export const PasswordForm = ({ email }: { email: string }) => (
       autoComplete="new-password"
       minLength={MIN_PASSWORD}
       maxLength={MAX_PASSWORD}
-      hint={`At least ${MIN_PASSWORD} characters`}
+      isNew
     />
   </AnswerForm>
 );
