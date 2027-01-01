@@ -797,6 +797,12 @@
   background: #fff;
   box-shadow: 0 30px 60px -30px rgb(14 14 60 / 0.5);
 }
+/* Level with the ring around the video, which is 8px outside its box. */
+@media (width >= 1024px) {
+  .panel {
+    margin-top: -8px;
+  }
+}
 .panel h2 small {
   float: right;
   color: var(--soft);
