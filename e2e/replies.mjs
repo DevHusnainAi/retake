@@ -46,7 +46,7 @@ try {
   await saved(visitor, () => button(visitor, "Comment").click());
   await comments.getByText("The total is empty here").nth(1).waitFor(); // the other is from Guest
   await visitor.getByRole("slider", { name: "Place in the video" }).fill("0");
-  await comments.getByRole("button", { name: "Go to 0:03" }).first().click();
+  await comments.getByRole("button", { name: "Go to 0:03" }).first().click(); // both are at that moment
   await at(visitor, 0, 3.5);
   await saved(visitor, () => visitor.getByRole("button", { name: /^React 👏/ }).click());
   await visitor.getByRole("button", { name: "React 👏, 1 so far" }).waitFor();
@@ -67,7 +67,8 @@ try {
   assert.deepEqual(first.map((r) => [r.name, r.text, r.from_link, r.step, r.seconds]), [
     ["Guest", "The total is empty here", true, 1, 0.5], ["Sam", "The total is empty here", true, 1, 0.5], ["Sam", "👏", true, 1, 0.5],
   ]);
-  check(await admin.from("replies").delete().eq("id", first[2].id));
+  // The one from Guest has been seen, and the rest goes by the words of Sam's.
+  for (const { id } of [first[0], first[2]]) check(await admin.from("replies").delete().eq("id", id));
   console.log("OK a comment from the link without an account, and one that failed");
 
   // A guest comments on their own video without an account. Their browser says that it is theirs.
