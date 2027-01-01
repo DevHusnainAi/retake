@@ -59,8 +59,15 @@ export function AccountButton({
         <>
           <div className={css.who}>
             {face}
-            <p dir="auto">{shown}</p>
+            <div>
+              <p dir="auto">{shown}</p>
+              <p title={email}>{email}</p>
+            </div>
           </div>
+          <Link href="/" className={ROW} onClick={close}>
+            <Icon name="videos" />
+            Your videos
+          </Link>
           <Link href="/settings" className={ROW} onClick={close}>
             <Icon name="settings" />
             Settings
