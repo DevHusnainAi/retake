@@ -83,19 +83,22 @@
     /* The bar at the top, on every page of the app. Of the window and not of the page, so that neither the width
        of a page nor a scroll bar moves the logo. */
     --bar: min(100vw - clamp(2rem, 8vw, 8rem), 27.25rem + 55.8vw, 97.5rem);
+    /* Where the bar at the top ends: its space and its height, see app/light/shell.module.css. */
+    --bar-end: 78px;
     --line-top: 6.75rem;
     --line-size: clamp(2.75rem, 5.85vw, 6.5rem);
     --sun: clamp(3.25rem, 7vw, 8rem);
     --sun-room: calc(var(--sun) + 5rem);
     /* Below the line, with its space, until the panel. */
     --line-row: 98px;
-    /* From the end of the page, and in the middle between the bar, which ends at 78px, and the panel. */
+    /* From the end of the page, and in the middle between the bar and the panel. */
     --sun-right: 2rem;
-    --sun-top: calc((78px + var(--line-top) + var(--line-size) + var(--line-row) - var(--sun)) / 2);
+    --sun-top: calc((var(--bar-end) + var(--line-top) + var(--line-size) + var(--line-row) - var(--sun)) / 2);
   }
 
   @media (width < 40rem) {
     html {
+      --bar-end: 68px;
       --line-top: 5.75rem;
       --sun-right: 1.75rem;
       /* There the line has the whole width, and the sun stands below its first words. */

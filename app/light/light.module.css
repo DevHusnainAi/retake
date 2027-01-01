@@ -39,7 +39,8 @@ html:has(.page) {
   --line-top: 90px;
   --line-size: clamp(34px, 4vw, 60px);
   --line-row: 50px;
-  --sun: clamp(3.25rem, 5.4vw, 5.25rem);
+  /* Smaller where it would not have 24px to the bar and to what is below the line. */
+  --sun: min(clamp(3.25rem, 5.4vw, 5.25rem), var(--line-top) + var(--line-size) + var(--line-row) - var(--bar-end) - 48px);
   --sun-right: calc(clamp(16px, 3vw, 40px) + 2rem);
 }
 /* A row of steps below the player. */
@@ -224,7 +225,8 @@ html:has(.page [data-video] [data-steps]) {
   /* The title goes around it. */
   html:has(.page) {
     --line-top: 80px;
-    --sun-top: calc(var(--line-top) + 12px); /* 24px below the bar */
+    --sun: 3.25rem; /* it stands beside the title here, with nothing below it to make room for */
+    --sun-top: calc(var(--bar-end) + 24px);
     --sun-right: 1.75rem;
     --sun-room: calc(var(--sun) + 1.5rem);
   }
