@@ -40,9 +40,42 @@ html:has(.main[data-phase="review"]) {
     --sun: 3.5rem;
   }
 }
-/* Ready to share is all in the window: less air, and the video is no higher than there is room for. */
+/* Before and after recording, the title, the video and the card start and end where the bar does. */
+.main:is([data-phase="setup"], [data-phase="review"]) {
+  width: var(--bar);
+  max-width: none;
+  margin-inline: calc(50vw - var(--bar) / 2) 0;
+  padding-inline: 0;
+}
+html:has(.main:is([data-phase="setup"], [data-phase="review"])) {
+  --wide: var(--bar);
+}
+@media (width >= 40rem) {
+  html:has(.main:is([data-phase="setup"], [data-phase="review"])) {
+    --sun-right: 2rem;
+  }
+}
+/* The ring around the video is 8px outside its box, and it is the ring that lines up. On a phone the player of
+   Ready to share is as on the video page. */
+.main[data-phase="setup"] .player {
+  padding-left: 8px;
+}
+@media (width >= 40rem) {
+  .main[data-phase="review"] > section {
+    padding-left: 8px;
+  }
+}
+@media (width < 1024px) {
+  .main[data-phase="setup"] .player {
+    padding-right: 8px;
+  }
+}
+@media (40rem <= width < 1024px) {
+  .main[data-phase="review"] > section {
+    padding-right: 8px;
+  }
+}
 .main[data-phase="review"] {
-  max-width: min(var(--wide), max(1000px, (100dvh - 300px) * 16 / 9 + 464px));
   padding-bottom: 20px;
 }
 .title {
