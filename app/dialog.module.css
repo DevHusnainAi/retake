@@ -51,7 +51,8 @@
   background: rgb(220 59 26 / 0.1);
   color: #c0321b;
 }
-.dialog h2 {
+.dialog > div > h2 {
+  padding: 0;
   overflow-wrap: anywhere;
   font-size: 23px;
   font-weight: 600;
@@ -59,7 +60,7 @@
   line-height: 1.2;
   text-wrap: balance;
 }
-.dialog p {
+.dialog > div > p {
   margin-top: 7px;
   color: #545b74;
   font-size: 15px;
@@ -67,7 +68,7 @@
   line-height: 1.45;
   text-wrap: pretty;
 }
-.dialog p[role="alert"] {
+.dialog > div > p[role="alert"] {
   margin-top: 14px;
   color: #b3270b;
   font-weight: 500;
