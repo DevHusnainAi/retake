@@ -61,7 +61,14 @@ export function Menu({
   }
 
   return (
-    <div className="contents" onKeyDown={onKeyDown}>
+    <div
+      className="contents"
+      onKeyDown={onKeyDown}
+      // Tab went on to the rest of the page.
+      onBlur={({ relatedTarget: next, currentTarget }) => {
+        if (next && !currentTarget.contains(next)) ref.current?.hidePopover();
+      }}
+    >
       <button
         type="button"
         aria-label={label}

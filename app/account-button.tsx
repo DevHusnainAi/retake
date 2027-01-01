@@ -95,11 +95,7 @@ function SignOutRow() {
         <Icon name="signOut" />
         {busy ? "Signing out…" : "Sign out"}
       </button>
-      {problem && (
-        <p role="alert" className={css.problem}>
-          {problem}
-        </p>
-      )}
+      {problem && <p role="alert">{problem}</p>}
     </>
   );
 }
