@@ -63,7 +63,7 @@ async function check([width, height]) {
     release = await hold(page, "/");
     await page.getByRole("link", { name: "Retake", exact: true }).click();
     await page.locator("[inert] main").first().waitFor({ timeout: 1000 });
-    const record = await box(page, "main a[href='/record']");
+    const record = await box(page, "header a[href='/record']");
     const card = await box(page, "main [class*=take]");
     await shot("library");
     release();
@@ -71,7 +71,7 @@ async function check([width, height]) {
     await page.evaluate(() => Promise.all(document.getAnimations()
       .filter((animation) => animation.timeline === document.timeline) // not the one that follows the scrolling
       .map((animation) => animation.finished))); // the cards come in
-    near(record, await box(page, "main a[href='/record']"), "the button");
+    near(record, await box(page, "header a[href='/record']"), "the button");
     near(card, await box(page, "main [class*=take]"), "the first picture");
     await page.waitForLoadState("networkidle");
   }

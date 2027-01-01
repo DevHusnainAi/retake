@@ -153,7 +153,7 @@ async function readable(user, [width, height], sky) {
   await page.goto(BASE, { waitUntil: "networkidle" });
   const what = `${sky} ${width}x${height}`;
   const words = { line: "h1", count: "main [role=status]", bar: "header" };
-  const boxes = await page.evaluate((words) => Object.fromEntries(Object.entries({ ...words, sun: "[class*=sun]", panel: "main section", record: "main a[href^='/record']" })
+  const boxes = await page.evaluate((words) => Object.fromEntries(Object.entries({ ...words, sun: "[class*=sun]", panel: "main section", record: "header a[href^='/record']" })
     .map(([name, selector]) => {
       const element = document.querySelector(selector);
       const range = document.createRange();

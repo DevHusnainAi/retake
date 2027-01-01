@@ -5,7 +5,8 @@ import { AccountButton } from "@/app/account-button";
 import { Panel, Shell } from "@/app/light/shell";
 import { PER_PAGE, viewOf } from "@/lib/library-rules";
 import card from "./card.module.css";
-import { Head } from "./head";
+import { Head, RecordLink } from "./head";
+import head from "./head.module.css";
 import styles from "./library.module.css";
 import { lastShape } from "./shape";
 import { SpaceMenu } from "./space-menu";
@@ -25,10 +26,15 @@ export function LibraryLoading({ email, name }: { email?: string; name?: string 
       <div inert>
         <Shell
           place={workspace && <SpaceMenu workspace={workspace} workspaceId={workspaceId} />}
-          account={<AccountButton user={{ email }} name={name} onSky />}
+          account={
+            <>
+              <RecordLink workspaceId={workspaceId} className={`${head.record} ${head.inBar}`} />
+              <AccountButton user={{ email }} name={name} onSky />
+            </>
+          }
         >
           <main>
-            <Head name={name} says="" withRecord workspaceId={workspaceId} />
+            <Head name={name} says="" />
             <Panel className={styles.panel}>
               <div className={styles.waiting}>
                 <Tabs current={view} counts={counts} workspaceId={workspaceId} />

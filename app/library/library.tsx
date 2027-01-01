@@ -8,7 +8,8 @@ import { addressOf, hasWords, headline, lookThrough, pageOf, sortOf, viewOf, typ
 import { isNew, markSeen, readSeen } from "@/lib/seen";
 import { BugCard } from "./bug-card";
 import { First, NotFound } from "./empty";
-import { Head } from "./head";
+import { Head, RecordLink } from "./head";
+import head from "./head.module.css";
 import styles from "./library.module.css";
 import { SpaceMenu, type Place } from "./space-menu";
 import { Newest } from "./newest";
@@ -63,7 +64,13 @@ export function Library({
   return (
     <Shell
       place={workspace && <SpaceMenu workspace={workspace} workspaceId={workspaceId} />}
-      account={<AccountButton user={{ email }} name={name} photo={photo} onSky />}
+      account={
+        <>
+          {/* Someone with nothing yet has the one large button in the panel. */}
+          {!isFirst && <RecordLink workspaceId={workspaceId} className={`${head.record} ${head.inBar}`} />}
+          <AccountButton user={{ email }} name={name} photo={photo} onSky />
+        </>
+      }
     >
       <main>
         <Head
@@ -71,9 +78,6 @@ export function Library({
           says={amount === undefined ? "" : headline({ view, searching, shown: amount, total: bugs.length })}
           onlyHere={email ? undefined : bugs.length}
           place={workspaceId ? workspace : null}
-          // The one thing to do is then in the panel.
-          withRecord={!isFirst}
-          workspaceId={workspaceId}
         />
         <Panel aria-label="Videos" className={styles.panel}>
           {hasNewest && page === 1 && bugs.length > 0 && <Newest bug={shown[0]} me={name} />}

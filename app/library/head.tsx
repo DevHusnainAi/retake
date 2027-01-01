@@ -10,8 +10,6 @@ export function Head({
   says,
   onlyHere,
   place,
-  withRecord,
-  workspaceId,
 }: {
   /** Their whole name. */
   name?: string;
@@ -21,8 +19,6 @@ export function Head({
   onlyHere?: number;
   /** The open workspace. */
   place?: Place | null;
-  withRecord: boolean;
-  workspaceId: string | null;
 }) {
   const first = name?.trim().split(/\s+/)[0];
   const people = place && (place.members === 1 ? "1 person" : `${place.members} people`);
@@ -34,11 +30,6 @@ export function Head({
         {first ? <>, <span dir="auto" className={styles.name}>{first}.</span></> : "."}
       </h1>
       <div className={`${shell.on} ${styles.row}`}>
-        {withRecord && (
-          <div className={styles.tools}>
-            <RecordLink workspaceId={workspaceId} className={styles.record} />
-          </div>
-        )}
         <p role="status" className={styles.says}>
           {says}
         </p>

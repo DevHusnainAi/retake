@@ -64,48 +64,6 @@
 .guest a:hover {
   text-decoration-color: #fff;
 }
-.tools {
-  display: flex;
-  gap: 10px;
-}
-
-.find {
-  position: relative;
-  display: block;
-}
-.find svg {
-  position: absolute;
-  top: 15px;
-  left: 17px;
-  pointer-events: none;
-}
-.find input {
-  width: 260px;
-  height: 48px;
-  padding: 0 16px 0 44px;
-  border-radius: 99px;
-  background: rgb(13 19 48 / 0.34);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
-  color: #fff;
-  font-size: 16px;
-  transition: background 0.2s, box-shadow 0.2s;
-}
-.find input::placeholder {
-  color: #fff;
-  opacity: 0.86;
-}
-.find input::-webkit-search-cancel-button {
-  filter: brightness(0) invert(1);
-}
-.find input:hover {
-  background: rgb(13 19 48 / 0.44);
-}
-.find input:focus {
-  outline: 0;
-  background: rgb(13 19 48 / 0.5);
-  box-shadow: inset 0 0 0 2px #fff;
-}
-
 /* The one strong button. Its dot is the light of a camera. */
 .record {
   display: inline-flex;
@@ -138,18 +96,6 @@
   scale: 0.97;
 }
 
-@media (width < 62rem) {
-  .tools {
-    order: 1;
-    width: 100%;
-  }
-  .find {
-    flex: 1;
-  }
-  .find input {
-    width: 100%;
-  }
-}
 @media (width < 40rem) {
   /* The name has the second line, and the sun the end of it. */
   .name {
@@ -177,7 +123,16 @@
   .record {
     padding: 0 18px 0 15px;
   }
-  .tools .record:only-child {
-    flex: 1;
+}
+/* In the top bar. */
+.record.inBar {
+  height: 38px;
+  padding: 0 16px 0 14px;
+  box-shadow: none;
+  font-size: 14px;
+}
+@media (width < 40rem) {
+  .record.inBar {
+    height: 36px;
   }
 }
