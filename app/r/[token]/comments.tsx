@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Portrait } from "@/app/light/frame";
 import light from "@/app/light/light.module.css";
+import { AiName } from "@/app/report/[id]/ai-name";
 import { useMyName } from "@/lib/my-name";
 import { MAX_REPLY } from "@/lib/reply-rules";
 import { MAX_NAME } from "@/lib/report-rules";
@@ -89,7 +90,7 @@ export function Comments({
               </span>
               <div>
                 <p className={css.by}>
-                  <b>{comment.name}</b>
+                  {comment.agent ? <AiName name={comment.agent} /> : <b>{comment.name}</b>}
                   {comment.time !== null && (
                     <button
                       type="button"

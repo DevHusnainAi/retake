@@ -58,6 +58,6 @@ export const Face = ({ name, photo }: { name: string; photo?: string | null }) =
 );
 
 /** What is in that circle. */
-export const Portrait = ({ name, photo }: { name: string; photo?: string | null }) =>
+export const Portrait = ({ name, photo, agent }: { name: string; photo?: string | null; agent?: string | null }) =>
   // eslint-disable-next-line @next/next/no-img-element -- its address only works for a few hours
-  photo ? <img src={photo} alt="" /> : initial(name);
+  photo ? <img src={photo} alt="" /> : agent ? "AI" : initial(name);

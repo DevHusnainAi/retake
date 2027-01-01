@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/app/icons";
 import { Portrait } from "@/app/light/frame";
+import { AiName } from "@/app/report/[id]/ai-name";
 import { formatTime } from "@/lib/steps";
 import type { Segment } from "@/lib/sync";
 import { colored, groupMarks, REACTIONS } from "./people";
@@ -100,13 +101,13 @@ export function PlayBar({
                 style={{ ...colored(top.hue), left: share(at) }}
                 data-past={at <= time || undefined}
                 data-edge={at / duration < 0.2 ? "left" : at / duration > 0.8 ? "right" : undefined}
-                aria-label={`${top.name} at ${formatTime(at)}: ${top.text}${more ? `, and ${more} more` : ""}`}
+                aria-label={`${top.agent ? `AI, through ${top.agent}` : top.name} at ${formatTime(at)}: ${top.text}${more ? `, and ${more} more` : ""}`}
                 onClick={() => onSeek(at)}
               >
                 {isEmoji ? top.text : <Portrait {...top} />}
                 {more > 0 && <small>{group.length}</small>}
                 <span className={css.peek}>
-                  <b>{top.name}</b>
+                  <b>{top.agent ? <AiName name={top.agent} /> : top.name}</b>
                   <span>{top.text}</span>
                   {more > 0 && <i>and {more} more here</i>}
                 </span>
