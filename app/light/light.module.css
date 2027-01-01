@@ -162,6 +162,7 @@ body:has(.page[data-time="noon"]) {
 }
 .actions {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 .quiet,

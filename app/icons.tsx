@@ -1,6 +1,4 @@
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
-import { ArrowsInSimpleIcon } from "@phosphor-icons/react/dist/ssr/ArrowsInSimple";
-import { ArrowsOutSimpleIcon } from "@phosphor-icons/react/dist/ssr/ArrowsOutSimple";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
@@ -28,7 +26,6 @@ const ICONS = {
   choose: CaretUpDownIcon,
   delete: TrashIcon,
   fullScreen: CornersOutIcon,
-  large: ArrowsOutSimpleIcon,
   leaveFullScreen: CornersInIcon,
   link: LinkIcon,
   linkOff: LinkBreakIcon,
@@ -41,7 +38,6 @@ const ICONS = {
   search: MagnifyingGlassIcon,
   settings: GearSixIcon,
   signOut: SignOutIcon,
-  small: ArrowsInSimpleIcon,
   sound: SpeakerHighIcon,
   soundOff: SpeakerSlashIcon,
 };

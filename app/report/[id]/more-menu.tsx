@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { deleteReport } from "@/app/actions";
 import { Icon } from "@/app/icons";
+import light from "@/app/light/light.module.css";
 import { Menu, ROW } from "@/app/menu";
 import type { Report } from "@/lib/types";
 import { LinkSwitch } from "./link-switch";
@@ -15,7 +16,7 @@ export function MoreMenu({ report }: { report: Report }) {
 
   return (
     <>
-      <Menu ref={menu} id="more" label="More" picture={<Icon name="more" />}>
+      <Menu ref={menu} id="more" label="More" button={`${light.quiet} ${light.round}`} picture={<Icon name="more" />}>
         <LinkSwitch report={report} className={ROW} onDone={() => menu.current?.hidePopover()} />
         <button
           type="button"
@@ -60,7 +61,7 @@ function DeleteDialog({ ref, reportId }: { ref: React.RefObject<HTMLDialogElemen
       <h2 id="delete" className="text-lg font-semibold">
         Delete this video for good?
       </h2>
-      <p className="mt-1 text-muted">Its videos, its replies and its link go too.</p>
+      <p className="mt-1 text-muted">Its videos, its comments and its link go too.</p>
       {failed && (
         <p role="alert" className="mt-3 font-semibold">
           That did not work. Check your connection and try again.

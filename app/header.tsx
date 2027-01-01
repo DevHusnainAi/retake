@@ -16,30 +16,23 @@ export function HomeLink({ children = "Retake" }: { children?: React.ReactNode }
 /** The top of every page but the library. */
 export function Header({
   locked = false,
-  beside,
   children,
 }: {
   /** Drops the link home, so a stray click cannot end a recording. */
   locked?: boolean;
-  /** Next to the logo, which is then without its name on a phone. */
-  beside?: React.ReactNode;
   /** On the right. */
   children?: React.ReactNode;
 }) {
-  const name = <span className={beside ? "max-md:sr-only" : ""}>Retake</span>;
   return (
     <header>
-      <div className={`col flex min-h-12 items-center gap-3 md:min-h-14 md:gap-4 ${beside ? "max-md:py-2" : ""}`}>
+      <div className="col flex min-h-12 items-center gap-3 md:min-h-14 md:gap-4">
         {locked ? (
           <span className={LOGO}>
             <Logo />
-            <span className="wide text-lg">{name}</span>
+            <span className="wide text-lg">Retake</span>
           </span>
         ) : (
-          <HomeLink>{name}</HomeLink>
-        )}
-        {beside && (
-          <div className="flex min-w-0 flex-1 items-center gap-3 md:border-l md:border-line md:pl-4">{beside}</div>
+          <HomeLink />
         )}
         {children && <div className="ml-auto flex shrink-0 items-center max-md:-mr-1.5 md:gap-2">{children}</div>}
       </div>

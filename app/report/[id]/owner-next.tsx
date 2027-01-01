@@ -1,119 +1,87 @@
 import Link from "next/link";
-import { STATUS_TEXT, type Status } from "@/lib/report-rules";
+import light from "@/app/light/light.module.css";
+import css from "@/app/r/[token]/watch.module.css";
+import { STATUS_WORDS } from "@/lib/report-rules";
 import type { Recording, Report } from "@/lib/types";
 import { LinkSwitch } from "./link-switch";
-import { NextRow } from "./next-row";
-import { CopyLink } from "./share";
 
 export type Verdict = NonNullable<Recording["verdict"]>;
 
-/** The one thing that whoever made the bug, or their team, does next. */
+/** What waits for the people of a video: a result, the newest retake, a new recording, or the link. */
+export type Waits = "result" | "newest" | "retake" | "link";
+
+/** The one thing to do next, above the comments. When nothing waits, that is "Copy link" in the top bar. */
 export function OwnerNext({
+  waits,
   report,
-  status,
   open,
-  isNewest,
   saving,
   failed,
   onJudge,
   onNewest,
 }: {
+  waits: Waits;
   report: Report;
-  status: Status;
   /** The retake on the screen. */
   open: Recording | undefined;
-  isNewest: boolean;
   saving: boolean;
   /** The result was not saved. */
   failed: boolean;
   onJudge(verdict: Verdict): void;
   onNewest(): void;
 }) {
-  const problem = failed && "The result was not saved. Try again.";
-  const change = (to: Verdict) => (
-    <button type="button" className="btn btn-secondary btn-big" disabled={saving} onClick={() => onJudge(to)}>
-      Change to {STATUS_TEXT[to].toLowerCase()}
-    </button>
-  );
-  const recordRetake = (
-    <Link href={`/report/${report.id}/retake`} className="btn btn-secondary btn-big">
-      Record a retake
-    </Link>
-  );
-  const share = report.linkOn ? (
-    <CopyLink token={report.shareToken} look="primary" />
-  ) : (
-    report.canManage && <LinkSwitch report={report} className="btn btn-primary btn-big" />
-  );
-
-  if (open && !open.verdict) {
+  if (waits === "result") {
     return (
-      <NextRow label="Result" title="Is it fixed?" about="Watch both, then choose." problem={problem}>
-        {(["fixed", "still_broken"] as const).map((verdict) => (
-          <button
-            key={verdict}
-            type="button"
-            className={`btn btn-big ${verdict === "fixed" ? "btn-primary" : "btn-secondary"}`}
-            disabled={saving}
-            onClick={() => onJudge(verdict)}
-          >
-            {STATUS_TEXT[verdict]}
-          </button>
-        ))}
-      </NextRow>
+      <Card title="Is this one better?" about="Watch both, then choose." problem={failed}>
+        <button type="button" className={light.solid} disabled={saving} onClick={() => onJudge("fixed")}>
+          {"Yes, it's done"}
+        </button>
+        <button type="button" className={light.quiet} disabled={saving} onClick={() => onJudge("still_broken")}>
+          Not yet
+        </button>
+      </Card>
     );
   }
-  if (open && !isNewest) {
+  if (waits === "newest") {
     return (
-      <NextRow
-        label="Result"
-        title={STATUS_TEXT[open.verdict!]}
-        at={open.verdictAt}
-        about="This is an older retake."
-        problem={problem}
-      >
-        <button type="button" className="btn btn-primary btn-big" onClick={onNewest}>
+      <Card title="This is an older retake" about={`Its result: ${STATUS_WORDS[open!.verdict!]}.`}>
+        <button type="button" className={light.solid} onClick={onNewest}>
           See the newest retake
         </button>
-        {change(open.verdict === "fixed" ? "still_broken" : "fixed")}
-      </NextRow>
+      </Card>
     );
   }
-  if (status === "fix_in") {
+  if (waits === "retake") {
     return (
-      <NextRow label="Next step" title="The fix is in" about="Record the same steps to check it.">
-        <Link href={`/report/${report.id}/retake`} className="btn btn-primary btn-big">
+      <Card title="Something has changed" about="Record it again to see both.">
+        <Link href={`/report/${report.id}/retake`} className={light.solid}>
           Record a retake
         </Link>
-      </NextRow>
-    );
-  }
-  const linkIsOff = `The link is off. Only ${report.workspaceId ? "your workspace" : "you"} can open this video.`;
-  if (status === "fixed") {
-    return (
-      <NextRow
-        label="Result"
-        title="Fixed"
-        at={open?.verdictAt}
-        about={report.linkOn ? "The retake shows it. Send the proof." : linkIsOff}
-        problem={problem}
-      >
-        {share}
-        {change("still_broken")}
-      </NextRow>
+      </Card>
     );
   }
   return (
-    <NextRow
-      label={open ? "Result" : "Next step"}
-      title={open ? "Still broken" : "Send it to anyone"}
-      at={open?.verdictAt}
-      about={!report.linkOn ? linkIsOff : open ? "Send the link to whoever can fix it." : "They can watch without an account."}
-      problem={problem}
-    >
-      {share}
-      {recordRetake}
-      {open && change("fixed")}
-    </NextRow>
+    <Card title="The link is off" about={`Only ${report.workspaceId ? "your workspace" : "you"} can open this video.`}>
+      {report.canManage && <LinkSwitch report={report} className={light.solid} />}
+    </Card>
   );
 }
+
+const Card = ({ title, about, problem, children }: {
+  title: string;
+  about: string;
+  problem?: boolean;
+  /** The buttons, the main one first. */
+  children: React.ReactNode;
+}) => (
+  <section aria-label="Next step" className={css.ask}>
+    <div role="status">
+      <h2>{title}</h2>
+      <p>{about}</p>
+    </div>
+    <div>{children}</div>
+    {problem && <p role="alert">{NOT_SAVED}</p>}
+  </section>
+);
+
+export const NOT_SAVED = "The result was not saved. Try again.";

@@ -1,34 +1,47 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Icon } from "@/app/icons";
-import light from "@/app/light/light.module.css";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Face, LightPage } from "@/app/light/frame";
 import { LocalTime } from "@/app/local-time";
 import { StatusPill } from "@/app/marks";
-import { commentOnLink } from "@/app/reply-actions";
-import { useReplies } from "@/app/report/[id]/use-replies";
+import type { commentOnLink } from "@/app/reply-actions";
 import type { NewReply } from "@/lib/reply-rules";
 import type { Status } from "@/lib/report-rules";
 import type { Reply } from "@/lib/story";
 import { findMoment, pairSteps } from "@/lib/sync";
 import type { Playable, Sender } from "@/lib/types";
-import { useCopy } from "@/lib/use-copy";
 import { Comments } from "./comments";
 import { colorsOf, REACTIONS } from "./people";
 import { PairPlayer } from "./pair-player";
 import { Player, type PlayerRef } from "./player";
+import { useReplies } from "./use-replies";
 import css from "./watch.module.css";
 
 /** A comment with its place in the video. Null when it is about the whole video. */
-export type Placed = Said & { time: number | null; hue: number };
+export type Placed = Said & {
+  time: number | null;
+  hue: number;
+  /** It was written on this retake, which is not the one on the screen. */
+  away?: Retake;
+};
 
 /** With a photo of who said it. So far only the sample has them. */
 export type Said = Reply & { photo?: string };
 
-/** The newest one only. Its number counts from 1. */
-type Retake = { video: Playable; number: number };
+/** Its number counts from 1. */
+export type Retake = { video: Playable; number: number };
+
+/** What only the people of a video can do in its room. Everyone else has just the link. */
+export type Team = {
+  /** The retake that a comment was written on. */
+  retakeOf(comment: Reply): Retake | undefined;
+  /** Puts this retake on the screen. */
+  show(retake: Retake): void;
+  remove(id: string): Promise<void>;
+  /** They have no account yet, and need one to write. */
+  signIn: boolean;
+};
 
 /** The video, next to its retake when there is one, and what people say about it. */
 export function Room({
@@ -38,8 +51,10 @@ export function Room({
   saved,
   name,
   send: sendTo,
+  team,
   isSample,
   isClosed,
+  children,
 }: {
   ref?: React.RefObject<PlayerRef | null>;
   video: Playable;
@@ -48,23 +63,38 @@ export function Room({
   /** Of someone who is signed in. */
   name?: string;
   send(comment: NewReply): ReturnType<typeof commentOnLink>;
+  team?: Team;
   isSample?: boolean;
   /** Nobody can comment. */
   isClosed?: boolean;
+  /** Between the video and the comments. */
+  children?: React.ReactNode;
 }) {
   const own = useRef<PlayerRef>(null);
   const player = ref ?? own;
   /** In quarters, so that the comments are not drawn again for every frame. */
   const [now, setNow] = useState(0);
   const [burst, setBurst] = useState(false);
-  const { replies, send } = useReplies(saved, { fromLink: true, send: sendTo });
+  const { replies, send, remove } = useReplies(saved, { fromLink: !team, send: sendTo, remove: team?.remove });
   const segments = pairSteps(video, retake?.video ?? video);
 
   const colors = colorsOf(replies);
   const placed: Placed[] = replies
-    .map((reply) => ({ ...reply, hue: colors.get(reply.name)!, time: findMoment(segments, reply)?.time ?? null }))
+    .map((reply) => {
+      const on = team?.retakeOf(reply);
+      const away = on && on.number !== retake?.number ? on : undefined;
+      const time = findMoment(away ? pairSteps(video, away.video) : segments, reply)?.time ?? null;
+      return { ...reply, hue: colors.get(reply.name)!, time, away };
+    })
     .toSorted((a, b) => (a.time ?? -1) - (b.time ?? -1));
-  const comments = placed.filter((reply) => !REACTIONS.includes(reply.text));
+  const here = placed.filter(({ away }) => !away);
+  const isReaction = ({ text }: Placed) => REACTIONS.includes(text);
+
+  function goTo({ time, away }: Placed) {
+    // The player of another retake has to be there before it can go anywhere.
+    if (away) flushSync(() => team!.show(away));
+    player.current?.seek(time!);
+  }
 
   function post(text: string, name: string, time: number) {
     if (REACTIONS.includes(text)) {
@@ -83,7 +113,7 @@ export function Room({
           ref={player}
           before={video}
           after={retake.video}
-          marks={placed}
+          marks={here}
           burst={burst}
           onNow={setNow}
         />
@@ -92,121 +122,77 @@ export function Room({
           ref={player}
           video={video}
           segments={segments}
-          marks={placed}
+          marks={here}
           burst={burst}
           onNow={setNow}
           isSample={isSample}
           withSteps={!isSample}
         />
       )}
+      {children}
       <Comments
-        comments={comments}
-        reactions={placed.filter((reply) => REACTIONS.includes(reply.text))}
+        // A team sees who reacted, and can delete that too.
+        comments={team ? placed : placed.filter((reply) => !isReaction(reply))}
+        reactions={placed.filter(isReaction)}
         now={now}
+        retake={retake?.number}
         known={name}
         player={player}
+        isTeam={!!team}
+        signIn={team?.signIn}
+        onGo={goTo}
+        onDelete={team && remove}
         onPost={isClosed ? undefined : post}
       />
     </>
   );
 }
 
-/** What anyone with the link sees: the video, and what people said about it. */
+/** The page of a video, for whoever has the link and for the people it belongs to. */
 export function Watch({
   title,
-  video,
-  retake,
   status,
+  fills,
   createdAt,
-  saved,
-  name,
   sender,
-  token,
-  isClosed,
+  actions,
   above,
   children,
 }: {
-  token: string;
   title: string;
-  video: Playable;
-  retake?: Retake;
   /** Said beside the title. */
   status?: Status;
-  createdAt: number;
-  saved: Reply[];
-  /** Of someone who is signed in. */
-  name?: string;
+  /** "Done" was just pressed. */
+  fills?: boolean;
+  /** Missing until it is known. */
+  createdAt?: number;
   /** Who recorded it. Null when they never gave a name. */
-  sender: Sender | null;
-  /** Nobody can comment. */
-  isClosed: boolean;
+  sender?: Sender | null;
+  /** At the right end of the top bar. */
+  actions?: React.ReactNode;
   /** Above the page. */
   above?: React.ReactNode;
-  /** Below the video. */
-  children?: React.ReactNode;
+  /** The room, and what is below it. */
+  children: React.ReactNode;
 }) {
-  const { state, copy } = useCopy();
-
-  // Straight from the recorder, which copied the link already.
-  const [fresh, setFresh] = useState(false);
-  useEffect(() => {
-    if (!new URLSearchParams(location.search).has("copied")) return;
-    const show = setTimeout(() => {
-      history.replaceState(null, "", location.pathname);
-      setFresh(true);
-    });
-    const hide = setTimeout(() => setFresh(false), 6000);
-    return () => {
-      clearTimeout(show);
-      clearTimeout(hide);
-    };
-  }, []);
-  const copied = fresh || state === "copied";
-
   return (
-    <LightPage
-      time="noon"
-      above={above}
-      actions={
-        <>
-          <button type="button" className={light.quiet} onClick={() => copy(location.origin + location.pathname)}>
-            <Icon name={copied ? "check" : "link"} className="size-4" />
-            <span aria-live="polite">
-              {copied ? "Link copied" : state === "failed" ? "Copy failed" : "Copy link"}
-            </span>
-          </button>
-          <Link href="/record" className={light.solid}>
-            <span>
-              Record<span className={light.wideOnly}> a video</span>
-            </span>
-          </Link>
-        </>
-      }
-    >
+    <LightPage time="noon" above={above} actions={actions}>
       <main className={css.main}>
         <div className={css.title}>
           <h1 data-long={title.length > 44 || undefined}>{title}</h1>
           <div className={css.about}>
             {status && (
-              <div className={css.status}>
-                <StatusPill status={status} />
+              <div role="status" className={css.status}>
+                <StatusPill status={status} fills={fills} />
               </div>
             )}
             {sender && <Face {...sender} />}
             <div>
               {sender && <b>{sender.name}</b>}
-              <LocalTime ms={createdAt} dateOnly />
+              {createdAt !== undefined && <LocalTime ms={createdAt} dateOnly />}
             </div>
           </div>
         </div>
-        <Room
-          video={video}
-          retake={retake}
-          saved={saved}
-          name={name}
-          send={(comment) => commentOnLink(token, comment)}
-          isClosed={isClosed}
-        />
         {children}
       </main>
     </LightPage>

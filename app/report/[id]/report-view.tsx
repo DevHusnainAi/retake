@@ -1,80 +1,75 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition } from "react";
-import { flushSync } from "react-dom";
+import { useOptimistic, useState, useTransition } from "react";
 import { setVerdict } from "@/app/actions";
+import { CopyLink } from "@/app/r/[token]/copy-link";
+import { Room, Watch, type Team } from "@/app/r/[token]/watch";
 import { deleteReply, replyToReport } from "@/app/reply-actions";
-import { statusOf } from "@/lib/report-rules";
-import type { Pin } from "@/lib/reply-rules";
+import { showsStatus, statusOf } from "@/lib/report-rules";
 import type { FullReport } from "@/lib/reports";
 import type { Story } from "@/lib/story";
-import type { PlayerHandle } from "@/lib/use-player-handle";
-import { Activity, eventsOf } from "./activity";
-import { BugVideo } from "./bug-video";
-import { CopyForAi } from "./copy-for-ai";
-import { ReplyBox } from "./reply-box";
+import type { Recording } from "@/lib/types";
+import { History } from "./history";
 import { MoreMenu } from "./more-menu";
-import { OwnerNext, type Verdict } from "./owner-next";
-import { ReportPage } from "./report-page";
-import { CopyLink } from "./share";
-import { SideBySide } from "./side-by-side";
-import { useReplies } from "./use-replies";
+import { OwnerNext, type Verdict, type Waits } from "./owner-next";
+import { OwnerRow } from "./owner-row";
 
 type Judged = { id: string; verdict: Verdict; verdictAt: number };
 
 /** The report as it will be once this result is saved. */
-function withResult({ report, bug, retakes }: FullReport, { id, ...result }: Judged): FullReport {
+function withResult(full: FullReport, { id, ...result }: Judged): FullReport {
+  const { report, retakes } = full;
   return {
+    ...full,
     report: id === retakes.at(-1)?.id ? { ...report, fixClaimedAt: null } : report,
-    bug,
     retakes: retakes.map((r) => (r.id === id ? { ...r, ...result } : r)),
   };
 }
 
+/** The page of a video for whoever made it, and for their workspace. */
 export function ReportView({
   story,
   signedIn,
   name,
-  canRename,
+  above,
   children,
   ...saved
 }: FullReport & {
   story: Story;
   signedIn: boolean;
-  /** Under their replies, once it is known. */
+  /** Under their comments, once it is known. */
   name?: string;
-  canRename: boolean;
+  /** Above the page. */
+  above: React.ReactNode;
   /** At the end of the top bar. */
   children: React.ReactNode;
 }) {
   // A result shows at once and is saved behind that. If saving fails, React goes back to `saved`.
-  const [{ report, bug, retakes }, showResult] = useOptimistic(saved, withResult);
+  const [{ report, bug, retakes, sender }, showResult] = useOptimistic(saved, withResult);
   const [saving, startSaving] = useTransition();
   /** The retake whose result was not saved. */
   const [failedId, setFailedId] = useState<string>();
   const [openId, setOpenId] = useState<string>();
-  /** From pressing "Fixed" until the last number is full. */
-  const [filling, setFilling] = useState(false);
-  const player = useRef<PlayerHandle>(null);
-  const { replies, send, remove } = useReplies(story.replies, {
-    fromLink: false,
-    send: (reply) => replyToReport(saved.report.id, reply),
-    remove: (replyId) => deleteReply(saved.report.id, replyId),
-  });
+  /** "Done" was just pressed. */
+  const [fills, setFills] = useState(false);
 
   const newest = retakes.at(-1);
   const open = retakes.find((r) => r.id === openId) ?? newest;
-  const openNumber = open ? retakes.indexOf(open) + 1 : null;
-  /** The retake a reply opens. One from before the first retake fits beside each of them. */
-  const retakeOf = ({ retake }: Pin) => (retake === null ? open : retakes[retake - 1]);
-  const marked = replies.filter((reply) => retakeOf(reply) === open);
   const status = statusOf(report.fixClaimedAt, newest);
+  const hasStatus = showsStatus(status, bug.steps.length, newest !== undefined);
+  const failed = open !== undefined && failedId === open.id;
+
+  const waits: Waits | null =
+    open && !open.verdict ? "result"
+    : open !== newest ? "newest"
+    : status === "fix_in" ? "retake"
+    : !report.linkOn ? "link"
+    : null;
 
   function judge(verdict: Verdict) {
     const { id } = open!;
     setFailedId(undefined);
-    setFilling(verdict === "fixed");
-    if (verdict === "fixed") player.current?.toEnd();
+    setFills(verdict === "fixed");
     startSaving(async () => {
       showResult({ id, verdict, verdictAt: Date.now() });
       try {
@@ -82,93 +77,78 @@ export function ReportView({
       } catch (error) {
         console.error(error);
         setFailedId(id);
-        setFilling(false);
       }
     });
   }
 
-  function show(id: string | undefined) {
-    setFilling(false);
-    setOpenId(id);
-  }
-
-  function jump(reply: Pin) {
-    // The player of another retake has to be there before it can jump.
-    flushSync(() => show(retakeOf(reply)?.id));
-    player.current?.show(reply);
-    if (reply.seconds !== null) scrollTo(0, 0);
-  }
-
-  const next = (
-    <OwnerNext
-      report={report}
-      status={status}
-      open={open}
-      isNewest={open === newest}
-      saving={saving}
-      failed={open !== undefined && failedId === open.id}
-      onJudge={judge}
-      onNewest={() => show(undefined)}
-    />
-  );
-  const activity = (
-    <Activity
-      events={eventsOf({ ...story, retakes, replies }, (reply) => [bug, retakeOf(reply) ?? bug])}
-      open={open?.id}
-      onOpen={retakes.length > 1 ? show : undefined}
-      onJump={jump}
-      onDelete={remove}
-    >
-      <ReplyBox
-        player={player}
-        retake={openNumber}
-        signedIn={signedIn}
-        name={name}
-        canRename={canRename}
-        onJump={jump}
-        onSend={send}
-      />
-    </Activity>
-  );
-  const copy = (
-    <CopyForAi
-      bug={{ title: report.title, status, steps: bug.steps, retakes, replies }}
-      token={report.linkOn ? report.shareToken : null}
-    />
-  );
-  /** Not twice: in these states it is the one thing to do. */
-  const isShared = open === newest && status !== "fix_in" && !(open && !open.verdict);
+  const inRoom = (video: Recording | undefined) => video && { video, number: retakes.indexOf(video) + 1 };
+  const team: Team = {
+    // One from before the first retake fits beside each of them.
+    retakeOf: ({ retake }) => (retake === null ? undefined : inRoom(retakes[retake - 1])),
+    show({ number }) {
+      setOpenId(retakes[number - 1].id);
+      scrollTo(0, 0);
+    },
+    remove: (id) => deleteReply(report.id, id),
+    signIn: !signedIn,
+  };
 
   return (
-    <ReportPage
+    <Watch
       title={report.title}
-      status={status}
-      filling={filling}
-      tools={
+      status={hasStatus ? status : undefined}
+      fills={fills}
+      createdAt={report.createdAt}
+      sender={sender}
+      above={above}
+      actions={
         <>
-          {!isShared && report.linkOn && <CopyLink token={report.shareToken} />}
+          {report.linkOn && <CopyLink token={report.shareToken} look={waits ? "quiet" : "solid"} />}
           {report.canManage && <MoreMenu report={report} />}
           {children}
         </>
       }
     >
-      {!open ? (
-        <BugVideo recording={bug} handle={player} replies={marked} next={next} activity={activity} copy={copy} />
-      ) : (
-        <SideBySide
-            key={open.id}
-            before={bug}
-            after={open}
-            fixed={open.verdict === "fixed"}
-            filling={filling}
-            onFilled={() => setFilling(false)}
-            handle={player}
-            replies={marked}
-            next={next}
-            activity={activity}
-            copy={copy}
+      <Room
+        video={bug}
+        retake={inRoom(open)}
+        saved={story.replies}
+        name={name}
+        send={(comment) => replyToReport(report.id, comment)}
+        team={team}
+      >
+        {waits && (
+          <OwnerNext
+            waits={waits}
+            report={report}
+            open={open}
+            saving={saving}
+            failed={failed}
+            onJudge={judge}
+            onNewest={() => setOpenId(undefined)}
           />
-      )}
-    </ReportPage>
+        )}
+      </Room>
+      <OwnerRow
+        report={report}
+        forAi={hasStatus && { title: report.title, status, steps: bug.steps, retakes, replies: story.replies }}
+        open={open}
+        waits={waits}
+        saving={saving}
+        failed={failed}
+        onJudge={judge}
+      >
+        <History
+          createdAt={story.createdAt}
+          claims={story.claims}
+          retakes={retakes}
+          open={open}
+          onOpen={(id) => {
+            setOpenId(id);
+            scrollTo(0, 0);
+          }}
+        />
+      </OwnerRow>
+    </Watch>
   );
 }
